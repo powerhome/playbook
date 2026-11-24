@@ -2,6 +2,7 @@
 
 module Playground
   class JsxChildrenRenderer
+    # Keep in sync with COMPONENT_KITS in jsxChildrenToRails.ts.
     COMPONENT_KITS = {
       "Caption" => "caption",
       "Body" => "body",
@@ -10,7 +11,41 @@ module Playground
       "Badge" => "badge",
       "Icon" => "icon",
       "FlexItem" => "flex/flex_item",
+      "Card" => "card",
+      "Image" => "image",
+      "Currency" => "currency",
+      "TitleDetail" => "title_detail",
+      "BreadCrumbItem" => "bread_crumbs/bread_crumb_item",
+      "Layout.Side" => "layout/sidebar",
+      "Layout.Body" => "layout/body",
+      "Layout.Header" => "layout/header",
+      "Layout.Footer" => "layout/footer",
+      "Layout.Item" => "layout/item",
+      "ListItem" => "list/item",
+      "Nav" => "nav",
+      "NavItem" => "nav/item",
+      "Table.Head" => "table/table_head",
+      "Table.Body" => "table/table_body",
+      "Table.Row" => "table/table_row",
+      "Table.Header" => "table/table_header",
+      "Table.Cell" => "table/table_cell",
+      "Timeline.Item" => "timeline/item",
     }.freeze
+
+    # React prop name => Rails prop name, per Rails kit (after snake_case).
+    # A nil target drops the prop. Keep in sync with RAILS_PROP_RENAMES in jsxChildrenToRails.ts.
+    RAILS_PROP_RENAMES = {
+      "bread_crumbs/bread_crumb_item" => { href: :link, component: nil },
+      "table/table_head" => { header_style: nil },
+      "table/table_row" => { header_style: nil },
+      "table/table_header" => { col_span: :colspan },
+      "table/table_cell" => { col_span: :colspan },
+    }.freeze
+
+    TAG_NAME = "[A-Z][A-Za-z0-9]*(?:\\.[A-Z][A-Za-z0-9]*)*"
+    SELF_CLOSING_TAG = %r{\A<(#{TAG_NAME})(\s[^>]*)?\s*/>}m
+    OPEN_TAG = /\A<(#{TAG_NAME})(\s[^>]*)?>/m
+    ISO_DATE_PREFIX = /\A(\d{4}-\d{2}-\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?\z/
 
     CAPTION_FALLBACK_CLASS = "pb_caption_kit_md"
 
@@ -32,7 +67,7 @@ module Playground
     end
 
     def jsx_children?(children)
-      children.to_s.match?(/<[A-Z][A-Za-z]*/)
+      children.to_s.match?(/<[A-Z][A-Za-z0-9]*/)
     end
 
     def self.extract_jsx_text(content)
@@ -52,15 +87,15 @@ module Playground
       until remaining.blank?
         remaining = remaining.lstrip
 
-        if (match = remaining.match(%r{\A<([A-Z][A-Za-z]*)(\s[^>]*)?\s*/>}m))
+        if (match = remaining.match(SELF_CLOSING_TAG))
           segments << { type: :self_closing, name: match[1], attrs: match[2].to_s }
           remaining = remaining[match[0].length..]
           next
         end
 
-        if (match = remaining.match(%r{\A<([A-Z][A-Za-z]*)(\s[^>]*)?>(.*?)</\1>}m))
-          segments << { type: :block, name: match[1], attrs: match[2].to_s, content: match[3] }
-          remaining = remaining[match[0].length..]
+        if (block = match_block(remaining))
+          segments << block[:segment]
+          remaining = remaining[block[:consumed]..]
           next
         end
 
@@ -87,6 +122,43 @@ module Playground
       end
 
       segments
+    end
+
+    # Matches <Name ...>...</Name>, counting nested <Name> tags so a Nav inside a
+    # NavItem (or a Card inside a Card) is not cut at the first closing tag.
+    def match_block(source)
+      open = source.match(OPEN_TAG)
+      return nil unless open
+
+      name = Regexp.escape(open[1])
+      nested_open = %r{<#{name}(?:\s[^>]*)?(?<!/)>}m
+      close = %r{</#{name}>}
+      cursor = open[0].length
+      depth = 1
+
+      while depth.positive?
+        next_close = source.match(close, cursor)
+        return nil unless next_close
+
+        next_open = source.match(nested_open, cursor)
+        if next_open && next_open.begin(0) < next_close.begin(0)
+          depth += 1
+          cursor = next_open.end(0)
+        else
+          depth -= 1
+          cursor = next_close.end(0)
+        end
+      end
+
+      {
+        segment: {
+          type: :block,
+          name: open[1],
+          attrs: open[2].to_s,
+          content: source[open[0].length...(cursor - "</#{open[1]}>".length)],
+        },
+        consumed: cursor,
+      }
     end
 
     def render_segment(segment)
@@ -117,7 +189,7 @@ module Playground
     end
 
     def render_kit(kit, props, block_content)
-      safe_props = Playground::PropFilter.filter_child_props(kit_name: kit, props: props)
+      safe_props = Playground::PropFilter.filter_child_props(kit_name: kit, props: rename_rails_props(kit, props))
 
       if block_content.present?
         @view_context.pb_rails(kit, props: safe_props) { block_content }
@@ -133,6 +205,16 @@ module Playground
       return nil if text.blank?
 
       %(<div class="#{CAPTION_FALLBACK_CLASS}">#{TrustedHtml.plain_text(text)}</div>).html_safe
+    end
+
+    def rename_rails_props(kit, props)
+      renames = RAILS_PROP_RENAMES[kit]
+      return props unless renames
+
+      props.each_with_object({}) do |(name, value), renamed|
+        target = renames.fetch(name, name)
+        renamed[target] = value if target
+      end
     end
 
     def allowed_child_kit?(kit)
@@ -165,13 +247,13 @@ module Playground
                              .gsub(/\w+="[^"]*"/, " ")
                              .gsub(/\w+=\{[^}]*\}/, " ")
 
-      %w[dark grow shrink displayFlex].select do |name|
-        remainder.match?(/(?:^|\s)#{Regexp.escape(name)}(?:\s|$)/)
-      end
+      remainder.split(/\s+/).grep(/\A[a-zA-Z]\w*\z/)
     end
 
     def coerce_jsx_value(value)
-      if value.match?(/\A['"](.*)['"]\z/)
+      if (date = jsx_date_value(value))
+        date
+      elsif value.match?(/\A['"](.*)['"]\z/)
         Regexp.last_match(1)
       elsif value.match?(/\A-?\d+\z/)
         value.to_i
@@ -180,6 +262,15 @@ module Playground
       else
         value
       end
+    end
+
+    # new Date("2026-04-09T15:30:00.000Z") => Date (Rails Timeline items take a Date).
+    def jsx_date_value(value)
+      match = value.match(/\Anew Date\(\s*['"]([^'"]+)['"]\s*\)\z/)
+      iso = match && match[1].match(ISO_DATE_PREFIX)
+      iso ? ::Date.iso8601(iso[1]) : nil
+    rescue ::Date::Error
+      nil
     end
 
     def camel_to_snake(name)

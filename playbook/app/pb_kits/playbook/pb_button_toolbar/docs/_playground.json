@@ -77,5 +77,10 @@
     "hideWhenPropSet": [
       "text"
     ]
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "connected"
+    ]
   }
 }

@@ -40,7 +40,18 @@
       "when": {
         "text": null
       },
+      "platforms": [
+        "react"
+      ],
       "message": "Compose the trail with BreadCrumbItem children; use component=\"span\" for the current page when it has no URL.",
+      "type": "info"
+    },
+    "breadcrumb_structure_rails": {
+      "when": {},
+      "platforms": [
+        "rails"
+      ],
+      "message": "Compose the trail with bread_crumbs/bread_crumb_item children; leave out link for the current page so it renders as a span.",
       "type": "info"
     }
   },

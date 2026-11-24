@@ -5,6 +5,9 @@
     "default": "<Button text=\"Create\" />\n<Button text=\"Edit\" />\n<Button text=\"Delete\" />",
     "hideWhenPropSet": ["text"]
   },
+  "hiddenPropsByPlatform": {
+    "rails": ["connected"]
+  },
   "groups": [
     {
       "name": "Layout",

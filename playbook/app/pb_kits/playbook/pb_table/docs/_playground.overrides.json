@@ -14,11 +14,13 @@
       },
       "filter_wrapper": {
         "label": "Filter wrapper",
+        "platforms": ["react"],
         "template": "<Table{{props}}>\n{{children}}\n</Table>",
         "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Title\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Engineer\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Manager\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
       },
       "column_span": {
         "label": "Column Span",
+        "platforms": ["react"],
         "template": "<Table{{props}}>\n  <Table.Head>\n    <Table.Row>\n      <Table.Header{{Table.Header.props}} text=\"Contact\" textAlign=\"center\" />\n      <Table.Header text=\"Status\" />\n    </Table.Row>\n  </Table.Head>\n  <Table.Body>\n{{children}}\n  </Table.Body>\n</Table>",
         "children": "    <Table.Row>\n      <Table.Cell text=\"Ada Lovelace\" />\n      <Table.Cell text=\"ada@example.com\" />\n      <Table.Cell text=\"Active\" />\n    </Table.Row>\n    <Table.Row>\n      <Table.Cell text=\"Grace Hopper\" />\n      <Table.Cell text=\"grace@example.com\" />\n      <Table.Cell text=\"Pending\" />\n    </Table.Row>",
         "props": {
@@ -30,6 +32,21 @@
   "children": {
     "editable": true,
     "default": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "stickyLeftColumn",
+      "stickyRightColumn",
+      "variant",
+      "title",
+      "filter",
+      "filterContent",
+      "filterProps",
+      "pagination",
+      "cardProps",
+      "titleProps",
+      "text"
+    ]
   },
   "customProps": {
     "filterContent": {
@@ -100,6 +117,7 @@
     },
     {
       "name": "Sticky Columns",
+      "platforms": ["react"],
       "structureMode": "subcomponents",
       "props": {
         "responsive": "scroll",
@@ -111,6 +129,7 @@
     },
     {
       "name": "Collapsible Rows",
+      "platforms": ["react"],
       "structureMode": "subcomponents",
       "props": {
         "size": "sm"

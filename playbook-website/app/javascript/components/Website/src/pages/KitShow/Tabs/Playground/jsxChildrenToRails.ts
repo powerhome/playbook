@@ -1,3 +1,4 @@
+// Keep in sync with COMPONENT_KITS in app/services/playground/jsx_children_renderer.rb.
 const COMPONENT_KITS: Record<string, string> = {
   Caption: "caption",
   Body: "body",
@@ -6,9 +7,63 @@ const COMPONENT_KITS: Record<string, string> = {
   Badge: "badge",
   Icon: "icon",
   FlexItem: "flex/flex_item",
+  Card: "card",
+  Image: "image",
+  Currency: "currency",
+  TitleDetail: "title_detail",
+  BreadCrumbItem: "bread_crumbs/bread_crumb_item",
+  "Layout.Side": "layout/sidebar",
+  "Layout.Body": "layout/body",
+  "Layout.Header": "layout/header",
+  "Layout.Footer": "layout/footer",
+  "Layout.Item": "layout/item",
+  ListItem: "list/item",
+  Nav: "nav",
+  NavItem: "nav/item",
+  "Table.Head": "table/table_head",
+  "Table.Body": "table/table_body",
+  "Table.Row": "table/table_row",
+  "Table.Header": "table/table_header",
+  "Table.Cell": "table/table_cell",
+  "Timeline.Item": "timeline/item",
+};
+
+// React prop name => Rails prop name, per Rails kit (after snake_case). `null`
+// drops the prop. Keep in sync with RAILS_PROP_RENAMES in jsx_children_renderer.rb.
+const RAILS_PROP_RENAMES: Record<string, Record<string, string | null>> = {
+  "bread_crumbs/bread_crumb_item": { href: "link", component: null },
+  "table/table_head": { header_style: null },
+  "table/table_row": { header_style: null },
+  "table/table_header": { col_span: "colspan" },
+  "table/table_cell": { col_span: "colspan" },
 };
 
 const CAPTION_FALLBACK_CLASS = "pb_caption_kit_md";
+const TAG_NAME = "[A-Z][A-Za-z0-9]*(?:\\.[A-Z][A-Za-z0-9]*)*";
+const SELF_CLOSING_TAG = new RegExp(`^<(${TAG_NAME})(\\s[^>]*)?\\s*\\/>`);
+const OPEN_TAG = new RegExp(`^<(${TAG_NAME})(\\s[^>]*)?>`);
+const ISO_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
+/** A Ruby expression emitted as-is in generated ERB (e.g. `Date.parse("2026-04-09")`). */
+interface RubyExpression {
+  rubyExpression: string;
+}
+
+const isRubyExpression = (value: unknown): value is RubyExpression =>
+  typeof value === "object" && value !== null && "rubyExpression" in value;
+
+/**
+ * Double-quoted Ruby string literal. JSON escapes are valid Ruby escapes; `#{`,
+ * `#$`, and `#@` are escaped so copied ERB never interpolates typed text.
+ */
+export function rubyString(value: string): string {
+  return JSON.stringify(value).replace(/#(?=[{$@])/g, "\\#");
+}
+
+/** Rails kit path for a JSX child component name (e.g. `NavItem` → `nav/item`). */
+export function railsKitForComponent(name: string): string | undefined {
+  return COMPONENT_KITS[name];
+}
 
 type JsxSegment =
   | { type: "self_closing"; name: string; attrs: string }
@@ -22,8 +77,11 @@ function formatRailsPropName(name: string): string {
     .toLowerCase();
 }
 
-function coerceJsxValue(value: string): string | number | boolean {
+function coerceJsxValue(value: string): string | number | boolean | RubyExpression {
   const trimmed = value.trim();
+  // new Date("2026-04-09T15:30:00.000Z") => Date.parse("2026-04-09"); Rails Timeline items take a Date.
+  const isoDate = trimmed.match(/^new Date\(\s*['"]([^'"]+)['"]\s*\)$/)?.[1]?.match(ISO_DATE_PREFIX);
+  if (isoDate) return { rubyExpression: `Date.parse(${JSON.stringify(isoDate[1])})` };
   const quoted = trimmed.match(/^['"](.*)['"]$/);
   if (quoted) return quoted[1];
   if (/^-?\d+$/.test(trimmed)) return Number(trimmed);
@@ -50,14 +108,27 @@ function parseJsxAttrs(attrString: string): Record<string, unknown> {
     .replace(/\w+="[^"]*"/g, " ")
     .replace(/\w+=\{[^}]*\}/g, " ");
 
-  ["dark", "grow", "shrink", "displayFlex"].forEach((name) => {
-    const snake = formatRailsPropName(name);
-    if (new RegExp(`(?:^|\\s)${name}(?:\\s|$)`).test(remainder)) {
-      props[snake] = true;
-    }
-  });
+  remainder
+    .split(/\s+/)
+    .filter((name) => /^[a-zA-Z]\w*$/.test(name))
+    .forEach((name) => {
+      const snake = formatRailsPropName(name);
+      if (!(snake in props)) props[snake] = true;
+    });
 
   return props;
+}
+
+function renameRailsProps(kit: string, props: Record<string, unknown>): Record<string, unknown> {
+  const renames = RAILS_PROP_RENAMES[kit];
+  if (!renames) return props;
+
+  const renamed: Record<string, unknown> = {};
+  Object.entries(props).forEach(([name, value]) => {
+    const target = name in renames ? renames[name] : name;
+    if (target) renamed[target] = value;
+  });
+  return renamed;
 }
 
 function formatRubyProps(props: Record<string, unknown>): string {
@@ -68,7 +139,8 @@ function formatRubyProps(props: Record<string, unknown>): string {
     .map(([key, value]) => {
       if (typeof value === "boolean") return `${key}: ${value}`;
       if (typeof value === "number") return `${key}: ${value}`;
-      return `${key}: ${JSON.stringify(String(value))}`;
+      if (isRubyExpression(value)) return `${key}: ${value.rubyExpression}`;
+      return `${key}: ${rubyString(String(value))}`;
     })
     .join(", ");
 
@@ -84,6 +156,38 @@ export function extractJsxText(content: string): string {
   return text;
 }
 
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Matches <Name ...>...</Name>, counting nested <Name> tags so a Nav inside a
+// NavItem (or a Card inside a Card) is not cut at the first closing tag.
+function matchBlock(source: string): { segment: JsxSegment; consumed: number } | null {
+  const open = source.match(OPEN_TAG);
+  if (!open) return null;
+
+  const name = escapeRegExp(open[1]);
+  const tags = new RegExp(`<${name}(?:\\s[^>]*)?>|<\\/${name}>`, "g");
+  tags.lastIndex = open[0].length;
+  let depth = 1;
+  let match: RegExpExecArray | null;
+
+  while (depth > 0 && (match = tags.exec(source))) {
+    if (match[0].startsWith("</")) depth -= 1;
+    else if (!match[0].endsWith("/>")) depth += 1;
+  }
+
+  if (depth > 0 || !match) return null;
+
+  return {
+    segment: {
+      type: "block",
+      name: open[1],
+      attrs: open[2] ?? "",
+      content: source.slice(open[0].length, match.index),
+    },
+    consumed: match.index + match[0].length,
+  };
+}
+
 function parseSegments(children: string): JsxSegment[] {
   const segments: JsxSegment[] = [];
   let remaining = children.trim();
@@ -91,7 +195,7 @@ function parseSegments(children: string): JsxSegment[] {
   while (remaining.length > 0) {
     remaining = remaining.replace(/^\s+/, "");
 
-    const selfClosing = remaining.match(/^<([A-Z][A-Za-z]*)(\s[^>]*)?\s*\/>/);
+    const selfClosing = remaining.match(SELF_CLOSING_TAG);
     if (selfClosing) {
       segments.push({
         type: "self_closing",
@@ -102,15 +206,10 @@ function parseSegments(children: string): JsxSegment[] {
       continue;
     }
 
-    const block = remaining.match(/^<([A-Z][A-Za-z]*)(\s[^>]*)?>([\s\S]*?)<\/\1>/);
+    const block = matchBlock(remaining);
     if (block) {
-      segments.push({
-        type: "block",
-        name: block[1],
-        attrs: block[2] ?? "",
-        content: block[3],
-      });
-      remaining = remaining.slice(block[0].length);
+      segments.push(block.segment);
+      remaining = remaining.slice(block.consumed);
       continue;
     }
 
@@ -141,7 +240,7 @@ function renderComponentLines(
   indent: string
 ): string[] {
   const kit = COMPONENT_KITS[name];
-  const propsBlock = formatRubyProps(props);
+  const propsBlock = formatRubyProps(kit ? renameRailsProps(kit, props) : props);
 
   if (kit) {
     if (innerLines && innerLines.length > 0) {
@@ -183,9 +282,9 @@ function renderSegmentLines(segment: JsxSegment, indent: string): string[] {
   let innerLines: string[] | null = null;
 
   if (looksLikeJsxChildren(innerContent)) {
-    innerLines = translateJsxChildrenToRails(innerContent, indent);
+    innerLines = translateJsxChildrenToRails(innerContent, `${indent}  `);
   } else if (innerContent) {
-    innerLines = [`${indent}${extractJsxText(innerContent)}`];
+    innerLines = [`${indent}  ${extractJsxText(innerContent)}`];
   }
 
   return renderComponentLines(segment.name, props, innerLines, indent);
@@ -222,7 +321,7 @@ export function parseJsxBodyChildren(
 
 export function formatBodyProps(body: { text?: string; dark: boolean }): string {
   const props: string[] = [];
-  if (body.text) props.push(`text: ${JSON.stringify(body.text)}`);
+  if (body.text) props.push(`text: ${rubyString(body.text)}`);
   if (body.dark) props.push("dark: true");
   return props.length > 0 ? `{ ${props.join(", ")} }` : "{}";
 }
@@ -244,11 +343,14 @@ export function childrenToBlockLines(children: string, indent = "  "): string[] 
   return [`${indent}${extractJsxText(trimmed)}`];
 }
 
+// Removes the indent every line shares, keeping nested pb_rails blocks indented.
 export function stripRailsChildrenIndent(children: string): string {
-  return children
-    .split("\n")
-    .map((line) => line.replace(/^\s+/, ""))
-    .join("\n");
+  const lines = children.split("\n");
+  const indents = lines
+    .filter((line) => line.trim())
+    .map((line) => line.match(/^\s*/)![0].length);
+  const shared = indents.length ? Math.min(...indents) : 0;
+  return lines.map((line) => line.slice(Math.min(shared, line.match(/^\s*/)![0].length))).join("\n");
 }
 
 export function formatChildrenForRailsEditor(children: string): string {
@@ -270,15 +372,14 @@ export function formatChildrenForRailsEditor(children: string): string {
 }
 
 export function railsChildrenToBlockLines(children: string, indent = "  "): string[] {
-  return children
+  return stripRailsChildrenIndent(children)
     .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => (indent && !line.startsWith(indent) ? `${indent}${line}` : line));
+    .filter((line) => line.trim())
+    .map((line) => `${indent}${line.trimEnd()}`);
 }
 
 export function looksLikeJsxChildren(children?: string | null): boolean {
-  return Boolean(children?.trim().match(/<[A-Z][A-Za-z]*/));
+  return Boolean(children?.trim().match(/<[A-Z][A-Za-z0-9]*/));
 }
 
 export function translateJsxChildrenToRails(children: string, indent = "  "): string[] {
@@ -308,9 +409,31 @@ export function formatFlexItemPropsFromPanel(
     } else if (typeof prop.value === "number") {
       lines.push(`    ${railsName}: ${prop.value}`);
     } else {
-      lines.push(`    ${railsName}: ${JSON.stringify(String(prop.value))}`);
+      lines.push(`    ${railsName}: ${rubyString(String(prop.value))}`);
     }
   });
 
   return lines;
+}
+
+// Rails counterpart of `children.propInjection`: merges `key: value` entries into
+// the props hash of every `pb_rails("<kit>")` call in ERB children. Keys the child
+// already sets are kept, matching the React injection.
+export function injectRailsChildProps(children: string, kit: string, entries: string[]): string {
+  if (!entries.length || !children) return children;
+
+  const call = new RegExp(
+    `pb_rails\\(\\s*"${escapeRegExp(kit)}"(?:\\s*,\\s*props:\\s*\\{([\\s\\S]*?)\\})?\\s*\\)`,
+    "g",
+  );
+
+  return children.replace(call, (_, existing: string | undefined) => {
+    const body = (existing ?? "").trim().replace(/,$/, "");
+    const added = entries.filter((entry) => {
+      const key = entry.slice(0, entry.indexOf(":"));
+      return !new RegExp(`(?:^|[\\s,{])${escapeRegExp(key)}:`).test(body);
+    });
+    const merged = [body, ...added].filter(Boolean).join(", ");
+    return merged ? `pb_rails("${kit}", props: { ${merged} })` : `pb_rails("${kit}")`;
+  });
 }

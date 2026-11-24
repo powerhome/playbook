@@ -232,6 +232,17 @@
         "iconRight": "angle-down",
         "text": "Overview"
       }
+    },
+    {
+      "name": "Collapsible Items",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "standard",
+      "props": {
+        "variant": "bold"
+      },
+      "children": "<%= pb_rails(\"nav/item\", props: { text: \"Overview\", link: \"#\", collapsible: true, collapsed: false, icon_left: \"city\" }) do %>\n  <%= pb_rails(\"nav\") do %>\n    <%= pb_rails(\"nav/item\", props: { text: \"City\", link: \"#\" }) %>\n    <%= pb_rails(\"nav/item\", props: { text: \"People\", link: \"#\" }) %>\n    <%= pb_rails(\"nav/item\", props: { text: \"Business\", link: \"#\" }) %>\n  <% end %>\n<% end %>\n<%= pb_rails(\"nav/item\", props: { text: \"Albums\", link: \"#\", collapsible: true, icon_left: \"theater-masks\" }) do %>\n  <%= pb_rails(\"nav\") do %>\n    <%= pb_rails(\"nav/item\", props: { text: \"Entertainment\", link: \"#\" }) %>\n    <%= pb_rails(\"nav/item\", props: { text: \"Food\", link: \"#\" }) %>\n  <% end %>\n<% end %>"
     }
   ],
   "conditionals": {
@@ -273,7 +284,18 @@
     },
     "no_highlight": {
       "presetName": "No Highlight",
+      "platforms": [
+        "react"
+      ],
       "message": "highlight={false} removes the active item highlight styling.",
+      "type": "info"
+    },
+    "no_highlight_rails": {
+      "presetName": "No Highlight",
+      "platforms": [
+        "rails"
+      ],
+      "message": "highlight: false removes the active item highlight styling.",
       "type": "info"
     },
     "extended_underline": {
@@ -310,6 +332,14 @@
       "presetName": "Collapsible Trail",
       "message": "collapsibleTrail adds the nested trail styling for collapsible Nav groups.",
       "type": "info"
+    },
+    "collapsible_items": {
+      "presetName": "Collapsible Items",
+      "platforms": [
+        "rails"
+      ],
+      "message": "A collapsible nav/item wraps a nested nav of child items. Set collapsed: false to start it open.",
+      "type": "info"
     }
   },
   "structureModes": {
@@ -322,6 +352,9 @@
       },
       "collapsible": {
         "label": "Collapsible NavItem",
+        "platforms": [
+          "react"
+        ],
         "template": "<Nav{{props}}>\n  <NavItem{{NavItem.props}}>\n    {{children}}\n  </NavItem>\n</Nav>",
         "children": "<NavItem link=\"#\" text=\"City\" />\n<NavItem link=\"#\" text=\"People\" />\n<NavItem link=\"#\" text=\"Business\" />",
         "props": {
@@ -343,45 +376,52 @@
     "text": {
       "type": "string",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
     "active": {
       "type": "boolean",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "default": false
     },
     "disabled": {
       "type": "boolean",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "default": false
     },
     "iconLeft": {
       "type": "string",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
     "iconRight": {
       "type": "string",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
     "imageUrl": {
       "type": "string",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
     "target": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "_blank",
@@ -393,7 +433,8 @@
     "fontSize": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "normal",
@@ -403,7 +444,8 @@
     "fontWeight": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "regular",
@@ -435,14 +477,16 @@
     "highlighted_border": {
       "type": "boolean",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "default": true
     },
     "margin": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "none",
@@ -457,7 +501,8 @@
     "marginY": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "none",
@@ -472,7 +517,8 @@
     "paddingY": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "none",
@@ -484,6 +530,13 @@
         "xl"
       ]
     }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "collapsible",
+      "collapsed",
+      "collapsibleTrail"
+    ]
   },
   "propSyncOnEnable": {
     "collapsible": {

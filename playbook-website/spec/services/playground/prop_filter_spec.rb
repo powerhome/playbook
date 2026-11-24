@@ -64,5 +64,44 @@ RSpec.describe Playground::PropFilter do
       expect(filtered[:user]).to eq(name: "Ada Lovelace", user_id: "42")
       expect(filtered[:user]).not_to be_a(ActiveSupport::HashWithIndifferentAccess)
     end
+
+    it "drops blocked keys inside nested hash props" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "table",
+        props: {
+          "titleProps" => { "size" => 3, "htmlOptions" => { "onclick" => "alert(1)" }, "data" => { "x" => "1" } },
+          "cardProps" => { "padding" => "sm", "style" => "position: fixed" },
+        }
+      )
+
+      expect(filtered[:title_props]).to eq(size: 3)
+      expect(filtered[:card_props]).to eq(padding: "sm")
+    end
+
+    it "drops script and data URLs but keeps web, mail, phone, and relative links" do
+      safe = %w[https://example.com/a /users #section mailto:a@example.com tel:5551234 users/1]
+      unsafe = ["javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>x</b>", "vbscript:x"]
+
+      safe.each do |link|
+        expect(described_class.filter_kit_and_globals(kit_name: "nav", props: { "link" => link })).to eq(link: link)
+      end
+      unsafe.each do |link|
+        expect(described_class.filter_child_props(kit_name: "nav/item", props: { link: link, text: "x" })).to eq(text: "x")
+      end
+    end
+
+    it "drops CSS values that could end the inline style declaration" do
+      kept = described_class.filter_kit_and_globals(
+        kit_name: "background",
+        props: { "customColor" => "rgba(29, 153, 168, 0.5)", "backgroundPosition" => "center right" }
+      )
+      dropped = described_class.filter_kit_and_globals(
+        kit_name: "background",
+        props: { "customColor" => "red; position: fixed", "backgroundPosition" => "0 0'); x: y" }
+      )
+
+      expect(kept).to eq(custom_color: "rgba(29, 153, 168, 0.5)", background_position: "center right")
+      expect(dropped).to eq({})
+    end
   end
 end

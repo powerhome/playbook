@@ -28,24 +28,21 @@
       "name": "Default",
       "props": {
         "current": 1,
-        "total": 10,
-        "range": 5
+        "total": 10
       }
     },
     {
       "name": "Few pages",
       "props": {
         "current": 2,
-        "total": 4,
-        "range": 5
+        "total": 4
       }
     },
     {
       "name": "Middle of many",
       "props": {
         "current": 10,
-        "total": 24,
-        "range": 5
+        "total": 24
       }
     },
     {
@@ -61,7 +58,18 @@
   "hints": {
     "range": {
       "when": {},
+      "platforms": [
+        "react"
+      ],
       "message": "range controls how many page numbers appear around the current page before first/last shortcuts are added.",
+      "type": "info"
+    },
+    "rails_model": {
+      "when": {},
+      "platforms": [
+        "rails"
+      ],
+      "message": "Rails Pagination takes your will_paginate collection as model and the view as view, and needs require \"playbook/pagination_renderer\" in your controller. The playground builds the collection from current and total so the copied ERB matches the preview.",
       "type": "info"
     },
     "controlled": {
@@ -79,6 +87,9 @@
       },
       "controlled": {
         "label": "Controlled",
+        "platforms": [
+          "react"
+        ],
         "template": "<Pagination\n  current={currentPage}\n  onChange={setCurrentPage}{{props}}\n/>",
         "wrapper": "const PaginationPlayground = () => {\n  const [currentPage, setCurrentPage] = useState(1)\n\n  return {{component}}\n}\n\n<PaginationPlayground />",
         "externalImports": [
@@ -86,5 +97,27 @@
         ]
       }
     }
+  },
+  "customProps": {
+    "current": {
+      "type": "number",
+      "platforms": [
+        "rails"
+      ],
+      "default": 1
+    },
+    "total": {
+      "type": "number",
+      "platforms": [
+        "rails"
+      ],
+      "default": 1
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "model",
+      "view"
+    ]
   }
 }

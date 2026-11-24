@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "playbook/pagination_renderer"
+
 module Playground
   class RailsRenderer
     FLEX_ITEM_PROP_MAP = {
@@ -11,6 +13,9 @@ module Playground
       "flexItemAlignSelf" => :align_self,
       "flexItemDisplayFlex" => :display_flex,
     }.freeze
+
+    # The mobile pagination menu renders one link per page.
+    MAX_PAGINATION_PAGES = 200
 
     def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil)
       @view_context = view_context
@@ -65,6 +70,7 @@ module Playground
       when "dialog" then render_dialog_preview(merged_props)
       when "card" then render_card_preview(merged_props)
       when "flex" then render_flex_preview(merged_props)
+      when "pagination" then render_pagination_preview(merged_props)
       else render_pb_kit(@kit_name, merged_props, block_content(merged_props))
       end
     end
@@ -108,6 +114,25 @@ module Playground
 
     def flex_item_props_from_payload
       payload_props(FLEX_ITEM_PROP_MAP)
+    end
+
+    # Rails Pagination takes a will_paginate collection (model) and the view.
+    # The playground sends a page and page count instead; RailsCodeGenerator.ts
+    # emits the same WillPaginate::Collection.new(current, 1, total).
+    def render_pagination_preview(merged_props)
+      total = bounded_integer(@props["total"], min: 1, max: MAX_PAGINATION_PAGES)
+      current = bounded_integer(@props["current"], min: 1, max: total)
+
+      render_pb_kit("pagination", merged_props.except(:model, :view).merge(
+                                    model: WillPaginate::Collection.new(current, 1, total),
+                                    view: @view_context
+                                  ))
+    end
+
+    def bounded_integer(value, min:, max:)
+      Integer(value.to_s, 10).clamp(min, max)
+    rescue ArgumentError
+      min
     end
 
     def render_card_preview(merged_props)

@@ -5,10 +5,14 @@ module Playground
   #
   # Trust rules:
   # - Only schema-defined props for the Rails platform are kept
-  # - html_options / data / aria / style are never forwarded
+  # - html_options / data / aria / style are never forwarded, at any nesting
+  #   level (e.g. Table title_props: { html_options: ... })
   # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
   # - Code-like playground values are dropped
   # - icon / custom_icon values that look like URLs or paths are dropped (SSRF defense)
+  # - Link and image URLs must be relative or http(s) / mailto / tel (no javascript:)
+  # - Values interpolated into inline CSS (Background custom_color, background_position)
+  #   cannot contain characters that end the declaration
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -25,6 +29,24 @@ module Playground
       custom_icon
       customIcon
     ].freeze
+
+    URL_PROP_KEYS = %w[
+      link
+      href
+      url
+      image_url
+      avatar_url
+    ].freeze
+
+    SAFE_URL_SCHEMES = %w[http https mailto tel].freeze
+    URL_SCHEME = /\A([a-z][a-z0-9+.-]*):/i
+
+    CSS_VALUE_PROP_KEYS = %w[
+      custom_color
+      background_position
+    ].freeze
+
+    SAFE_CSS_VALUE = %r{\A[\w\s#%.,()+\-/]*\z}
 
     def self.filter_kit_and_globals(kit_name:, props:, global_props: {})
       new(kit_name: kit_name).filter_kit_and_globals(props: props, global_props: global_props)
@@ -74,6 +96,7 @@ module Playground
         next unless prop_for_rails?(definition)
         next if unsupported_value?(value)
         next if unsafe_icon_source?(camel_key, value)
+        next if unsafe_url_or_css_value?(camel_key, value)
 
         converted = deep_convert(value)
         next if converted.nil?
@@ -119,6 +142,23 @@ module Playground
       false
     end
 
+    def unsafe_url_or_css_value?(key, value)
+      return false unless value.is_a?(String)
+
+      snaked = camel_to_snake(key)
+      return unsafe_url?(value) if URL_PROP_KEYS.include?(snaked)
+      return !value.match?(SAFE_CSS_VALUE) if CSS_VALUE_PROP_KEYS.include?(snaked)
+
+      false
+    end
+
+    # Browsers ignore whitespace and control characters inside a scheme
+    # ("java\tscript:"), so strip them before reading it.
+    def unsafe_url?(value)
+      scheme = value.gsub(/[[:space:][:cntrl:]]/, "")[URL_SCHEME, 1]
+      scheme.present? && !SAFE_URL_SCHEMES.include?(scheme.downcase)
+    end
+
     def definition_for(definitions, key)
       return definitions[key] if definitions.key?(key)
 
@@ -157,7 +197,10 @@ module Playground
           # to_hash: request params arrive as HashWithIndifferentAccess, which keeps
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
-            converted[camel_to_snake(key.to_s).to_sym] = deep_convert(nested)
+            name = key.to_s
+            next if blocked_prop_name?(name) || unsafe_url_or_css_value?(name, nested)
+
+            converted[camel_to_snake(name).to_sym] = deep_convert(nested)
           end
         end
       when Array

@@ -158,7 +158,18 @@
   "hints": {
     "sidebar": {
       "presetName": "Sidebar",
+      "platforms": [
+        "react"
+      ],
       "message": "Sidebar uses Layout.Side and Layout.Body, with sidebar controls for position, size, collapse, and variant.",
+      "type": "info"
+    },
+    "sidebar_rails": {
+      "presetName": "Sidebar",
+      "platforms": [
+        "rails"
+      ],
+      "message": "Sidebar uses layout/sidebar and layout/body children, with sidebar controls for position, size, collapse, and variant.",
       "type": "info"
     },
     "right_sidebar": {
@@ -232,6 +243,9 @@
       },
       "bracket": {
         "label": "Bracket",
+        "platforms": [
+          "react"
+        ],
         "template": "<Layout{{props}}>\n{{children}}\n</Layout>",
         "children": "<Layout.RoundLabel>\n  <Caption text=\"Semifinal\" />\n  <SectionSeparator marginY=\"sm\" />\n</Layout.RoundLabel>\n<Layout.Round>\n  <Layout.Game>\n    <Layout.Participant name=\"Eagles\" points=\"22\" rank=\"#1\" territory=\"PHI\" winner />\n    <Layout.Participant name=\"Packers\" points=\"10\" rank=\"#3\" territory=\"GB\" />\n  </Layout.Game>\n  <Layout.Game>\n    <Layout.Participant name=\"Rams\" points=\"27\" rank=\"#1\" territory=\"LAR\" winner />\n    <Layout.Participant name=\"Vikings\" points=\"9\" rank=\"#2\" territory=\"MIN\" />\n  </Layout.Game>\n</Layout.Round>\n<Layout.RoundLabel>\n  <Caption text=\"Final\" />\n  <SectionSeparator marginY=\"sm\" />\n</Layout.RoundLabel>\n<Layout.Round>\n  <Layout.Game>\n    <Layout.Participant name=\"Eagles\" points=\"24\" rank=\"#1\" self territory=\"PHI\" winner />\n    <Layout.Participant name=\"Rams\" points=\"17\" rank=\"#1\" territory=\"LAR\" />\n  </Layout.Game>\n</Layout.Round>"
       }

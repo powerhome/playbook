@@ -147,6 +147,8 @@ export interface PlaygroundHint {
   presetIndex?: number;
   /** Show only when a preset with this `name` is active (stable if presets reorder). */
   presetName?: string;
+  /** Limit this hint to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
 }
 
 export interface StructureMode {
@@ -160,6 +162,8 @@ export interface StructureMode {
   externalImports?: string[];
   wrapper?: string;
   statefulProps?: string[];
+  /** Limit this structure (and presets that select it) to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
 }
 
 export interface StructureModesConfig {
