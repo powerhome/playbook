@@ -30,12 +30,8 @@ import {
   resolveSchemaType,
   resolveSchemaValues,
 } from "../utils";
-import { formatRailsPropEntries, generateRailsCode } from "../RailsCodeGenerator";
-import {
-  formatChildrenForRailsEditor,
-  injectRailsChildProps,
-  railsKitForComponent,
-} from "../jsxChildrenToRails";
+import { generateRailsCode } from "../RailsCodeGenerator";
+import { formatChildrenForRailsEditor } from "../jsxChildrenToRails";
 import { EXCLUDED_PROPS, GLOBAL_PROP_GROUPS } from "../constants";
 
 interface Example {
@@ -69,8 +65,10 @@ export const usePlaygroundState = ({
   );
   const requiredPropNames = useMemo(() => new Set(Object.keys(requiredProps)), [requiredProps]);
 
+  const defaultStructureMode = playgroundConfig?.structureModes?.default ?? null;
+
   // Structure modes tagged with `platforms` only show on those tabs (e.g. React-only
-  // templates with hooks). Fall back to the first mode this tab can render.
+  // templates with hooks).
   const modeFitsPlatform = useCallback(
     (modeKey: string | null | undefined): boolean => {
       if (!modeKey) return true;
@@ -79,13 +77,6 @@ export const usePlaygroundState = ({
     },
     [playgroundConfig?.structureModes?.modes, platform]
   );
-
-  const defaultStructureMode = useMemo(() => {
-    const config = playgroundConfig?.structureModes;
-    if (!config) return null;
-    if (modeFitsPlatform(config.default)) return config.default;
-    return Object.keys(config.modes ?? {}).find(modeFitsPlatform) ?? null;
-  }, [playgroundConfig?.structureModes, modeFitsPlatform]);
 
   const getStructureModeForPreset = useCallback((presetIndex: number | null, fallback: string | null): string | null => {
     const preset =
@@ -249,7 +240,7 @@ export const usePlaygroundState = ({
     const nextPresetIndex = firstPresetIndex;
     const nextStructureMode = getStructureModeForPreset(
       nextPresetIndex,
-      defaultStructureMode
+      playgroundConfig?.structureModes?.default ?? null
     );
     const nextDataPresetKey = getDataPresetForPreset(nextPresetIndex, null);
 
@@ -316,9 +307,7 @@ export const usePlaygroundState = ({
       let nextStructureMode = activeStructureMode;
       if (syncRule && shouldApplyPropSyncOnEnable(value)) {
         if (syncRule.dataPreset) nextDataPreset = syncRule.dataPreset;
-        if (syncRule.structureMode && modeFitsPlatform(syncRule.structureMode)) {
-          nextStructureMode = syncRule.structureMode;
-        }
+        if (syncRule.structureMode) nextStructureMode = syncRule.structureMode;
       }
 
       const dataOrStructureChanged =
@@ -357,7 +346,6 @@ export const usePlaygroundState = ({
       activeDataPresetKey,
       activeStructureMode,
       getChildrenForState,
-      modeFitsPlatform,
     ]
   );
 
@@ -384,9 +372,7 @@ export const usePlaygroundState = ({
         Object.entries(syncMap).forEach(([prop, rule]) => {
           if (!shouldApplyPropSyncOnEnable(built[prop])) return;
           if (rule.dataPreset) nextDataPreset = rule.dataPreset;
-          if (rule.structureMode && modeFitsPlatform(rule.structureMode)) {
-            nextStructureMode = rule.structureMode;
-          }
+          if (rule.structureMode) nextStructureMode = rule.structureMode;
         });
       }
 
@@ -418,7 +404,6 @@ export const usePlaygroundState = ({
       getStructureModeForPreset,
       resolveChildren,
       playgroundConfig,
-      modeFitsPlatform,
     ]
   );
 
@@ -646,58 +631,18 @@ export const usePlaygroundState = ({
     [playgroundConfig?.statefulProps, currentStructureMode?.statefulProps]
   );
 
-  // Rails `children.propInjection`: props routed to the injection target move out
-  // of the root kit's props and into every matching pb_rails child call. The
-  // preview payload and the copied ERB both use the result.
-  const railsCodegenInput = useMemo(() => {
-    const injection = playgroundConfig?.children?.propInjection;
-    const childKit = injection ? railsKitForComponent(injection.component) : undefined;
-    const injectionActive =
-      platform === "rails" &&
-      Boolean(injection && childKit) &&
-      (!injection!.structureModes || injection!.structureModes.includes(activeStructureMode ?? ""));
-
-    if (!injectionActive) {
-      return { propValues: propValuesForCodegen, children };
-    }
-
-    const rootProps: Record<string, PropValue> = {};
-    const childProps: Record<string, PropValue> = {};
-    Object.entries(propValuesForCodegen).forEach(([name, value]) => {
-      if (activePropTargets[name] === injection!.propTarget) childProps[name] = value;
-      else rootProps[name] = value;
-    });
-
-    return {
-      propValues: rootProps,
-      children: injectRailsChildProps(
-        children,
-        childKit!,
-        formatRailsPropEntries(childProps, allPropDefinitions)
-      ),
-    };
-  }, [
-    platform,
-    playgroundConfig?.children?.propInjection,
-    activeStructureMode,
-    propValuesForCodegen,
-    children,
-    activePropTargets,
-    allPropDefinitions,
-  ]);
-
   const generatedRailsCode = useMemo(() => {
     if (platform !== "rails") return "";
 
     return generateRailsCode({
       kitName,
-      propValues: railsCodegenInput.propValues,
+      propValues: propValuesForCodegen,
       propDefinitions: allPropDefinitions,
       // Match railsPreviewPayload so copied ERB renders what the preview shows.
-      children: showChildren ? railsCodegenInput.children : undefined,
+      children: showChildren ? children : undefined,
       structureMode: activeStructureMode,
     });
-  }, [platform, kitName, railsCodegenInput, allPropDefinitions, showChildren, activeStructureMode]);
+  }, [platform, kitName, propValuesForCodegen, allPropDefinitions, children, showChildren, activeStructureMode]);
 
   // Code generation
   const generatedDisplayCode = useMemo(() => {
@@ -790,7 +735,7 @@ export const usePlaygroundState = ({
     const props: Record<string, unknown> = {};
     const global_props: Record<string, unknown> = {};
 
-    Object.entries(railsCodegenInput.propValues).forEach(([name, propValue]) => {
+    Object.entries(propValuesForCodegen).forEach(([name, propValue]) => {
       if (!propValue.enabled) return;
 
       if (globalProps[name]) {
@@ -800,15 +745,13 @@ export const usePlaygroundState = ({
       }
     });
 
-    const previewChildren = railsCodegenInput.children;
-
     return {
       props,
       global_props,
-      children: showChildren && previewChildren.trim() ? previewChildren : undefined,
+      children: showChildren && children.trim() ? children : undefined,
       structure_mode: activeStructureMode,
     };
-  }, [railsCodegenInput, globalProps, showChildren, activeStructureMode]);
+  }, [propValuesForCodegen, globalProps, showChildren, children, activeStructureMode]);
 
   const handleStructureModeChange = useCallback(
     (modeKey: string) => {
@@ -853,7 +796,7 @@ export const usePlaygroundState = ({
   const handleReset = useCallback(() => {
     const nextStructureMode = getStructureModeForPreset(
       firstPresetIndex,
-      defaultStructureMode
+      playgroundConfig?.structureModes?.default ?? null
     );
     const nextDataPresetKey = getDataPresetForPreset(firstPresetIndex, null);
 
@@ -881,7 +824,6 @@ export const usePlaygroundState = ({
     getStructureModeForPreset,
     playgroundConfig,
     firstPresetIndex,
-    defaultStructureMode,
   ]);
 
   return {

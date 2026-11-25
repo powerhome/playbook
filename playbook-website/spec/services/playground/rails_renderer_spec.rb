@@ -352,7 +352,7 @@ RSpec.describe Playground::RailsRenderer do
   end
 
   describe "background" do
-    it "keeps an image URL inside the CSS url()" do
+    it "drops an image URL that would break out of the CSS url()" do
       result = described_class.new(
         view_context: view_context,
         kit_name: "background",
@@ -360,7 +360,8 @@ RSpec.describe Playground::RailsRenderer do
       ).render
 
       expect(result[:error]).to be_nil
-      expect(result[:html]).to include("url(&#39;https://example.com/a.jpg\\27 ); position: fixed; inset: 0; (\\27 &#39;)")
+      expect(result[:html]).not_to include("background-image")
+      expect(result[:html]).not_to include("position: fixed")
     end
   end
 

@@ -13,6 +13,7 @@ module Playground
   # - Link and image URLs must be relative or http(s) / mailto / tel (no javascript:)
   # - Values interpolated into inline CSS (Background custom_color, background_position)
   #   cannot contain characters that end the declaration
+  # - Background image_url cannot contain characters that end its quoted CSS url('...')
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -47,6 +48,10 @@ module Playground
     ].freeze
 
     SAFE_CSS_VALUE = %r{\A[\w\s#%.,()+\-/]*\z}
+
+    # Background renders image_url inside url('...') without escaping it.
+    CSS_URL_PROP_KEYS = %w[image_url].freeze
+    CSS_URL_BREAKOUT = /['"\\[:cntrl:]]/
 
     def self.filter_kit_and_globals(kit_name:, props:, global_props: {})
       new(kit_name: kit_name).filter_kit_and_globals(props: props, global_props: global_props)
@@ -146,6 +151,7 @@ module Playground
       return false unless value.is_a?(String)
 
       snaked = camel_to_snake(key)
+      return true if CSS_URL_PROP_KEYS.include?(snaked) && value.match?(CSS_URL_BREAKOUT)
       return unsafe_url?(value) if URL_PROP_KEYS.include?(snaked)
       return !value.match?(SAFE_CSS_VALUE) if CSS_VALUE_PROP_KEYS.include?(snaked)
 

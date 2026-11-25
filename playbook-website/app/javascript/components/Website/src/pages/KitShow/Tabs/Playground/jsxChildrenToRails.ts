@@ -41,7 +41,7 @@ const RAILS_PROP_RENAMES: Record<string, Record<string, string | null>> = {
 const CAPTION_FALLBACK_CLASS = "pb_caption_kit_md";
 const TAG_NAME = "[A-Z][A-Za-z0-9]*(?:\\.[A-Z][A-Za-z0-9]*)*";
 const SELF_CLOSING_TAG = new RegExp(`^<(${TAG_NAME})(\\s[^>]*)?\\s*\\/>`);
-const OPEN_TAG = new RegExp(`^<(${TAG_NAME})(\\s[^>]*)?>`);
+const BLOCK_TAG = new RegExp(`^<(${TAG_NAME})(\\s[^>]*)?>([\\s\\S]*?)<\\/\\1>`);
 const ISO_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 /** A Ruby expression emitted as-is in generated ERB (e.g. `Date.parse("2026-04-09")`). */
@@ -58,11 +58,6 @@ const isRubyExpression = (value: unknown): value is RubyExpression =>
  */
 export function rubyString(value: string): string {
   return JSON.stringify(value).replace(/#(?=[{$@])/g, "\\#");
-}
-
-/** Rails kit path for a JSX child component name (e.g. `NavItem` → `nav/item`). */
-export function railsKitForComponent(name: string): string | undefined {
-  return COMPONENT_KITS[name];
 }
 
 type JsxSegment =
@@ -156,38 +151,6 @@ export function extractJsxText(content: string): string {
   return text;
 }
 
-const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// Matches <Name ...>...</Name>, counting nested <Name> tags so a Nav inside a
-// NavItem (or a Card inside a Card) is not cut at the first closing tag.
-function matchBlock(source: string): { segment: JsxSegment; consumed: number } | null {
-  const open = source.match(OPEN_TAG);
-  if (!open) return null;
-
-  const name = escapeRegExp(open[1]);
-  const tags = new RegExp(`<${name}(?:\\s[^>]*)?>|<\\/${name}>`, "g");
-  tags.lastIndex = open[0].length;
-  let depth = 1;
-  let match: RegExpExecArray | null;
-
-  while (depth > 0 && (match = tags.exec(source))) {
-    if (match[0].startsWith("</")) depth -= 1;
-    else if (!match[0].endsWith("/>")) depth += 1;
-  }
-
-  if (depth > 0 || !match) return null;
-
-  return {
-    segment: {
-      type: "block",
-      name: open[1],
-      attrs: open[2] ?? "",
-      content: source.slice(open[0].length, match.index),
-    },
-    consumed: match.index + match[0].length,
-  };
-}
-
 function parseSegments(children: string): JsxSegment[] {
   const segments: JsxSegment[] = [];
   let remaining = children.trim();
@@ -206,10 +169,15 @@ function parseSegments(children: string): JsxSegment[] {
       continue;
     }
 
-    const block = matchBlock(remaining);
+    const block = remaining.match(BLOCK_TAG);
     if (block) {
-      segments.push(block.segment);
-      remaining = remaining.slice(block.consumed);
+      segments.push({
+        type: "block",
+        name: block[1],
+        attrs: block[2] ?? "",
+        content: block[3],
+      });
+      remaining = remaining.slice(block[0].length);
       continue;
     }
 
@@ -414,26 +382,4 @@ export function formatFlexItemPropsFromPanel(
   });
 
   return lines;
-}
-
-// Rails counterpart of `children.propInjection`: merges `key: value` entries into
-// the props hash of every `pb_rails("<kit>")` call in ERB children. Keys the child
-// already sets are kept, matching the React injection.
-export function injectRailsChildProps(children: string, kit: string, entries: string[]): string {
-  if (!entries.length || !children) return children;
-
-  const call = new RegExp(
-    `pb_rails\\(\\s*"${escapeRegExp(kit)}"(?:\\s*,\\s*props:\\s*\\{([\\s\\S]*?)\\})?\\s*\\)`,
-    "g",
-  );
-
-  return children.replace(call, (_, existing: string | undefined) => {
-    const body = (existing ?? "").trim().replace(/,$/, "");
-    const added = entries.filter((entry) => {
-      const key = entry.slice(0, entry.indexOf(":"));
-      return !new RegExp(`(?:^|[\\s,{])${escapeRegExp(key)}:`).test(body);
-    });
-    const merged = [body, ...added].filter(Boolean).join(", ");
-    return merged ? `pb_rails("${kit}", props: { ${merged} })` : `pb_rails("${kit}")`;
-  });
 }

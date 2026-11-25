@@ -90,6 +90,16 @@ RSpec.describe Playground::PropFilter do
       end
     end
 
+    it "drops image URLs that could end Background's quoted CSS url()" do
+      kept = described_class.filter_kit_and_globals(kit_name: "background", props: { "imageUrl" => "https://example.com/a.jpg?w=1&q=80" })
+      dropped = ["x.jpg'); position: fixed; ('", 'x.jpg"', "x.jpg\\27", "x.jpg\n"].map do |url|
+        described_class.filter_kit_and_globals(kit_name: "background", props: { "imageUrl" => url })
+      end
+
+      expect(kept).to eq(image_url: "https://example.com/a.jpg?w=1&q=80")
+      expect(dropped).to all(eq({}))
+    end
+
     it "drops CSS values that could end the inline style declaration" do
       kept = described_class.filter_kit_and_globals(
         kit_name: "background",

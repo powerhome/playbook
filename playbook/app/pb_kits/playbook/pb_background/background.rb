@@ -130,13 +130,6 @@ module Playbook
         generate_classname("pb_background_kit", image_classname, separator: " ")
       end
 
-      # Quoted CSS url() for the inline style. Escapes quotes, backslashes, and
-      # newlines so an image_url cannot end the url() and add declarations.
-      def background_image_css
-        escaped = image_url.to_s.gsub(/[\\'"\n\r\f]/) { |char| "\\#{char.ord.to_s(16)} " }
-        "url('#{escaped}')"
-      end
-
       def custom_background_color
         "background-color: #{custom_color};
         background-position: #{background_position}"

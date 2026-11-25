@@ -53,18 +53,4 @@ RSpec.describe Playbook::PbBackground::Background do
       expect(kit.custom_background_color).to eq "background-color: #1d99a8;\n        background-position: center right"
     end
   end
-
-  describe "#background_image_css" do
-    it "quotes the image url" do
-      kit = subject.new(image_url: "https://example.com/photo.jpg?w=100&q=80")
-
-      expect(kit.background_image_css).to eq "url('https://example.com/photo.jpg?w=100&q=80')"
-    end
-
-    it "escapes characters that would end the url() and add CSS declarations" do
-      kit = subject.new(image_url: "x.jpg'); position: fixed; inset: 0; ('")
-
-      expect(kit.background_image_css).to eq "url('x.jpg\\27 ); position: fixed; inset: 0; (\\27 ')"
-    end
-  end
 end

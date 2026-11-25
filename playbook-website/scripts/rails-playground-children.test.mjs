@@ -1,5 +1,5 @@
 /**
- * Rails Playground: JSX children → ERB translation and Rails propInjection.
+ * Rails Playground: JSX children → ERB translation.
  *
  * Run: node --experimental-strip-types --test scripts/rails-playground-children.test.mjs
  */
@@ -17,7 +17,6 @@ const MODULE_PATH = path.resolve(
 
 const {
   formatChildrenForRailsEditor,
-  injectRailsChildProps,
   railsChildrenToBlockLines,
   rubyString,
 } = await import(MODULE_PATH)
@@ -34,22 +33,6 @@ test('translates dotted subcomponents with nested indentation', () => {
       '  <%= pb_rails("table/table_row") do %>',
       '    <%= pb_rails("table/table_header", props: { text: "Name", text_align: "right" }) %>',
       '  <% end %>',
-      '<% end %>',
-    ].join('\n')
-  )
-})
-
-test('keeps nested tags with the same name inside their parent', () => {
-  const erb = formatChildrenForRailsEditor('<Card padding="sm"><Card>Inner</Card>After</Card>')
-
-  assert.equal(
-    erb,
-    [
-      '<%= pb_rails("card", props: { padding: "sm" }) do %>',
-      '  <%= pb_rails("card") do %>',
-      '    Inner',
-      '  <% end %>',
-      '  After',
       '<% end %>',
     ].join('\n')
   )
@@ -86,28 +69,4 @@ test('re-indents ERB children without flattening nested blocks', () => {
     '    <% end %>',
     '  <% end %>',
   ])
-})
-
-test('injects props into every matching child call and keeps child values', () => {
-  const children = [
-    '<%= pb_rails("nav/item", props: { text: "Photos", link: "#" }) %>',
-    '<%= pb_rails("nav/item") do %>',
-    '  Music',
-    '<% end %>',
-    '<%= pb_rails("nav/item", props: { text: "Video", icon_left: "video" }) %>',
-    '<%= pb_rails("nav/items_list") %>',
-  ].join('\n')
-
-  assert.equal(
-    injectRailsChildProps(children, 'nav/item', ['icon_left: "city"', 'font_size: "small"']),
-    [
-      '<%= pb_rails("nav/item", props: { text: "Photos", link: "#", icon_left: "city", font_size: "small" }) %>',
-      '<%= pb_rails("nav/item", props: { icon_left: "city", font_size: "small" }) do %>',
-      '  Music',
-      '<% end %>',
-      '<%= pb_rails("nav/item", props: { text: "Video", icon_left: "video", font_size: "small" }) %>',
-      '<%= pb_rails("nav/items_list") %>',
-    ].join('\n')
-  )
-  assert.equal(injectRailsChildProps(children, 'nav/item', []), children)
 })

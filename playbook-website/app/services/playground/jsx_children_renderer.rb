@@ -44,7 +44,7 @@ module Playground
 
     TAG_NAME = "[A-Z][A-Za-z0-9]*(?:\\.[A-Z][A-Za-z0-9]*)*"
     SELF_CLOSING_TAG = %r{\A<(#{TAG_NAME})(\s[^>]*)?\s*/>}m
-    OPEN_TAG = /\A<(#{TAG_NAME})(\s[^>]*)?>/m
+    BLOCK_TAG = %r{\A<(#{TAG_NAME})(\s[^>]*)?>(.*?)</\1>}m
     ISO_DATE_PREFIX = /\A(\d{4}-\d{2}-\d{2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?\z/
 
     CAPTION_FALLBACK_CLASS = "pb_caption_kit_md"
@@ -93,9 +93,9 @@ module Playground
           next
         end
 
-        if (block = match_block(remaining))
-          segments << block[:segment]
-          remaining = remaining[block[:consumed]..]
+        if (match = remaining.match(BLOCK_TAG))
+          segments << { type: :block, name: match[1], attrs: match[2].to_s, content: match[3] }
+          remaining = remaining[match[0].length..]
           next
         end
 
@@ -122,43 +122,6 @@ module Playground
       end
 
       segments
-    end
-
-    # Matches <Name ...>...</Name>, counting nested <Name> tags so a Nav inside a
-    # NavItem (or a Card inside a Card) is not cut at the first closing tag.
-    def match_block(source)
-      open = source.match(OPEN_TAG)
-      return nil unless open
-
-      name = Regexp.escape(open[1])
-      nested_open = %r{<#{name}(?:\s[^>]*)?(?<!/)>}m
-      close = %r{</#{name}>}
-      cursor = open[0].length
-      depth = 1
-
-      while depth.positive?
-        next_close = source.match(close, cursor)
-        return nil unless next_close
-
-        next_open = source.match(nested_open, cursor)
-        if next_open && next_open.begin(0) < next_close.begin(0)
-          depth += 1
-          cursor = next_open.end(0)
-        else
-          depth -= 1
-          cursor = next_close.end(0)
-        end
-      end
-
-      {
-        segment: {
-          type: :block,
-          name: open[1],
-          attrs: open[2].to_s,
-          content: source[open[0].length...(cursor - "</#{open[1]}>".length)],
-        },
-        consumed: cursor,
-      }
     end
 
     def render_segment(segment)

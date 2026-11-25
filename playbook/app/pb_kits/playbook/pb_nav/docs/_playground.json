@@ -202,6 +202,9 @@
     },
     {
       "name": "NavItem Spacing",
+      "platforms": [
+        "react"
+      ],
       "structureMode": "standard",
       "props": {
         "margin": "none",
@@ -376,52 +379,45 @@
     "text": {
       "type": "string",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ]
     },
     "active": {
       "type": "boolean",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "default": false
     },
     "disabled": {
       "type": "boolean",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "default": false
     },
     "iconLeft": {
       "type": "string",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ]
     },
     "iconRight": {
       "type": "string",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ]
     },
     "imageUrl": {
       "type": "string",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ]
     },
     "target": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "_blank",
@@ -433,8 +429,7 @@
     "fontSize": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "normal",
@@ -444,8 +439,7 @@
     "fontWeight": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "regular",
@@ -477,16 +471,14 @@
     "highlighted_border": {
       "type": "boolean",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "default": true
     },
     "margin": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "none",
@@ -501,8 +493,7 @@
     "marginY": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "none",
@@ -517,8 +508,7 @@
     "paddingY": {
       "type": "enum",
       "platforms": [
-        "react",
-        "rails"
+        "react"
       ],
       "values": [
         "none",
@@ -533,9 +523,22 @@
   },
   "hiddenPropsByPlatform": {
     "rails": [
+      "text",
+      "active",
+      "disabled",
+      "iconLeft",
+      "iconRight",
+      "imageUrl",
+      "target",
+      "fontSize",
+      "fontWeight",
       "collapsible",
       "collapsed",
-      "collapsibleTrail"
+      "collapsibleTrail",
+      "highlighted_border",
+      "margin",
+      "marginY",
+      "paddingY"
     ]
   },
   "propSyncOnEnable": {

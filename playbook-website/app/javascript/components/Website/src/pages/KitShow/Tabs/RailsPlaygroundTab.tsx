@@ -96,8 +96,7 @@ export const RailsPlaygroundTab: React.FC<RailsPlaygroundTabProps> = ({
   const totalKitProps = Object.keys(reactProps).length;
   const hasPresets =
     platformPresets && platformPresets.length > 0;
-  // Kits whose other structures are React-only leave one mode here; a one-option selector adds nothing.
-  const hasStructureModes = availableStructureModes.length > 1;
+  const hasStructureModes = availableStructureModes.length > 0;
   const hasDataPresets = availableDataPresets.length > 0;
   const displayKitName = linkFormat(kitName);
   const previewHtml =

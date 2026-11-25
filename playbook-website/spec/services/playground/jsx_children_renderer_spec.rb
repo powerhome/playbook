@@ -41,22 +41,17 @@ RSpec.describe Playground::JsxChildrenRenderer do
       ctx
     end
 
-    it "maps dotted subcomponents and nested tags with the same name" do
+    it "maps dotted subcomponents to Rails sub-kits" do
       renderer.render(<<~JSX)
         <Table.Body>
           <Table.Row>
             <Table.Cell colSpan={2} text="Ada" />
           </Table.Row>
         </Table.Body>
-        <Card padding="sm">
-          <Card>Inner</Card>
-          After
-        </Card>
       JSX
 
-      expect(rendered.map { |call| call[:kit] }).to eq(%w[table/table_cell table/table_row table/table_body card card])
+      expect(rendered.map { |call| call[:kit] }).to eq(%w[table/table_cell table/table_row table/table_body])
       expect(rendered.first[:props]).to include(colspan: 2, text: "Ada")
-      expect(rendered.last).to include(props: { padding: "sm" }, inner: "ok:card\nAfter")
     end
 
     it "renames React-only BreadCrumbItem props for Rails" do

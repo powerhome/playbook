@@ -39,43 +39,43 @@
   "customProps": {
     "text": {
       "type": "string",
-      "platforms": ["react", "rails"]
+      "platforms": ["react"]
     },
     "active": {
       "type": "boolean",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "default": false
     },
     "disabled": {
       "type": "boolean",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "default": false
     },
     "iconLeft": {
       "type": "string",
-      "platforms": ["react", "rails"]
+      "platforms": ["react"]
     },
     "iconRight": {
       "type": "string",
-      "platforms": ["react", "rails"]
+      "platforms": ["react"]
     },
     "imageUrl": {
       "type": "string",
-      "platforms": ["react", "rails"]
+      "platforms": ["react"]
     },
     "target": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["_blank", "_self", "_parent", "_top"]
     },
     "fontSize": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["normal", "small"]
     },
     "fontWeight": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["regular", "bold", "bolder"]
     },
     "collapsible": {
@@ -95,27 +95,27 @@
     },
     "highlighted_border": {
       "type": "boolean",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "default": true
     },
     "margin": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["none", "xxs", "xs", "sm", "md", "lg", "xl"]
     },
     "marginY": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["none", "xxs", "xs", "sm", "md", "lg", "xl"]
     },
     "paddingY": {
       "type": "enum",
-      "platforms": ["react", "rails"],
+      "platforms": ["react"],
       "values": ["none", "xxs", "xs", "sm", "md", "lg", "xl"]
     }
   },
   "hiddenPropsByPlatform": {
-    "rails": ["collapsible", "collapsed", "collapsibleTrail"]
+    "rails": ["text", "active", "disabled", "iconLeft", "iconRight", "imageUrl", "target", "fontSize", "fontWeight", "collapsible", "collapsed", "collapsibleTrail", "highlighted_border", "margin", "marginY", "paddingY"]
   },
   "propTargets": {
     "text": "NavItem.props",
@@ -280,6 +280,7 @@
     },
     {
       "name": "NavItem Spacing",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "margin": "none",
