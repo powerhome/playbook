@@ -77,7 +77,7 @@
       "props": {
         "layout": "collection_detail"
       },
-      "children": "<Card padding=\"none\">\n  <Nav link=\"#\" orientation=\"vertical\" title=\"Menu\">\n    <NavItem link=\"#\" text=\"Overview\" />\n    <NavItem active link=\"#\" text=\"Activity\" />\n    <NavItem link=\"#\" text=\"Files\" />\n  </Nav>\n</Card>\n<Layout.Body>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n</Layout.Body>"
+      "children": "<Card padding=\"none\">\n  <Nav link=\"#\" marginTop=\"sm\" orientation=\"vertical\" title=\"Menu\">\n    <NavItem link=\"#\" text=\"Photos\" />\n    <NavItem link=\"#\" text=\"Music\" />\n    <NavItem active link=\"#\" text=\"Video\" />\n    <NavItem link=\"#\" text=\"Files\" />\n  </Nav>\n</Card>\n<Layout.Body>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n</Layout.Body>"
     },
     {
       "name": "Content",
@@ -224,7 +224,7 @@
       "collection_detail": {
         "label": "Collection detail",
         "template": "<Layout{{props}}>\n{{children}}\n</Layout>",
-        "children": "<Card padding=\"none\">\n  <Nav link=\"#\" orientation=\"vertical\" title=\"Menu\">\n    <NavItem link=\"#\" text=\"Overview\" />\n    <NavItem active link=\"#\" text=\"Activity\" />\n    <NavItem link=\"#\" text=\"Files\" />\n  </Nav>\n</Card>\n<Layout.Body>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n</Layout.Body>"
+        "children": "<Card padding=\"none\">\n  <Nav link=\"#\" marginTop=\"sm\" orientation=\"vertical\" title=\"Menu\">\n    <NavItem link=\"#\" text=\"Photos\" />\n    <NavItem link=\"#\" text=\"Music\" />\n    <NavItem active link=\"#\" text=\"Video\" />\n    <NavItem link=\"#\" text=\"Files\" />\n  </Nav>\n</Card>\n<Layout.Body>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n  <Card>Card content</Card>\n</Layout.Body>"
       },
       "content": {
         "label": "Content",
