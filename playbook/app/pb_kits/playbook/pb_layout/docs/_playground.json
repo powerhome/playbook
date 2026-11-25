@@ -102,7 +102,7 @@
       "props": {
         "layout": "masonry"
       },
-      "children": "<Layout.Body>\n  <Layout.Item>\n    <Image url=\"https://unsplash.it/500/400/?image=634\" />\n  </Layout.Item>\n  <Layout.Item size=\"md\">\n    <Image url=\"https://unsplash.it/500/600/?image=635\" />\n  </Layout.Item>\n  <Layout.Item size=\"lg\">\n    <Image url=\"https://unsplash.it/500/700/?image=636\" />\n  </Layout.Item>\n</Layout.Body>"
+      "children": "<Layout.Body>\n  <Layout.Item>\n    <Image url=\"https://unsplash.it/500/400/?image=634\" />\n  </Layout.Item>\n  <Layout.Item size=\"md\">\n    <Image url=\"https://unsplash.it/500/600/?image=635\" />\n  </Layout.Item>\n  <Layout.Item size=\"lg\">\n    <Image url=\"https://images.unsplash.com/photo-1611927263897-c2f1156bc760?auto=format&fit=crop&w=800&q=60\" />\n  </Layout.Item>\n</Layout.Body>"
     },
     {
       "name": "Bracket",
@@ -239,7 +239,7 @@
       "masonry": {
         "label": "Masonry",
         "template": "<Layout{{props}}>\n{{children}}\n</Layout>",
-        "children": "<Layout.Body>\n  <Layout.Item>\n    <Image url=\"https://unsplash.it/500/400/?image=634\" />\n  </Layout.Item>\n  <Layout.Item size=\"md\">\n    <Image url=\"https://unsplash.it/500/600/?image=635\" />\n  </Layout.Item>\n  <Layout.Item size=\"lg\">\n    <Image url=\"https://unsplash.it/500/700/?image=636\" />\n  </Layout.Item>\n</Layout.Body>"
+        "children": "<Layout.Body>\n  <Layout.Item>\n    <Image url=\"https://unsplash.it/500/400/?image=634\" />\n  </Layout.Item>\n  <Layout.Item size=\"md\">\n    <Image url=\"https://unsplash.it/500/600/?image=635\" />\n  </Layout.Item>\n  <Layout.Item size=\"lg\">\n    <Image url=\"https://images.unsplash.com/photo-1611927263897-c2f1156bc760?auto=format&fit=crop&w=800&q=60\" />\n  </Layout.Item>\n</Layout.Body>"
       },
       "bracket": {
         "label": "Bracket",
