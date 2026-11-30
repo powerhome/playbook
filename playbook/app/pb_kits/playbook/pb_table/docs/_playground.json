@@ -287,6 +287,13 @@
       "platforms": [
         "react"
       ]
+    },
+    "pagination": {
+      "description": "Rendered as JSX, e.g. <Pagination current={1} total={10} />.",
+      "type": "function",
+      "platforms": [
+        "react"
+      ]
     }
   },
   "propSyncOnEnable": {
