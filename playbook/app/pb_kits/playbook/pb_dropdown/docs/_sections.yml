@@ -1,0 +1,103 @@
+sections:
+  - title: "Basics"
+    examples:
+      - dropdown_default
+      - dropdown_default_rails
+      - dropdown_with_label
+      - dropdown_with_placeholder
+      - dropdown_subtle_variant
+      - dropdown_subcomponent_structure
+      - dropdown_subcomponent_structure_rails
+
+  - title: "Selection & Values"
+    examples:
+      - dropdown_default_value
+      - dropdown_blank_selection
+      - dropdown_disabled_option
+      - dropdown_with_clearable
+      - dropdown_clear_selection
+      - dropdown_controlled_selection
+
+  - title: "Search & Autocomplete"
+    examples:
+      - dropdown_with_autocomplete
+      - dropdown_with_autocomplete_with_subcomponents
+      - dropdown_default_value_with_autocomplete
+      - dropdown_with_search
+      - dropdown_with_search_rails
+      - dropdown_with_highlight
+      - dropdown_no_options_text
+      - dropdown_option_creation
+
+  - title: "Multi Select"
+    examples:
+      - dropdown_multi_select
+      - dropdown_multi_select_rails
+      - dropdown_multi_select_with_autocomplete
+      - dropdown_multi_select_display
+      - dropdown_multi_select_display_rails
+      - dropdown_multi_select_with_default
+      - dropdown_multi_select_with_custom_options
+      - dropdown_draggable_pills
+
+  - title: "Custom Options & Display"
+    examples:
+      - dropdown_with_custom_options
+      - dropdown_with_custom_options_rails
+      - dropdown_with_custom_display
+      - dropdown_with_custom_display_rails
+      - dropdown_custom_display_disabled_option
+      - dropdown_with_custom_trigger
+      - dropdown_with_custom_trigger_rails
+      - dropdown_with_custom_icon_options
+      - dropdown_with_custom_radio_options
+      - dropdown_with_custom_active_style_options
+      - dropdown_with_custom_padding
+      - dropdown_grouped_options
+      - dropdown_separators_hidden
+      - dropdown_with_constrain_height
+      - dropdown_with_constrain_height_rails
+
+  - title: "Form States & Validation"
+    examples:
+      - dropdown_required_indicator
+      - dropdown_error
+      - dropdown_disabled
+      - dropdown_form
+      - dropdown_react_hook
+      - dropdown_multi_select_react_hook
+
+  - title: "Behavior & Events"
+    examples:
+      - dropdown_closing_options
+      - dropdown_closing_options_rails
+      - dropdown_with_external_control
+      - dropdown_custom_event_type
+      - dropdown_dynamic_options
+      - dropdown_dynamic_options_with_autocomplete
+      - dropdown_dynamic_options_with_multi_select
+
+  - title: "Async & Remote Data"
+    examples:
+      - dropdown_async_search
+      - dropdown_async_loading
+      - dropdown_async_multi_select
+      - dropdown_async_multi_select_rails
+      - dropdown_async_custom_content
+      - dropdown_async_rich_results
+      - dropdown_async_initial_options
+      - dropdown_external_search
+
+  - title: "Quick Pick Variant"
+    examples:
+      - dropdown_quickpick
+      - dropdown_quickpick_rails
+      - dropdown_quickpick_range_end
+      - dropdown_quickpick_range_end_rails
+      - dropdown_quickpick_default_dates
+      - dropdown_quickpick_custom
+      - dropdown_quickpick_custom_rails
+      - dropdown_quickpick_with_date_pickers
+      - dropdown_quickpick_with_date_pickers_rails
+      - dropdown_quickpick_with_date_pickers_default_rails
+      - dropdown_quickpick_enable_time
