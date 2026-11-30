@@ -172,9 +172,10 @@ class PagesController < ApplicationController
                  end
 
         if parent
-          search_path = File.join(Rails.root, "/app/views/guides/#{parent}")
-          file_path   = Dir.glob("#{search_path}/#{params[:page]}*.md").first
-          guide_page_content = File.read(file_path) if file_path && File.exist?(file_path)
+          guides_dir = Rails.root.join("app/views/guides/#{parent}")
+          file_name  = "#{params[:page]}.md"
+          # Match against the directory listing so user input never builds a filesystem path.
+          guide_page_content = File.read(guides_dir.join(file_name)) if Dir.children(guides_dir).include?(file_name)
         end
       end
     end
