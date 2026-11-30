@@ -130,6 +130,7 @@
     },
     {
       "name": "With Filter",
+      "platforms": ["react"],
       "structureMode": "subcomponents",
       "props": {
         "variant": "withFilter",
