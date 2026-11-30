@@ -30,6 +30,7 @@ module Playground
       "Table.Header" => "table/table_header",
       "Table.Cell" => "table/table_cell",
       "Timeline.Item" => "timeline/item",
+      "ProgressStepItem" => "progress_step/progress_step_item",
     }.freeze
 
     # React prop name => Rails prop name, per Rails kit (after snake_case).

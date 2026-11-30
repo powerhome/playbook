@@ -38,6 +38,20 @@ module Playground
       pagination
       table
       timeline
+      currency
+      dashboard_value
+      distribution_bar
+      empty_state
+      icon_stat_value
+      legend
+      loading_inline
+      progress_pills
+      progress_simple
+      progress_step
+      section_separator
+      skeleton_loading
+      stat_change
+      stat_value
       date
       date_range_inline
       date_range_stacked
@@ -79,7 +93,6 @@ module Playground
         dialog/dialog_footer
         flex/flex_item
         bread_crumbs/bread_crumb_item
-        currency
         layout/body
         layout/footer
         layout/header
@@ -93,6 +106,7 @@ module Playground
         table/table_header
         table/table_row
         timeline/item
+        progress_step/progress_step_item
       ]
     ).freeze
 
