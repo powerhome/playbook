@@ -42,6 +42,28 @@ module Playground
       skeleton_loading
       stat_change
       stat_value
+      date
+      date_range_inline
+      date_range_stacked
+      date_stacked
+      date_time
+      date_time_stacked
+      date_year_stacked
+      time
+      time_range_inline
+      time_stacked
+      timestamp
+      weekday_stacked
+      avatar
+      contact
+      home_address_street
+      multiple_users
+      multiple_users_stacked
+      online_status
+      person
+      person_contact
+      user
+      user_badge
     ].freeze
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze

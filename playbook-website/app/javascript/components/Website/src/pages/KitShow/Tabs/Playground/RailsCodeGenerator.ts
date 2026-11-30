@@ -83,7 +83,34 @@ function formatRubyValue(value: unknown, depth = 0): string {
   return JSON.stringify(value);
 }
 
-const PLAIN_DECIMAL = /^-?\d+(\.\d+)?$/;
+// Keep in sync with ISO_DATE in Playground::PropFilter.
+const ISO_DATE_PATTERN =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?$/;
+
+const isValidIsoParts = (match: RegExpMatchArray): boolean => {
+  const [year, month, day] = [1, 2, 3].map((index) => Number(match[index]));
+  const [hour, minute, second, offsetHour, offsetMinute] = match
+    .slice(4)
+    .map((part) => (part === undefined ? undefined : Number(part)));
+  // setUTCFullYear (not Date.UTC) so years 0–99 are not mapped to 1900–1999.
+  const calendarDate = new Date(0);
+  calendarDate.setUTCFullYear(year, month - 1, day);
+  const below = (part: number | undefined, max: number) => part === undefined || part < max;
+
+  return (
+    calendarDate.getUTCFullYear() === year &&
+    calendarDate.getUTCMonth() === month - 1 &&
+    calendarDate.getUTCDate() === day &&
+    below(hour, 24) &&
+    below(minute, 60) &&
+    below(second, 60) &&
+    below(offsetHour, 24) &&
+    below(offsetMinute, 60)
+  );
+};
+
+// Keep in sync with NUMERIC_STRING in Playground::PropFilter.
+const NUMERIC_STRING_PATTERN = /^-?\d+(\.\d+)?$/;
 
 const formatRailsPropValue = (
   name: string,
@@ -104,6 +131,20 @@ const formatRailsPropValue = (
     return `${formatRailsPropName(name)}: ${formatRubyValue(value)}`;
   }
 
+  // kit.schema `Date`: Playbook::Props::Date needs a Date object, so parse ISO
+  // strings the same way Playground::PropFilter does for the preview. Invalid
+  // ISO dates are omitted, matching the preview, which drops them.
+  if (/\bdate\b/.test(propType) && typeof value === "string") {
+    const trimmed = value.trim();
+    const match = trimmed.match(ISO_DATE_PATTERN);
+    if (match) {
+      if (!isValidIsoParts(match)) return null;
+
+      const parser = match[4] === undefined ? "Date" : "DateTime";
+      return `${formatRailsPropName(name)}: ${parser}.parse(${JSON.stringify(trimmed)})`;
+    }
+  }
+
   if (propType === "boolean") {
     return `${formatRailsPropName(name)}: ${value === true}`;
   }
@@ -120,9 +161,15 @@ const formatRailsPropValue = (
     return `${formatRailsPropName(name)}: ${value}`;
   }
 
-  // Shared presets keep React's string values (percent: "50"); Rails number props reject strings.
-  if (propType === "number" && typeof value === "string" && PLAIN_DECIMAL.test(value)) {
-    return `${formatRailsPropName(name)}: ${Number(value)}`;
+  // Split-typed props (React string, Rails number) share presets; emit the
+  // number unquoted, matching Playground::PropFilter, so copied ERB renders.
+  // Leading zeros are stripped (Ruby would read 010 as octal 8), matching
+  // Number("010") in NumberControl. Blank and non-numeric values are omitted,
+  // matching the preview, which drops them.
+  if (definition.clearableNumber && typeof value === "string") {
+    const trimmed = value.trim();
+    if (!NUMERIC_STRING_PATTERN.test(trimmed)) return null;
+    return `${formatRailsPropName(name)}: ${trimmed.replace(/^(-?)0+(?=\d)/, "$1")}`;
   }
 
   if (

@@ -47,6 +47,29 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_ERROR)
     end
 
+    it "renders a leading-zero home ID as the normalized number" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "home_address_street",
+        props: { "address" => "70 Prospect Ave", "homeId" => "010" }
+      ).render
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("<span>H#10</span>")
+    end
+
+    it "renders without a home ID when the value is not a number" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "home_address_street",
+        props: { "address" => "70 Prospect Ave", "homeId" => "H8250263" }
+      ).render
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("70 Prospect Ave")
+      expect(result[:html]).not_to include("home-hashtag")
+    end
+
     it "rejects oversized children" do
       result = described_class.new(
         view_context: view_context,
@@ -370,7 +393,30 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
-  describe "text, icon, label, metric, and status kits" do
+  describe "date props" do
+    it "parses ISO strings for Props::Date kits" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "date_range_stacked",
+        props: { "startDate" => "2019-06-18", "endDate" => "2020-03-20T15:30:00.000Z" }
+      ).render
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("JUN", "2019", "MAR", "2020")
+    end
+
+    it "drops an invalid date so the kit falls back to its default" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "weekday_stacked",
+        props: { "date" => "2026-13-45" }
+      ).render
+
+      expect(result[:html]).to be_present
+    end
+  end
+
+  describe "text, icon, label, metric, status, date, time, and people kits" do
     global_prop_names = JSON.parse(
       Playbook::Engine.root.join("app/pb_kits/playbook/utilities/global-props.schema.json").read
     )["props"].keys
@@ -380,6 +426,11 @@ RSpec.describe Playground::RailsRenderer do
       label_pill label_value link pill source title_count title_detail
       currency dashboard_value distribution_bar empty_state icon_stat_value legend loading_inline
       progress_pills progress_simple progress_step section_separator skeleton_loading stat_change stat_value
+      date date_range_inline date_range_stacked date_stacked date_time
+      date_time_stacked date_year_stacked time time_range_inline time_stacked
+      timestamp weekday_stacked
+      avatar contact home_address_street multiple_users multiple_users_stacked
+      online_status person person_contact user user_badge
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

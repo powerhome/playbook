@@ -25,10 +25,11 @@ RSpec.describe Playground::PropFilter do
       expect(percent_for("-5")).to eq(-5)
     end
 
-    it "keeps non-decimal strings on number props so Rails still validates them" do
-      ["1,428", "0x10", "1_000", "1e3", " 5", ""].each do |input|
-        expect(percent_for(input)).to eq(input)
+    it "drops non-decimal strings on split number props and trims decimals" do
+      ["1,428", "0x10", "1_000", "1e3", ""].each do |input|
+        expect(percent_for(input)).to be_nil
       end
+      expect(percent_for(" 5")).to eq(5)
     end
   end
 
@@ -79,6 +80,76 @@ RSpec.describe Playground::PropFilter do
       expect(filtered).not_to have_key(:data)
       expect(filtered).not_to have_key(:aria)
       expect(filtered).not_to have_key(:style)
+    end
+  end
+
+  describe "Date props" do
+    it "converts ISO strings to Date and DateTime objects" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "date_range_inline",
+        props: { "startDate" => "2026-04-09", "endDate" => "2026-04-09T15:30:00.000Z" }
+      )
+
+      expect(filtered[:start_date]).to eq(Date.new(2026, 4, 9))
+      expect(filtered[:end_date]).to eq(DateTime.new(2026, 4, 9, 15, 30))
+    end
+
+    it "drops impossible calendar dates and out-of-range times" do
+      %w[2026-02-30 2026-02-29 2026-04-00 2026-04-09T24:00:00Z 2026-04-09T12:60Z 2026-04-09T12:00:60Z 2026-04-09T12:00+25:00].each do |value|
+        filtered = described_class.filter_kit_and_globals(kit_name: "weekday_stacked", props: { "date" => value })
+
+        expect(filtered).not_to have_key(:date), "expected #{value} to be dropped"
+      end
+
+      leap_day = described_class.filter_kit_and_globals(kit_name: "weekday_stacked", props: { "date" => "2024-02-29" })
+      expect(leap_day[:date]).to eq(Date.new(2024, 2, 29))
+    end
+
+    it "leaves other strings as typed and drops invalid ISO dates" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "timestamp",
+        props: { "timestamp" => "April 9, 2026", "text" => "2026-04-09" }
+      )
+      invalid = described_class.filter_kit_and_globals(
+        kit_name: "date_stacked",
+        props: { "date" => "2026-13-45" }
+      )
+
+      expect(filtered).to eq(timestamp: "April 9, 2026", text: "2026-04-09")
+      expect(invalid).not_to have_key(:date)
+    end
+  end
+
+  describe "Rails number props" do
+    def filtered_home_id(value)
+      described_class.filter_kit_and_globals(kit_name: "home_address_street", props: { "homeId" => value })
+    end
+
+    it "converts numeric strings for props typed string on React and number on Rails" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "home_address_street",
+        props: { "homeId" => "8250263", "address" => "70 Prospect Ave", "zipcode" => "19382" }
+      )
+
+      expect(filtered).to eq(home_id: 8_250_263, address: "70 Prospect Ave", zipcode: "19382")
+    end
+
+    it "normalizes leading zeros as decimal, matching the code generator and NumberControl" do
+      expect(filtered_home_id("010")).to eq(home_id: 10)
+      expect(filtered_home_id("08")).to eq(home_id: 8)
+      expect(filtered_home_id("0")).to eq(home_id: 0)
+    end
+
+    it "drops blank and non-numeric values so the optional prop falls back to nil" do
+      ["", "  ", "H8250263"].each do |value|
+        expect(filtered_home_id(value)).not_to have_key(:home_id)
+      end
+    end
+
+    it "leaves props typed number on both platforms unchanged" do
+      filtered = described_class.filter_kit_and_globals(kit_name: "button", props: { "count" => "5" })
+
+      expect(filtered[:count]).to eq("5")
     end
   end
 

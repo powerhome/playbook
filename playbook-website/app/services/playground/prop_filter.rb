@@ -8,6 +8,8 @@ module Playground
   # - html_options / data / aria / style are never forwarded
   # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
   # - Code-like playground values are dropped
+  # - ISO date strings for schema `Date` props become Date / DateTime objects
+  # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
   # - icon / custom_icon values that look like URLs or paths are dropped (SSRF defense)
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
@@ -26,7 +28,11 @@ module Playground
       customIcon
     ].freeze
 
-    PLAIN_DECIMAL = /\A-?\d+(\.\d+)?\z/
+    # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
+    ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
+
+    # Keep in sync with NUMERIC_STRING_PATTERN in RailsCodeGenerator.ts.
+    NUMERIC_STRING = /\A-?\d+(\.\d+)?\z/
 
     def self.filter_kit_and_globals(kit_name:, props:, global_props: {})
       new(kit_name: kit_name).filter_kit_and_globals(props: props, global_props: global_props)
@@ -77,25 +83,19 @@ module Playground
         next if unsupported_value?(value)
         next if unsafe_icon_source?(camel_key, value)
 
-        converted = deep_convert(value)
+        converted =
+          if date_prop?(definition)
+            convert_iso_date(value)
+          elsif split_number_prop?(definition)
+            convert_numeric_string(value)
+          else
+            deep_convert(value)
+          end
         next if converted.nil?
 
-        merged[camel_to_snake(camel_key).to_sym] = coerce_numeric_string(converted, definition)
+        merged[camel_to_snake(camel_key).to_sym] = converted
       end
       merged
-    end
-
-    # Shared presets keep React's string values (percent: "50"); Rails number props reject strings.
-    # Only plain decimals are coerced, so "010" is 10 (not octal) and "0x10" is left for Rails to reject.
-    def coerce_numeric_string(value, definition)
-      return value unless value.is_a?(String) && rails_prop_type(definition) == "number" && value.match?(PLAIN_DECIMAL)
-
-      value.include?(".") ? value.to_f : value.to_i
-    end
-
-    def rails_prop_type(definition)
-      type = definition["type"]
-      type.is_a?(Hash) ? type["rails"] : type
     end
 
     def blocked_prop_name?(name)
@@ -159,8 +159,58 @@ module Playground
       false
     end
 
+    # Kit schema `Date` props: the playground sends ISO strings, but Rails kits
+    # typed with Playbook::Props::Date only accept Date objects. Mirrors the
+    # Date.parse / DateTime.parse emitted by RailsCodeGenerator.ts.
+    def date_prop?(definition)
+      definition["type"].to_s.downcase.match?(/\bdate\b/)
+    end
+
+    # Invalid ISO dates (e.g. 2026-02-30, 12:60) are dropped. The code generator
+    # applies the same check and omits them, so copied ERB never raises Date::Error.
+    def convert_iso_date(value)
+      return deep_convert(value) unless value.is_a?(String)
+
+      trimmed = value.strip
+      match = ISO_DATE.match(trimmed)
+      return value unless match
+      return nil unless valid_iso_parts?(match)
+
+      match[4] ? ::DateTime.iso8601(trimmed) : ::Date.iso8601(trimmed)
+    rescue ::Date::Error
+      nil
+    end
+
+    def valid_iso_parts?(match)
+      year, month, day, hour, minute, second, offset_hour, offset_minute = match.captures.map { |part| part&.to_i }
+
+      ::Date.valid_date?(year, month, day) &&
+        (hour.nil? || hour < 24) && (minute.nil? || minute < 60) && (second.nil? || second < 60) &&
+        (offset_hour.nil? || offset_hour < 24) && (offset_minute.nil? || offset_minute < 60)
+    end
+
     def playground_code_expression?(value)
       value.is_a?(Hash) && value.key?("__playgroundCode")
+    end
+
+    # Split-typed props (e.g. HomeAddressStreet homeId: React string, Rails
+    # number) share presets, so their string values must become numbers for
+    # Playbook::Props::Number. Matches NumberControl's clearableNumber scope.
+    def split_number_prop?(definition)
+      type = definition["type"]
+      type.is_a?(Hash) && type["rails"].to_s.downcase == "number" && type["react"].to_s.downcase != "number"
+    end
+
+    # Mirrors RailsCodeGenerator.ts: numbers are normalized (to_i is decimal, so
+    # "010" is 10, matching Number("010") in NumberControl); blank and
+    # non-numeric values are dropped so the preview and copied ERB both omit them.
+    def convert_numeric_string(value)
+      return deep_convert(value) unless value.is_a?(String)
+
+      trimmed = value.strip
+      return nil unless trimmed.match?(NUMERIC_STRING)
+
+      trimmed.include?(".") ? trimmed.to_f : trimmed.to_i
     end
 
     def deep_convert(value)
