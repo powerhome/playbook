@@ -47,6 +47,23 @@ jobs:
           ref: ${{ needs.release-please.outputs.branch }}
           fetch-depth: 0 # the changelog generator reads release tags and their history
           persist-credentials: false
+      # This workflow file comes from master, but the script and Ruby code below come from the
+      # release branch, and run with a write token. Stop if the branch changes anything a release
+      # doesn't, so a push to the branch can't change what runs.
+      - name: Check the release branch only changes release files
+        run: |
+          set -euo pipefail
+          base=$(git merge-base HEAD origin/master)
+          allowed='^(\.release-please-manifest\.json|playbook/(lib/playbook/version\.rb|package\.json|CHANGELOG\.md|Gemfile\.lock|gemfiles/[^/]+\.gemfile\.lock)|playbook-website/Gemfile\.lock)$'
+          if unexpected=$(git diff --name-only "$base" HEAD | grep -Ev "$allowed"); then
+            echo "::error::The release branch changes files outside the release: $unexpected"
+            exit 1
+          fi
+          # version.rb gets evaluated, so only its two version strings may differ from master.
+          normalize() { sed -E 's/^(  (PREVIOUS_)?VERSION = )"[0-9A-Za-z.-]+"/\1"X"/'; }
+          diff <(git show "$base:playbook/lib/playbook/version.rb" | normalize) \
+               <(normalize < playbook/lib/playbook/version.rb) \
+            || { echo "::error::version.rb has changes beyond its version strings"; exit 1; }
       - name: Ruby Setup
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
