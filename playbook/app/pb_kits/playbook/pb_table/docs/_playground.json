@@ -132,7 +132,7 @@
     },
     {
       "name": "With Filter",
-      "structureMode": "filter_wrapper",
+      "structureMode": "subcomponents",
       "props": {
         "variant": "withFilter",
         "title": "Team Members",
@@ -240,14 +240,6 @@
         "label": "Subcomponents",
         "template": "<Table{{props}}>\n{{children}}\n</Table>",
         "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1003\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Katherine Johnson\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 11, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
-      },
-      "filter_wrapper": {
-        "label": "Filter wrapper",
-        "platforms": [
-          "react"
-        ],
-        "template": "<Table{{props}}>\n{{children}}\n</Table>",
-        "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Title\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Engineer\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Manager\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
       },
       "column_span": {
         "label": "Column Span",
