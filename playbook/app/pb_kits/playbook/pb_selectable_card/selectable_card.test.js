@@ -183,3 +183,35 @@ test('should pass image inside card content', () => {
 
   expect(dispalyedImg.src).toContain("image=634")
 })
+
+test('should apply global props to the wrapper and keep padding on the label', () => {
+  render(
+    <SelectableCard
+        data={{ testid: 'selectable-card' }}
+        height="xl"
+        marginBottom="sm"
+        padding="lg"
+        text="Global props"
+    />
+  )
+
+  const wrapper = screen.getByTestId('selectable-card')
+  const label = screen.getByText('Global props')
+
+  expect(wrapper).toHaveClass('height_xl', 'mb_sm')
+  expect(wrapper).not.toHaveClass('p_lg')
+  expect(label).toHaveClass('p_lg')
+  expect(label).not.toHaveClass('height_xl', 'mb_sm')
+})
+
+test('should apply inline height to the wrapper', () => {
+  render(
+    <SelectableCard
+        data={{ testid: 'selectable-card' }}
+        height="300px"
+        text="Inline height"
+    />
+  )
+
+  expect(screen.getByTestId('selectable-card')).toHaveStyle({ height: '300px' })
+})

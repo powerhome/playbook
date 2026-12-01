@@ -23,5 +23,22 @@ RSpec.describe Playbook::PbSelectableCard::SelectableCard do
       expect(subject.new(dark: true).classname).to eq "pb_selectable_card_kit_enabled dark"
       expect(subject.new(disabled: true).classname).to eq "pb_selectable_card_kit_disabled"
     end
+
+    it "applies global props other than padding to the wrapper", :aggregate_failures do
+      classname = subject.new(margin_bottom: "sm", padding: "lg", height: "xl").classname
+
+      expect(classname).to include "mb_sm"
+      expect(classname).to include "height_xl"
+      expect(classname).not_to include "p_lg"
+    end
+  end
+
+  describe "#label_class" do
+    it "keeps padding on the label only", :aggregate_failures do
+      label_class = subject.new(margin_bottom: "sm", padding: "lg").label_class
+
+      expect(label_class).to eq "p_lg"
+      expect(subject.new(padding: "lg", variant: "display_input").label_class).to eq "p_none"
+    end
   end
 end

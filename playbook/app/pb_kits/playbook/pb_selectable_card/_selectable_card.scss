@@ -33,10 +33,14 @@ $pb_selectable_paddings: (
 .pb_selectable_card_kit_checked_enabled,
 .pb_selectable_card_kit_disabled,
 .pb_selectable_card_kit_enabled {
-  display: block;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 0;
 
+  // Fill the wrapper so global props like height size the whole card
   > label {
+    flex-grow: 1;
+
     > .buffer {
       display: inherit;
       flex-direction: inherit;
