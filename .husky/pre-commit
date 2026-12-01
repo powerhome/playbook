@@ -1,6 +1,8 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
+bash .git-hooks/pre_commit/verify_staged_files.sh
 yarn lint-staged
 node playbook/scripts/check-external-runtime-deps.js
+bash .git-hooks/pre_commit/verify_tokens.sh
 bash .git-hooks/pre_commit/verify_docs_metadata.sh

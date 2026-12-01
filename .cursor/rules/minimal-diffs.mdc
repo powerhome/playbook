@@ -17,7 +17,6 @@ Prefer the smallest change that implements the request. Code review should only 
 
 - **ESLint + RuboCop only** — there is no Prettier
 - Rely on husky / lint-staged for staged files; do not mass-fix the tree
-- Overcommit ignores problems on unmodified lines — keep it that way in spirit
 
 ## Exceptions
 
