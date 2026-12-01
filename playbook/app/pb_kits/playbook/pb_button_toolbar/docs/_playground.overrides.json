@@ -2,9 +2,9 @@
   "template": "<ButtonToolbar{{props}}>\n  {{children}}\n</ButtonToolbar>",
   "children": {
     "editable": true,
-    "default": "<Button text=\"Create\" />\n<Button text=\"Edit\" />\n<Button text=\"Delete\" />",
-    "hideWhenPropSet": ["text"]
+    "default": "<Button text=\"Create\" />\n<Button text=\"Edit\" />\n<Button text=\"Delete\" />"
   },
+  "hiddenProps": ["text"],
   "hiddenPropsByPlatform": {
     "rails": ["connected"]
   },
@@ -16,10 +16,6 @@
     {
       "name": "Appearance",
       "props": ["variant"]
-    },
-    {
-      "name": "Content",
-      "props": ["text"]
     }
   ],
   "presets": [
@@ -44,9 +40,6 @@
       "children": "<Button icon=\"bold\" variant=\"secondary\" />\n<Button icon=\"italic\" variant=\"secondary\" />\n<Button icon=\"underline\" variant=\"secondary\" />"
     }
   ],
-  "conditionals": {
-    "text": { "hides": "children" }
-  },
   "hints": {
     "container_usage": {
       "when": {},
