@@ -24,6 +24,12 @@ RSpec.describe Playbook::PbSelectableCard::SelectableCard do
       expect(subject.new(disabled: true).classname).to eq "pb_selectable_card_kit_disabled"
     end
 
+    it "keeps dark directly after the state classes", :aggregate_failures do
+      expect(subject.new(dark: true, margin_bottom: "sm").classname).to eq "pb_selectable_card_kit_enabled dark mb_sm"
+      expect(subject.new(dark: true, error: true).classname).to eq "pb_selectable_card_kit_enabled error dark"
+      expect(subject.new(checked: true, variant: "display_input").classname).to eq "pb_selectable_card_kit_checked_enabled display_input"
+    end
+
     it "applies global props other than padding to the wrapper", :aggregate_failures do
       classname = subject.new(margin_bottom: "sm", padding: "lg", height: "xl").classname
 
