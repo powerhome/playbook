@@ -356,7 +356,7 @@ Generated files were updated. Please stage them and commit again:
 ```
 
 **Hook files:**
-- `.husky/pre-commit` - Runs lint-staged + docs metadata verification
+- `.husky/pre-commit` - Runs every pre-commit check, including docs metadata verification (see [GIT_HOOKS.md](GIT_HOOKS.md))
 - `.git-hooks/pre_commit/verify_docs_metadata.sh` - Verification script
 - `scripts/generate-docs-metadata.sh` - Shared generator used by setup, run, and the pre-commit hook
 
@@ -450,7 +450,7 @@ Props marked with `responsive: true` accept either a single value or a breakpoin
 | `playbook/app/pb_kits/playbook/utilities/global-event-props.schema.json` | Global event props schema (generated) |
 | `playbook/dist/ai/*` | Distribution folder (built; published with playbook-ui) |
 | `docs/ai/consumer/*` | Rule + skill templates for Nitro / consuming apps |
-| `.husky/pre-commit` | Runs lint-staged + docs metadata verification |
+| `.husky/pre-commit` | Runs every pre-commit check, including docs metadata verification ([GIT_HOOKS.md](GIT_HOOKS.md)) |
 | `.git-hooks/pre_commit/verify_docs_metadata.sh` | Pre-commit verification script |
 
 ## Rails form-builder contracts and usage FAQs
@@ -537,7 +537,7 @@ accepting a scope. Other pending scopes remain pending. This records an intentio
 review; it cannot prove that a human or agent actually reviewed the prose or that
 all semantic claims are correct.
 
-Both Husky and Overcommit trigger the metadata check for builder/helper changes,
+The Husky pre-commit hook triggers the metadata check for builder/helper changes,
 kit ERB/JS/TS/Ruby changes, and form-metadata source/review changes. Normal kit schema
 generation is unchanged. Consumers need only the generated JSON, not Ruby.
 

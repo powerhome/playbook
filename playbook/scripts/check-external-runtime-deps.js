@@ -5,7 +5,7 @@
  * playbook/config/external-runtime-deps.json, or when an exception there no longer matches anything.
  *
  * Run: yarn check:external-deps (from the repo root or playbook/)
- * Runs in pre-commit (Overcommit + Husky) and in CI via bin/build. The Vite build runs the same scan
+ * Runs in the Husky pre-commit hook and in CI via bin/build. The Vite build runs the same scan
  * on its output through external-runtime-guard-plugin.js. Policy: docs/EXTERNAL_RUNTIME_DEPS.md
  */
 const fs = require('fs')
