@@ -42,6 +42,15 @@ RSpec.describe PagesController, type: :controller do
       expect(json["icons_by_category"]).to be_nil
     end
 
+    ["../../../../../CHANGELOG", "dep*", "dependencies*", "../getting_started/dependencies"].each do |page|
+      it "does not read guide content for unsafe page #{page.inspect}" do
+        @request.env["PATH_INFO"] = "/guides/design_guidelines/#{page}"
+        get :application, params: { page: page }, format: :json
+
+        expect(JSON.parse(response.body)["guide_page_content"]).to be_nil
+      end
+    end
+
     it "returns icon catalog data for /icons.json" do
       @request.env["PATH_INFO"] = "/icons"
       get :application, format: :json
