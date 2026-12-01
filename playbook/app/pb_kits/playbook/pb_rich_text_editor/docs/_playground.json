@@ -5,14 +5,11 @@
     "advancedEditorToolbar": true,
     "toolbarBottom": false,
     "focus": false,
-    "inputOptions": {},
     "inline": false,
     "markdownSupport": false,
     "requiredIndicator": false,
     "simple": false,
     "sticky": false,
-    "template": "",
-    "value": "",
     "maxWidth": "md",
     "inputHeight": "md",
     "inputMinHeight": "sm",
@@ -137,8 +134,6 @@
   },
   "externalDependencies": {
     "packages": [
-      "react-trix",
-      "trix",
       "@tiptap/react",
       "@tiptap/starter-kit",
       "@tiptap/extension-link",
@@ -146,7 +141,7 @@
       "prosemirror-model"
     ],
     "optional": true,
-    "note": "Default React editor uses Trix (pass TrixEditor from react-trix). Advanced React editor uses TipTap, and the host app must already have the needed packages installed. Agents must not install packages — tell the user if they are missing. Rails bundles TipTap in playbook-rails.js (no host packages needed) and accepts only these extension strings: underline, text_align, horizontal_rule, image."
+    "note": "React editor uses TipTap, and the host app must already have the needed packages installed. Agents must not install packages — tell the user if they are missing. Rails bundles TipTap in playbook-rails.js (no host packages needed) and accepts only these extension strings: underline, text_align, horizontal_rule, image."
   },
   "structureModes": {
     "default": "advanced",
@@ -170,8 +165,6 @@
     "markdownSupport",
     "onChange",
     "template",
-    "TrixEditor",
-    "trixInstance",
     "value",
     "placeholder"
   ],

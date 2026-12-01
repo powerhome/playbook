@@ -127,37 +127,3 @@
         }
     }
 }
-
-// Trix mixins section (Rails and React default editor)
-@mixin preview_trix_div {
-    line-height: 1.4;
-}
-
-@mixin preview_trix_h1 {
-    font-size: 2em;
-    line-height: 1.4; 
-}
-@mixin preview_trix_blockquote {
-    border: 0 solid #ccc;
-    border-left-width: 0.3em;
-    margin-left: 0.3em;
-    padding-left: 0.6em; 
-    line-height: 1.4;
-}
-
-@mixin preview_trix_li {
-    line-height: 1.4;
-    margin-left: $space_sm;
-}
-
-@mixin preview_trix_pre {
-    display: inline-block;
-    width: 100%;
-    vertical-align: top;
-    font-family: monospace;
-    font-size: 0.9em;
-    padding: 0.5em;
-    white-space: pre;
-    background-color: #eee;
-    overflow-x: auto; 
-}

@@ -39,8 +39,7 @@
       "platforms": [
         "react",
         "rails"
-      ],
-      "default": {}
+      ]
     },
     "inline": {
       "type": "boolean",
@@ -149,16 +148,14 @@
       "type": "string",
       "platforms": [
         "react"
-      ],
-      "default": ""
+      ]
     },
     "value": {
       "type": "string",
       "platforms": [
         "react",
         "rails"
-      ],
-      "default": ""
+      ]
     },
     "maxWidth": {
       "type": "string",
@@ -166,18 +163,6 @@
         "react"
       ],
       "default": "md"
-    },
-    "TrixEditor": {
-      "type": "ReactNode",
-      "platforms": [
-        "react"
-      ]
-    },
-    "trixInstance": {
-      "type": "any",
-      "platforms": [
-        "react"
-      ]
     }
   },
   "globalProps": true,

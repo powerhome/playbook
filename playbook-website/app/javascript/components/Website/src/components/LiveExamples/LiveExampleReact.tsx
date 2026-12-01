@@ -13,7 +13,6 @@ import {
   reactHookFormLoader,
   reactSelectLoader,
   tiptapLoader,
-  trixLoader,
   ThirdPartyLoader,
   ThirdPartyScope,
 } from "./ThirdPartyLoaders";
@@ -108,7 +107,6 @@ const LIB_LOADERS: ThirdPartyLoader[] = [
   reactHookFormLoader,
   reactSelectLoader,
   tiptapLoader,
-  trixLoader,
 ];
 
 async function loadThirdPartyLibs(raw: string): Promise<ThirdPartyScope> {

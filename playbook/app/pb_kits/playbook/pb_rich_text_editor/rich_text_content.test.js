@@ -152,7 +152,7 @@ test("keeps text alignment and drops every other inline style", () => {
   expect(container.querySelector("h2").style.textAlign).toBe("");
 });
 
-test("keeps strikethrough from older Trix content", () => {
+test("keeps strikethrough from legacy editor content", () => {
   const { container } = render(
     <RichTextContent html={"<div><del>Deleted</del> and <strike>struck</strike></div>"} />
   );

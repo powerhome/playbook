@@ -63,8 +63,6 @@ export default defineConfig({
         'react/jsx-runtime',
         'react-dom',
         'react-is',
-        'trix',
-        'react-trix',
         'tiptap/react',
         'highcharts',
         'highcharts-react-official',
