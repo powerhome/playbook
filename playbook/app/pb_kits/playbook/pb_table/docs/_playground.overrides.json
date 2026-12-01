@@ -161,6 +161,12 @@
     "titleProps": { "requires": { "variant": "withFilter" } }
   },
   "hints": {
+    "rails_limits": {
+      "when": {},
+      "platforms": ["rails"],
+      "message": "Sticky Columns, Collapsible Rows, and With Filter are only in the React playground. On Rails they need html_options, captured content blocks, or Filter setup the playground preview can't render. See the Docs tab for Rails examples of each.",
+      "type": "info"
+    },
     "subcomponents": {
       "presetName": "Subcomponents",
       "message": "Subcomponents keeps the full table markup editable in children, including all rows and cells.",
