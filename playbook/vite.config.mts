@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, esmExternalRequirePlugin } from 'vite'
 import { resolve } from 'path';
 import RubyPlugin from 'vite-plugin-ruby'
 import react from '@vitejs/plugin-react'
@@ -11,6 +11,23 @@ import { env } from 'process';
 
 const isProduction = env.NODE_ENV === 'production'
 const rootDir = import.meta.dirname
+
+// Kept external so consuming apps supply one copy. esmExternalRequirePlugin turns
+// require("react") inside bundled CommonJS into an import, which the browser can load.
+const external = [
+  'maplibre-gl',
+  'react',
+  'react/jsx-runtime',
+  'react-dom',
+  'react-is',
+  'trix',
+  'react-trix',
+  'tiptap/react',
+  'highcharts',
+  'highcharts-react-official',
+  'highcharts/highcharts-more',
+  'highcharts/modules/solid-gauge',
+]
 
 // These modules share the `lib` chunk. Rolldown would also pull in everything they
 // import; keeping the group to this list matches the previous manualChunks config.
@@ -36,6 +53,9 @@ export default defineConfig({
     // vite-plugin-ruby reads rollupOptions and copies them onto rolldownOptions,
     // with this output config winning over the plugin defaults. Vite 8 builds from that copy.
     rollupOptions: {
+      // The plugin also marks these packages external. Listing them in `external` too
+      // makes Rolldown skip the plugin and leave require() in the browser bundle.
+      plugins: [esmExternalRequirePlugin({ external })],
       preserveEntrySignatures: 'strict',
       input: {
         'chunks/vendor.js': resolve(rootDir, 'app/entrypoints/playbook.js'),
@@ -72,20 +92,6 @@ export default defineConfig({
           if (cleanId.includes('/tokens/exports/') && cleanId.endsWith('.module.scss')) return 'lib'
         },
       },
-      external: [
-        'maplibre-gl',
-        'react',
-        'react/jsx-runtime',
-        'react-dom',
-        'react-is',
-        'trix',
-        'react-trix',
-        'tiptap/react',
-        'highcharts',
-        'highcharts-react-official',
-        'highcharts/highcharts-more',
-        'highcharts/modules/solid-gauge',
-      ],
     },
   },
   css: {
