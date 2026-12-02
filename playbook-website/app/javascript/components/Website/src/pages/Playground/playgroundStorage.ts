@@ -9,8 +9,8 @@ export type PersistedPlaygroundState = {
 };
 
 const STORAGE_KEY = "playbook-playground-state-v2";
-// v1 may hold untrusted state imported from the removed share-link feature,
-// so it is discarded rather than migrated.
+// v1 may hold state imported from the removed share-link feature, so it is
+// discarded rather than migrated.
 const LEGACY_STORAGE_KEY = "playbook-playground-state-v1";
 
 const isBuilderInstance = (value: unknown): value is BuilderInstance => {
