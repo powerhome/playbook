@@ -1,10 +1,10 @@
-# Awesome Release Title Here!
+# 🪲 Bugs Out, Thugs Out 🔪
 
 ##### December 02, 2026
 
 ![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
 
-Your feature description goes here.
+We squashed a batch of bugs across Playbook! Dropdowns fit better in tight spaces, Date Picker plays nicer with timestamps, and Advanced Table’s Expand All no longer throws a console error. We refreshed Vite and other dependencies while we were at it!
 
 [18.5.0](https://github.com/powerhome/playbook/tree/18.5.0) full list of changes:
 
@@ -19,13 +19,11 @@ Your feature description goes here.
 **Bug Fixes:**
 
 - Website: **Guide Page Lookup Fixes** [\#7005](https://github.com/powerhome/playbook/pull/7005) ([nidaqg](https://github.com/nidaqg))
-- Dropdown: **Revert Dropdown Quickpick and Datepicker Synchronization Issues** [\#6998](https://github.com/powerhome/playbook/pull/6998) ([ElisaShapiro](https://github.com/ElisaShapiro))
 - Date Picker: **Convert Numbers (e.g. Date.now()) to Date Objects** [\#6997](https://github.com/powerhome/playbook/pull/6997) ([kangaree](https://github.com/kangaree))
 - Dropdown: **Let React Autocomplete Input Shrink In Narrow Containers** [\#6991](https://github.com/powerhome/playbook/pull/6991) ([kangaree](https://github.com/kangaree))
 - Charts: **Sanitizeoptions Prop for Highcharts** [\#6984](https://github.com/powerhome/playbook/pull/6984) ([nidaqg](https://github.com/nidaqg))
 - Star_rating: **Cap Star Count and Reject Invalid Values** [\#6983](https://github.com/powerhome/playbook/pull/6983) ([kangaree](https://github.com/kangaree))
 - Advanced Table: **Escape Column Header Labels In Rails** [\#6982](https://github.com/powerhome/playbook/pull/6982) ([nidaqg](https://github.com/nidaqg))
-- Dropdown: **Dropdown Quickpick and Datepicker Synchronization Issues** [\#6977](https://github.com/powerhome/playbook/pull/6977) ([ElisaShapiro](https://github.com/ElisaShapiro))
 - Rails: **Update Appraisal Lockfiles to Playbook_ui 18.4.0** [\#6976](https://github.com/powerhome/playbook/pull/6976) ([nidaqg](https://github.com/nidaqg))
 - Dropdown: **Show a Single No Options Message for Empty Dropdowns** [\#6974](https://github.com/powerhome/playbook/pull/6974) ([nidaqg](https://github.com/nidaqg))
 - Advanced Table: **Fix Console Error on Expand All** [\#6963](https://github.com/powerhome/playbook/pull/6963) ([nickamantia](https://github.com/nickamantia))
