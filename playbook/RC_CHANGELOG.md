@@ -8,8 +8,6 @@
 
 **Bug Fixes:**
 
-- Website: **Guide Page Lookup Fixes** [\#7005](https://github.com/powerhome/playbook/pull/7005) ([nidaqg](https://github.com/nidaqg))
-- Dropdown: **Revert Dropdown Quickpick and Datepicker Synchronization Issues** [\#6998](https://github.com/powerhome/playbook/pull/6998) ([ElisaShapiro](https://github.com/ElisaShapiro))
 - Date Picker: **Convert Numbers (e.g. Date.now()) to Date Objects** [\#6997](https://github.com/powerhome/playbook/pull/6997) ([kangaree](https://github.com/kangaree))
 - Dropdown: **Let React Autocomplete Input Shrink In Narrow Containers** [\#6991](https://github.com/powerhome/playbook/pull/6991) ([kangaree](https://github.com/kangaree))
 - Charts: **Sanitizeoptions Prop for Highcharts** [\#6984](https://github.com/powerhome/playbook/pull/6984) ([nidaqg](https://github.com/nidaqg))
