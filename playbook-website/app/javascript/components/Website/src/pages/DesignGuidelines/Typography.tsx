@@ -45,16 +45,16 @@ const Typography = () => {
           <Body marginBottom="md">
             Typography serves as the backbone of any design system. It's not just for page titles and copy; typography is everywhere, from navigation labels to buttons, captions, form fields, and more. It is essential for providing context, guiding users, and delivering the core content of an application.
             <br /><br />
-            Playbook's typography plays a crucial role in shaping the user experience. As a design system primarily used for business software applications, we know that readability is vital for effortless navigation and easy comprehension. To achieve this Playbook uses a professional, unembellished san-serif front and prioritizes intuitive hierarchy in our typography styles.
+            Nitro Playbook's typography plays a crucial role in shaping the user experience. As a design system primarily used for business software applications, we know that readability is vital for effortless navigation and easy comprehension. To achieve this Nitro Playbook uses a professional, unembellished san-serif front and prioritizes intuitive hierarchy in our typography styles.
             <br /><br />
-            When swapping out the default Playbook font, we recommend using a simple sans-serif font such as Proxima Nova or Arial.
+            When swapping out the default Nitro Playbook font, we recommend using a simple sans-serif font such as Proxima Nova or Arial.
           </Body>
 
           <Title id="typography-usage" text="Typography Usage & Best Practices" size={2} marginTop="xl" marginBottom="md" />
 
           <Title id="typography-styles" text="Typography Styles" size={3} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Playbook offers 13 different text styles within four different text components. Each component is built for a specific purpose that helps ensure consistency of usage.
+            Nitro Playbook offers 13 different text styles within four different text components. Each component is built for a specific purpose that helps ensure consistency of usage.
           </Body>
 
           <Table marginBottom="xxs">
@@ -121,7 +121,7 @@ const Typography = () => {
           </Table>
 
           <Body margin="md">
-            Some Playbook components such as our button and badge, use variations of our text styles with slightly different kerning or font sizes. Differentiating these components text styles give visual cues to the user that they are conveying different information.
+            Some Nitro Playbook components such as our button and badge, use variations of our text styles with slightly different kerning or font sizes. Differentiating these components text styles give visual cues to the user that they are conveying different information.
           </Body>
 
           <img 
@@ -132,7 +132,7 @@ const Typography = () => {
 
           <Title id="visual-hierarchy" text="Creating Visual Hierarchy with Typography" size={3} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Typography hierarchy plays a key role in guiding users through interfaces and ensuring important information is not overlooked. Using the following concepts, Playbook establishes a clear hierarchy to effectively guide the viewer's attention and create a seamless experience.
+            Typography hierarchy plays a key role in guiding users through interfaces and ensuring important information is not overlooked. Using the following concepts, Nitro Playbook establishes a clear hierarchy to effectively guide the viewer's attention and create a seamless experience.
           </Body>
 
           <div className="typography-guidelines">
@@ -276,7 +276,7 @@ const Typography = () => {
 
           <Title text="Font Weights" size={4} marginTop="md" marginBottom="sm" />
           <Body marginBottom="md">
-            Using font weights is crucial for typography and hierarchy because they play a significant role in establishing visual contrast and organizing information effectively. Playbook offers seven different font weights for various uses.
+            Using font weights is crucial for typography and hierarchy because they play a significant role in establishing visual contrast and organizing information effectively. Nitro Playbook offers seven different font weights for various uses.
           </Body>
 
           <Table marginBottom="xxs">
@@ -307,7 +307,7 @@ const Typography = () => {
             <Body marginBottom="md">
               Tabular number spacing, also known as monospacing, is a typographic feature where each digit occupies the same amount of horizontal space. This uniform spacing ensures that numbers align properly in columns, making it a particularly powerful format in data tables.
               <br /><br />
-              Ensuring readable numbers is so crucial for business operations that Playbook offers tabular number spacing as a global prop within the library. It's recommended on any numeric values for display on any typographic style.
+              Ensuring readable numbers is so crucial for business operations that Nitro Playbook offers tabular number spacing as a global prop within the library. It's recommended on any numeric values for display on any typographic style.
             </Body>
             <img 
               src="https://github.com/powerhome/playbook/assets/48187916/ec72abe4-02b7-4a41-a2fe-60c13f7762c0" 
@@ -319,9 +319,9 @@ const Typography = () => {
 
           <Title id="typography-kits" text="Typography Kits" size={3} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Playbook offers a range of ready-to-use typography layouts that prioritize displaying clear and concise information.
+            Nitro Playbook offers a range of ready-to-use typography layouts that prioritize displaying clear and concise information.
             Designed to make the best use of the library's typography options, layouts offered can be used for date and time formats, contact details, addresses, and label/value groupings.
-            Through strategic use of color, font size, and font weight, Playbook establishes strong informational and visual hierarchies, ensuring effective communication and enhanced readability.
+            Through strategic use of color, font size, and font weight, Nitro Playbook establishes strong informational and visual hierarchies, ensuring effective communication and enhanced readability.
           </Body>
 
           <img 
@@ -363,7 +363,7 @@ const Typography = () => {
           <Body marginBottom="md">
             Accessibility in typography is critical to ensuring inclusivity in usability, as text is such an integral part of any interface.
             There is no perfect font for accessibility, so it is important to follow best practices.
-            Prioritizing the following within Playbook helps our design system be more accessible.
+            Prioritizing the following within Nitro Playbook helps our design system be more accessible.
           </Body>
 
           <div className="typography-list">

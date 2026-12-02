@@ -1,9 +1,9 @@
 [![npm version](https://badge.fury.io/js/playbook-ui.svg)](https://badge.fury.io/js/playbook-ui)
 [![Gem Version](https://badge.fury.io/rb/playbook_ui.svg)](https://badge.fury.io/rb/playbook_ui)
 
-# Playbook Design System
+# Nitro Playbook Design System
 
-Playbook is the first design system built for both Rails & React interfaces. Inspired by [Velocity](https://www.invisionapp.com/inside-design/design-resources/design-system-dashboard-ui-kit/), Playbook takes a modern design approach and applies it in a way that makes it easy to support bleeding edge or legacy systems. Playbook is built & maintained by the User Experience & Development teams at [Power Home Remodeling](https://www.techatpower.com/), the largest home remodeler in the US.
+Nitro Playbook is the first design system built for both Rails & React interfaces. Inspired by [Velocity](https://www.invisionapp.com/inside-design/design-resources/design-system-dashboard-ui-kit/), Nitro Playbook takes a modern design approach and applies it in a way that makes it easy to support bleeding edge or legacy systems. Nitro Playbook is built & maintained by the User Experience & Development teams at [Power Home Remodeling](https://www.techatpower.com/), the largest home remodeler in the US.
 
 ## Development
 
@@ -11,9 +11,9 @@ Playbook is the first design system built for both Rails & React interfaces. Ins
 
 - [asdf](https://github.com/asdf-vm/asdf)
 
-### Getting Started and Running Playbook for Development
+### Getting Started and Running Nitro Playbook for Development
 
-1. After cloning the repo, you should have the following nested folders among other files. It will be important to pay attention to which folder we are in as we get playbook running:
+1. After cloning the repo, you should have the following nested folders among other files. It will be important to pay attention to which folder we are in as we get Nitro Playbook running:
     ```
     playbook
     │   playbook
@@ -51,13 +51,13 @@ See [docs/upgrade-guide](./upgrade-guide)
 
 ### Releases
 
-* [Playbook Releases](https://github.com/powerhome/playbook/wiki/Playbook-Releases)
+* [Nitro Playbook Releases](https://github.com/powerhome/playbook/wiki/Playbook-Releases)
 
 ### Development Environment
 
 * [Common Errors & Solutions](https://github.com/powerhome/playbook/wiki/Common-Errors-&-Solutions)
 
-### Building Playbook Kits
+### Building Nitro Playbook Kits
 
 * [Generating a Kit](https://github.com/powerhome/playbook/wiki/Generating-a-Kit)
 * [Rails Kit](https://github.com/powerhome/playbook/wiki/Rails-Kit)
@@ -66,7 +66,7 @@ See [docs/upgrade-guide](./upgrade-guide)
 * [Understanding Rails Kit HTML Wrapper](https://github.com/powerhome/playbook/wiki/Understanding-Rails-Kit-HTML-Wrapper)
 * [Kit Stylesheet](https://github.com/powerhome/playbook/wiki/Kit-Stylesheet)
 
-### Testing Playbook Kits Locally
+### Testing Nitro Playbook Kits Locally
 
 #### Testing React Kits locally
 

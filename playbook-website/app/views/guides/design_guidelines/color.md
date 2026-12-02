@@ -37,7 +37,7 @@ These decisions creates a balanced UI that fosters user understanding without un
 
 #### Text Colors
 
-Playbook’s three main text colors are utilized for general content such as labels, microcopy, body text and titles, providing clarity and readability for essential information.
+Nitro Playbook’s three main text colors are utilized for general content such as labels, microcopy, body text and titles, providing clarity and readability for essential information.
 Link text color serves to highlight interactive elements, guiding users to clickable areas and enhancing the navigational experience.
 Error and success colors are employed to communicate feedback on actions, with error colors signaling issues and success colors indicating successful completion.
 
@@ -54,7 +54,7 @@ By applying these text colors, designers can create intuitive interfaces that ef
 
 #### Status Colors
 
-Status colors quickly convey different states and messages that provide users with vital system feedback. These colors can be used to indicate the successful completion of a task, caution and warn when an error has occurred, or highlight informative notifications. Playbook offers six main status colors, complemented by five subtle status colors for backgrounds, creating a cohesive system that guides user interactions and ensures clear communication throughout the interface.
+Status colors quickly convey different states and messages that provide users with vital system feedback. These colors can be used to indicate the successful completion of a task, caution and warn when an error has occurred, or highlight informative notifications. Nitro Playbook offers six main status colors, complemented by five subtle status colors for backgrounds, creating a cohesive system that guides user interactions and ensures clear communication throughout the interface.
 
 | Status Colors                                                                                                        | Name & Token                                          | Contrast Ratio | Usage                                                                               |
 | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | :------------: | ----------------------------------------------------------------------------------- |
@@ -63,7 +63,7 @@ Status colors quickly convey different states and messages that provide users wi
 | ![status warning](https://github.com/powerhome/playbook/assets/89551222/b0da050f-bddf-4f66-b5d2-f66aa94e410c)        | <small> WARNING <br/> $warning </small>               |     1.73:1     | Calls attention to the user without a particularly positive or negative connotation |
 | ![status error](https://github.com/powerhome/playbook/assets/89551222/6e835fca-5356-4110-bfaa-f5ef902d425a)          | <small> ERROR <br/> $error </small>                   |     5.26:1     | Brings immediate attention to the user, typically in a negative context.            |
 | ![status info](https://github.com/powerhome/playbook/assets/89551222/abcb2c7c-ac4d-4750-b6d3-93b6d0f5c8a6)           | <small> INFO <br/> $info </small>                     |     2.12:1     | Indicates informative notifications or messages.                                    |
-| ![status primary](https://github.com/powerhome/playbook/assets/89551222/930b063e-f8f9-4683-aa38-8cbf7c7f45b6)        | <small> PRIMARY <br/> $primary </small>               |     6.49:1     | Highlights critical information using Playbook’s primary color.                     |
+| ![status primary](https://github.com/powerhome/playbook/assets/89551222/930b063e-f8f9-4683-aa38-8cbf7c7f45b6)        | <small> PRIMARY <br/> $primary </small>               |     6.49:1     | Highlights critical information using Nitro Playbook’s primary color.                     |
 | ![status neutral subtle](https://github.com/powerhome/playbook/assets/89551222/4835d501-4f08-4b89-8eff-5d89faaf2caf) | <small> NEUTRAL SUBTLE <br/> $neutral_subtle </small> |     1.16:1     | A background color to go behind elements of neutral status.                         |
 | ![status success subtle](https://github.com/powerhome/playbook/assets/89551222/c50baca4-d68a-485a-a2e5-2fca4a30a140) | <small> SUCCESS SUBTLE <br/> $success_subtle </small> |     3.36:1     | A background color to go behind elements of success status.                         |
 | ![status warning subtle](https://github.com/powerhome/playbook/assets/89551222/2834f7d4-23ae-467c-ba64-cc89749598e9) | <small> WARNING SUBTLE <br/> $warning_subtle </small> |     1.73:1     | A background color to go behind elements of warning status.                         |
@@ -72,17 +72,17 @@ Status colors quickly convey different states and messages that provide users wi
 
 #### Interface Layout Colors
 
-Interface layout colors are used to define spatial boundaries, establish sections, and signal interactivity within a digital interface. Playbook’s interface colors were purposefully chosen to improve usability and create visual hierarchy.
+Interface layout colors are used to define spatial boundaries, establish sections, and signal interactivity within a digital interface. Nitro Playbook’s interface colors were purposefully chosen to improve usability and create visual hierarchy.
 
-Playbook’s primary blue color is used as a main or accent color to show active and interactive states. We use our $primary blue with a 5% opacity as a secondary active color, primarily as a background or highlight.
+Nitro Playbook’s primary blue color is used as a main or accent color to show active and interactive states. We use our $primary blue with a 5% opacity as a secondary active color, primarily as a background or highlight.
 
-Playbook primarily uses either a light or white background color. They can be used to differentiate elements on the page, with white elements on a white or light background. Do not stack elements of the same color on top of each other, and ideally no background light elements taking majority space on a white background.
+Nitro Playbook primarily uses either a light or white background color. They can be used to differentiate elements on the page, with white elements on a white or light background. Do not stack elements of the same color on top of each other, and ideally no background light elements taking majority space on a white background.
 
 Our $border_lt border color is used as a way to delineate space such as in kits like our card as a border our Section Separator and Line separator for lists and Nav items. We also utilize our shadow color with our shadow props to help differentiate objects and create visual hierarchy.
 
 | Interface Layout Colors                                                                                              | Name & Token                                                   |   Contrast Ratio    | Usage                                                                                                  |
 | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | :-----------------: | ------------------------------------------------------------------------------------------------------ |
-| ![Interface Primary](https://github.com/powerhome/playbook/assets/89551222/a7bb3262-8b75-489c-942e-74e7c8969501)     | <small> PRIMARY <br/> $primary <br/> $active_dark </small>     | 6.49:1 <br/> 5.29:1 | Playbook’s primary color, used as a main or accent color to show active and interactive states.        |
+| ![Interface Primary](https://github.com/powerhome/playbook/assets/89551222/a7bb3262-8b75-489c-942e-74e7c8969501)     | <small> PRIMARY <br/> $primary <br/> $active_dark </small>     | 6.49:1 <br/> 5.29:1 | Nitro Playbook’s primary color, used as a main or accent color to show active and interactive states.        |
 | ![Interface card](https://github.com/powerhome/playbook/assets/89551222/da3544e5-e3a8-483a-b31c-089ac5e75b67)        | <small> BACKGROUND <br/> $bg_light <br/> $bg_dark </small>     |  1.07:1 <br/> 1:1   | Used as a background for an entire page or sections.                                                   |
 | ![Interface border](https://github.com/powerhome/playbook/assets/89551222/12eae32a-386f-422b-a9b6-fe3665f325e5)      | <small> CARD <br/> $card_light <br/> $card_dark </small>       |  1:1 <br/> 1.24:1   | Used as a background inside of a container to differentiate sections and help create visual hierarchy. |
 | ![Interface background](https://github.com/powerhome/playbook/assets/89551222/d4951749-801b-4756-91c8-7862f07db8d5)  | <small> BORDER <br/> $border_light <br/> $border_dark </small> | 1.22:1 <br/> 1.74:1 | Used as an outline or line separator to delineate space.                                               |
@@ -92,11 +92,11 @@ Our $border_lt border color is used as a way to delineate space such as in kits 
 
 #### Data Visualization and Additional Palettes
 
-In data visualization, color plays a crucial role in conveying insights clearly and effectively. Playbook offers a diverse color palette designed to enhance the clarity and impact of graphics, graphs, and diagrams. Each color was selected with intentionality to ensure high contrast for easy comprehension.
+In data visualization, color plays a crucial role in conveying insights clearly and effectively. Nitro Playbook offers a diverse color palette designed to enhance the clarity and impact of graphics, graphs, and diagrams. Each color was selected with intentionality to ensure high contrast for easy comprehension.
 
 #### Data Colors
 
-These eight tokens are Playbook’s core set of data visualization colors. Designed to be used in sequence, these colors provide a go-to palette for representing data with clarity and consistency.
+These eight tokens are Nitro Playbook’s core set of data visualization colors. Designed to be used in sequence, these colors provide a go-to palette for representing data with clarity and consistency.
 
 | Data Colors                                                                                                | Name & Token                                      | Usage                       |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------- |
@@ -104,7 +104,7 @@ These eight tokens are Playbook’s core set of data visualization colors. Desig
 
 #### Product Colors
 
-Playbook's offers a set of twelve product tokens, useful for grouping reoccurring items with a consistent color assignment.
+Nitro Playbook's offers a set of twelve product tokens, useful for grouping reoccurring items with a consistent color assignment.
 Each product color is accompanied by corresponding background and highlight token, providing flexibility in design implementation. Background tokens are ideal for accommodating text, while highlight tokens stand out independently, perfect for icons or emphasis within design elements.
 
 | Product Colors                                                                                                    | Name & Token                                                                                    | Usage                                                                                       |
@@ -114,7 +114,7 @@ Each product color is accompanied by corresponding background and highlight toke
 
 #### Category Colors
 
-For more complex data visualizations or diverse design needs, Playbook offers 21 category tokens. These colors offer a wide spectrum of options designed to blend seamlessly with the rest of the palette. However, designers are advised to use them moderately, as excessive color can detract from the effectiveness of a design.
+For more complex data visualizations or diverse design needs, Nitro Playbook offers 21 category tokens. These colors offer a wide spectrum of options designed to blend seamlessly with the rest of the palette. However, designers are advised to use them moderately, as excessive color can detract from the effectiveness of a design.
 
 | Category Colors                                                                                                | Name & Token                                                      | Usage                                                                         |
 | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -123,7 +123,7 @@ For more complex data visualizations or diverse design needs, Playbook offers 21
 ## Color Accessibility Standards
 
 Accessibility refers to the practice of designing digital products in a way that ensures they can be used and enjoyed by all individuals.
-Playbook is designed with accessibility in mind to help provide an inclusive experience for everyone.
+Nitro Playbook is designed with accessibility in mind to help provide an inclusive experience for everyone.
 
 We try to prioritize color accessibility by referring to WCAG guidelines, particularly concerning color contrast ratios for Text.
 
@@ -139,4 +139,4 @@ The AA level WCAG guidelines for graphical objects and large text is a contrast 
 We acknowledge that certain design considerations have resulted in exceptions to WCAG standards.
 For example, our "text_lt_lighter" color is an exception, recommended for subtle text that is not critical for content comprehension, such as redundant copy.
 
-However, even in such cases, we aim to maintain readability and usability to the greatest extent possible. With this in mind we recommend checking the contrast ratio of color combinations when using color tokens not built into Playbook components.
+However, even in such cases, we aim to maintain readability and usability to the greatest extent possible. With this in mind we recommend checking the contrast ratio of color combinations when using color tokens not built into Nitro Playbook components.
