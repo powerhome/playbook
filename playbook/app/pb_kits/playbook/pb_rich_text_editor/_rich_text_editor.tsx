@@ -29,16 +29,11 @@ type RichTextEditorProps = {
   label?: string,
   markdownSupport?: MarkdownDependencies,
   extensions?: { [key: string]: string }[],
-  name?: string,
-  onChange: (html: string, text: string) => void,
-  placeholder?: string,
   inputHeight?: "sm" | "md" | "lg",
   inputMinHeight?: "sm" | "md" | "lg",
   requiredIndicator?: boolean,
   simple?: boolean,
   sticky?: boolean,
-  template: string,
-  value?: string,
   maxWidth?: string
 } & GlobalProps
 

@@ -76,25 +76,6 @@
         "rails"
       ]
     },
-    "name": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "onChange": {
-      "type": "function",
-      "platforms": [
-        "react"
-      ]
-    },
-    "placeholder": {
-      "type": "string",
-      "platforms": [
-        "react",
-        "rails"
-      ]
-    },
     "inputHeight": {
       "type": "enum",
       "platforms": [
@@ -144,25 +125,22 @@
       ],
       "default": false
     },
-    "template": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "value": {
-      "type": "string",
-      "platforms": [
-        "react",
-        "rails"
-      ]
-    },
     "maxWidth": {
       "type": "string",
       "platforms": [
         "react"
       ],
       "default": "md"
+    },
+    "value": {
+      "platforms": [
+        "rails"
+      ]
+    },
+    "placeholder": {
+      "platforms": [
+        "rails"
+      ]
     }
   },
   "globalProps": true,

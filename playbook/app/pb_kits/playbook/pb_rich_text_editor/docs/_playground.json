@@ -13,15 +13,13 @@
     "maxWidth": "md",
     "inputHeight": "md",
     "inputMinHeight": "sm",
-    "label": "Description",
-    "name": "description"
+    "label": "Description"
   },
   "groups": [
     {
       "name": "Content",
       "props": [
-        "label",
-        "name"
+        "label"
       ]
     },
     {
@@ -54,8 +52,7 @@
       "structureMode": "advanced",
       "props": {
         "advancedEditorToolbar": true,
-        "label": "Description",
-        "name": "description"
+        "label": "Description"
       }
     },
     {
@@ -64,7 +61,6 @@
       "props": {
         "advancedEditorToolbar": true,
         "label": "Notes",
-        "name": "notes",
         "simple": true
       }
     },
@@ -91,7 +87,6 @@
       "structureMode": "advanced",
       "props": {
         "label": "Description",
-        "name": "description",
         "requiredIndicator": true
       }
     },
@@ -163,8 +158,6 @@
     "extensions",
     "inputOptions",
     "markdownSupport",
-    "onChange",
-    "template",
     "value",
     "placeholder"
   ],
