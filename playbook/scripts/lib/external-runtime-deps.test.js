@@ -58,6 +58,7 @@ describe('scanCode', () => {
     ['Markdown link', 'MSG = "See [here](https://playbook.powerapp.cloud/changelog)"', 'x.rb'],
     ['SVG namespace', 'createElementNS("http://www.w3.org/2000/svg", "svg")', 'x.js'],
     ['library error-message link', 'var b="https://reactjs.org/docs/error-decoder.html?invariant="+a', 'x.js'],
+    ['Rolldown require() error link', 'throw Error("See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules")', 'x.js'],
     ['division that looks like //', 'const half = total //2', 'x.js'],
   ])('ignores %s', (_name, code, file) => {
     expect(scanCode(code, file)).toEqual([])

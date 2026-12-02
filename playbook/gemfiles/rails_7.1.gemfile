@@ -5,6 +5,6 @@ source "https://rubygems.org"
 gem "appraisal", "~> 2.5"
 gem "rails", "~> 7.1.6"
 gem "vite_rails"
-gem "vite_ruby", "3.8.0"
+gem "vite_ruby", "3.11.1"
 
 gemspec path: "../"

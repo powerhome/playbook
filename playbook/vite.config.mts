@@ -1,0 +1,132 @@
+import { defineConfig } from 'vite'
+import { resolve } from 'path';
+import RubyPlugin from 'vite-plugin-ruby'
+import react from '@vitejs/plugin-react'
+import copy from 'rollup-plugin-copy'
+import consolidate from './app/javascript/rollup/consolidate-plugin.js';
+import cssUrl from './app/javascript/rollup/css-url-plugin.js';
+import preloadHelper from './app/javascript/rollup/preload-helper-plugin.js';
+import externalRuntimeGuard from './app/javascript/rollup/external-runtime-guard-plugin.js';
+import { env } from 'process';
+
+const isProduction = env.NODE_ENV === 'production'
+const rootDir = import.meta.dirname
+
+// These modules share the `lib` chunk. Rolldown would also pull in everything they
+// import; keeping the group to this list matches the previous manualChunks config.
+const libModules = new Set([
+  resolve(rootDir, 'app/javascript/dashboard.js'),
+  resolve(rootDir, 'app/javascript/plugins.js'),
+  resolve(rootDir, 'app/javascript/tokens.js'),
+  resolve(rootDir, 'app/javascript/theme.js'),
+])
+
+export default defineConfig({
+  optimizeDeps: {
+    exclude: ['tiptap/react'],
+  },
+  build: {
+    // Lazy chunks are re-bundled and renamed by consumers, so preloading our own chunk paths would 404
+    modulePreload: false,
+    minify: isProduction ? 'terser' : false,
+    terserOptions: {
+      mangle: false,
+      compress: false,
+    },
+    // vite-plugin-ruby reads rollupOptions and copies them onto rolldownOptions,
+    // with this output config winning over the plugin defaults. Vite 8 builds from that copy.
+    rollupOptions: {
+      preserveEntrySignatures: 'strict',
+      input: {
+        'chunks/vendor.js': resolve(rootDir, 'app/entrypoints/playbook.js'),
+        'charts.js': resolve(rootDir, 'app/entrypoints/playbook-charts.js'),
+        'advanced-table.js': resolve(rootDir, 'app/entrypoints/playbook-advanced-table.js'),
+      },
+      output: {
+        assetFileNames: (asset) => {
+          const name = asset.names?.[0] ?? asset.name
+          if (name?.endsWith('.css')) {
+            const updatedName = name.replace('entrypoints/', '')
+            if (updatedName.charAt(0) === '_') return `styles/${name.slice(1)}`
+            return updatedName
+          }
+          return 'assets/[name].[ext]'
+        },
+        entryFileNames: (chunk) => {
+          const name = chunk.name ?? chunk.names?.[0] ?? ''
+          let updatedName = `${name.replace('entrypoints/', '')}`
+          const [fileName, ext] = updatedName.split('.')
+          if (['tsx', 'ts', 'jsx'].includes(ext)) updatedName = `${fileName}.js`
+          return updatedName
+        },
+        chunkFileNames: 'chunks/[name]-[hash].js',
+        dir: resolve(rootDir, 'dist'),
+        sourcemap: !isProduction,
+        // Function form still places only these modules in `lib`. Rolldown's group
+        // equivalent also pulls in their imports, which conflicts with strict entry signatures.
+        manualChunks: (id) => {
+          const cleanId = id.split('?')[0]
+          // Token CSS modules have to share the lib chunk so their CSS is emitted as lib.css
+          // and folded into playbook.css. Left on their own, Rolldown names that asset playbook2.css.
+          if (libModules.has(cleanId)) return 'lib'
+          if (cleanId.includes('/tokens/exports/') && cleanId.endsWith('.module.scss')) return 'lib'
+        },
+      },
+      external: [
+        'maplibre-gl',
+        'react',
+        'react/jsx-runtime',
+        'react-dom',
+        'react-is',
+        'trix',
+        'react-trix',
+        'tiptap/react',
+        'highcharts',
+        'highcharts-react-official',
+        'highcharts/highcharts-more',
+        'highcharts/modules/solid-gauge',
+      ],
+    },
+  },
+  css: {
+    modules: {
+      generateScopedName: '[name]__[local]___[hash:base64:5]',
+    }
+  },
+  plugins: [
+    react(),
+    RubyPlugin(),
+    copy({
+      targets: [
+        {
+          src: resolve(rootDir, 'app/pb_kits/playbook/tokens/*.scss'),
+          dest: 'dist/tokens',
+          rename: (name, extension) => `${name.replace('_', '')}.${extension}`,
+        },
+      ]
+    }),
+    consolidate({
+      groups: [
+        {
+            files: [
+              resolve(rootDir, 'dist/playbook.css'),
+              resolve(rootDir, 'dist/lib.css'),
+            ],
+            outputFile: resolve(rootDir, 'dist/playbook.css'),
+        }
+      ],
+    }),
+    cssUrl(),
+    preloadHelper(),
+    externalRuntimeGuard(),
+  ],
+  resolve: {
+    dedupe: ['playbook'],
+    alias: {
+      'kits': resolve(rootDir, 'app/pb_kits/playbook'),
+      'tokens': resolve(rootDir, 'app/pb_kits/playbook/tokens'),
+      'utilities': resolve(rootDir, 'app/pb_kits/playbook/utilities'),
+      'playbook-ui': resolve(rootDir, 'app/entrypoints/playbook'),
+    },
+  },
+})
