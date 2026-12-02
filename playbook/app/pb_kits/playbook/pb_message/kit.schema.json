@@ -87,10 +87,12 @@
         "react",
         "rails"
       ],
-      "values": [
-        "left",
-        "right"
-      ],
+      "values": {
+        "rails": [
+          "left",
+          "right"
+        ]
+      },
       "default": "right"
     }
   },
@@ -99,7 +101,7 @@
   "usage": {
     "react": {
       "import": "import { Message } from 'playbook-ui'",
-      "example": "<Message avatarStatus=\"away\" alignTimestamp=\"left\"></Message>"
+      "example": "<Message avatarStatus=\"away\"></Message>"
     },
     "rails": {
       "import": null,

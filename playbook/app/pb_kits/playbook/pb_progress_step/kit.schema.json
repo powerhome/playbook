@@ -44,10 +44,12 @@
         "react",
         "rails"
       ],
-      "values": [
-        "default",
-        "tracker"
-      ],
+      "values": {
+        "rails": [
+          "default",
+          "tracker"
+        ]
+      },
       "default": "default"
     },
     "color": {
@@ -59,10 +61,12 @@
         "react",
         "rails"
       ],
-      "values": [
-        "primary",
-        "info"
-      ],
+      "values": {
+        "rails": [
+          "primary",
+          "info"
+        ]
+      },
       "default": "primary"
     }
   },
@@ -70,7 +74,7 @@
   "usage": {
     "react": {
       "import": "import { ProgressStep } from 'playbook-ui'",
-      "example": "<ProgressStep orientation=\"horizontal\" variant=\"default\"></ProgressStep>"
+      "example": "<ProgressStep orientation=\"horizontal\"></ProgressStep>"
     },
     "rails": {
       "import": null,
