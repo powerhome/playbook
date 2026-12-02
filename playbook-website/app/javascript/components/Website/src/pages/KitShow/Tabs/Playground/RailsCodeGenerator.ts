@@ -11,6 +11,7 @@ import {
   looksLikeJsxChildren,
   looksLikeRailsChildren,
   parseJsxBodyChildren,
+  rubyString,
   wrapFlexOutput,
 } from "./jsxChildrenToRails";
 
@@ -65,7 +66,7 @@ function formatRubyValue(value: unknown, depth = 0): string {
     return String(value);
   }
   if (typeof value === "string") {
-    return JSON.stringify(value);
+    return rubyString(value);
   }
   if (Array.isArray(value)) {
     return `[${value.map((item) => formatRubyValue(item, depth + 1)).join(", ")}]`;
@@ -184,20 +185,20 @@ const formatRailsPropValue = (
 
   if (propType === "enum" || definition.values?.length) {
     if (typeof value === "string" && value.trim()) {
-      return `${formatRailsPropName(name)}: ${JSON.stringify(value)}`;
+      return `${formatRailsPropName(name)}: ${rubyString(value)}`;
     }
     return null;
   }
 
   if (propType === "string" || propType.includes("string")) {
     if (typeof value === "string" && value.trim()) {
-      return `${formatRailsPropName(name)}: ${JSON.stringify(value)}`;
+      return `${formatRailsPropName(name)}: ${rubyString(value)}`;
     }
     return null;
   }
 
   if (typeof value === "string") {
-    return `${formatRailsPropName(name)}: ${JSON.stringify(value)}`;
+    return `${formatRailsPropName(name)}: ${rubyString(value)}`;
   }
 
   if (typeof value === "object" && value !== null) {
@@ -248,14 +249,12 @@ interface GenerateRailsCodeOptions {
   structureMode?: string | null;
 }
 
-export const generateRailsCode = ({
-  kitName,
-  propValues,
-  propDefinitions,
-  children,
-  structureMode,
-}: GenerateRailsCodeOptions): string => {
-  const enabledProps: string[] = [];
+/** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
+export const formatRailsPropEntries = (
+  propValues: Record<string, PropValue>,
+  propDefinitions: Record<string, PropDefinition>
+): string[] => {
+  const entries: string[] = [];
 
   Object.entries(propValues).forEach(([name, propValue]) => {
     if (!propValue.enabled) return;
@@ -278,9 +277,63 @@ export const generateRailsCode = ({
 
     const formatted = formatRailsPropValue(name, propValue.value, definition);
     if (formatted) {
-      enabledProps.push(`    ${formatted}`);
+      entries.push(formatted);
     }
   });
+
+  return entries;
+};
+
+// Keep in sync with MAX_PAGINATION_PAGES / bounded_integer in rails_renderer.rb.
+export const MAX_PAGINATION_PAGES = 200;
+
+const boundedInteger = (value: unknown, min: number, max: number): number => {
+  const parsed = typeof value === "number" ? value : Number(String(value ?? "").trim());
+  if (!Number.isInteger(parsed)) return min;
+  return Math.min(Math.max(parsed, min), max);
+};
+
+// Rails Pagination takes a will_paginate collection and the view. The preview
+// builds WillPaginate::Collection.new(current, 1, total) from the playground's
+// page controls, so the copied ERB does the same.
+const generatePaginationCode = (
+  propValues: Record<string, PropValue>,
+  propDefinitions: Record<string, PropDefinition>
+): string => {
+  const pageValue = (name: string) =>
+    propValues[name]?.enabled ? propValues[name].value : undefined;
+  const total = boundedInteger(pageValue("total"), 1, MAX_PAGINATION_PAGES);
+  const current = boundedInteger(pageValue("current"), 1, total);
+  const otherProps = Object.fromEntries(
+    Object.entries(propValues).filter(([name]) => !["current", "total", "model", "view"].includes(name))
+  );
+
+  const lines = [
+    `    model: WillPaginate::Collection.new(${current}, 1, ${total})`,
+    "    view: self",
+    ...formatRailsPropEntries(otherProps, propDefinitions).map((entry) => `    ${entry}`),
+  ];
+
+  return [
+    "<%# model is your will_paginate collection, e.g. @users = User.paginate(page: params[:page]) %>",
+    `<%= pb_rails("pagination", ${buildPropsBlock(lines)}) %>`,
+  ].join("\n");
+};
+
+export const generateRailsCode = ({
+  kitName,
+  propValues,
+  propDefinitions,
+  children,
+  structureMode,
+}: GenerateRailsCodeOptions): string => {
+  if (kitName === "pagination") {
+    return generatePaginationCode(propValues, propDefinitions);
+  }
+
+  const enabledProps = formatRailsPropEntries(propValues, propDefinitions).map(
+    (entry) => `    ${entry}`
+  );
 
   const propsBlock = buildPropsBlock(enabledProps);
 
@@ -335,7 +388,7 @@ export const generateRailsCode = ({
     const headerColor = propValues.headerColor;
     if (headerColor?.enabled && headerColor.value) {
       headerProps.push(
-        `    header_color: ${JSON.stringify(String(headerColor.value))}`
+        `    header_color: ${rubyString(String(headerColor.value))}`
       );
     }
 

@@ -7,18 +7,9 @@
         "template": "<Table{{props}}>\n{{children}}\n</Table>",
         "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1003\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Katherine Johnson\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 11, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
       },
-      "wrapper": {
-        "label": "Wrapper",
-        "template": "<Table{{props}}>\n{{children}}\n</Table>",
-        "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
-      },
-      "filter_wrapper": {
-        "label": "Filter wrapper",
-        "template": "<Table{{props}}>\n{{children}}\n</Table>",
-        "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Title\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Engineer\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Manager\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
-      },
       "column_span": {
         "label": "Column Span",
+        "platforms": ["react"],
         "template": "<Table{{props}}>\n  <Table.Head>\n    <Table.Row>\n      <Table.Header{{Table.Header.props}} text=\"Contact\" textAlign=\"center\" />\n      <Table.Header text=\"Status\" />\n    </Table.Row>\n  </Table.Head>\n  <Table.Body>\n{{children}}\n  </Table.Body>\n</Table>",
         "children": "    <Table.Row>\n      <Table.Cell text=\"Ada Lovelace\" />\n      <Table.Cell text=\"ada@example.com\" />\n      <Table.Cell text=\"Active\" />\n    </Table.Row>\n    <Table.Row>\n      <Table.Cell text=\"Grace Hopper\" />\n      <Table.Cell text=\"grace@example.com\" />\n      <Table.Cell text=\"Pending\" />\n    </Table.Row>",
         "props": {
@@ -31,8 +22,28 @@
     "editable": true,
     "default": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
   },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "stickyLeftColumn",
+      "stickyRightColumn",
+      "variant",
+      "title",
+      "filter",
+      "filterContent",
+      "filterProps",
+      "pagination",
+      "cardProps",
+      "titleProps",
+      "text"
+    ]
+  },
   "customProps": {
     "filterContent": {
+      "type": "function",
+      "platforms": ["react"]
+    },
+    "pagination": {
+      "description": "Rendered as JSX, e.g. <Pagination current={1} total={10} />.",
       "type": "function",
       "platforms": ["react"]
     }
@@ -79,17 +90,6 @@
       "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1003\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Katherine Johnson\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 11, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
     },
     {
-      "name": "Wrapper",
-      "structureMode": "wrapper",
-      "props": {
-        "size": "md",
-        "striped": true,
-        "verticalBorder": true,
-        "outerPadding": "sm"
-      },
-      "children": "<Table.Head>\n  <Table.Row>\n    <Table.Header text=\"Territory ID\" />\n    <Table.Header text=\"Name\" />\n    <Table.Header text=\"Status\" />\n    <Table.Header text=\"Start Date\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Head>\n<Table.Body>\n  <Table.Row>\n    <Table.Cell text=\"1001\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Ada Lovelace\" />\n    <Table.Cell text=\"Active\" />\n    <Table.Cell text=\"Apr 9, 2026\" textAlign=\"right\" />\n  </Table.Row>\n  <Table.Row>\n    <Table.Cell text=\"1002\" numberSpacing=\"tabular\" />\n    <Table.Cell text=\"Grace Hopper\" />\n    <Table.Cell text=\"Pending\" />\n    <Table.Cell text=\"Apr 10, 2026\" textAlign=\"right\" />\n  </Table.Row>\n</Table.Body>"
-    },
-    {
       "name": "Div Tags",
       "structureMode": "subcomponents",
       "props": {
@@ -100,6 +100,7 @@
     },
     {
       "name": "Sticky Columns",
+      "platforms": ["react"],
       "structureMode": "subcomponents",
       "props": {
         "responsive": "scroll",
@@ -111,6 +112,7 @@
     },
     {
       "name": "Collapsible Rows",
+      "platforms": ["react"],
       "structureMode": "subcomponents",
       "props": {
         "size": "sm"
@@ -128,7 +130,8 @@
     },
     {
       "name": "With Filter",
-      "structureMode": "filter_wrapper",
+      "platforms": ["react"],
+      "structureMode": "subcomponents",
       "props": {
         "variant": "withFilter",
         "title": "Team Members",
@@ -158,14 +161,15 @@
     "titleProps": { "requires": { "variant": "withFilter" } }
   },
   "hints": {
+    "rails_limits": {
+      "when": {},
+      "platforms": ["rails"],
+      "message": "Sticky Columns, Collapsible Rows, and With Filter are only in the React playground. On Rails they need html_options, captured content blocks, or Filter setup the playground preview can't render. See the Docs tab for Rails examples of each.",
+      "type": "info"
+    },
     "subcomponents": {
       "presetName": "Subcomponents",
       "message": "Subcomponents keeps the full table markup editable in children, including all rows and cells.",
-      "type": "info"
-    },
-    "wrapper": {
-      "presetName": "Wrapper",
-      "message": "Wrapper uses the same editable children area with wrapper-level table props.",
       "type": "info"
     },
     "div_tags": {

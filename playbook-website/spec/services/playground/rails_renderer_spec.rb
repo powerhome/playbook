@@ -3,7 +3,13 @@
 require "rails_helper"
 
 RSpec.describe Playground::RailsRenderer do
-  let(:controller) { ApplicationController.new.tap { |c| c.request = ActionDispatch::TestRequest.create } }
+  # A routed preview request, like the real endpoint: Pagination page links call url_for.
+  let(:controller) do
+    PlaygroundController.new.tap do |c|
+      c.request = ActionDispatch::TestRequest.create
+      c.request.path_parameters = { controller: "playground", action: "preview", name: "pagination" }
+    end
+  end
   let(:view_context) { controller.view_context }
 
   describe "#render" do
@@ -393,6 +399,50 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "pagination" do
+    it "builds the will_paginate collection from current and total and ignores a sent model" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "pagination",
+        props: { "current" => 3, "total" => 5, "model" => "not a collection" },
+        global_props: { "marginTop" => "sm" }
+      ).render
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("pb_paginate", "mt_sm", "of 5")
+      expect(result[:html]).to match(%r{<li class="pagination-number active"><span>3</span>})
+    end
+
+    it "clamps the page count so the mobile menu stays small" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "pagination",
+        props: { "current" => 9999, "total" => 10_000_000 }
+      ).render
+
+      expect(result[:html]).to include("of #{described_class::MAX_PAGINATION_PAGES}")
+      expect(result[:html].scan("pagination-dropdown-option").size).to eq(described_class::MAX_PAGINATION_PAGES)
+    end
+
+    it "cannot be nested as a child kit" do
+      expect(Playground::RailsPlaygroundKits.allowed_child_kit?("pagination")).to be(false)
+    end
+  end
+
+  describe "background" do
+    it "drops an image URL that would break out of the CSS url()" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "background",
+        props: { "imageUrl" => "https://example.com/a.jpg'); position: fixed; inset: 0; ('" }
+      ).render
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).not_to include("background-image")
+      expect(result[:html]).not_to include("position: fixed")
+    end
+  end
+
   describe "date props" do
     it "parses ISO strings for Props::Date kits" do
       result = described_class.new(
@@ -416,7 +466,7 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
-  describe "text, icon, label, metric, status, date, time, and people kits" do
+  describe "Rails playground kits" do
     global_prop_names = JSON.parse(
       Playbook::Engine.root.join("app/pb_kits/playbook/utilities/global-props.schema.json").read
     )["props"].keys
@@ -424,6 +474,8 @@ RSpec.describe Playground::RailsRenderer do
     %w[
       body detail hashtag highlight icon_circle icon_value image
       label_pill label_value link pill source title_count title_detail
+      background bread_crumbs button_toolbar container layout list nav
+      pagination table timeline
       currency dashboard_value distribution_bar empty_state icon_stat_value legend loading_inline
       progress_pills progress_simple progress_step section_separator skeleton_loading stat_change stat_value
       date date_range_inline date_range_stacked date_stacked date_time
@@ -436,8 +488,11 @@ RSpec.describe Playground::RailsRenderer do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)
         config = JSON.parse(Playbook.kit_path(kit, "docs", "_playground.json").read)
         rails_props = schema["props"].select { |_, d| d["platforms"].blank? || d["platforms"].include?("rails") }
+        rails_props = rails_props.merge(config.fetch("customProps", {}).select { |_, d| d["platforms"]&.include?("rails") })
+        rails_modes = config.dig("structureModes", "modes").to_h.reject { |_, mode| mode["platforms"] && !mode["platforms"].include?("rails") }
         presets = config["presets"].select do |preset|
           (preset["platforms"].nil? || preset["platforms"].include?("rails")) &&
+            (preset["structureMode"].nil? || rails_modes.key?(preset["structureMode"])) &&
             preset.fetch("props", {}).keys.all? { |name| rails_props.key?(name) || global_prop_names.include?(name) }
         end
 

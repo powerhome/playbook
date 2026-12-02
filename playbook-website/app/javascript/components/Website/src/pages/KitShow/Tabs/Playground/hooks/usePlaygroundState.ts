@@ -67,6 +67,17 @@ export const usePlaygroundState = ({
 
   const defaultStructureMode = playgroundConfig?.structureModes?.default ?? null;
 
+  // Structure modes tagged with `platforms` only show on those tabs (e.g. React-only
+  // templates with hooks).
+  const modeFitsPlatform = useCallback(
+    (modeKey: string | null | undefined): boolean => {
+      if (!modeKey) return true;
+      const mode = playgroundConfig?.structureModes?.modes?.[modeKey];
+      return !mode?.platforms || mode.platforms.includes(platform);
+    },
+    [playgroundConfig?.structureModes?.modes, platform]
+  );
+
   const getStructureModeForPreset = useCallback((presetIndex: number | null, fallback: string | null): string | null => {
     const preset =
       presetIndex != null && playgroundConfig?.presets?.[presetIndex]
@@ -180,12 +191,13 @@ export const usePlaygroundState = ({
   const presetFitsPlatform = useCallback(
     (preset: NonNullable<PlaygroundConfig["presets"]>[number]) => {
       if (preset.platforms && !preset.platforms.includes(platform)) return false;
+      if (!modeFitsPlatform(preset.structureMode)) return false;
       if (platform !== "rails") return true;
       return Object.keys(preset.props ?? {}).every(
         (name) => requiredPropNames.has(name) || name in playgroundProps || name in globalProps,
       );
     },
-    [platform, requiredPropNames, playgroundProps, globalProps],
+    [platform, modeFitsPlatform, requiredPropNames, playgroundProps, globalProps],
   );
 
   const firstPresetMatch = playgroundConfig?.presets?.findIndex(presetFitsPlatform) ?? -1;
@@ -263,11 +275,13 @@ export const usePlaygroundState = ({
   // Get available structure modes for UI
   const availableStructureModes = useMemo(() => {
     if (!playgroundConfig?.structureModes?.modes) return [];
-    return Object.entries(playgroundConfig.structureModes.modes).map(([key, mode]) => ({
-      key,
-      label: mode.label,
-    }));
-  }, [playgroundConfig]);
+    return Object.entries(playgroundConfig.structureModes.modes)
+      .filter(([key]) => modeFitsPlatform(key))
+      .map(([key, mode]) => ({
+        key,
+        label: mode.label,
+      }));
+  }, [playgroundConfig, modeFitsPlatform]);
 
   const availableDataPresets = useMemo(() => {
     const presets = playgroundConfig?.dataPresets?.presets;
@@ -512,6 +526,7 @@ export const usePlaygroundState = ({
       propDefinitions: allPropDefinitions,
     };
     Object.entries(hintConfig).forEach(([id, hint]) => {
+      if (hint.platforms && !hint.platforms.includes(platform)) return;
       if (hint.presetName != null) {
         const idx = presets.findIndex((p) => p.name === hint.presetName);
         if (idx < 0 || activePresetIndex !== idx) {
@@ -536,6 +551,7 @@ export const usePlaygroundState = ({
     playgroundConfig,
     allPropDefinitions,
     activePresetIndex,
+    platform,
   ]);
 
   // Baseline children for the active preset/structure — edits must count as

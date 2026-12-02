@@ -190,6 +190,8 @@ The React and Rails tabs share one config. The Rails tab already hides presets t
 
 Keep a preset with no `platforms` (or one for React) first, because the standalone Playground page and the AI usage examples start from the first preset. Preset names must be unique across platforms.
 
+Structure modes and hints take the same `platforms` field. A preset whose `structureMode` is not on a tab is hidden there too. See [Structure Modes](#structure-modes) and [Hints](#hints).
+
 ## Children
 
 Use `children.editable` when the user should be able to edit nested JSX.
@@ -238,6 +240,19 @@ How it works:
 Prefer this over a structure mode that wraps a single `<NavItem{{NavItem.props}} />` when the goal is to demo shared child props across a list.
 
 Example (Nav): controls like `marginY`, `fontSize`, and `iconLeft` use the real NavItem prop names, target `NavItem.props`, and inject into every NavItem in standard mode.
+
+`propInjection` is React-only. On the Rails tab, hide the injected props with `hiddenPropsByPlatform` so they are not emitted on the root kit.
+
+### Children on the Rails tab
+
+The Rails tab converts JSX children from presets and structure modes to ERB. Each JSX tag needs a Rails kit in `COMPONENT_KITS`, which is kept in two places that must match:
+
+- `playbook-website/.../Tabs/Playground/jsxChildrenToRails.ts` (children editor and copied ERB)
+- `playbook-website/app/services/playground/jsx_children_renderer.rb` (preview)
+
+Dotted subcomponents map to Rails sub-kits, for example `Table.Row` → `table/table_row` and `Layout.Side` → `layout/sidebar`. When a React child prop has a different Rails name, add it to `RAILS_PROP_RENAMES` in both files (for example `BreadCrumbItem` `href` → `link`). `new Date("2026-04-09")` becomes `Date.parse("2026-04-09")`.
+
+The preview renders only child kits listed in `ALLOWED_CHILD_KITS` (`playbook-website/app/services/playground/rails_playground_kits.rb`). It reads `props:` hashes as plain literals and never runs them: strings, numbers, booleans, `nil`, arrays, hashes, and `Date.parse("YYYY-MM-DD")`. A Rails-only preset can set ERB children directly when JSX cannot express the structure.
 
 ## Defaults
 
@@ -386,6 +401,8 @@ Hints show above the preview.
 
 Use `presetName` for preset-specific help. Use `when` for prop-specific help. You can combine them.
 
+Add `"platforms": ["react"]` or `["rails"]` when the message uses one platform's syntax (for example `highlight={false}` vs `highlight: false`).
+
 `type` can be `info`, `warning`, or `error`.
 
 ## Structure Modes
@@ -429,6 +446,7 @@ Each mode can define:
 | `wrapper` | Mode-specific wrapper. |
 | `propTargets` | Mode-specific target routing. |
 | `propAliases` | Mode-specific aliases. |
+| `platforms` | Limit the mode (and presets that select it) to these tabs, such as `["react"]` for a template that needs hooks or JSX props. |
 
 ## Subcomponent Props
 

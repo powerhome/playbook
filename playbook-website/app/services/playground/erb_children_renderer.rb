@@ -2,13 +2,17 @@
 
 module Playground
   class ErbChildrenRenderer
+    # A props hash that stays inside one ERB tag. Without the %> guard a lazy
+    # match runs from a self-closing pb_rails call to a later block's `}) do %>`.
+    PROPS_HASH = /\{(?:(?!%>).)*?\}/m
+
     # Opening tag only — body is taken with a do/end depth counter so nested
     # block-form children are not truncated at the first <% end %>.
     PB_RAILS_BLOCK_OPEN = /
       \A
       <%=\s*pb_rails\(\s*
       "([^"]+)"
-      (?:\s*,\s*props:\s*(\{.*?\}))?
+      (?:\s*,\s*props:\s*(#{PROPS_HASH}))?
       \s*\)\s*do\s*%>
     /mx
 
@@ -16,7 +20,7 @@ module Playground
       \A
       <%=\s*pb_rails\(\s*
       "([^"]+)"
-      (?:\s*,\s*props:\s*(\{.*?\}))?
+      (?:\s*,\s*props:\s*(#{PROPS_HASH}))?
       \s*\)\s*%
       >
     /mx
@@ -24,7 +28,7 @@ module Playground
     PB_RAILS_BLOCK_OPEN_ANYWHERE = /
       <%=\s*pb_rails\(\s*
       "[^"]+"
-      (?:\s*,\s*props:\s*\{.*?\})?
+      (?:\s*,\s*props:\s*#{PROPS_HASH})?
       \s*\)\s*do\s*%>
     /mx
 
@@ -175,22 +179,7 @@ module Playground
     end
 
     def parse_ruby_props_hash(hash_string)
-      props = {}
-      return props if hash_string.blank?
-
-      hash_string.scan(/(\w+):\s*"([^"]*)"/) do |key, value|
-        props[key.to_sym] = value
-      end
-
-      hash_string.scan(/(\w+):\s*(true|false)\b/) do |key, value|
-        props[key.to_sym] = value == "true"
-      end
-
-      hash_string.scan(/(\w+):\s*(\d+)\b/) do |key, value|
-        props[key.to_sym] = value.to_i
-      end
-
-      props
+      Playground::RubyLiteral.parse_hash(hash_string)
     end
   end
 end

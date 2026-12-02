@@ -28,6 +28,16 @@ module Playground
       source
       title_count
       title_detail
+      background
+      bread_crumbs
+      button_toolbar
+      container
+      layout
+      list
+      nav
+      pagination
+      table
+      timeline
       currency
       dashboard_value
       distribution_bar
@@ -68,9 +78,13 @@ module Playground
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze
 
+    # Root kits the preview builds from server-side data instead of user props.
+    # They cannot be nested as children.
+    SERVER_DATA_KITS = %w[pagination].freeze
+
     # Full kit paths allowed as nested pb_rails / JSX children (not just the root segment).
     ALLOWED_CHILD_KITS = (
-      POC_KITS + %w[
+      (POC_KITS - SERVER_DATA_KITS) + %w[
         card/card_header
         card/card_body
         card/card_footer
@@ -78,6 +92,20 @@ module Playground
         dialog/dialog_body
         dialog/dialog_footer
         flex/flex_item
+        bread_crumbs/bread_crumb_item
+        layout/body
+        layout/footer
+        layout/header
+        layout/item
+        layout/sidebar
+        list/item
+        nav/item
+        table/table_body
+        table/table_cell
+        table/table_head
+        table/table_header
+        table/table_row
+        timeline/item
         progress_step/progress_step_item
       ]
     ).freeze

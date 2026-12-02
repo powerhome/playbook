@@ -246,9 +246,12 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     removePortaledPopovers(container, portaledTooltipIds);
     closeOpenDialogs(container);
 
+    // Playground previews never navigate: their links point at user-typed URLs
+    // (or the preview endpoint, for Pagination) and leaving the page drops the playground.
+    const anchorSelector = executeScripts ? 'a[href="#"]' : "a[href]";
     const preventHashNavigation = (e: Event) => {
       const target = e.target as HTMLElement;
-      const anchor = target.closest('a[href="#"]');
+      const anchor = target.closest(anchorSelector);
       if (anchor) {
         e.preventDefault();
       }

@@ -9,7 +9,8 @@
     "generate:global-event-props-values": "node scripts/generate-global-event-props-values.mjs",
     "test:clipboard-hook": "jest --config jest.config.js --runInBand",
     "test:dependency-replacements": "node --experimental-strip-types --test scripts/search-items.test.mjs scripts/clipboard.test.mjs",
-    "test:global-event-props-tab": "node --experimental-strip-types --test scripts/props-tab-global-event-props.test.mjs"
+    "test:global-event-props-tab": "node --experimental-strip-types --test scripts/props-tab-global-event-props.test.mjs",
+    "test:rails-playground-children": "node --experimental-strip-types --test scripts/rails-playground-children.test.mjs"
   },
   "dependencies": {
     "@mapbox/mapbox-gl-draw": "^1.4.1",
