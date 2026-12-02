@@ -1,3 +1,31 @@
+# ✨ 18.5.0.pre.rc.3
+
+##### December 01, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+
+[18.5.0-rc.3](https://github.com/powerhome/playbook/tree/18.5.0-rc.3) full list of changes:
+
+**Bug Fixes:**
+
+- Date Picker: **Convert Numbers (e.g. Date.now()) to Date Objects** [\#6997](https://github.com/powerhome/playbook/pull/6997) ([kangaree](https://github.com/kangaree))
+- Dropdown: **Let React Autocomplete Input Shrink In Narrow Containers** [\#6991](https://github.com/powerhome/playbook/pull/6991) ([kangaree](https://github.com/kangaree))
+- Charts: **Sanitizeoptions Prop for Highcharts** [\#6984](https://github.com/powerhome/playbook/pull/6984) ([nidaqg](https://github.com/nidaqg))
+
+**Documentation:**
+
+- Playground: **Add Rails Playground for All People and Identity Kits** [\#6994](https://github.com/powerhome/playbook/pull/6994) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playbook Website: Add Rails Playgrounds for Metrics, Progress, and Status Displays [\#6993](https://github.com/powerhome/playbook/pull/6993) ([nickamantia](https://github.com/nickamantia))
+- Playground: **Add Rails Playground for All Date & Time Text Pattern Kits** [\#6986](https://github.com/powerhome/playbook/pull/6986) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Dependencies:**
+
+- Use Husky As the Only Pre-commit Hook Manager [\#7002](https://github.com/powerhome/playbook/pull/7002) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Release: **Release-please Setup** [\#6995](https://github.com/powerhome/playbook/pull/6995) ([nidaqg](https://github.com/nidaqg))
+- Upgrade Vite to 7.3.7 [\#6985](https://github.com/powerhome/playbook/pull/6985) ([kangaree](https://github.com/kangaree))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.5.0-rc.2...18.5.0-rc.3)
+
 # ✨ 18.5.0.pre.rc.2
 
 ##### November 24, 2026
