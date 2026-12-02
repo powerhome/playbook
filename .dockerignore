@@ -25,5 +25,4 @@ renovate.json
 playbook/node_modules
 playbook/tmp
 *.dec.*
-.overcommit.yml
 node_modules

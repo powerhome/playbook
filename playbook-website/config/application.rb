@@ -30,7 +30,7 @@ module PlaybookWebsite
     config.icon_path = if Rails.env.development? || Rails.env.test?
                          "../node_modules/@powerhome/playbook-icons/icons"
                        else
-                         "app/javascript/images/"
+                         "app/javascript/icons/"
                        end
     config.icon_alias_path = if Rails.env.development? || Rails.env.test?
                                "../node_modules/@powerhome/playbook-icons/aliases.json"

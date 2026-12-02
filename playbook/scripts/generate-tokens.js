@@ -8,19 +8,20 @@
  *   lib/playbook/tokens/colors.json for Playbook::Tokens.colors
  * - When you add or change color tokens (in _colors.scss, _colors_accessible.scss,
  *   or _colors.module.scss), run this script and stage the updated colors.json — or
- *   Overcommit will run it on commit and fail until you do.
+ *   the Husky pre-commit hook will run it on commit and fail until you do.
  *
  * Next steps (additional token types, e.g. typography, spacing):
  * - One JSON per type (typography.json, spacing.json, …) and one method per type in tokens.rb.
  * - For each type: add SCSS source path and output path; same pattern
  *   (compile → extract :export → write). Extend this script (section or config + loop),
- *   then update .overcommit.yml and verify_tokens.sh to check each generated file.
+ *   then update .git-hooks/pre_commit/verify_tokens.sh to check each generated file.
  *
  * Usage (run from playbook/ directory):
  *   yarn generate:tokens
  *   node scripts/generate-tokens.js
  *
- * Overcommit runs this script on commit when token SCSS or types/colors.ts are staged (VerifyTokens hook).
+ * The Husky pre-commit hook runs this script when token SCSS or types/colors.ts are staged
+ * (.git-hooks/pre_commit/verify_tokens.sh).
  */
 
 const { execSync } = require("child_process");

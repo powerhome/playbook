@@ -556,7 +556,10 @@ export const generateFromTemplate = ({
         );
       }
 
-      result = result.replace(/\{\{children\}\}/g, childrenValue);
+      // Indent every non-blank child line to match the placeholder, not just the first
+      result = result.replace(/([ \t]*)\{\{children\}\}/g, (_, indent: string) =>
+        indent + childrenValue.replace(/\n(?=[^\n])/g, `\n${indent}`)
+      );
     } else {
       const props = propsByTarget[marker] || [];
       const propsString = props.length > 0 ? " " + props.join(" ") : "";
@@ -567,7 +570,7 @@ export const generateFromTemplate = ({
   
   // Convert empty component bodies to self-closing tags
   // Matches <Component ...>\n  \n</Component> or <Component ...></Component>
-  result = result.replace(/<([A-Z][A-Za-z.]*)((?:\s+[^>]*)?)>\s*<\/\1>/g, "<$1$2 />");
+  result = result.replace(/<([A-Z][A-Za-z.]*)((?:\s+[^>]*)?)(?<!\/)>\s*<\/\1>/g, "<$1$2 />");
   
   // Apply wrapper if provided (for hook patterns, etc.)
   if (wrapper) {

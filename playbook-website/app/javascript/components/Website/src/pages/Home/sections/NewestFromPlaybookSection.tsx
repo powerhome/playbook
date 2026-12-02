@@ -95,7 +95,7 @@ type Props = {
 }
 
 /**
- * Changelog / “Newest from Playbook” cards — ported from `home.html.erb` preview cards.
+ * Changelog / “Newest from Nitro Playbook” cards — ported from `home.html.erb` preview cards.
  */
 export default function NewestFromPlaybookSection({ posts }: Props) {
   if (!posts?.length) return null
@@ -107,13 +107,13 @@ export default function NewestFromPlaybookSection({ posts }: Props) {
           color="link"
           paddingBottom="sm"
           size={4}
-          text="NEWEST FROM PLAYBOOK"
+          text="NEWEST FROM NITRO PLAYBOOK"
         />
         <Title
           paddingBottom="xs"
           size={2}
           tag="h2"
-          text="Playbook is always shipping."
+          text="Nitro Playbook is always shipping."
           textAlign="center"
         />
         <Caption

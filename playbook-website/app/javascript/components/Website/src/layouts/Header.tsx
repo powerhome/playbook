@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { Flex, Image, Badge, SectionSeparator, FlexItem } from "playbook-ui";
 // @ts-ignore
-import PBLogo from "../../../../images/pb-logo.svg";
+import PBLogoMobile from "../../../../images/pb-logo-mobile.svg";
 import KitSearch from "../components/KitSearch";
 import { PlatformToggle } from "../components/PlatformToggle";
 import DarkModeToggle from "../components/DarkModeToggle";
@@ -40,6 +40,13 @@ const Header = ({
       setDarkMode(false);
     }
   }, [isKitShowPage, darkMode, setDarkMode]);
+  const brand = (
+    <>
+      <Image alt="" url={PBLogoMobile} />
+      <span>Nitro Playbook</span>
+    </>
+  );
+
   return (
     <>
       <Flex 
@@ -54,25 +61,25 @@ const Header = ({
           <Flex
             orientation="row"
             align="center"
-            gap="sm"
+            gap="xs"
+            justify="center"
             paddingTop="xs"
             paddingBottom="xxs"
             paddingX="md"
           >
             {isStagingHost() ? (
-              <a href={siteHref("/")}>
-                <Image alt="Playbook logo" url={PBLogo} />
+              <a className="desktop-brand" href={siteHref("/")}>
+                {brand}
               </a>
             ) : (
-              <Link to="/">
-                <Image alt="Playbook logo" url={PBLogo} />
+              <Link className="desktop-brand" to="/">
+                {brand}
               </Link>
             )}
             <Badge
               text={PBversion}
               dark={darkMode}
               variant="success"
-              marginBottom="xs"
               rounded
             />
           </Flex>

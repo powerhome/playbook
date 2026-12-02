@@ -9,6 +9,7 @@
       },
       "draggable": {
         "label": "Draggable List",
+        "platforms": ["react"],
         "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}\n>\n  <List{{props}}>\n    {items.map(({ id, text }) => (\n      <ListItem\n          dragId={id}\n          key={id}\n      >\n        {text}\n      </ListItem>\n    ))}\n  </List>\n</DraggableProvider>",
         "children": "",
         "props": {
@@ -27,6 +28,9 @@
     "text",
     "variant"
   ],
+  "hiddenPropsByPlatform": {
+    "rails": ["enableDrag", "items"]
+  },
   "customProps": {
     "size": {
       "type": "enum",
@@ -149,7 +153,7 @@
   "hints": {
     "default": {
       "presetName": "Default",
-      "message": "List is composed with ListItem children; edit children to change the rows.",
+      "message": "List is composed of list items; edit children to change the rows.",
       "type": "info"
     },
     "ordered": {

@@ -46,7 +46,20 @@
       "when": {
         "tag": "a"
       },
+      "platforms": [
+        "react"
+      ],
       "message": "Use htmlOptions to add href and other HTML attributes when tag is a.",
+      "type": "info"
+    },
+    "link_tag_rails": {
+      "when": {
+        "tag": "a"
+      },
+      "platforms": [
+        "rails"
+      ],
+      "message": "Use html_options to add href and other HTML attributes when tag is a.",
       "type": "info"
     }
   },

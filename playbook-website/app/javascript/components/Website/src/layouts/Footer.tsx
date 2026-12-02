@@ -17,7 +17,7 @@ const Footer = () => {
             <Flex justify='center'>
               <Title
                 dark
-                text='Contribute to Playbook'
+                text='Contribute to Nitro Playbook'
                 tag='h1'
                 size={{ xl: 1, lg: 1, md: 1, sm: 1, xs: 2 }}
                 paddingBottom='md'
@@ -32,7 +32,7 @@ const Footer = () => {
               display={{ xs: "none" }}
             >
               When you start designing a new feature, you may come across a
-              Design Token or Component that isn’t defined in Playbook. If so,
+              Design Token or Component that isn’t defined in Nitro Playbook. If so,
               you should
               <a
                 href='https://github.com/powerhome/playbook/issues'

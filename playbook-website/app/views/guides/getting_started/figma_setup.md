@@ -4,16 +4,16 @@ icon: pen-ruler
 description: Figma offers a 1:1 match to our open-source platform, offering components with customizable properties.
 ---
 
-Playbook seamlessly integrates with Figma, providing a 1:1 match to our open-source platform. The library offers meticulously crafted components with adjustable properties, allowing designers to quickly build out complex designs straight out of the box.
+Nitro Playbook seamlessly integrates with Figma, providing a 1:1 match to our open-source platform. The library offers meticulously crafted components with adjustable properties, allowing designers to quickly build out complex designs straight out of the box.
 
 ![Button](https://github.com/powerhome/playbook/assets/146777111/621b1b1d-37ce-4904-86fc-36e9ee1205b3)
 
 1. **Go to the Playbook Design System on the [community page](https://www.figma.com/community/file/1320084191991515570/playbook-design-system) and add it to your team. Make sure to add the library to individual projects.**
-2. **Explore Playbook components, styles, and guidelines within Figma. Tailor the design system to match your project's unique requirements by adjusting colors, fonts, and other elements.**
+2. **Explore Nitro Playbook components, styles, and guidelines within Figma. Tailor the design system to match your project's unique requirements by adjusting colors, fonts, and other elements.**
 
 ---
 
-### Utilizing Playbook Library
+### Utilizing Nitro Playbook Library
 
 **Figma's cutting edge tools**
 
@@ -25,12 +25,12 @@ This library allows designers to quickly build and customize UI. Every component
 
 **Font**
 
-The Playbook library is designed to work well with sans-serif fonts. You can easily replace the library’s current font with any font styles of your choosing and all components will update accordingly.
+The Nitro Playbook library is designed to work well with sans-serif fonts. You can easily replace the library’s current font with any font styles of your choosing and all components will update accordingly.
 
 **Icons**
 
-Playbook uses [Playbook Icons](/icons) for its icon library. In Figma, icons come from the Playbook design library. In product code, use Playbook Icons (or optionally Font Awesome if your app already provides it). See [Dependencies](/guides/getting_started/dependencies) for install details.
+Nitro Playbook uses [Playbook Icons](/icons) for its icon library. In Figma, icons come from the Nitro Playbook design library. In product code, use Playbook Icons (or optionally Font Awesome if your app already provides it). See [Dependencies](/guides/getting_started/dependencies) for install details.
 
 ### Updates
 
-The Playbook team periodically updates the library. Check back on the [library page](https://www.figma.com/community/file/1320084191991515570/playbook-design-system) in Figma to see our change log and make sure to keep your files updated.
+The Nitro Playbook team periodically updates the library. Check back on the [library page](https://www.figma.com/community/file/1320084191991515570/playbook-design-system) in Figma to see our change log and make sure to keep your files updated.
