@@ -66,7 +66,7 @@ const Color = () => {
 
           <Title id="text-colors" text="Text Colors" size={4} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Playbook's three main text colors are utilized for general content such as labels, microcopy, body text and titles, providing clarity and readability for essential information.
+            Nitro Playbook's three main text colors are utilized for general content such as labels, microcopy, body text and titles, providing clarity and readability for essential information.
             Link text color serves to highlight interactive elements, guiding users to clickable areas and enhancing the navigational experience.
             Error and success colors are employed to communicate feedback on actions, with error colors signaling issues and success colors indicating successful completion.
             <br /><br />
@@ -131,7 +131,7 @@ const Color = () => {
 
           <Title id="status-colors" text="Status Colors" size={4} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Status colors quickly convey different states and messages that provide users with vital system feedback. These colors can be used to indicate the successful completion of a task, caution and warn when an error has occurred, or highlight informative notifications. Playbook offers six main status colors, complemented by five subtle status colors for backgrounds, creating a cohesive system that guides user interactions and ensures clear communication throughout the interface.
+            Status colors quickly convey different states and messages that provide users with vital system feedback. These colors can be used to indicate the successful completion of a task, caution and warn when an error has occurred, or highlight informative notifications. Nitro Playbook offers six main status colors, complemented by five subtle status colors for backgrounds, creating a cohesive system that guides user interactions and ensures clear communication throughout the interface.
           </Body>
 
           <Table marginBottom="xxs">
@@ -178,7 +178,7 @@ const Color = () => {
                 <td><img src="https://github.com/powerhome/playbook/assets/89551222/930b063e-f8f9-4683-aa38-8cbf7c7f45b6" alt="status primary" /></td>
                 <td><small>PRIMARY<br />$primary</small></td>
                 <td>6.49:1</td>
-                <td>Highlights critical information using Playbook's primary color.</td>
+                <td>Highlights critical information using Nitro Playbook's primary color.</td>
               </tr>
               <tr>
                 <td><img src="https://github.com/powerhome/playbook/assets/89551222/4835d501-4f08-4b89-8eff-5d89faaf2caf" alt="status neutral subtle" /></td>
@@ -215,11 +215,11 @@ const Color = () => {
 
           <Title id="interface-colors" text="Interface Layout Colors" size={4} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            Interface layout colors are used to define spatial boundaries, establish sections, and signal interactivity within a digital interface. Playbook's interface colors were purposefully chosen to improve usability and create visual hierarchy.
+            Interface layout colors are used to define spatial boundaries, establish sections, and signal interactivity within a digital interface. Nitro Playbook's interface colors were purposefully chosen to improve usability and create visual hierarchy.
             <br /><br />
-            Playbook's primary blue color is used as a main or accent color to show active and interactive states. We use our $primary blue with a 5% opacity as a secondary active color, primarily as a background or highlight.
+            Nitro Playbook's primary blue color is used as a main or accent color to show active and interactive states. We use our $primary blue with a 5% opacity as a secondary active color, primarily as a background or highlight.
             <br /><br />
-            Playbook primarily uses either a light or white background color. They can be used to differentiate elements on the page, with white elements on a white or light background. Do not stack elements of the same color on top of each other, and ideally no background light elements taking majority space on a white background.
+            Nitro Playbook primarily uses either a light or white background color. They can be used to differentiate elements on the page, with white elements on a white or light background. Do not stack elements of the same color on top of each other, and ideally no background light elements taking majority space on a white background.
             <br /><br />
             Our $border_lt border color is used as a way to delineate space such as in kits like our card as a border our Section Separator and Line separator for lists and Nav items. We also utilize our shadow color with our shadow props to help differentiate objects and create visual hierarchy.
           </Body>
@@ -238,7 +238,7 @@ const Color = () => {
                 <td><img src="https://github.com/powerhome/playbook/assets/89551222/a7bb3262-8b75-489c-942e-74e7c8969501" alt="Interface Primary" /></td>
                 <td><small>PRIMARY<br />$primary<br />$active_dark</small></td>
                 <td>6.49:1<br />5.29:1</td>
-                <td>Playbook's primary color, used as a main or accent color to show active and interactive states.</td>
+                <td>Nitro Playbook's primary color, used as a main or accent color to show active and interactive states.</td>
               </tr>
               <tr>
                 <td><img src="https://github.com/powerhome/playbook/assets/89551222/da3544e5-e3a8-483a-b31c-089ac5e75b67" alt="Interface card" /></td>
@@ -281,12 +281,12 @@ const Color = () => {
 
           <Title id="data-visualization" text="Data Visualization and Additional Palettes" size={4} marginTop="lg" marginBottom="sm" />
           <Body marginBottom="md">
-            In data visualization, color plays a crucial role in conveying insights clearly and effectively. Playbook offers a diverse color palette designed to enhance the clarity and impact of graphics, graphs, and diagrams. Each color was selected with intentionality to ensure high contrast for easy comprehension.
+            In data visualization, color plays a crucial role in conveying insights clearly and effectively. Nitro Playbook offers a diverse color palette designed to enhance the clarity and impact of graphics, graphs, and diagrams. Each color was selected with intentionality to ensure high contrast for easy comprehension.
           </Body>
 
           <Title text="Data Colors" size={4} marginTop="md" marginBottom="sm" />
           <Body marginBottom="md">
-            These eight tokens are Playbook's core set of data visualization colors. Designed to be used in sequence, these colors provide a go-to palette for representing data with clarity and consistency.
+            These eight tokens are Nitro Playbook's core set of data visualization colors. Designed to be used in sequence, these colors provide a go-to palette for representing data with clarity and consistency.
           </Body>
 
           <Table marginBottom="xxs">
@@ -308,7 +308,7 @@ const Color = () => {
 
           <Title text="Product Colors" size={4} marginTop="md" marginBottom="sm" />
           <Body marginBottom="md">
-            Playbook's offers a set of twelve product tokens, useful for grouping reoccurring items with a consistent color assignment.
+            Nitro Playbook's offers a set of twelve product tokens, useful for grouping reoccurring items with a consistent color assignment.
             Each product color is accompanied by corresponding background and highlight token, providing flexibility in design implementation. Background tokens are ideal for accommodating text, while highlight tokens stand out independently, perfect for icons or emphasis within design elements.
           </Body>
 
@@ -336,7 +336,7 @@ const Color = () => {
 
           <Title text="Category Colors" size={4} marginTop="md" marginBottom="sm" />
           <Body marginBottom="md">
-            For more complex data visualizations or diverse design needs, Playbook offers 21 category tokens. These colors offer a wide spectrum of options designed to blend seamlessly with the rest of the palette. However, designers are advised to use them moderately, as excessive color can detract from the effectiveness of a design.
+            For more complex data visualizations or diverse design needs, Nitro Playbook offers 21 category tokens. These colors offer a wide spectrum of options designed to blend seamlessly with the rest of the palette. However, designers are advised to use them moderately, as excessive color can detract from the effectiveness of a design.
           </Body>
 
           <Table marginBottom="xxs">
@@ -359,7 +359,7 @@ const Color = () => {
           <Title id="accessibility" text="Color Accessibility Standards" size={2} marginTop="xl" marginBottom="md" />
           <Body marginBottom="md">
             Accessibility refers to the practice of designing digital products in a way that ensures they can be used and enjoyed by all individuals.
-            Playbook is designed with accessibility in mind to help provide an inclusive experience for everyone.
+            Nitro Playbook is designed with accessibility in mind to help provide an inclusive experience for everyone.
             <br /><br />
             We try to prioritize color accessibility by referring to WCAG guidelines, particularly concerning color contrast ratios for Text.
             <br /><br />
@@ -378,7 +378,7 @@ const Color = () => {
             We acknowledge that certain design considerations have resulted in exceptions to WCAG standards.
             For example, our "text_lt_lighter" color is an exception, recommended for subtle text that is not critical for content comprehension, such as redundant copy.
             <br /><br />
-            However, even in such cases, we aim to maintain readability and usability to the greatest extent possible. With this in mind we recommend checking the contrast ratio of color combinations when using color tokens not built into Playbook components.
+            However, even in such cases, we aim to maintain readability and usability to the greatest extent possible. With this in mind we recommend checking the contrast ratio of color combinations when using color tokens not built into Nitro Playbook components.
           </Body>
 
         </Background>

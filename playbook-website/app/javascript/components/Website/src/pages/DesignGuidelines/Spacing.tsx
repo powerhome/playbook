@@ -35,24 +35,24 @@ const Spacing = () => {
           <Title text="Index" size={4} marginBottom="sm" />
           <Body marginBottom="md">
             <a href="#baseline-grid">8px Baseline Grid</a><br />
-            <a href="#spacing-tokens">Playbook Spacing Tokens</a><br />
+            <a href="#spacing-tokens">Nitro Playbook Spacing Tokens</a><br />
             <a href="#margin-padding">Margin and Padding</a><br />
             <a href="#layout-guidelines">Layout Guidelines</a><br />
             <a href="#accessibility-standards">Accessibility Standards</a>
           </Body>
 
           <Body marginBottom="md">
-            Effective spacing in product design is key for user-friendliness. Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts. Various spacing types contribute to a structured hierarchy. Consistency ensures precision and user-friendly design.
+            Effective spacing in product design is key for user-friendliness. Nitro Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts. Various spacing types contribute to a structured hierarchy. Consistency ensures precision and user-friendly design.
           </Body>
 
           <Title id="baseline-grid" text="8px Baseline Grid" size={2} marginTop="xl" marginBottom="md" />
           <Body marginBottom="md">
-            Playbook provides spacing tokens for creating clear, functional responsive layouts. It utilizes an 8px spacing system for consistency and ease of development across components, ensuring visually appealing and accessible layouts on various devices. This approach supports responsive design, enhancing the overall user experience.
+            Nitro Playbook provides spacing tokens for creating clear, functional responsive layouts. It utilizes an 8px spacing system for consistency and ease of development across components, ensuring visually appealing and accessible layouts on various devices. This approach supports responsive design, enhancing the overall user experience.
           </Body>
 
-          <Title id="spacing-tokens" text="Playbook Spacing Tokens" size={2} marginTop="xl" marginBottom="md" />
+          <Title id="spacing-tokens" text="Nitro Playbook Spacing Tokens" size={2} marginTop="xl" marginBottom="md" />
           <Body marginBottom="md">
-            Playbook's spacing tokens are vital for consistent interfaces and accessibility. They improve clarity and readability, especially for important information, assisting designers in creating user-friendly, easy-to-navigate interfaces. Accessibility and readability are core principles in the Playbook design system.
+            Nitro Playbook's spacing tokens are vital for consistent interfaces and accessibility. They improve clarity and readability, especially for important information, assisting designers in creating user-friendly, easy-to-navigate interfaces. Accessibility and readability are core principles in the Nitro Playbook design system.
           </Body>
 
           <Table marginBottom="xxs">
@@ -106,7 +106,7 @@ const Spacing = () => {
 
           <Title id="margin-padding" text="Margin and Padding" size={2} marginTop="xl" marginBottom="md" />
           <Body marginBottom="md">
-            Margins and padding are very important for UI design, affecting layout, readability, and user experience. Margins control outer spacing, reducing clutter and enhancing readability, while padding manages inner spacing for a clean and organized interface. Playbook priorities carefully crafted margins and paddings to construct its components, ensuring enough clicking space, optimal readability, and solid accessibility standards.
+            Margins and padding are very important for UI design, affecting layout, readability, and user experience. Margins control outer spacing, reducing clutter and enhancing readability, while padding manages inner spacing for a clean and organized interface. Nitro Playbook priorities carefully crafted margins and paddings to construct its components, ensuring enough clicking space, optimal readability, and solid accessibility standards.
           </Body>
 
           <img 
@@ -121,7 +121,7 @@ const Spacing = () => {
           <div className="spacing-principle" style={{ marginBottom: '2rem' }}>
             <Caption text="Hierarchy" size="md" marginBottom="sm" />
             <Body marginBottom="md">
-              UI hierarchy is essential for accessibility. It visually connects elements and enhances readability. Spacing aligns with this hierarchy. Important elements get more space for focus, less important ones get less for reduced emphasis. All Playbook's components, such as Dialog, are built prioritizing hierarchy.
+              UI hierarchy is essential for accessibility. It visually connects elements and enhances readability. Spacing aligns with this hierarchy. Important elements get more space for focus, less important ones get less for reduced emphasis. All Nitro Playbook's components, such as Dialog, are built prioritizing hierarchy.
             </Body>
             <img alt="spacing hierarchy example" src="https://github.com/powerhome/playbook/assets/48187916/98fca101-9d48-46f8-ae5c-9ca7ebaf2330" style={{ maxWidth: '100%', marginBottom: '1rem' }} />
           </div>
@@ -129,7 +129,7 @@ const Spacing = () => {
           <div className="spacing-principle" style={{ marginBottom: '2rem' }}>
             <Caption text="Consistency" size="md" marginBottom="sm" />
             <Body marginBottom="md">
-              Consistent spacing between elements based on their similarity or function enhances unity, user navigation, and comprehension. Playbook's library has thoroughly designed components, ensuring consistent spacing to unify similar elements and establish a cohesive UI.
+              Consistent spacing between elements based on their similarity or function enhances unity, user navigation, and comprehension. Nitro Playbook's library has thoroughly designed components, ensuring consistent spacing to unify similar elements and establish a cohesive UI.
             </Body>
             <img alt="spacing consistency example" src="https://github.com/powerhome/playbook/assets/48187916/81e44d67-464d-48ac-a454-bd58af4d9d21" style={{ maxWidth: '100%', marginBottom: '1rem' }} />
           </div>
@@ -137,7 +137,7 @@ const Spacing = () => {
           <div className="spacing-principle" style={{ marginBottom: '2rem' }}>
             <Caption text="Proximity" size="md" marginBottom="sm" />
             <Body marginBottom="md">
-              Group related elements closely together and create space between distinct sections to visually separate content. Playbook uses proximity across all complex components to establish hierarchy.
+              Group related elements closely together and create space between distinct sections to visually separate content. Nitro Playbook uses proximity across all complex components to establish hierarchy.
             </Body>
             <img alt="spacing proximity example" src="https://github.com/powerhome/playbook/assets/48187916/1710f947-0b56-4137-bf61-a890d45f394e" style={{ maxWidth: '100%', marginBottom: '1rem' }} />
           </div>
@@ -145,7 +145,7 @@ const Spacing = () => {
           <div className="spacing-principle" style={{ marginBottom: '2rem' }}>
             <Caption text="Responsive Spacing" size="md" marginBottom="sm" />
             <Body marginBottom="md">
-              Optimize spacing for diverse screens, adjusting proportionally to maintain legibility and hierarchy, ensuring a consistent interfaces. Playbook's library supports responsive layout in all components.
+              Optimize spacing for diverse screens, adjusting proportionally to maintain legibility and hierarchy, ensuring a consistent interfaces. Nitro Playbook's library supports responsive layout in all components.
             </Body>
             <img width="356" alt="responsive spacing example" src="https://github.com/powerhome/playbook/assets/48187916/38974b79-8e27-4517-8780-deb8c38a1792" style={{ marginBottom: '1rem' }} />
           </div>
@@ -153,7 +153,7 @@ const Spacing = () => {
           <div className="spacing-principle" style={{ marginBottom: '2rem' }}>
             <Caption text="Whitespace" size="md" marginBottom="sm" />
             <Body marginBottom="md">
-              Utilize intentional whitespace to delineate elements, establish hierarchy, prevent clutter, and enable user focus on critical content. Playbook has the Flex kit to define white spacing and consistency of all the UI elements.
+              Utilize intentional whitespace to delineate elements, establish hierarchy, prevent clutter, and enable user focus on critical content. Nitro Playbook has the Flex kit to define white spacing and consistency of all the UI elements.
             </Body>
             <img alt="spacing whitespace example" src="https://github.com/powerhome/playbook/assets/48187916/682d85bd-552d-462c-bd9d-6bbcad14c7f0" style={{ maxWidth: '100%', marginBottom: '1rem' }} />
           </div>
@@ -190,7 +190,7 @@ const Spacing = () => {
           </ol>
 
           <Body>
-            Some Playbook text examples can be found in the Typography Guidelines.
+            Some Nitro Playbook text examples can be found in the Typography Guidelines.
           </Body>
 
         </Background>

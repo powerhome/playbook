@@ -32,7 +32,7 @@ const captionReact =
 const captionRails =
   "100+ highly customizable ViewComponents. Build design driven UI in Rails with ViewComponents."
 const captionSwift =
-  "Finally a Design System built for SwiftUI. Get cross device consistency by using Playbook for SwiftUI."
+  "Finally a Design System built for SwiftUI. Get cross device consistency by using Nitro Playbook for SwiftUI."
 const captionHtml =
   "Utility classes help you work within the constraints of a system instead of littering your stylesheets with arbitrary values."
 
@@ -198,7 +198,7 @@ export default function HpSolutionsSection() {
             <FlexItem marginBottom={{ md: "none", xs: "lg", default: "none" }}>
               <Body
                   color="light"
-                  text="Playbook was created for Power by Power. Playbook is an open-source, cross-platform design system that gives designers and developers the frameworks they need to create engaging product experiences—accessibility, internationalization, and performance included."
+                  text="Nitro Playbook was created for Power by Power. Nitro Playbook is an open-source, cross-platform design system that gives designers and developers the frameworks they need to create engaging product experiences—accessibility, internationalization, and performance included."
                   textAlign={{ xs: "center", sm: "start" }}
               />
             </FlexItem>
@@ -244,7 +244,7 @@ export default function HpSolutionsSection() {
                     navigate(GUIDE.explore)
                   }}
                   size="lg"
-                  text="Explore Playbook Solutions"
+                  text="Explore Nitro Playbook Solutions"
               />
             </Flex>
           </Flex>

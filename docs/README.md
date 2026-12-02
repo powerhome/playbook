@@ -13,7 +13,7 @@ Nitro Playbook is the first design system built for both Rails & React interface
 
 ### Getting Started and Running Nitro Playbook for Development
 
-1. After cloning the repo, you should have the following nested folders among other files. It will be important to pay attention to which folder we are in as we get playbook running:
+1. After cloning the repo, you should have the following nested folders among other files. It will be important to pay attention to which folder we are in as we get Nitro Playbook running:
     ```
     playbook
     │   playbook

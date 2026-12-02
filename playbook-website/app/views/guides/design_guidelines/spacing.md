@@ -1,6 +1,6 @@
 ---
 title: Spacing
-description: Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts.
+description: Nitro Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts.
 icon: distribute-spacing-horizontal
 ---
 
@@ -9,22 +9,24 @@ For our Spacing Tokens refer to [Padding](https://playbook.powerapp.cloud/tokens
 #### Index
 
 [8px Baseline Grid](#8px-Baseline-Grid)
-[Playbook Spacing Tokens](#Playbook-Spacing-Tokens)
+[Nitro Playbook Spacing Tokens](#Playbook-Spacing-Tokens)
 [Margin and Padding](#Margin-and-Padding)
 [Layout Guidelines](#Layout-Guidelines)
 [Accessibility Standards](#Accessibility-Standards)
 
-Effective spacing in product design is key for user-friendliness. Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts. Various spacing types contribute to a structured hierarchy. Consistency ensures precision and user-friendly design.
+Effective spacing in product design is key for user-friendliness. Nitro Playbook uses spacing tokens for consistency, simplifying design and enabling clear, functional layouts. Various spacing types contribute to a structured hierarchy. Consistency ensures precision and user-friendly design.
 
 
 ## 8px Baseline Grid
 
-Playbook provides spacing tokens for creating clear, functional responsive layouts. It utilizes an 8px spacing system for consistency and ease of development across components, ensuring visually appealing and accessible layouts on various devices. This approach supports responsive design, enhancing the overall user experience.
+Nitro Playbook provides spacing tokens for creating clear, functional responsive layouts. It utilizes an 8px spacing system for consistency and ease of development across components, ensuring visually appealing and accessible layouts on various devices. This approach supports responsive design, enhancing the overall user experience.
 
 
-## Playbook Spacing Tokens
+<a id="Playbook-Spacing-Tokens"></a>
 
-Playbook's spacing tokens are vital for consistent interfaces and accessibility. They improve clarity and readability, especially for important information, assisting designers in creating user-friendly, easy-to-navigate interfaces. Accessibility and readability are core principles in the Playbook design system.
+## Nitro Playbook Spacing Tokens
+
+Nitro Playbook's spacing tokens are vital for consistent interfaces and accessibility. They improve clarity and readability, especially for important information, assisting designers in creating user-friendly, easy-to-navigate interfaces. Accessibility and readability are core principles in the Nitro Playbook design system.
 
 
 | Size                            | Name & Token         | Pixel Size | Usage                                   |
@@ -40,7 +42,7 @@ Playbook's spacing tokens are vital for consistent interfaces and accessibility.
 
 ## Margin and Padding
 
-Margins and padding are very important for UI design, affecting layout, readability, and user experience. Margins control outer spacing, reducing clutter and enhancing readability, while padding manages inner spacing for a clean and organized interface. Playbook priorities carefully crafted margins and paddings to construct its components, ensuring enough clicking space, optimal readability, and solid accessibility standards.
+Margins and padding are very important for UI design, affecting layout, readability, and user experience. Margins control outer spacing, reducing clutter and enhancing readability, while padding manages inner spacing for a clean and organized interface. Nitro Playbook priorities carefully crafted margins and paddings to construct its components, ensuring enough clicking space, optimal readability, and solid accessibility standards.
 
 <img style="margin:auto; display: block;" width="400" alt="card padding and margin graphic" src="https://github.com/powerhome/playbook/assets/48187916/694b5659-e1dd-4b66-aa46-af7045ba2be0">
 
@@ -50,7 +52,7 @@ Margins and padding are very important for UI design, affecting layout, readabil
 
 <div>
 <p class="pb_caption_kit_md"> Hierarchy </p>
-UI hierarchy is essential for accessibility. It visually connects elements and enhances readability. Spacing aligns with this hierarchy. Important elements get more space for focus, less important ones get less for reduced emphasis. All Playbook's components, such as Dialog, are built prioritizing hierarchy. 
+UI hierarchy is essential for accessibility. It visually connects elements and enhances readability. Spacing aligns with this hierarchy. Important elements get more space for focus, less important ones get less for reduced emphasis. All Nitro Playbook's components, such as Dialog, are built prioritizing hierarchy.
 </div>
 <img alt="spacing hierarchy example" src="https://github.com/powerhome/playbook/assets/48187916/98fca101-9d48-46f8-ae5c-9ca7ebaf2330">
 </div>
@@ -60,7 +62,7 @@ UI hierarchy is essential for accessibility. It visually connects elements and e
 
 <div>
 <p class="pb_caption_kit_md"> Consistency </p>
-Consistent spacing between elements based on their similarity or function enhances unity, user navigation, and comprehension. Playbook's library has thoroughly designed components, ensuring consistent spacing to unify similar elements and establish a cohesive UI.
+Consistent spacing between elements based on their similarity or function enhances unity, user navigation, and comprehension. Nitro Playbook's library has thoroughly designed components, ensuring consistent spacing to unify similar elements and establish a cohesive UI.
 </div>
 <img alt="spacing consistency example" src="https://github.com/powerhome/playbook/assets/48187916/81e44d67-464d-48ac-a454-bd58af4d9d21">
 </div>
@@ -69,7 +71,7 @@ Consistent spacing between elements based on their similarity or function enhanc
 <div class="spacing-principle">
 <div>
 <p class="pb_caption_kit_md"> Proximity </p>
-Group related elements closely together and create space between distinct sections to visually separate content. Playbook uses proximity across all complex components to establish hierarchy.
+Group related elements closely together and create space between distinct sections to visually separate content. Nitro Playbook uses proximity across all complex components to establish hierarchy.
 </div>
 <img alt="spacing proximity example" src="https://github.com/powerhome/playbook/assets/48187916/1710f947-0b56-4137-bf61-a890d45f394e">
 </div>
@@ -77,7 +79,7 @@ Group related elements closely together and create space between distinct sectio
 <div class="spacing-principle">
 <div>
 <p class="pb_caption_kit_md"> Responsive Spacing </p>
-Optimize spacing for diverse screens, adjusting proportionally to maintain legibility and hierarchy, ensuring a consistent interfaces. Playbook's library supports responsive layout in all components.
+Optimize spacing for diverse screens, adjusting proportionally to maintain legibility and hierarchy, ensuring a consistent interfaces. Nitro Playbook's library supports responsive layout in all components.
 </div>
 <span class="pb_card_kit_deselected_border_none_border_radius_xl shadow_deep py_none m_xs">
 <img width="356" alt="responsive spacing example" src="https://github.com/powerhome/playbook/assets/48187916/38974b79-8e27-4517-8780-deb8c38a1792">
@@ -88,7 +90,7 @@ Optimize spacing for diverse screens, adjusting proportionally to maintain legib
 
 <div>
 <p class="pb_caption_kit_md"> Whitespace </p>
-Utilize intentional whitespace to delineate elements, establish hierarchy, prevent clutter, and enable user focus on critical content. Playbook has the Flex kit to define white spacing and consistency of all the UI elements.
+Utilize intentional whitespace to delineate elements, establish hierarchy, prevent clutter, and enable user focus on critical content. Nitro Playbook has the Flex kit to define white spacing and consistency of all the UI elements.
 </div>
 <img alt="spacing whitespace example" src="https://github.com/powerhome/playbook/assets/48187916/682d85bd-552d-462c-bd9d-6bbcad14c7f0">
 </div>
@@ -116,4 +118,4 @@ In accessibility, it's important to provide adequate spacing between text elemen
 3. Letter spacing: Allow for around 0.1 to 0.2 times the font size.
 4. Word spacing: Maintain consistent spacing of around 0.1 to 0.2 times the font size.
 
-Some Playbook text examples can be found in the Typography Guidelines.
+Some Nitro Playbook text examples can be found in the Typography Guidelines.

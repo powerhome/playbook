@@ -14,7 +14,7 @@ const MobileNav = () => {
       shadow="deep"
     >
       <Link to="/">
-        <Image alt="Playbook logo" url={PBLogoMobile} />
+        <Image alt="Nitro Playbook logo" url={PBLogoMobile} />
       </Link>
     </Flex>
   );
