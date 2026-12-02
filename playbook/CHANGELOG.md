@@ -2,7 +2,7 @@
 
 ##### December 02, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+<img width="889" height="477" alt="release" src="https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db" />
 
 We squashed a batch of bugs across Playbook! Dropdowns fit better in tight spaces, Date Picker plays nicer with timestamps, and Advanced Table’s Expand All no longer throws a console error. We refreshed Vite and other dependencies while we were at it!
 
