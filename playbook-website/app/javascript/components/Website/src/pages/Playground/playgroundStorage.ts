@@ -8,7 +8,10 @@ export type PersistedPlaygroundState = {
   selectedId: string | null;
 };
 
-const STORAGE_KEY = "playbook-playground-state-v1";
+const STORAGE_KEY = "playbook-playground-state-v2";
+// v1 may hold untrusted state imported from the removed share-link feature,
+// so it is discarded rather than migrated.
+const LEGACY_STORAGE_KEY = "playbook-playground-state-v1";
 
 const isBuilderInstance = (value: unknown): value is BuilderInstance => {
   if (!value || typeof value !== "object") return false;
@@ -42,6 +45,7 @@ export const loadPersistedPlaygroundState = (
   validKitNames: Set<string>,
 ): PersistedPlaygroundState | null => {
   try {
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
 

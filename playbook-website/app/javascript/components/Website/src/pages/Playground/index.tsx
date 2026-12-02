@@ -47,11 +47,6 @@ import {
   loadPersistedPlaygroundState,
   savePersistedPlaygroundState,
 } from "./playgroundStorage";
-import {
-  buildPlaygroundShareUrl,
-  clearPlaygroundShareParam,
-  readPlaygroundShareState,
-} from "./playgroundShareLink";
 import type {
   BuilderInstance,
   PlaygroundKit,
@@ -84,8 +79,6 @@ const cloneInstances = (items: BuilderInstance[]): BuilderInstance[] =>
     props: { ...instance.props },
   }));
 
-type ShareLoadStatus = "loaded" | "invalid" | null;
-
 function PlaygroundApp() {
   const { global_props_schema, playground_kits = [] } =
     useLoaderData() as PlaygroundLoaderData;
@@ -98,7 +91,6 @@ function PlaygroundApp() {
       ),
     ),
   );
-  const [shareStatus, setShareStatus] = useState<ShareLoadStatus>(null);
   const [instances, setInstances] = useState<BuilderInstance[]>(
     () => persistedState?.instances ?? [],
   );
@@ -283,61 +275,6 @@ function PlaygroundApp() {
 
     return () => window.clearTimeout(timeoutId);
   }, [addTargetId, activeBuildingBlockId, instances, selectedId]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
-      const validKitNames = new Set(Object.keys(kitsByName));
-      const result = await readPlaygroundShareState(
-        validKitNames,
-        kitsByName,
-        global_props_schema?.props,
-      );
-      if (cancelled || result.status === "none") return;
-
-      if (result.status === "invalid") {
-        // Leave the param in place: stripping it here would make the error
-        // unrecoverable on refresh and the broken link impossible to retry
-        // or hand to someone else to debug.
-        setShareStatus("invalid");
-        return;
-      }
-
-      // A share link was successfully consumed — strip the param so
-      // reloading or editing afterward doesn't keep re-importing it.
-      clearPlaygroundShareParam();
-
-      // Preserve whatever was already on the canvas (e.g. restored from
-      // localStorage on this same mount) as an undo point before a share
-      // import overwrites it — otherwise it's gone the moment autosave's
-      // 400ms debounce fires, with no way back.
-      savePlaygroundSnapshot();
-
-      // Persist the imported state synchronously, not via the debounced
-      // autosave effect: the share param above is already gone, so a
-      // reload/close inside that 400ms window would otherwise restore the
-      // previous canvas with no param left to retry the import from.
-      savePersistedPlaygroundState({
-        addTargetId: ROOT_TARGET_ID,
-        buildingBlockId: null,
-        instances: result.instances,
-        selectedId: null,
-      });
-
-      setInstances(result.instances);
-      setSelectedId(null);
-      setAddTargetId(ROOT_TARGET_ID);
-      setActiveBuildingBlockId(null);
-      setShareStatus("loaded");
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-    // Only consume a share link once, on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const buildPlaygroundSnapshot = (): PlaygroundSnapshot => ({
     addTargetId,
@@ -881,13 +818,10 @@ function PlaygroundApp() {
       <PlaygroundHeader
           canRedo={playgroundFuture.length > 0}
           canRestorePreviousState={playgroundHistory.length > 0}
-          disableShare={instanceCount === 0}
           kitCount={enabledPlaygroundKits.length}
           onClear={handleClearAll}
           onRedo={handleRedoPlaygroundState}
           onRestorePreviousState={() => handleRestorePreviousPlaygroundState()}
-          onShare={() => buildPlaygroundShareUrl(instances)}
-          shareStatus={shareStatus}
       />
 
       <PlaygroundBuildingBlocks
