@@ -41,10 +41,22 @@ RSpec.describe Playbook::PbSelectableCard::SelectableCard do
 
   describe "#label_class" do
     it "keeps padding on the label only", :aggregate_failures do
-      label_class = subject.new(margin_bottom: "sm", padding: "lg").label_class
+      label_class = subject.new(margin_top: "sm", padding: "lg").label_class
 
       expect(label_class).to eq "p_lg"
       expect(subject.new(padding: "lg", variant: "display_input").label_class).to eq "p_none"
+    end
+
+    it "also receives the cursor prop", :aggregate_failures do
+      expect(subject.new(cursor: "default").label_class).to eq "cursor_default"
+      expect(subject.new(cursor: "default").classname).to include "cursor_default"
+    end
+
+    it "drops its built-in bottom gap when the wrapper sets margin or height", :aggregate_failures do
+      expect(subject.new({}).label_class).to eq ""
+      expect(subject.new(margin_bottom: "none").label_class).to eq "mb_none"
+      expect(subject.new(height: "xl").label_class).to eq "mb_none"
+      expect(subject.new(margin_top: "sm").label_class).to eq ""
     end
   end
 end
