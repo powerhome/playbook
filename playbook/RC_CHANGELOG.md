@@ -16,7 +16,6 @@
 
 - Playground: **Add Rails Playground for All People and Identity Kits** [\#6994](https://github.com/powerhome/playbook/pull/6994) ([ElisaShapiro](https://github.com/ElisaShapiro))
 - Playbook Website: Add Rails Playgrounds for Metrics, Progress, and Status Displays [\#6993](https://github.com/powerhome/playbook/pull/6993) ([nickamantia](https://github.com/nickamantia))
-- Changelog for Rc 18.5.0-rc.2- [\#6992](https://github.com/powerhome/playbook/pull/6992) ([github-actions[bot]](https://github.com/github-actions[bot]))
 - Playground: **Add Rails Playground for All Date & Time Text Pattern Kits** [\#6986](https://github.com/powerhome/playbook/pull/6986) ([ElisaShapiro](https://github.com/ElisaShapiro))
 
 **Dependencies:**
