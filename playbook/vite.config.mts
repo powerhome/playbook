@@ -29,6 +29,24 @@ const external = [
   'highcharts/modules/solid-gauge',
 ]
 
+// Webpack treats m["module.exports"] on a namespace import as a named export.
+// Pulse UI then fails to compile because react-is has no such export.
+// Splitting the string keeps the runtime check and stops that rewrite.
+const webpackSafeExternalRequire = () => ({
+  name: 'webpack-safe-external-require',
+  renderChunk: {
+    order: 'post',
+    handler(code) {
+      const next = code.replace(
+        /Object\.prototype\.hasOwnProperty\.call\((\w+),"module\.exports"\)\?\1\["module\.exports"\]/g,
+        'Object.prototype.hasOwnProperty.call($1,"module"+".exports")?$1["module"+".exports"]',
+      )
+      if (next === code) return null
+      return { code: next, map: null }
+    },
+  },
+})
+
 // These modules share the `lib` chunk. Rolldown would also pull in everything they
 // import; keeping the group to this list matches the previous manualChunks config.
 const libModules = new Set([
@@ -125,6 +143,7 @@ export default defineConfig({
     cssUrl(),
     preloadHelper(),
     externalRuntimeGuard(),
+    webpackSafeExternalRequire(),
   ],
   resolve: {
     dedupe: ['playbook'],
