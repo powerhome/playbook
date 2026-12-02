@@ -61,7 +61,8 @@ const Header = ({
           <Flex
             orientation="row"
             align="center"
-            gap="sm"
+            gap="xs"
+            justify="center"
             paddingTop="xs"
             paddingBottom="xxs"
             paddingX="md"
@@ -79,7 +80,6 @@ const Header = ({
               text={PBversion}
               dark={darkMode}
               variant="success"
-              marginBottom="xs"
               rounded
             />
           </Flex>
