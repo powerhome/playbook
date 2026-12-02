@@ -59,6 +59,8 @@ export default class PbCollapsible extends PbEnhancedElement {
   hideElement(elem) {
     // Give the element a height to change from
     elem.style.height = elem.scrollHeight + 'px'
+    // Force a reflow so the transition starts from the pixel height, not `auto` (which can't animate)
+    elem.offsetHeight
 
     window.setTimeout(() => {
       elem.style.height = '0'

@@ -17,6 +17,8 @@ export const showElement = (elem: HTMLElement) => {
 
 export const hideElement = (elem: HTMLElement) => {
   elem.style.height = elem.scrollHeight + 'px';
+  // Force a reflow so the transition starts from the pixel height, not `auto` (which can't animate)
+  elem.offsetHeight;
 
   window.setTimeout(() => {
     elem.style.height = '0';
