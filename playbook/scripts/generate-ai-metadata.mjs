@@ -311,6 +311,7 @@ function parseTypeString(typeStr, imports = new Map()) {
 }
 
 // `ResponsiveProp<X>` adds breakpoint objects around X; a bare `SizeResponsiveType` is such a breakpoint map.
+// Object types are never registered as aliases, so the name check only applies to names that are not aliases.
 const RESPONSIVE_WRAPPER = /^\w*Responsive\w*<(.+)>$/;
 const RESPONSIVE_MAP = /^\w*Responsive\w*$/;
 
@@ -332,12 +333,12 @@ function collectLiteralValues(typeStr, registry, seen = new Set()) {
       if (stripQuotes(part)) values.push(stripQuotes(part));
     } else if (part === 'boolean') {
       values.push(false, true);
-    } else if (part === 'null' || part === 'undefined' || RESPONSIVE_MAP.test(part)) {
-      continue;
     } else if (alias && !seen.has(part)) {
       const inner = typeof alias === 'string' ? collectLiteralValues(alias, registry, new Set(seen).add(part)) : alias.values;
       if (!inner) return null;
       values.push(...inner);
+    } else if (part === 'null' || part === 'undefined' || RESPONSIVE_MAP.test(part)) {
+      continue;
     } else {
       return null;
     }

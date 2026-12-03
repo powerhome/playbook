@@ -52,6 +52,28 @@ test('ResponsiveProp<X> | X resolves to X', (t) => {
   assert.deepEqual(tone.values, { react: ['a', 'b'], rails: ['a', 'b', 'c'] });
 });
 
+test('a literal alias with "Responsive" in its name keeps its values', (t) => {
+  const tone = valuesFor(t, {
+    tsx: `type ResponsiveTones = "a" | "b"\ntype SampleProps = {\n  tone?: ResponsiveTones | "c",\n}`,
+    rails: railsTone('%w[a b c d]'),
+  });
+  assert.deepEqual(tone.values, { react: ['a', 'b', 'c'], rails: ['a', 'b', 'c', 'd'] });
+});
+
+test('a bare breakpoint map is ignored, but a non-literal alias named "Responsive" is not', (t) => {
+  const tone = valuesFor(t, {
+    tsx: `type SizeResponsiveType = { [key: string]: "a" | "b" }\ntype SampleProps = {\n  tone?: "a" | "b" | SizeResponsiveType,\n}`,
+    rails: railsTone('%w[a b c]'),
+  });
+  assert.deepEqual(tone.values, { react: ['a', 'b'], rails: ['a', 'b', 'c'] });
+
+  const open = valuesFor(t, {
+    tsx: `type TonesResponsive = string\ntype SampleProps = {\n  tone?: "a" | TonesResponsive,\n}`,
+    rails: railsTone('%w[a b c]'),
+  });
+  assert.deepEqual(open.values, { rails: ['a', 'b', 'c'] });
+});
+
 test('plain string React type records Rails values only', (t) => {
   const tone = valuesFor(t, {
     tsx: `type SampleProps = {\n  tone?: string,\n}`,
