@@ -16,10 +16,12 @@
         "react",
         "rails"
       ],
-      "values": [
-        "vertical",
-        "horizontal"
-      ],
+      "values": {
+        "rails": [
+          "vertical",
+          "horizontal"
+        ]
+      },
       "default": "horizontal"
     },
     "showDate": {
@@ -50,7 +52,7 @@
   "usage": {
     "react": {
       "import": "import { Timeline } from 'playbook-ui'",
-      "example": "<Timeline orientation=\"vertical\" itemGap=\"xs\"></Timeline>"
+      "example": "<Timeline itemGap=\"xs\"></Timeline>"
     },
     "rails": {
       "import": null,

@@ -61,7 +61,7 @@ function splitTopLevel(str, operator) {
   return parts;
 }
 
-const splitUnionType = (str) => splitTopLevel(str, '|');
+export const splitUnionType = (str) => splitTopLevel(str, '|');
 
 /**
  * Remove parens that wrap an entire expression, e.g. '("a" | "b")' -> '"a" | "b"'.
