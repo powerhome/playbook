@@ -27,7 +27,7 @@ module Playbook
       /\Anew kit\b/i => NEW_KITS_HEADER,
       /\Adeprecated\b/i => "**Deprecated:**",
     }.freeze
-    RELEASE_IMAGE = "![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)"
+    RELEASE_IMAGE = "![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)"
     RC_RELEASE_IMAGE = "![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)"
 
     SECTION_TYPES = {
