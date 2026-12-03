@@ -65,7 +65,7 @@ Some kits are thin wrappers and **do not bundle** their engine. Declarations liv
 1. Read `externalDependencies` (`packages`, `note`)
 2. Check whether the consuming app already has those packages
 3. If missing: **stop and tell the user** which packages the app must already have installed — do not run `yarn`/`npm install`
-4. If present: generate using the kit’s wiring notes (e.g. pass `TrixEditor` into `RichTextEditor`; Highcharts `options`)
+4. If present: generate using the kit’s wiring notes (e.g. pass a TipTap `editor` into `RichTextEditor` as `advancedEditor`; Highcharts `options`)
 
 Packages listed under `bundledWithPlaybookUi` (e.g. `flatpickr`) ship with `playbook-ui` — do not tell users to add those for basic kit use.
 

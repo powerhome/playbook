@@ -39,8 +39,6 @@ Without a loader, you'll see a `ReferenceError: <LibraryName> is not defined` in
 | `reactHookFormLoader` | `react-hook-form` | useForm, useController, useFormContext, useWatch, useFieldArray, Controller, FormProvider |
 | `reactSelectLoader` | `react-select`, `react-select/*` | components, Select, async/creatable defaults |
 | `tiptapLoader` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-*`, `prosemirror-markdown`, `prosemirror-model` | useEditor, EditorContent, StarterKit, Link, defaultMarkdownParser, DOMSerializer, etc. |
-| `trixLoader` | `trix`, `react-trix` | Trix, TrixEditor + CSS |
-
 ### How to Add a New Loader
 
 1. **Create a new file** in `ThirdPartyLoaders/` (e.g., `myLibraryLoader.tsx`):
@@ -118,7 +116,7 @@ type ThirdPartyLoader = {
 
 ### Tips
 
-- **CSS Loading**: Import styles from the installed package through the application entry point or a module loaded by the loader. MapLibre and Mapbox Draw CSS are bundled in the application entry point; Trix CSS is loaded on demand by its loader.
+- **CSS Loading**: Import styles from the installed package through the application entry point or a module loaded by the loader. MapLibre and Mapbox Draw CSS are bundled in the application entry point.
 - **Alias Support**: Always check `defaults` for import aliases so `import ML from "my-lib"` works as well as `import MyLib from "my-lib"`
 - **Named Imports**: Use `parseNamedImportsFor()` when the library exports multiple named values
 - **Module Initialization**: Some libraries (like Highcharts modules) need initialization - handle this in the loader
