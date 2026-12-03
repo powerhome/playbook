@@ -44,6 +44,23 @@ test('imported alias, including through a types barrel and a mixed union', (t) =
   assert.deepEqual(tone.values, { react: ['light', 'dark', 'mid', 'none'], rails: ['light', 'dark', 'mid', 'none', 'extra'] });
 });
 
+test('an imported alias that is itself a union of other aliases', (t) => {
+  const tone = valuesFor(t, {
+    imports: "import { Tones } from '../types/colors'",
+    tsx: `type SampleProps = {\n  tone?: Tones,\n}`,
+    rails: railsTone('%w[light dark mid extra]'),
+  });
+  assert.deepEqual(tone.values, { react: ['light', 'dark', 'mid'], rails: ['light', 'dark', 'mid', 'extra'] });
+});
+
+test('numeric literals in an alias are kept', (t) => {
+  const tone = valuesFor(t, {
+    tsx: `type Steps = 1 | 2 | "auto"\ntype SampleProps = {\n  tone?: Steps | SizeResponsiveType,\n}`,
+    rails: railsTone('%w[1 2 auto]'),
+  });
+  assert.deepEqual(tone.values, { react: [1, 2, 'auto'], rails: ['1', '2', 'auto'] });
+});
+
 test('ResponsiveProp<X> | X resolves to X', (t) => {
   const tone = valuesFor(t, {
     tsx: `type Tones = "a" | "b"\ntype ResponsiveProp<T> = T | { xs?: T, md?: T }\ntype SampleProps = {\n  tone?: ResponsiveProp<Tones> | Tones,\n}`,

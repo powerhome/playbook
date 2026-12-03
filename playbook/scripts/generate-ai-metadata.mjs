@@ -331,6 +331,8 @@ function collectLiteralValues(typeStr, registry, seen = new Set()) {
       values.push(...inner);
     } else if (isQuoted(part)) {
       if (stripQuotes(part)) values.push(stripQuotes(part));
+    } else if (/^-?\d+(\.\d+)?$/.test(part)) {
+      values.push(Number(part));
     } else if (part === 'boolean') {
       values.push(false, true);
     } else if (alias && !seen.has(part)) {
@@ -390,7 +392,7 @@ function buildKitTypeRegistry(content, imports) {
 /** `{ type, platforms, values? }` for one React prop. */
 function buildReactProp(name, typeStr, imports, aliasValues) {
   const typeInfo = parseTypeString(typeStr, imports);
-  const values = typeInfo.values || aliasValues(name, typeInfo.type);
+  const values = typeInfo.values || aliasValues(name, typeStr);
   return { type: typeInfo.type, platforms: ['react'], ...values && { values } };
 }
 
