@@ -41,8 +41,6 @@ type SelectableCardProps = {
 const PADDING_PROPS = ['padding', 'paddingBottom', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingX', 'paddingY']
 // The label is the clickable surface and sets its own cursor, so it needs the cursor prop too
 const LABEL_PROPS = [...PADDING_PROPS, 'cursor']
-// When set on the wrapper, these replace the label's built-in bottom gap
-const WRAPPER_SPACE_PROPS = ['height', 'margin', 'marginBottom', 'marginY', 'maxHeight', 'minHeight']
 
 const SelectableCard = (props: SelectableCardProps) => {
   const {
@@ -114,10 +112,9 @@ const SelectableCard = (props: SelectableCardProps) => {
   delete filteredProps?.customIcon
   // Padding stays on the label so it remains inside the card border;
   // every other global prop is applied to the parent wrapper.
-  const wrapperProps = omit(filteredProps, PADDING_PROPS)
+  const wrapperProps: GlobalProps = omit(filteredProps, PADDING_PROPS)
   const labelOwnProps: GlobalProps = omitBy(filteredProps, (_value, key) => !LABEL_PROPS.includes(key))
   const labelProps: GlobalProps = variant === 'displayInput' ? { ...labelOwnProps, padding: 'none' } : labelOwnProps
-  const wrapperOwnsSpace = WRAPPER_SPACE_PROPS.some((key) => wrapperProps[key] != null)
   const { style: htmlStyle, ...restHtmlProps } = htmlProps as { style?: React.CSSProperties }
 
   return (
@@ -141,7 +138,7 @@ const SelectableCard = (props: SelectableCardProps) => {
       />
 
       <label
-          className={classnames(globalProps(labelProps), { mb_none: wrapperOwnsSpace })}
+          className={globalProps(labelProps)}
           htmlFor={inputIdPresent}
       >
           {variant === 'displayInput' ? 

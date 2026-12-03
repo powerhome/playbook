@@ -35,7 +35,7 @@ $pb_selectable_paddings: (
 .pb_selectable_card_kit_enabled {
   display: flex;
   flex-direction: column;
-  margin-bottom: 0;
+  margin-bottom: $space_sm;
 
   // Fill the wrapper so global props like height size the whole card
   > label {
@@ -53,7 +53,6 @@ $pb_selectable_paddings: (
     transition-duration: 0s;
     background-color: $white;
     padding: $space_sm;
-    margin-bottom: $space_sm;
     cursor: pointer;
 
     @media (hover:hover) {

@@ -65,7 +65,6 @@ module Playbook
         [
           variant == "display_input" ? "p_none" : spacing_props(PADDING_PROP_MAP),
           cursor_props,
-          wrapper_owns_space? ? "mb_none" : nil,
         ].compact.join(" ")
       end
 
@@ -82,11 +81,6 @@ module Playbook
       end
 
     private
-
-      # These replace the label's built-in bottom gap when set on the wrapper.
-      def wrapper_owns_space?
-        [height, margin, margin_bottom, margin_y, max_height, min_height].any?
-      end
 
       def checked_class
         checked ? "checked" : nil

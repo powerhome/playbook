@@ -216,26 +216,6 @@ test('should apply inline height to the wrapper', () => {
   expect(screen.getByTestId('selectable-card')).toHaveStyle({ height: '300px' })
 })
 
-test('should drop the label bottom gap only when the wrapper sets margin or height', () => {
-  const { rerender } = render(<SelectableCard text="Gap" />)
-  expect(screen.getByText('Gap')).not.toHaveClass('mb_none')
-
-  rerender(<SelectableCard marginBottom="none"
-      text="Gap"
-           />)
-  expect(screen.getByText('Gap')).toHaveClass('mb_none')
-
-  rerender(<SelectableCard height="xl"
-      text="Gap"
-           />)
-  expect(screen.getByText('Gap')).toHaveClass('mb_none')
-
-  rerender(<SelectableCard marginTop="sm"
-      text="Gap"
-           />)
-  expect(screen.getByText('Gap')).not.toHaveClass('mb_none')
-})
-
 test('should apply the cursor prop to the label as well as the wrapper', () => {
   render(
     <SelectableCard
