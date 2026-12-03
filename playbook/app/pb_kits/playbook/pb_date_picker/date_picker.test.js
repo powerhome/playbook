@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import React from 'react'
+import React, { useState } from 'react'
 import { fireEvent, render, screen, waitFor, within } from '../utilities/test-utils'
 
 import DatePicker from './_date_picker'
@@ -517,6 +517,47 @@ describe('DatePicker Kit', () => {
     await waitFor(() => {
       expect(document.getElementById('linked-start')._flatpickr.config).toBeDefined()
       expect(document.getElementById('linked-end')._flatpickr.config).toBeDefined()
+    })
+  })
+
+  test('does not throw when the quickpick reports its defaultValue on mount and the parent re-renders the linked DatePickers', async () => {
+    // eslint-disable-next-line react/no-multi-comp
+    const LinkedRangeWithState = () => {
+      const [range, setRange] = useState({ label: 'This Year', start: '', end: '' })
+      return (
+        <>
+          <Dropdown
+              controlsEndId="state-end"
+              controlsStartId="state-start"
+              defaultValue={range.label}
+              id="state-quickpick"
+              onSelect={(selected) => setRange({
+                label: selected?.label ?? null,
+                start: selected?.value?.[0]?.toLocaleDateString('en-US') ?? '',
+                end: selected?.value?.[1]?.toLocaleDateString('en-US') ?? '',
+              })}
+              variant="quickpick"
+          />
+          <DatePicker
+              defaultDate={range.start}
+              pickerId="state-start"
+              syncStartWith="state-quickpick"
+          />
+          <DatePicker
+              defaultDate={range.end}
+              pickerId="state-end"
+              syncEndWith="state-quickpick"
+          />
+        </>
+      )
+    }
+
+    expect(() => render(<LinkedRangeWithState />)).not.toThrow()
+
+    await waitFor(() => {
+      expect(document.getElementById('state-start')._flatpickr.config).toBeDefined()
+      expect(document.getElementById('state-end')._flatpickr.config).toBeDefined()
+      expect(document.getElementById('state-start').value).not.toBe('')
     })
   })
 

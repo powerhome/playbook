@@ -806,6 +806,17 @@ let Dropdown = (props: DropdownProps, ref: any): React.ReactElement | null => {
       }
     }, [variant, initialSelected, controlsStartId, controlsEndId]);
 
+    // Report a quickpick defaultValue through onSelect once on mount, so parent state matches
+    // what the Dropdown shows without the user picking it again. Only the first render's value counts:
+    // a defaultValue that arrives later was set by the parent, which already knows it.
+    // Controlled Dropdowns get their selection from the parent, so they are skipped.
+    useEffect(() => {
+      if (variant !== "quickpick" || isControlled) return;
+      if (!initialSelected || Array.isArray(initialSelected) || !Object.keys(initialSelected).length) return;
+      onSelect?.(initialSelected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const handleFormInvalid = () => {
         setFormInvalid(true);
         const focusTarget = inputRef.current || inputWrapperRef.current;

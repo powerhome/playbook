@@ -964,6 +964,90 @@ describe("quickpick with linked DatePickers", () => {
     expect(document.getElementById("controlled-start").value).toBe("")
     expect(triggerText()).toContain("Select a date range")
   })
+
+  test("reports defaultValue through onSelect once on mount", () => {
+    const onSelect = jest.fn()
+    const { rerender } = render(
+      <LinkedQuickpick
+          defaultValue="This Quarter"
+          onSelect={onSelect}
+      />
+    )
+    act(() => jest.runAllTimers())
+
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    const reported = onSelect.mock.calls[0][0]
+    expect(reported.label).toBe("This Quarter")
+    expect(reported.value).toHaveLength(2)
+
+    // Parent re-renders must not report it again
+    rerender(
+      <LinkedQuickpick
+          defaultValue="This Quarter"
+          onSelect={onSelect}
+      />
+    )
+    act(() => jest.runAllTimers())
+    expect(onSelect).toHaveBeenCalledTimes(1)
+  })
+
+  test("does not call onSelect on mount without a defaultValue", () => {
+    const onSelect = jest.fn()
+    render(<LinkedQuickpick onSelect={onSelect} />)
+    act(() => jest.runAllTimers())
+
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  test("does not report a defaultValue that arrives after mount", () => {
+    const onSelect = jest.fn()
+    const { rerender } = render(<LinkedQuickpick onSelect={onSelect} />)
+    act(() => jest.runAllTimers())
+
+    // e.g. a saved filter that loads a preset label after the first render
+    rerender(
+      <LinkedQuickpick
+          defaultValue="Last Year"
+          onSelect={onSelect}
+      />
+    )
+    act(() => jest.runAllTimers())
+
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  test("does not call onSelect on mount for a controlled quickpick", () => {
+    const onSelect = jest.fn()
+    render(
+      <LinkedQuickpick
+          defaultValue="This Quarter"
+          onSelect={onSelect}
+          value={null}
+      />
+    )
+    act(() => jest.runAllTimers())
+
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  test("a parent that keys the quickpick on its preset settles after one mount report", () => {
+    // eslint-disable-next-line react/no-multi-comp
+    const KeyedOnPreset = () => {
+      const [preset, setPreset] = useState("this quarter")
+      return (
+        <LinkedQuickpick
+            defaultValue={preset}
+            key={`range-${preset}`}
+            onSelect={(selected) => setPreset(selected?.label ?? "")}
+        />
+      )
+    }
+    render(<KeyedOnPreset />)
+    act(() => jest.runAllTimers())
+
+    // Lowercase default remounts once with the option's label, then stops
+    expect(triggerText()).toContain("This Quarter")
+  })
 })
 
 test("quickpick clears selection when clicking X icon", () => {
