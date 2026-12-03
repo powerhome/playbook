@@ -2,7 +2,7 @@
 
 ##### December 01, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+<img width="889" height="477" alt="Nitro Playbook - RC" src="https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e" />
 
 [18.5.0-rc.3](https://github.com/powerhome/playbook/tree/18.5.0-rc.3) full list of changes:
 
