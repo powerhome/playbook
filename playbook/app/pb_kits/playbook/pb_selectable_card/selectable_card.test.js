@@ -228,3 +228,16 @@ test('should apply the cursor prop to the label as well as the wrapper', () => {
   expect(screen.getByTestId('selectable-card')).toHaveClass('cursor_default')
   expect(screen.getByText('Cursor')).toHaveClass('cursor_default')
 })
+
+test('should apply borderRadius to the wrapper and the label so the visible card changes', () => {
+  render(
+    <SelectableCard
+        borderRadius="lg"
+        data={{ testid: 'selectable-card' }}
+        text="Radius"
+    />
+  )
+
+  expect(screen.getByTestId('selectable-card')).toHaveClass('border_radius_lg')
+  expect(screen.getByText('Radius')).toHaveClass('border_radius_lg')
+})

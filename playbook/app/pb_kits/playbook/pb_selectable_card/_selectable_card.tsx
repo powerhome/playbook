@@ -40,7 +40,7 @@ type SelectableCardProps = {
 
 const PADDING_PROPS = ['padding', 'paddingBottom', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingX', 'paddingY']
 // The label is the clickable surface and sets its own cursor, so it needs the cursor prop too
-const LABEL_PROPS = [...PADDING_PROPS, 'cursor']
+const LABEL_PROPS = [...PADDING_PROPS, 'borderRadius', 'cursor']
 
 const SelectableCard = (props: SelectableCardProps) => {
   const {
@@ -134,7 +134,7 @@ const SelectableCard = (props: SelectableCardProps) => {
           ref={inputRef}
           type={inputType}
           value={value}
-          {...domSafeProps(filteredProps)}
+          {...domSafeProps(omit(filteredProps, 'borderRadius'))}
       />
 
       <label

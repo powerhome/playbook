@@ -36,6 +36,7 @@ module Playbook
           display_input_class,
           error_class,
           dark_props,
+          border_radius_props,
           separator: " ",
           include_dark: false
         )
@@ -65,6 +66,7 @@ module Playbook
         [
           variant == "display_input" ? "p_none" : spacing_props(PADDING_PROP_MAP),
           cursor_props,
+          border_radius_props,
         ].compact.join(" ")
       end
 

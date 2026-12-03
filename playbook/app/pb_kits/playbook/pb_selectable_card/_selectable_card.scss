@@ -50,6 +50,14 @@ $pb_selectable_paddings: (
     }
 
     @include pb_card;
+
+    // Same specificity as the pb_card radius above, so the borderRadius utility needs its own selector to win
+    @each $name, $radius in $pb_card_border_radius_values {
+      &.border_radius_#{$name} {
+        border-radius: $radius;
+      }
+    }
+
     border-color: $input_border_default;
     transition-property: none;
     transition-duration: 0s;
