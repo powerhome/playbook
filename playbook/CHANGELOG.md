@@ -2,7 +2,7 @@
 
 ##### December 02, 2026
 
-<img width="889" height="477" alt="release" src="https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db" />
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 We squashed a batch of bugs across Playbook! Dropdowns fit better in tight spaces, Date Picker plays nicer with timestamps, and Advanced Table’s Expand All no longer throws a console error. We refreshed Vite and other dependencies while we were at it!
 
@@ -67,7 +67,7 @@ We squashed a batch of bugs across Playbook! Dropdowns fit better in tight space
 
 ##### November 19, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Dependabot kept us busy. We patched Rails, Rack, Nokogiri, and Babel tooling, tossed vulnerable glob dependencies, and pinned GitHub Actions to full commit SHAs. 📦
 
@@ -126,7 +126,7 @@ Dependabot kept us busy. We patched Rails, Rack, Nokogiri, and Babel tooling, to
 # ⏳ Dropdown Kit: Getting Ahead Without Typeahead
 ##### November 04, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 We’ve expanded the Dropdown Kit with features that make it a more versatile option for managing selections, including draggable pills, option creation, and asynchronous search. With these additions, Dropdown Kit offers the functionality available in Typeahead and is the recommended kit to use moving forward.
 
@@ -189,7 +189,7 @@ We’ve expanded the Dropdown Kit with features that make it a more versatile op
 # ✍️ Your Forms, Your Rules, Your Messages!
 ##### October 22, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Say goodbye to generic browser validation messages! All Rails pb_form_with kits now support custom required-field messaging, giving you control over the copy your users see.
 
@@ -251,7 +251,7 @@ Say goodbye to generic browser validation messages! All Rails pb_form_with kits 
 
 ##### October 07, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 We tightened up the RichTextEditor editor with smaller controls, a cleaner toolbar layout, and more breathing room where it counts. Lists, indenting, and outdenting are now front and center, while the toolbar adapts to smaller screens. Rails users can also opt into additional editor extensions without changing the default experience.
 
@@ -308,7 +308,7 @@ We tightened up the RichTextEditor editor with smaller controls, a cleaner toolb
 # ⚡ ViewComponent 4.3.0 Clears the Way for Rails 8!
 ##### September 23, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Playbook has officially upgraded to ViewComponent 4.3.0! This clears the ViewComponent blocker for Rails 8, so all Power apps should now be unblocked to move forward with their Rails 8 upgrades. 🚀
 
@@ -366,7 +366,7 @@ Playbook has officially upgraded to ViewComponent 4.3.0! This clears the ViewCom
 # 📦 Introducing the New Container Kit ✨
 ##### August 25, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Meet Container, a lightweight wrapper kit that can render as different HTML elements and ships with zero SCSS. It supports all global props and htmlOptions, giving you flexibility without needing to write extra CSS!
 
@@ -416,7 +416,7 @@ Plus, continuing our journey for removing React-rendering from our Rails kits, P
 # 🏡 Advanced Table Has a New Address 🏡
 ##### August 12, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Advanced Table got its own place. 🚘
 Starting in 17.0.0, Advanced Table and TanStack live behind a separate entrypoint, so they only join the party when you actually use the kit. No extra packages to install, just one import change:
@@ -468,7 +468,7 @@ Smaller main bundle. Same Advanced Table. Less JavaScript tagging along for the 
 
 ##### July 29, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 😎 Another kit has joined the cool kids club. Distribution Bar is now fully Rails-native, bringing us one step closer to a world where Rails kits are Rails and React kits are React. Toss in new Timestamp timezone support, Pill sizing, Advanced Table enhancements, and a whole lot of Playground polish, and you’ve got yourself a release.
 
@@ -518,7 +518,7 @@ Smaller main bundle. Same Advanced Table. Less JavaScript tagging along for the 
 # 🪄 A Few New Tricks Up Our Sleeve
 ##### July 10, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Need immersive layouts? We’ve got a new Full Screen kit. Need more styling control? Say hello to the global Border prop. Need to rearrange Typeahead selections? Just drag your pills into place 🎩
 
