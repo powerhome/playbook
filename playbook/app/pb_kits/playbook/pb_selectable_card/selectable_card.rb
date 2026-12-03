@@ -36,7 +36,6 @@ module Playbook
           display_input_class,
           error_class,
           dark_props,
-          border_radius_props,
           separator: " ",
           include_dark: false
         )

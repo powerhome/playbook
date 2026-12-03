@@ -53,7 +53,7 @@ RSpec.describe Playbook::PbSelectableCard::SelectableCard do
     end
 
     it "applies borderRadius to the wrapper and the label", :aggregate_failures do
-      expect(subject.new(border_radius: "lg").classname).to include "border_radius_lg"
+      expect(subject.new(border_radius: "lg").classname.split.count("border_radius_lg")).to eq 1
       expect(subject.new(border_radius: "lg").label_class).to eq "border_radius_lg"
     end
   end
