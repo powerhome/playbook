@@ -5,6 +5,9 @@ set -e
 echo ">>> eslint"
 time yarn test
 
+echo ">>> AI metadata generator"
+time node --test scripts/lib/generate-ai-metadata.test.mjs
+
 echo ">>> Testing"
 trap "kill -TERM $PID" TERM
 time bin/rspec --format progress --format html --out ./spec_results/playbook/index.html --profile 100 spec &

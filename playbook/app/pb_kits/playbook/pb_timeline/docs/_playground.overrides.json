@@ -10,6 +10,7 @@
       },
       "timeline_item_props": {
         "label": "Timeline.Item Props",
+        "platforms": ["react"],
         "template": "<Timeline{{props}}>\n  <Timeline.Item{{Timeline.Item.props}}>\n    {{children}}\n  </Timeline.Item>\n  <Timeline.Item icon=\"user\">Assigned to reviewer</Timeline.Item>\n  <Timeline.Item icon=\"check\">Approved</Timeline.Item>\n</Timeline>",
         "children": "Request received",
         "props": {
@@ -52,6 +53,16 @@
       "type": "string",
       "platforms": ["react"]
     }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "timelineItemDate",
+      "timelineItemIcon",
+      "timelineItemIconColor",
+      "timelineItemLineStyle",
+      "timelineItemShowCurrentYear",
+      "timelineItemClassName"
+    ]
   },
   "propTargets": {
     "timelineItemDate": "Timeline.Item.props",

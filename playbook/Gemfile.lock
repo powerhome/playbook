@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    playbook_ui (18.4.0)
+    playbook_ui (18.5.0)
       actionpack (>= 7.1.0)
       actionview (>= 7.1.0)
       activesupport (>= 7.1.0)
@@ -277,10 +277,10 @@ GEM
       dry-cli (>= 0.7, < 2)
       rack-proxy (~> 0.6, >= 0.6.1)
       zeitwerk (~> 2.2)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.1)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     will_paginate (3.3.1)
     zeitwerk (2.8.3)
 

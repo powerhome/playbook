@@ -43,6 +43,8 @@ Keep rules lean — general quality only. Workflow detail lives in skills + `doc
 | Readable code | [`.cursor/rules/readable-code.mdc`](.cursor/rules/readable-code.mdc) — less code, reuse, clear names, performance, no DS regressions |
 | PRs / commits | [`.cursor/rules/pr-hygiene.mdc`](.cursor/rules/pr-hygiene.mdc) — tests, PR titles, and labels |
 
+Pre-commit checks run through **Husky only** ([`.husky/pre-commit`](.husky/pre-commit)); there is no Overcommit. Add new commit checks there, not in a `.overcommit.yml`. See [`docs/GIT_HOOKS.md`](docs/GIT_HOOKS.md).
+
 Formatting is **ESLint + RuboCop** (no Prettier). PR expectations: [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
 
 When creating or updating a PR title, follow the [Playbook PR title requirements](docs/PR_TITLES.md). Use a Conventional Commit title and put the Runway key at the end when the PR has one.
@@ -61,7 +63,9 @@ Changelog categories come from the PR title. Start the description with `New Kit
 | Kit status in menu | [`docs/PLATFORM_SPECIFIC_STATUS.md`](docs/PLATFORM_SPECIFIC_STATUS.md) |
 | Changelog generator | [`docs/CHANGELOG_GENERATOR.md`](docs/CHANGELOG_GENERATOR.md) |
 | MCP render server | [`.cursor/rules/playbook-mcp.mdc`](.cursor/rules/playbook-mcp.mdc) · [`playbook-mcp/README.md`](playbook-mcp/README.md) |
+| Stable releases (release-please) | [`docs/RELEASING.md`](docs/RELEASING.md) |
 | External runtime dependencies (CDNs, CSP) | [`docs/EXTERNAL_RUNTIME_DEPS.md`](docs/EXTERNAL_RUNTIME_DEPS.md) |
+| Pre-commit hooks (Husky) | [`docs/GIT_HOOKS.md`](docs/GIT_HOOKS.md) |
 
 ## Cursor-specific paths
 

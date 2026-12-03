@@ -96,7 +96,8 @@ export const RailsPlaygroundTab: React.FC<RailsPlaygroundTabProps> = ({
   const totalKitProps = Object.keys(reactProps).length;
   const hasPresets =
     platformPresets && platformPresets.length > 0;
-  const hasStructureModes = availableStructureModes.length > 0;
+  // Rails can filter a kit down to one structure mode; there is nothing to choose then.
+  const hasStructureModes = availableStructureModes.length > 1;
   const hasDataPresets = availableDataPresets.length > 0;
   const displayKitName = linkFormat(kitName);
   const previewHtml =

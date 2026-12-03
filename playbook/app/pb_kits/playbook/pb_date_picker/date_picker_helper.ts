@@ -94,25 +94,6 @@ type DatePickerConfig = {
   dialogPortalTarget?: HTMLElement | null,
 } & Pick<BaseOptions, "allowInput" | "defaultDate" | "enableTime" | "maxDate" | "minDate" | "mode" | "plugins" | "position" | "positionElement" | "inline" >
 
-// Clears the quickpick a start/end DatePicker is synced with (syncStartWith/syncEndWith),
-// without touching the DatePickers themselves.
-export const clearSyncedQuickpick = (quickpickId?: string): void => {
-  if (!quickpickId) return
-  const element = document.querySelector(`#${quickpickId}`) as any
-  // React Dropdown
-  if (element?._dropdownRef?.current) {
-    element._dropdownRef.current.clearSelected()
-  }
-  // Rails Dropdown
-  else if (element?._pbDropdownInstance) {
-    element._pbDropdownInstance.clearSelected()
-  }
-  // DatePicker QuickPick
-  else {
-    element?._flatpickr?.clear()
-  }
-}
-
 const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HTMLElement) => {
   const noop = () => {
     // intentionally left empty as a no-op placeholder
@@ -255,9 +236,11 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
     const extractYear = (dateOption: typeof minDate | typeof maxDate): number | null => {
       if (!dateOption) return null;
 
-      // If it's already a number, assume it's a year
+      // A 4-digit integer is a year; any other number is a timestamp (e.g. Date.now(), or negative before 1970)
       if (typeof dateOption === 'number') {
-        return dateOption;
+        if (Number.isInteger(dateOption) && dateOption >= 1000 && dateOption <= 9999) return dateOption;
+        const year = new Date(dateOption).getFullYear();
+        return Number.isNaN(year) ? null : year;
       }
 
       // If it's a string, extract year with regex
@@ -844,23 +827,45 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   // If this is a start picker that syncs with a quickpick
   if (syncStartWith) {
     picker.config.onClose.push((selectedDates: string) => {
-      if (selectedDates?.length) clearSyncedQuickpick(syncStartWith);
+      if (selectedDates?.length) {
+        const element = document.querySelector(`#${syncStartWith}`) as any;
+        // Check if it's a React Dropdown (has _dropdownRef)
+        if (element?._dropdownRef?.current) {
+          element._dropdownRef.current.clearSelected();
+        }
+        // Check if it's a Rails Dropdown (has _pbDropdownInstance)
+        else if (element?._pbDropdownInstance) {
+          element._pbDropdownInstance.clearSelected();
+        }
+        // Check if it's a DatePicker QuickPick (has _flatpickr)
+        else {
+          const quickpick = element?._flatpickr;
+          quickpick?.clear();
+        }
+      }
     });
   }
 
   // If this is an end picker that syncs with a quickpick
   if (syncEndWith) {
     picker.config.onClose.push((selectedDates: string) => {
-      if (selectedDates?.length) clearSyncedQuickpick(syncEndWith);
+      if (selectedDates?.length) {
+        const element = document.querySelector(`#${syncEndWith}`) as any;
+        // Check if it's a React Dropdown (has _dropdownRef)
+        if (element?._dropdownRef?.current) {
+          element._dropdownRef.current.clearSelected();
+        }
+        // Check if it's a Rails Dropdown (has _pbDropdownInstance)
+        else if (element?._pbDropdownInstance) {
+          element._pbDropdownInstance.clearSelected();
+        }
+        // Check if it's a DatePicker QuickPick (has _flatpickr)
+        else {
+          const quickpick = element?._flatpickr;
+          quickpick?.clear();
+        }
+      }
     });
-  }
-
-  // A React quickpick that mounted before this picker may still be holding its defaultValue range
-  const syncedQuickpickId = syncStartWith || syncEndWith
-  if (syncedQuickpickId) {
-    const quickpick = document.querySelector(`#${syncedQuickpickId}`) as
-      (HTMLElement & { _dropdownRef?: { current?: { applyPendingDefaultRange?: () => void } } }) | null
-    quickpick?._dropdownRef?.current?.applyPendingDefaultRange?.()
   }
 // === End of Automatic Sync Logic ===
 

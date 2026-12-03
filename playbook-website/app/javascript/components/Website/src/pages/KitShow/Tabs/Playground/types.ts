@@ -22,6 +22,8 @@ export interface PropDefinition {
   example?: string;
   /** When true, an empty string value is emitted as `prop=""` in generated code instead of being omitted. */
   emitEmptyString?: boolean;
+  /** Number on this platform but a string on the other (e.g. HomeAddressStreet homeId); clearing leaves the field blank instead of 0. */
+  clearableNumber?: boolean;
 }
 
 export interface KitSchema {
@@ -147,6 +149,8 @@ export interface PlaygroundHint {
   presetIndex?: number;
   /** Show only when a preset with this `name` is active (stable if presets reorder). */
   presetName?: string;
+  /** Limit this hint to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
 }
 
 export interface StructureMode {
@@ -160,6 +164,8 @@ export interface StructureMode {
   externalImports?: string[];
   wrapper?: string;
   statefulProps?: string[];
+  /** Limit this structure (and presets that select it) to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
 }
 
 export interface StructureModesConfig {
@@ -217,6 +223,8 @@ export interface PlaygroundConfig {
   hiddenProps?: string[];
   /** Like `hiddenProps`, but only on one playground tab (e.g. `{ "rails": ["onError"] }`). */
   hiddenPropsByPlatform?: Partial<Record<"react" | "rails", string[]>>;
+  /** Rails tab: show generated ERB in the default state instead of the first docs example's source. */
+  generatedRailsDefault?: boolean;
   externalImports?: string[];
   /** Prop names for which an explicit empty string is a meaningful value and should be emitted as `prop=""` instead of omitted. */
   emitEmptyStringProps?: string[];

@@ -4,7 +4,7 @@ import classnames from 'classnames'
 import Caption from '../pb_caption/_caption'
 import colors from '../tokens/exports/_colors.module.scss'
 import { globalProps, GlobalProps } from '../utilities/globalProps'
-import { buildAriaProps, buildDataProps, noop, buildHtmlProps } from '../utilities/props'
+import { buildAriaProps, buildDataProps, buildHtmlProps } from '../utilities/props'
 import {
   createMarkdownToHTML,
   handleMarkdownPaste,
@@ -12,7 +12,6 @@ import {
 import type { MarkdownDependencies } from './TipTap/markdownPaste'
 import RichTextContent from './_rich_text_content'
 import TipTapEditor from './_tiptap_editor'
-import TrixTextEditor from './_trix_editor'
 
 type RichTextEditorProps = {
   aria?: { [key: string]: string },
@@ -30,19 +29,12 @@ type RichTextEditorProps = {
   label?: string,
   markdownSupport?: MarkdownDependencies,
   extensions?: { [key: string]: string }[],
-  name?: string,
-  onChange: (html: string, text: string) => void,
-  placeholder?: string,
   inputHeight?: "sm" | "md" | "lg",
   inputMinHeight?: "sm" | "md" | "lg",
   requiredIndicator?: boolean,
   simple?: boolean,
   sticky?: boolean,
-  template: string,
-  value?: string,
   maxWidth?: string
-  TrixEditor?: React.ComponentType<any>,
-  trixInstance?: any,
 } & GlobalProps
 
 const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
@@ -57,24 +49,16 @@ const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
     focus = false,
     htmlOptions = {},
     id,
-    inputOptions = {},
     inline = false,
     extensions,
-    name,
-    onChange = noop,
-    placeholder,
     inputHeight,
     inputMinHeight,
     simple = false,
     sticky = false,
-    template = '',
-    value = '',
     maxWidth = "md",
     requiredIndicator = false,
     label,
     markdownSupport,
-    TrixEditor,
-    trixInstance: trixInstance = undefined,
   } = props
 
   const ariaProps = buildAriaProps(aria),
@@ -174,8 +158,6 @@ const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
   // Determine if toolbar should be shown
   const shouldShowToolbar = focus && advancedEditor ? showToolbarOnFocus : advancedEditorToolbar
 
-  const labelFor = advancedEditor ? fieldId : (id ? id : (inputOptions?.id ? `${inputOptions.id}_trix` : undefined))
-
   return (
     <div
         {...ariaProps}
@@ -186,7 +168,7 @@ const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
     >
     {label && (
       <label
-          {...(labelFor ? { htmlFor: labelFor, id: labelElementId } : {})}
+          {...(fieldId ? { htmlFor: fieldId, id: labelElementId } : {})}
           onMouseDown={(e) => {
             if (!advancedEditor || !fieldId) return
             e.preventDefault()
@@ -213,7 +195,7 @@ const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
 
       </label>
     )}
-      {advancedEditor ? (
+      {advancedEditor && (
         <TipTapEditor
             editor={advancedEditor}
             extensions={extensions}
@@ -225,21 +207,6 @@ const RichTextEditor = (props: RichTextEditorProps): React.ReactElement => {
         >
           {children}
         </TipTapEditor>
-      ) : (
-        <TrixTextEditor
-            TrixEditor={TrixEditor}
-            focus={focus}
-            id={id}
-            inputOptions={inputOptions}
-            label={label}
-            name={name}
-            onChange={onChange}
-            placeholder={placeholder}
-            template={template}
-            toolbarBottom={toolbarBottom}
-            trixInstance={trixInstance}
-            value={value}
-        />
       )}
     </div>
   )

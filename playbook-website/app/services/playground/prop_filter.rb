@@ -5,10 +5,17 @@ module Playground
   #
   # Trust rules:
   # - Only schema-defined props for the Rails platform are kept
-  # - html_options / data / aria / style are never forwarded
+  # - html_options / data / aria / style are never forwarded, at any nesting
+  #   level (e.g. Table title_props: { html_options: ... })
   # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
   # - Code-like playground values are dropped
+  # - ISO date strings for schema `Date` props become Date / DateTime objects
+  # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
   # - icon / custom_icon values that look like URLs or paths are dropped (SSRF defense)
+  # - Link and image URLs must be relative or http(s) / mailto / tel (no javascript:)
+  # - Values interpolated into inline CSS (Background custom_color, background_position)
+  #   cannot contain characters that end the declaration
+  # - Background image_url cannot contain characters that end its quoted CSS url('...')
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -25,6 +32,33 @@ module Playground
       custom_icon
       customIcon
     ].freeze
+
+    URL_PROP_KEYS = %w[
+      link
+      href
+      url
+      image_url
+      avatar_url
+    ].freeze
+
+    SAFE_URL_SCHEMES = %w[http https mailto tel].freeze
+    URL_SCHEME = /\A([a-z][a-z0-9+.-]*):/i
+
+    CSS_VALUE_PROP_KEYS = %w[
+      custom_color
+      background_position
+    ].freeze
+
+    SAFE_CSS_VALUE = %r{\A[\w\s#%.,()+\-/]*\z}
+
+    # Background renders image_url inside url('...') without escaping it.
+    CSS_URL_PROP_KEYS = %w[image_url].freeze
+    CSS_URL_BREAKOUT = /['"\\[:cntrl:]]/
+    # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
+    ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
+
+    # Keep in sync with NUMERIC_STRING_PATTERN in RailsCodeGenerator.ts.
+    NUMERIC_STRING = /\A-?\d+(\.\d+)?\z/
 
     def self.filter_kit_and_globals(kit_name:, props:, global_props: {})
       new(kit_name: kit_name).filter_kit_and_globals(props: props, global_props: global_props)
@@ -74,8 +108,16 @@ module Playground
         next unless prop_for_rails?(definition)
         next if unsupported_value?(value)
         next if unsafe_icon_source?(camel_key, value)
+        next if unsafe_url_or_css_value?(camel_key, value)
 
-        converted = deep_convert(value)
+        converted =
+          if date_prop?(definition)
+            convert_iso_date(value)
+          elsif split_number_prop?(definition)
+            convert_numeric_string(value)
+          else
+            deep_convert(value)
+          end
         next if converted.nil?
 
         merged[camel_to_snake(camel_key).to_sym] = converted
@@ -119,6 +161,24 @@ module Playground
       false
     end
 
+    def unsafe_url_or_css_value?(key, value)
+      return false unless value.is_a?(String)
+
+      snaked = camel_to_snake(key)
+      return true if CSS_URL_PROP_KEYS.include?(snaked) && value.match?(CSS_URL_BREAKOUT)
+      return unsafe_url?(value) if URL_PROP_KEYS.include?(snaked)
+      return !value.match?(SAFE_CSS_VALUE) if CSS_VALUE_PROP_KEYS.include?(snaked)
+
+      false
+    end
+
+    # Browsers ignore whitespace and control characters inside a scheme
+    # ("java\tscript:"), so strip them before reading it.
+    def unsafe_url?(value)
+      scheme = value.gsub(/[[:space:][:cntrl:]]/, "")[URL_SCHEME, 1]
+      scheme.present? && !SAFE_URL_SCHEMES.include?(scheme.downcase)
+    end
+
     def definition_for(definitions, key)
       return definitions[key] if definitions.key?(key)
 
@@ -144,8 +204,58 @@ module Playground
       false
     end
 
+    # Kit schema `Date` props: the playground sends ISO strings, but Rails kits
+    # typed with Playbook::Props::Date only accept Date objects. Mirrors the
+    # Date.parse / DateTime.parse emitted by RailsCodeGenerator.ts.
+    def date_prop?(definition)
+      definition["type"].to_s.downcase.match?(/\bdate\b/)
+    end
+
+    # Invalid ISO dates (e.g. 2026-02-30, 12:60) are dropped. The code generator
+    # applies the same check and omits them, so copied ERB never raises Date::Error.
+    def convert_iso_date(value)
+      return deep_convert(value) unless value.is_a?(String)
+
+      trimmed = value.strip
+      match = ISO_DATE.match(trimmed)
+      return value unless match
+      return nil unless valid_iso_parts?(match)
+
+      match[4] ? ::DateTime.iso8601(trimmed) : ::Date.iso8601(trimmed)
+    rescue ::Date::Error
+      nil
+    end
+
+    def valid_iso_parts?(match)
+      year, month, day, hour, minute, second, offset_hour, offset_minute = match.captures.map { |part| part&.to_i }
+
+      ::Date.valid_date?(year, month, day) &&
+        (hour.nil? || hour < 24) && (minute.nil? || minute < 60) && (second.nil? || second < 60) &&
+        (offset_hour.nil? || offset_hour < 24) && (offset_minute.nil? || offset_minute < 60)
+    end
+
     def playground_code_expression?(value)
       value.is_a?(Hash) && value.key?("__playgroundCode")
+    end
+
+    # Split-typed props (e.g. HomeAddressStreet homeId: React string, Rails
+    # number) share presets, so their string values must become numbers for
+    # Playbook::Props::Number. Matches NumberControl's clearableNumber scope.
+    def split_number_prop?(definition)
+      type = definition["type"]
+      type.is_a?(Hash) && type["rails"].to_s.downcase == "number" && type["react"].to_s.downcase != "number"
+    end
+
+    # Mirrors RailsCodeGenerator.ts: numbers are normalized (to_i is decimal, so
+    # "010" is 10, matching Number("010") in NumberControl); blank and
+    # non-numeric values are dropped so the preview and copied ERB both omit them.
+    def convert_numeric_string(value)
+      return deep_convert(value) unless value.is_a?(String)
+
+      trimmed = value.strip
+      return nil unless trimmed.match?(NUMERIC_STRING)
+
+      trimmed.include?(".") ? trimmed.to_f : trimmed.to_i
     end
 
     def deep_convert(value)
@@ -157,7 +267,10 @@ module Playground
           # to_hash: request params arrive as HashWithIndifferentAccess, which keeps
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
-            converted[camel_to_snake(key.to_s).to_sym] = deep_convert(nested)
+            name = key.to_s
+            next if blocked_prop_name?(name) || unsafe_url_or_css_value?(name, nested)
+
+            converted[camel_to_snake(name).to_sym] = deep_convert(nested)
           end
         end
       when Array

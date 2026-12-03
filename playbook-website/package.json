@@ -9,7 +9,8 @@
     "generate:global-event-props-values": "node scripts/generate-global-event-props-values.mjs",
     "test:clipboard-hook": "jest --config jest.config.js --runInBand",
     "test:dependency-replacements": "node --experimental-strip-types --test scripts/search-items.test.mjs scripts/clipboard.test.mjs",
-    "test:global-event-props-tab": "node --experimental-strip-types --test scripts/props-tab-global-event-props.test.mjs"
+    "test:global-event-props-tab": "node --experimental-strip-types --test scripts/props-tab-global-event-props.test.mjs",
+    "test:rails-playground-children": "node --experimental-strip-types --test scripts/rails-playground-children.test.mjs"
   },
   "dependencies": {
     "@mapbox/mapbox-gl-draw": "^1.4.1",
@@ -21,9 +22,7 @@
     "highcharts-react-official": "^3.2.1",
     "playbook-ui": ">= 1",
     "react-syntax-highlighter": "^16.1.2",
-    "react-hook-form": "^7.28.1",
-    "react-trix": "0.10.1",
-    "trix": "2.1.19"
+    "react-hook-form": "^7.28.1"
   },
   "devDependencies": {
     "@tiptap/core": "3.0.7",
@@ -48,7 +47,7 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^6.30.4",
     "sass": "^1.77.6",
-    "vite": "6.4.5",
+    "vite": "7.3.7",
     "vite-plugin-ruby": "^5.0.0",
     "zxcvbn": "^4.4.2"
   }

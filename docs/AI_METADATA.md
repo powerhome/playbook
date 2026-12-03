@@ -125,6 +125,16 @@ When React and Rails types, enum values or defaults differ, the field is split i
 
 Enum values count as matching when they contain the same values in any order, ignoring duplicates and blanks.
 
+When React has no literal values to compare (a plain `string`, or a type the generator cannot resolve) but Rails lists values, only Rails is recorded and React is left open. The Rails list is never presented as React's:
+
+```json
+"variant": {
+  "type": { "react": "string", "rails": "enum" },
+  "platforms": ["react", "rails"],
+  "values": { "rails": ["default", "tracker"] }
+}
+```
+
 ### Global Props Schema
 
 ```json
@@ -187,13 +197,26 @@ The TypeScript parsing uses regex patterns rather than a full AST parser:
 
 - Only `type XProps = { ... }` patterns are parsed (not `interface`)
 - Props defined via type composition (`extends`, `&`) may be missed
-- Imported prop types from other files are not followed
+- Imported prop types from other files are not followed, except type aliases that are literal unions (see below)
 - Complex patterns like `typeof X[number]` aren't resolved
+
+**React values behind type aliases:**
+
+When a prop's React type is not an inline literal union but Rails lists `values` for the same prop, the generator resolves React's values from the type, so the two lists can be compared:
+
+- Local aliases in the kit file (`type BackgroundColors = "a" | "b"`)
+- Aliases imported from shared type files (`../types/colors`, `../types`, `../utilities/globalProps`), including `export *` barrels
+- Aliases mixed with literals (`Sizes | "none"`) and `boolean | Alias`
+- `ResponsiveProp<X> | X` (any `*Responsive*<X>` wrapper). A bare breakpoint map such as `SizeResponsiveType` is ignored
+
+Resolution is all-or-nothing. If any union member is `string`, an unknown alias, an object or anything else that is not a literal, no React values are recorded and the prop gets `values: { "rails": [...] }`. Props with no Rails `values` keep their existing schema and gain no values from alias resolution.
 
 The Ruby parsing has similar limitations:
 
 - Uses regex to extract `prop` definitions
 - May miss dynamically defined props
+
+Tests: `cd playbook && node --test scripts/lib/generate-ai-metadata.test.mjs`
 
 **Coverage:** ~95% of props are captured correctly. Global props use a shared parser module that handles intersection types (`&`) and resolves type references across files.
 
@@ -356,7 +379,7 @@ Generated files were updated. Please stage them and commit again:
 ```
 
 **Hook files:**
-- `.husky/pre-commit` - Runs lint-staged + docs metadata verification
+- `.husky/pre-commit` - Runs every pre-commit check, including docs metadata verification (see [GIT_HOOKS.md](GIT_HOOKS.md))
 - `.git-hooks/pre_commit/verify_docs_metadata.sh` - Verification script
 - `scripts/generate-docs-metadata.sh` - Shared generator used by setup, run, and the pre-commit hook
 
@@ -408,7 +431,7 @@ Optional consumer rule/skill drafts (not applied anywhere): `docs/ai/consumer/`.
 ### Key Fields
 
 - `props[name].type` - The prop type (`string`, `boolean`, `enum`, `function`, `ReactNode`, etc.). When React and Rails types differ, this is `{ "react": "...", "rails": "..." }` instead of a single string. Use the entry for the platform you are generating.
-- `props[name].values` - Allowed values for enum types. Same `{ react, rails }` split when the platforms accept different values.
+- `props[name].values` - Allowed values for enum types. Same `{ react, rails }` split when the platforms accept different values. `{ "rails": [...] }` alone means React's values are open (for example a plain `string`), not that React accepts the Rails list. Read the entry for your platform and treat a missing one as unrestricted.
 - `props[name].platforms` - Which platforms support this prop (`react`, `rails`)
 - `props[name].default` - Default value if any. Same `{ react, rails }` split when defaults differ. React defaults come from the component's props destructure and are recorded only when they are literals (strings, numbers, booleans, `null`, `{}`, `[]`); function and expression defaults are omitted.
 - `globalProps: true` - Indicates component accepts all global props
@@ -450,7 +473,7 @@ Props marked with `responsive: true` accept either a single value or a breakpoin
 | `playbook/app/pb_kits/playbook/utilities/global-event-props.schema.json` | Global event props schema (generated) |
 | `playbook/dist/ai/*` | Distribution folder (built; published with playbook-ui) |
 | `docs/ai/consumer/*` | Rule + skill templates for Nitro / consuming apps |
-| `.husky/pre-commit` | Runs lint-staged + docs metadata verification |
+| `.husky/pre-commit` | Runs every pre-commit check, including docs metadata verification ([GIT_HOOKS.md](GIT_HOOKS.md)) |
 | `.git-hooks/pre_commit/verify_docs_metadata.sh` | Pre-commit verification script |
 
 ## Rails form-builder contracts and usage FAQs
@@ -537,7 +560,7 @@ accepting a scope. Other pending scopes remain pending. This records an intentio
 review; it cannot prove that a human or agent actually reviewed the prose or that
 all semantic claims are correct.
 
-Both Husky and Overcommit trigger the metadata check for builder/helper changes,
+The Husky pre-commit hook triggers the metadata check for builder/helper changes,
 kit ERB/JS/TS/Ruby changes, and form-metadata source/review changes. Normal kit schema
 generation is unchanged. Consumers need only the generated JSON, not Ruby.
 

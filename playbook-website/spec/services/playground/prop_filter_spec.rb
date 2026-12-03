@@ -3,6 +3,36 @@
 require "rails_helper"
 
 RSpec.describe Playground::PropFilter do
+  describe ".filter_kit_and_globals" do
+    def percent_for(value)
+      described_class.filter_kit_and_globals(kit_name: "progress_simple", props: { "percent" => value })[:percent]
+    end
+
+    it "coerces numeric strings for Rails number props only" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "progress_simple",
+        props: { "percent" => "50", "width" => "120" }
+      )
+
+      expect(filtered[:percent]).to eq(50)
+      expect(filtered[:width]).to eq("120")
+    end
+
+    it "reads plain decimals as base 10 numbers, including zero and decimals" do
+      expect(percent_for("010")).to eq(10)
+      expect(percent_for("0")).to eq(0)
+      expect(percent_for("26.5")).to eq(26.5)
+      expect(percent_for("-5")).to eq(-5)
+    end
+
+    it "drops non-decimal strings on split number props and trims decimals" do
+      ["1,428", "0x10", "1_000", "1e3", ""].each do |input|
+        expect(percent_for(input)).to be_nil
+      end
+      expect(percent_for(" 5")).to eq(5)
+    end
+  end
+
   describe ".filter_child_props" do
     it "keeps compound flex_item props when no nested kit.schema.json exists" do
       filtered = described_class.filter_child_props(
@@ -53,6 +83,76 @@ RSpec.describe Playground::PropFilter do
     end
   end
 
+  describe "Date props" do
+    it "converts ISO strings to Date and DateTime objects" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "date_range_inline",
+        props: { "startDate" => "2026-04-09", "endDate" => "2026-04-09T15:30:00.000Z" }
+      )
+
+      expect(filtered[:start_date]).to eq(Date.new(2026, 4, 9))
+      expect(filtered[:end_date]).to eq(DateTime.new(2026, 4, 9, 15, 30))
+    end
+
+    it "drops impossible calendar dates and out-of-range times" do
+      %w[2026-02-30 2026-02-29 2026-04-00 2026-04-09T24:00:00Z 2026-04-09T12:60Z 2026-04-09T12:00:60Z 2026-04-09T12:00+25:00].each do |value|
+        filtered = described_class.filter_kit_and_globals(kit_name: "weekday_stacked", props: { "date" => value })
+
+        expect(filtered).not_to have_key(:date), "expected #{value} to be dropped"
+      end
+
+      leap_day = described_class.filter_kit_and_globals(kit_name: "weekday_stacked", props: { "date" => "2024-02-29" })
+      expect(leap_day[:date]).to eq(Date.new(2024, 2, 29))
+    end
+
+    it "leaves other strings as typed and drops invalid ISO dates" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "timestamp",
+        props: { "timestamp" => "April 9, 2026", "text" => "2026-04-09" }
+      )
+      invalid = described_class.filter_kit_and_globals(
+        kit_name: "date_stacked",
+        props: { "date" => "2026-13-45" }
+      )
+
+      expect(filtered).to eq(timestamp: "April 9, 2026", text: "2026-04-09")
+      expect(invalid).not_to have_key(:date)
+    end
+  end
+
+  describe "Rails number props" do
+    def filtered_home_id(value)
+      described_class.filter_kit_and_globals(kit_name: "home_address_street", props: { "homeId" => value })
+    end
+
+    it "converts numeric strings for props typed string on React and number on Rails" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "home_address_street",
+        props: { "homeId" => "8250263", "address" => "70 Prospect Ave", "zipcode" => "19382" }
+      )
+
+      expect(filtered).to eq(home_id: 8_250_263, address: "70 Prospect Ave", zipcode: "19382")
+    end
+
+    it "normalizes leading zeros as decimal, matching the code generator and NumberControl" do
+      expect(filtered_home_id("010")).to eq(home_id: 10)
+      expect(filtered_home_id("08")).to eq(home_id: 8)
+      expect(filtered_home_id("0")).to eq(home_id: 0)
+    end
+
+    it "drops blank and non-numeric values so the optional prop falls back to nil" do
+      ["", "  ", "H8250263"].each do |value|
+        expect(filtered_home_id(value)).not_to have_key(:home_id)
+      end
+    end
+
+    it "leaves props typed number on both platforms unchanged" do
+      filtered = described_class.filter_kit_and_globals(kit_name: "button", props: { "count" => "5" })
+
+      expect(filtered[:count]).to eq("5")
+    end
+  end
+
   describe ".filter_kit_and_globals" do
     it "returns symbol-keyed plain hashes for nested request params" do
       params = ActiveSupport::HashWithIndifferentAccess.new(
@@ -63,6 +163,55 @@ RSpec.describe Playground::PropFilter do
 
       expect(filtered[:user]).to eq(name: "Ada Lovelace", user_id: "42")
       expect(filtered[:user]).not_to be_a(ActiveSupport::HashWithIndifferentAccess)
+    end
+
+    it "drops blocked keys inside nested hash props" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "table",
+        props: {
+          "titleProps" => { "size" => 3, "htmlOptions" => { "onclick" => "alert(1)" }, "data" => { "x" => "1" } },
+          "cardProps" => { "padding" => "sm", "style" => "position: fixed" },
+        }
+      )
+
+      expect(filtered[:title_props]).to eq(size: 3)
+      expect(filtered[:card_props]).to eq(padding: "sm")
+    end
+
+    it "drops script and data URLs but keeps web, mail, phone, and relative links" do
+      safe = %w[https://example.com/a /users #section mailto:a@example.com tel:5551234 users/1]
+      unsafe = ["javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "data:text/html,<b>x</b>", "vbscript:x"]
+
+      safe.each do |link|
+        expect(described_class.filter_kit_and_globals(kit_name: "nav", props: { "link" => link })).to eq(link: link)
+      end
+      unsafe.each do |link|
+        expect(described_class.filter_child_props(kit_name: "nav/item", props: { link: link, text: "x" })).to eq(text: "x")
+      end
+    end
+
+    it "drops image URLs that could end Background's quoted CSS url()" do
+      kept = described_class.filter_kit_and_globals(kit_name: "background", props: { "imageUrl" => "https://example.com/a.jpg?w=1&q=80" })
+      dropped = ["x.jpg'); position: fixed; ('", 'x.jpg"', "x.jpg\\27", "x.jpg\n"].map do |url|
+        described_class.filter_kit_and_globals(kit_name: "background", props: { "imageUrl" => url })
+      end
+
+      expect(kept).to eq(image_url: "https://example.com/a.jpg?w=1&q=80")
+      expect(dropped).to all(eq({}))
+    end
+
+    it "drops CSS values that could end the inline style declaration" do
+      kept = described_class.filter_kit_and_globals(
+        kit_name: "background",
+        props: { "customColor" => "rgba(29, 153, 168, 0.5)", "backgroundPosition" => "center right" }
+      )
+      dropped = described_class.filter_kit_and_globals(
+        kit_name: "background",
+        props: { "customColor" => "red; position: fixed", "backgroundPosition" => "0 0'); x: y" }
+      )
+
+      expect(kept).to eq(custom_color: "rgba(29, 153, 168, 0.5)", background_position: "center right")
+      expect(dropped).to eq({})
     end
   end
 end

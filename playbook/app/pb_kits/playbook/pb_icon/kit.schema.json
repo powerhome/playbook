@@ -23,8 +23,8 @@
         "default",
         "active",
         "default_thick",
-        "active_thick",
         "default_thicker",
+        "active_thick",
         "active_thicker"
       ],
       "default": false

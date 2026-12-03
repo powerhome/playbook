@@ -3,6 +3,7 @@ import React from 'react'
 import { fireEvent, render, screen, waitFor, within } from '../utilities/test-utils'
 
 import DatePicker from './_date_picker'
+import Dropdown from '../pb_dropdown/_dropdown'
 import DateTime from "../pb_kit/dateTime.ts"
 import { getTimezoneText } from './plugins/timeSelect'
 
@@ -450,6 +451,75 @@ describe('DatePicker Kit', () => {
     }, { timeout: 5000 })
   })
 
+  test('reads the year dropdown bounds from timestamp minDate and maxDate', async () => {
+    const pickerId = 'date-picker-timestamp-bounds'
+
+    render(
+      <DatePicker
+          maxDate={new Date('01/01/2020').getTime()}
+          minDate={new Date('06/15/2018').getTime()}
+          pickerId={pickerId}
+      />
+    )
+
+    await waitFor(() => {
+      const years = Array.from(document.querySelectorAll(`#year-${pickerId} option`))
+        .map((option) => option.value)
+      expect(years).toEqual(['2020', '2019', '2018'])
+    })
+  })
+
+  test('reads the year dropdown bounds from pre-1970 (negative) timestamps', async () => {
+    const pickerId = 'date-picker-negative-timestamp-bounds'
+
+    render(
+      <DatePicker
+          maxDate={new Date('01/01/1967').getTime()}
+          minDate={new Date('06/15/1965').getTime()}
+          pickerId={pickerId}
+      />
+    )
+
+    await waitFor(() => {
+      const years = Array.from(document.querySelectorAll(`#year-${pickerId} option`))
+        .map((option) => option.value)
+      expect(years).toEqual(['1967', '1966', '1965'])
+    })
+  })
+
+  test('does not throw when a quickpick defaultValue is first set while its linked DatePickers rebuild', async () => {
+    // eslint-disable-next-line react/no-multi-comp, react/prop-types
+    const LinkedRange = ({ preset }) => (
+      <>
+        <Dropdown
+            controlsEndId="linked-end"
+            controlsStartId="linked-start"
+            defaultValue={preset}
+            id="linked-quickpick"
+            variant="quickpick"
+        />
+        <DatePicker
+            pickerId="linked-start"
+            syncStartWith="linked-quickpick"
+        />
+        <DatePicker
+            pickerId="linked-end"
+            syncEndWith="linked-quickpick"
+        />
+      </>
+    )
+
+    // The quickpick queues its defaultValue range the first time it is set (e.g. a parent stores the
+    // picked preset), in the same commit where both DatePickers are destroyed and rebuilt
+    const { rerender } = render(<LinkedRange />)
+    expect(() => rerender(<LinkedRange preset="Last Year" />)).not.toThrow()
+
+    await waitFor(() => {
+      expect(document.getElementById('linked-start')._flatpickr.config).toBeDefined()
+      expect(document.getElementById('linked-end')._flatpickr.config).toBeDefined()
+    })
+  })
+
   test("renders required indicator asterisk when requiredIndicator is true", () => {
     const testId = "datepicker-required-indicator"
 
@@ -527,60 +597,5 @@ describe('DatePicker Kit', () => {
       const input = document.getElementById('date-picker-close-on-select')
       expect(input._flatpickr.config.closeOnSelect).toBe(false)
     })
-  })
-})
-
-describe('DatePicker defaultDate cleared by parent', () => {
-  test('clears the picker when defaultDate changes to an empty string', () => {
-    const { rerender } = render(
-      <DatePicker
-          defaultDate="03/15/2026"
-          pickerId="cleared-default"
-      />
-    )
-    expect(document.getElementById('cleared-default').value).toBe('03/15/2026')
-
-    rerender(
-      <DatePicker
-          defaultDate=""
-          pickerId="cleared-default"
-      />
-    )
-
-    const input = document.getElementById('cleared-default')
-    expect(input.value).toBe('')
-    expect(input._flatpickr.selectedDates).toHaveLength(0)
-  })
-
-  test('resets to a new non-empty defaultDate (smart default) after the user picked a date', () => {
-    const { rerender } = render(
-      <DatePicker
-          defaultDate="03/15/2026"
-          pickerId="smart-default"
-      />
-    )
-    document.getElementById('smart-default')._flatpickr.setDate('04/20/2026')
-
-    rerender(
-      <DatePicker
-          defaultDate="01/01/2026"
-          pickerId="smart-default"
-      />
-    )
-
-    const input = document.getElementById('smart-default')
-    expect(input.value).toBe('01/01/2026')
-    expect(input._flatpickr.selectedDates).toHaveLength(1)
-  })
-
-  test('keeps a picked date across re-renders when defaultDate was never set', () => {
-    const { rerender } = render(<DatePicker pickerId="never-default" />)
-    document.getElementById('never-default')._flatpickr.setDate('04/20/2026')
-
-    rerender(<DatePicker pickerId="never-default" />)
-
-    const input = document.getElementById('never-default')
-    expect(input.value).toBe('04/20/2026')
-    expect(input._flatpickr.selectedDates).toHaveLength(1)
   })
 })

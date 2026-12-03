@@ -1,7 +1,7 @@
 #!/bin/bash
 # Regenerate kit schemas, global props schema/values, playground configs,
 # and the playbook-ui dist/ai export used by Nitro and other consuming apps.
-# Keep setup.sh, run.sh, overcommit, and CI on this single entrypoint.
+# Keep setup.sh, run.sh, the Husky pre-commit hook, and CI on this single entrypoint.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"

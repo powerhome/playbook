@@ -1,8 +1,36 @@
+# ✨ 18.5.0.pre.rc.3
+
+##### December 01, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.5.0-rc.3](https://github.com/powerhome/playbook/tree/18.5.0-rc.3) full list of changes:
+
+**Bug Fixes:**
+
+- Date Picker: **Convert Numbers (e.g. Date.now()) to Date Objects** [\#6997](https://github.com/powerhome/playbook/pull/6997) ([kangaree](https://github.com/kangaree))
+- Dropdown: **Let React Autocomplete Input Shrink In Narrow Containers** [\#6991](https://github.com/powerhome/playbook/pull/6991) ([kangaree](https://github.com/kangaree))
+- Charts: **Sanitizeoptions Prop for Highcharts** [\#6984](https://github.com/powerhome/playbook/pull/6984) ([nidaqg](https://github.com/nidaqg))
+
+**Documentation:**
+
+- Playground: **Add Rails Playground for All People and Identity Kits** [\#6994](https://github.com/powerhome/playbook/pull/6994) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playbook Website: Add Rails Playgrounds for Metrics, Progress, and Status Displays [\#6993](https://github.com/powerhome/playbook/pull/6993) ([nickamantia](https://github.com/nickamantia))
+- Playground: **Add Rails Playground for All Date & Time Text Pattern Kits** [\#6986](https://github.com/powerhome/playbook/pull/6986) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Dependencies:**
+
+- Use Husky As the Only Pre-commit Hook Manager [\#7002](https://github.com/powerhome/playbook/pull/7002) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Release: **Release-please Setup** [\#6995](https://github.com/powerhome/playbook/pull/6995) ([nidaqg](https://github.com/nidaqg))
+- Upgrade Vite to 7.3.7 [\#6985](https://github.com/powerhome/playbook/pull/6985) ([kangaree](https://github.com/kangaree))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.5.0-rc.2...18.5.0-rc.3)
+
 # ✨ 18.5.0.pre.rc.2
 
 ##### November 24, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.5.0-rc.2](https://github.com/powerhome/playbook/tree/18.5.0-rc.2) full list of changes:
 
@@ -19,7 +47,7 @@
 
 ##### November 24, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.5.0-rc.1](https://github.com/powerhome/playbook/tree/18.5.0-rc.1) full list of changes:
 
@@ -44,7 +72,7 @@
 
 ##### November 23, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.5.0-rc.0](https://github.com/powerhome/playbook/tree/18.5.0-rc.0) full list of changes:
 
@@ -76,7 +104,7 @@
 
 ##### November 17, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.4.0-rc.5](https://github.com/powerhome/playbook/tree/18.4.0-rc.5) full list of changes:
 
@@ -96,7 +124,7 @@
 
 ##### November 12, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.4.0-rc.4](https://github.com/powerhome/playbook/tree/18.4.0-rc.4) full list of changes:
 
@@ -137,7 +165,7 @@
 
 ##### November 09, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.4.0-rc.1](https://github.com/powerhome/playbook/tree/18.4.0-rc.1) full list of changes:
 
@@ -151,7 +179,7 @@
 
 ##### November 06, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.4.0-rc.0](https://github.com/powerhome/playbook/tree/18.4.0-rc.0) full list of changes:
 
@@ -176,7 +204,7 @@
 
 ##### November 02, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.3.0-rc.2](https://github.com/powerhome/playbook/tree/18.3.0-rc.2) full list of changes:
 
@@ -217,7 +245,7 @@
 
 ##### October 26, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.3.0-rc.1](https://github.com/powerhome/playbook/tree/18.3.0-rc.1) full list of changes (includes 18.3.0-rc.0):
 
@@ -254,7 +282,7 @@
 
 ##### October 20, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.2.0-rc.3](https://github.com/powerhome/playbook/tree/18.2.0-rc.3) full list of changes:
 
@@ -291,7 +319,7 @@
 
 ##### October 14, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.2.0-rc.2](https://github.com/powerhome/playbook/tree/18.2.0-rc.2) full list of changes:
 
@@ -321,7 +349,7 @@
 
 ##### October 12, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.2.0-rc.1](https://github.com/powerhome/playbook/tree/18.2.0-rc.1) full list of changes:
 
@@ -345,7 +373,7 @@
 
 ##### October 08, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.2.0-rc.0](https://github.com/powerhome/playbook/tree/18.2.0-rc.0) full list of changes:
 
@@ -369,7 +397,7 @@
 
 ##### October 05, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.1.0-rc.5](https://github.com/powerhome/playbook/tree/18.1.0-rc.5) full list of changes:
 
@@ -390,7 +418,7 @@
 
 ##### September 29, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.1.0-rc.3](https://github.com/powerhome/playbook/tree/18.1.0-rc.3) full list of changes:
 
@@ -415,7 +443,7 @@
 
 ##### September 28, 2026
 
-![rc_release_image](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.1.0-rc.1](https://github.com/powerhome/playbook/tree/18.1.0-rc.1) full list of changes:
 
@@ -429,7 +457,7 @@
 
 ##### September 25, 2026
 
-![playbookgenericrcrelease(2)](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [18.1.0-rc.0](https://github.com/powerhome/playbook/tree/18.1.0-rc.0) full list of changes:
 
@@ -458,7 +486,7 @@
 
 ##### September 04, 2026
 
-![playbookgenericrcrelease(2)](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [17.2.0-rc.3](https://github.com/powerhome/playbook/tree/17.2.0-rc.3) full list of changes:
 
@@ -486,7 +514,7 @@
 
 ##### August 31, 2026
 
-![playbookgenericrcrelease(2)](https://github.com/user-attachments/assets/8cc6cce5-fd42-40e1-be76-bbf5e0aef277)
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
 
 [17.2.0-rc.1](https://github.com/powerhome/playbook/tree/17.2.0-rc.1) full list of changes:
 

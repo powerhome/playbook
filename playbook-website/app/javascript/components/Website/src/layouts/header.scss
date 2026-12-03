@@ -1,3 +1,16 @@
   .desktop-kit-search-new {
     width: 360px;
   }
+
+.desktop-brand {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 6px;
+  white-space: nowrap;
+
+  img {
+    height: 39px;
+    width: auto;
+  }
+}

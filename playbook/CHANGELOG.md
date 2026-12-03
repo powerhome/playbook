@@ -1,8 +1,73 @@
+# 🪲 Bugs Out, Thugs Out 🔪
+
+##### December 02, 2026
+
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
+
+We squashed a batch of bugs across Playbook! Dropdowns fit better in tight spaces, Date Picker plays nicer with timestamps, and Advanced Table’s Expand All no longer throws a console error. We refreshed Vite and other dependencies while we were at it!
+
+[18.5.0](https://github.com/powerhome/playbook/tree/18.5.0) full list of changes:
+
+**Enhancement:**
+
+- Form_pill: **Add Additional Product Color Tokens to Form Pill, Typeahead, Multilevelselect** [\#6975](https://github.com/powerhome/playbook/pull/6975) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- User: **Expose Status Prop to User Kit** [\#6968](https://github.com/powerhome/playbook/pull/6968) ([andrew-k9](https://github.com/andrew-k9))
+- Filter: **Interactive Applied Filters - Month Date Picker Fixes and Improvements** [\#6967](https://github.com/powerhome/playbook/pull/6967) ([kangaree](https://github.com/kangaree))
+- Draggable: **Add Touch Delay to Prevent Accidental Dragging on Mobile** [\#6957](https://github.com/powerhome/playbook/pull/6957) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Rich Text Editor: **Rte Text In Editor Vs. Actual Differences** [\#6917](https://github.com/powerhome/playbook/pull/6917) ([nickamantia](https://github.com/nickamantia))
+
+**Bug Fixes:**
+
+- Website: **Guide Page Lookup Fixes** [\#7005](https://github.com/powerhome/playbook/pull/7005) ([nidaqg](https://github.com/nidaqg))
+- Date Picker: **Convert Numbers (e.g. Date.now()) to Date Objects** [\#6997](https://github.com/powerhome/playbook/pull/6997) ([kangaree](https://github.com/kangaree))
+- Dropdown: **Let React Autocomplete Input Shrink In Narrow Containers** [\#6991](https://github.com/powerhome/playbook/pull/6991) ([kangaree](https://github.com/kangaree))
+- Charts: **Sanitizeoptions Prop for Highcharts** [\#6984](https://github.com/powerhome/playbook/pull/6984) ([nidaqg](https://github.com/nidaqg))
+- Star_rating: **Cap Star Count and Reject Invalid Values** [\#6983](https://github.com/powerhome/playbook/pull/6983) ([kangaree](https://github.com/kangaree))
+- Advanced Table: **Escape Column Header Labels In Rails** [\#6982](https://github.com/powerhome/playbook/pull/6982) ([nidaqg](https://github.com/nidaqg))
+- Rails: **Update Appraisal Lockfiles to Playbook_ui 18.4.0** [\#6976](https://github.com/powerhome/playbook/pull/6976) ([nidaqg](https://github.com/nidaqg))
+- Dropdown: **Show a Single No Options Message for Empty Dropdowns** [\#6974](https://github.com/powerhome/playbook/pull/6974) ([nidaqg](https://github.com/nidaqg))
+- Advanced Table: **Fix Console Error on Expand All** [\#6963](https://github.com/powerhome/playbook/pull/6963) ([nickamantia](https://github.com/nickamantia))
+- Website: **Fail the Deploy on a Pxc Timeout and Wait After Operator Changes** [\#6962](https://github.com/powerhome/playbook/pull/6962) ([c-gerke](https://github.com/c-gerke))
+
+**Documentation:**
+
+- Website: **Update Project Name to Match Trademark** [\#7015](https://github.com/powerhome/playbook/pull/7015) ([bklang](https://github.com/bklang))
+- Changelog for Rc 18.5.0-rc.3 [\#7013](https://github.com/powerhome/playbook/pull/7013) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Dropdown: **Add Category Navigation to Dropdown Docs** [\#7004](https://github.com/powerhome/playbook/pull/7004) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playground: **Add Rails Playground for All People and Identity Kits** [\#6994](https://github.com/powerhome/playbook/pull/6994) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playbook Website: Add Rails Playgrounds for Metrics, Progress, and Status Displays [\#6993](https://github.com/powerhome/playbook/pull/6993) ([nickamantia](https://github.com/nickamantia))
+- Changelog for Rc 18.5.0-rc.2- [\#6992](https://github.com/powerhome/playbook/pull/6992) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Update Changelog for Rc - 18.5.0-rc.0 [\#6989](https://github.com/powerhome/playbook/pull/6989) ([nickamantia](https://github.com/nickamantia))
+- Playground: **Add Rails Playground for All Date & Time Text Pattern Kits** [\#6986](https://github.com/powerhome/playbook/pull/6986) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playground: **Add Rails Playground for Text, Icon, and Label Kits** [\#6966](https://github.com/powerhome/playbook/pull/6966) ([kangaree](https://github.com/kangaree))
+
+**Improvement:**
+
+- Website: **Rails Icon Svg Resolution and Naming Conflicts** [\#7010](https://github.com/powerhome/playbook/pull/7010) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Dependencies:**
+
+- Deps: **Bump Websocket-driver from 0.8.2 to 0.9.1 In /playbook** [\#7017](https://github.com/powerhome/playbook/pull/7017) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Cross-spawn from 7.0.6 to 7.1.2** [\#7016](https://github.com/powerhome/playbook/pull/7016) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Websocket-driver from 0.8.2 to 0.9.1 In /playbook-website** [\#7014](https://github.com/powerhome/playbook/pull/7014) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Use Husky As the Only Pre-commit Hook Manager [\#7002](https://github.com/powerhome/playbook/pull/7002) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Release: **Release-please Setup** [\#6995](https://github.com/powerhome/playbook/pull/6995) ([nidaqg](https://github.com/nidaqg))
+- Upgrade Vite to 7.3.7 [\#6985](https://github.com/powerhome/playbook/pull/6985) ([kangaree](https://github.com/kangaree))
+- Release: **Update Appraisal Lockfiles During Version Bump** [\#6978](https://github.com/powerhome/playbook/pull/6978) ([nidaqg](https://github.com/nidaqg))
+- Website: **Upgrade the Pxc Operator to 1.18.0** [\#6965](https://github.com/powerhome/playbook/pull/6965) ([c-gerke](https://github.com/c-gerke))
+- Website: **Upgrade the Pxc Operator to 1.17.0** [\#6961](https://github.com/powerhome/playbook/pull/6961) ([c-gerke](https://github.com/c-gerke))
+- Release: **Version Bump 18.4.0** [\#6960](https://github.com/powerhome/playbook/pull/6960) ([nidaqg](https://github.com/nidaqg))
+- Release: **Share Package Verification, Add Safe Publish Retries, and Open Rc Changelog Prs** [\#6959](https://github.com/powerhome/playbook/pull/6959) ([nidaqg](https://github.com/nidaqg))
+- Rails: **Upgrade to Rails 8 and Test Rails 7 Compatibility** [\#6949](https://github.com/powerhome/playbook/pull/6949) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/v18.5.0-rc.3...18.5.0)
+
+
 # 🔩 Patch, Pin, Repeat
 
 ##### November 19, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Dependabot kept us busy. We patched Rails, Rack, Nokogiri, and Babel tooling, tossed vulnerable glob dependencies, and pinned GitHub Actions to full commit SHAs. 📦
 
@@ -61,7 +126,7 @@ Dependabot kept us busy. We patched Rails, Rack, Nokogiri, and Babel tooling, to
 # ⏳ Dropdown Kit: Getting Ahead Without Typeahead
 ##### November 04, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 We’ve expanded the Dropdown Kit with features that make it a more versatile option for managing selections, including draggable pills, option creation, and asynchronous search. With these additions, Dropdown Kit offers the functionality available in Typeahead and is the recommended kit to use moving forward.
 
@@ -124,7 +189,7 @@ We’ve expanded the Dropdown Kit with features that make it a more versatile op
 # ✍️ Your Forms, Your Rules, Your Messages!
 ##### October 22, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Say goodbye to generic browser validation messages! All Rails pb_form_with kits now support custom required-field messaging, giving you control over the copy your users see.
 
@@ -186,7 +251,7 @@ Say goodbye to generic browser validation messages! All Rails pb_form_with kits 
 
 ##### October 07, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 We tightened up the RichTextEditor editor with smaller controls, a cleaner toolbar layout, and more breathing room where it counts. Lists, indenting, and outdenting are now front and center, while the toolbar adapts to smaller screens. Rails users can also opt into additional editor extensions without changing the default experience.
 
@@ -243,7 +308,7 @@ We tightened up the RichTextEditor editor with smaller controls, a cleaner toolb
 # ⚡ ViewComponent 4.3.0 Clears the Way for Rails 8!
 ##### September 23, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Playbook has officially upgraded to ViewComponent 4.3.0! This clears the ViewComponent blocker for Rails 8, so all Power apps should now be unblocked to move forward with their Rails 8 upgrades. 🚀
 
@@ -301,7 +366,7 @@ Playbook has officially upgraded to ViewComponent 4.3.0! This clears the ViewCom
 # 📦 Introducing the New Container Kit ✨
 ##### August 25, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Meet Container, a lightweight wrapper kit that can render as different HTML elements and ships with zero SCSS. It supports all global props and htmlOptions, giving you flexibility without needing to write extra CSS!
 
@@ -351,7 +416,7 @@ Plus, continuing our journey for removing React-rendering from our Rails kits, P
 # 🏡 Advanced Table Has a New Address 🏡
 ##### August 12, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Advanced Table got its own place. 🚘
 Starting in 17.0.0, Advanced Table and TanStack live behind a separate entrypoint, so they only join the party when you actually use the kit. No extra packages to install, just one import change:
@@ -403,7 +468,7 @@ Smaller main bundle. Same Advanced Table. Less JavaScript tagging along for the 
 
 ##### July 29, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 😎 Another kit has joined the cool kids club. Distribution Bar is now fully Rails-native, bringing us one step closer to a world where Rails kits are Rails and React kits are React. Toss in new Timestamp timezone support, Pill sizing, Advanced Table enhancements, and a whole lot of Playground polish, and you’ve got yourself a release.
 
@@ -453,7 +518,7 @@ Smaller main bundle. Same Advanced Table. Less JavaScript tagging along for the 
 # 🪄 A Few New Tricks Up Our Sleeve
 ##### July 10, 2026
 
-![release_image](https://github.com/user-attachments/assets/db119637-25e9-4157-9091-c5f7fdf034fc)
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
 
 Need immersive layouts? We’ve got a new Full Screen kit. Need more styling control? Say hello to the global Border prop. Need to rearrange Typeahead selections? Just drag your pills into place 🎩
 

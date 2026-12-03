@@ -55,7 +55,7 @@ const WelcomeComponent = ({
           {...displayProps}
         >
           <Title
-            text="WELCOME TO PLAYBOOK"
+            text="WELCOME TO NITRO PLAYBOOK"
             size={4}
             color="link"
             paddingBottom="xs"
@@ -79,7 +79,7 @@ const WelcomeComponent = ({
           <Body
             className="welcome_component_text"
             color="light"
-            text="Playbook makes it easy to support bleeding edge, or legacy systems. Use Playbook’s 200+ components and end-to-end design language to create simple, intuitive and beautiful experiences with ease."
+            text="Nitro Playbook makes it easy to support bleeding edge, or legacy systems. Use Nitro Playbook’s 200+ components and end-to-end design language to create simple, intuitive and beautiful experiences with ease."
           />
           <Flex paddingY="lg" justifyContent={buttonsAlignment}>
             {Logos.map(({ text, logo }, i) => (
