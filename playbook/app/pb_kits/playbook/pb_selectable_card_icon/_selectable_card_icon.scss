@@ -82,4 +82,12 @@
   .pb_body_kit_light {
     margin-top: $space_xs;
   }
+
+  .pb_selectable_card_kit,
+  .pb_selectable_card_kit_checked_disabled,
+  .pb_selectable_card_kit_checked_enabled,
+  .pb_selectable_card_kit_disabled,
+  .pb_selectable_card_kit_enabled {
+    margin-bottom: 0px !important;
+  }
 }

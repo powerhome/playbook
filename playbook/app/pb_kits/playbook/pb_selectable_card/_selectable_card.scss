@@ -36,6 +36,8 @@ $pb_selectable_paddings: (
   display: flex;
   flex-direction: column;
   margin-bottom: $space_sm;
+  // Match the label so shadows and other wrapper effects follow the rounded card edge
+  border-radius: $pb_card_border_radius;
 
   // Fill the wrapper so global props like height size the whole card
   > label {
