@@ -2,6 +2,22 @@
 
 module PlaybookMcp
   class Validator
+    # Kits use numeric props as loop counts and output lengths (star rating,
+    # progress pills, skeleton stacks, precision), so every number is capped
+    # here rather than relying on each kit to cap itself.
+    DEFAULT_NUMBER_MAX = 1_000
+    # Display-only values (stat values, ids, sizes, ms timeouts) may be large.
+    DISPLAY_NUMBER_PROPS = %w[value max count total current homeId maxSize timeout autoClose].freeze
+    DISPLAY_NUMBER_MAX = 1e15
+    # Limits for values inside array/object props (table data, chart options).
+    MAX_NESTING_DEPTH = 10
+    NESTED_NUMBER_MAX = 1e15
+    # Tag-like markup. Plain text such as "a < b" is still allowed.
+    MARKUP = %r{<[a-z!/?]}i
+    # Opaque Highcharts config: format strings may carry SVG-text markup, and
+    # ChartOptionsSanitizer plus kit strict mode handle it instead.
+    MARKUP_EXEMPT_PROPS = %w[options].freeze
+
     Result = Struct.new(:ok?, :errors, keyword_init: true) do
       def self.success
         new(ok?: true, errors: [])
@@ -93,6 +109,7 @@ module PlaybookMcp
         errors << "Prop '#{key}' is not available on rails (platforms: #{platforms.join(', ')})" if platforms && !platforms.include?("rails")
 
         errors.concat(validate_type(key, value, definition))
+        errors.concat(validate_value(key, value))
       end
 
       errors
@@ -117,6 +134,45 @@ module PlaybookMcp
         return ["Prop '#{key}' is a function and cannot be rendered server-side"]
       end
       []
+    end
+
+    # Top-level numbers get the kit cap; nested values get depth, markup and size checks.
+    def validate_value(key, value)
+      if value.is_a?(Numeric)
+        max = DISPLAY_NUMBER_PROPS.include?(key) ? DISPLAY_NUMBER_MAX : DEFAULT_NUMBER_MAX
+        return number_in_range?(value, max) ? [] : ["Prop '#{key}' must be a finite number between -#{max.to_i} and #{max.to_i}"]
+      end
+      return [] unless value.is_a?(Hash) || value.is_a?(Array)
+
+      error = nested_error(value, check_markup: !MARKUP_EXEMPT_PROPS.include?(key))
+      error ? ["Prop '#{key}' #{error}"] : []
+    end
+
+    def nested_error(value, check_markup:, depth: 1)
+      return "is nested more than #{MAX_NESTING_DEPTH} levels deep" if depth > MAX_NESTING_DEPTH
+
+      children = case value
+                 when Hash
+                   return "contains markup in a key" if check_markup && value.keys.any? { |k| k.to_s.match?(MARKUP) }
+
+                   value.values
+                 when Array then value
+                 end
+      children.each do |child|
+        error = case child
+                when Hash, Array then nested_error(child, check_markup: check_markup, depth: depth + 1)
+                when String then "contains HTML markup in a nested value" if check_markup && child.match?(MARKUP)
+                when Numeric then "contains a number outside ±#{NESTED_NUMBER_MAX.to_i}" unless number_in_range?(child, NESTED_NUMBER_MAX)
+                end
+        return error if error
+      end
+      nil
+    end
+
+    def number_in_range?(value, max)
+      return false if value.is_a?(Float) && !value.finite?
+
+      value.abs <= max
     end
 
     # Kit schemas store a string, or `{ "react" => "...", "rails" => "..." }` when platforms differ.

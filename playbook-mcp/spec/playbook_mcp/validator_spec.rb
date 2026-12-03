@@ -27,6 +27,56 @@ RSpec.describe PlaybookMcp::Validator do
     expect(result.ok?).to be(true)
   end
 
+  describe "numeric limits" do
+    it "caps loop-count numbers at the default max" do
+      expect(validator.validate_kit!(kit: "skeleton_loading", props: { "stack" => 1_000 }).ok?).to be(true)
+      result = validator.validate_kit!(kit: "skeleton_loading", props: { "stack" => 1_001 })
+      expect(result.ok?).to be(false)
+      expect(result.errors.join).to include("'stack' must be a finite number between -1000 and 1000")
+      expect(validator.validate_kit!(kit: "stat_value", props: { "value" => 1, "precision" => 10**9 }).ok?).to be(false)
+    end
+
+    it "allows large display values" do
+      expect(validator.validate_kit!(kit: "stat_value", props: { "value" => 12_345_678.9 }).ok?).to be(true)
+      expect(validator.validate_kit!(kit: "stat_value", props: { "value" => 1e16 }).ok?).to be(false)
+    end
+
+    it "rejects non-finite numbers" do
+      expect(validator.validate_kit!(kit: "stat_value", props: { "value" => Float::INFINITY }).ok?).to be(false)
+      expect(validator.validate_kit!(kit: "stat_value", props: { "value" => Float::NAN }).ok?).to be(false)
+    end
+  end
+
+  describe "nested values" do
+    def table(rows)
+      validator.validate_kit!(kit: "advanced_table", props: { "tableData" => rows, "columnDefinitions" => [{ "accessor" => "a", "label" => "A" }] })
+    end
+
+    it "accepts plain nested data, including '<' in text" do
+      expect(table([{ "a" => "x < y", "n" => 5_000_000 }]).ok?).to be(true)
+    end
+
+    it "rejects markup in nested strings and keys" do
+      result = table([{ "a" => "<img src=x onerror=alert(1)>" }])
+      expect(result.ok?).to be(false)
+      expect(result.errors.join).to include("'tableData' contains HTML markup")
+      expect(table([{ "<b>" => "x" }]).ok?).to be(false)
+      bad_label = validator.validate_kit!(kit: "advanced_table", props: { "tableData" => [], "columnDefinitions" => [{ "accessor" => "a", "label" => "</span><b>x" }] })
+      expect(bad_label.errors.join).to include("'columnDefinitions' contains HTML markup")
+    end
+
+    it "limits nesting depth and nested number size" do
+      deep = (1..11).reduce({ "a" => "x" }) { |acc, _| { "children" => [acc] } }
+      expect(table([deep]).errors.join).to include("nested more than 10 levels")
+      expect(table([{ "n" => 1e16 }]).errors.join).to include("outside")
+    end
+
+    it "does not reject Highcharts format strings in chart options" do
+      options = { "tooltip" => { "pointFormat" => "<b>{point.y}</b>" }, "series" => [{ "data" => [1] }] }
+      expect(validator.validate_kit!(kit: "pb_bar_graph", props: { "options" => options }).ok?).to be(true)
+    end
+  end
+
   it "rejects unknown kits" do
     result = validator.validate_kit!(kit: "not_a_real_kit", props: {})
     expect(result.ok?).to be(false)

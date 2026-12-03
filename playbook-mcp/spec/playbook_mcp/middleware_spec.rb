@@ -76,3 +76,57 @@ RSpec.describe PlaybookMcp::Middleware::SharedSecret do
     expect(status).to eq(200)
   end
 end
+
+RSpec.describe PlaybookMcp::Middleware::McpCallLogger do
+  let(:secret) { PlaybookMcp::Middleware::SharedSecret }
+  let(:lines) { [] }
+
+  before { allow(Rails.logger).to receive(:info) { |msg| lines << JSON.parse(msg) } }
+
+  def call(status:, consumer: nil, body: "", key: nil, method: "POST")
+    app = ->(env) do
+      env["rack.input"].read # the transport consumes the body first
+      env[secret::CONSUMER_ENV] = consumer if consumer
+      [status, {}, ["ok"]]
+    end
+    env = { "PATH_INFO" => "/mcp", "REQUEST_METHOD" => method, "rack.input" => StringIO.new(body) }
+    env[secret::HEADER] = key if key
+    described_class.new(app).call(env)
+    lines.last
+  end
+
+  it "logs consumer, tool, status and duration without arguments" do
+    body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "render_kit", arguments: { kit: "card", secret: "s3" } } }.to_json
+    line = call(status: 200, consumer: "librechat", body: body)
+    expect(line).to include("event" => "mcp_call", "consumer" => "librechat", "rpc_method" => "tools/call",
+                            "tool" => "render_kit", "status" => 200, "http_method" => "POST")
+    expect(line["duration_ms"]).to be_a(Numeric)
+    expect(line.to_json).not_to include("card")
+    expect(line.to_json).not_to include("s3")
+  end
+
+  it "logs 401s with whether a key was sent, never the key or body" do
+    line = call(status: 401, key: "leaked-key", body: { method: "tools/call", params: { name: "render_kit" } }.to_json)
+    expect(line).to eq(line.slice("event", "consumer", "http_method", "status", "duration_ms", "key_present"))
+    expect(line).to include("event" => "mcp_unauthorized", "consumer" => "unknown", "key_present" => true)
+    expect(line.to_json).not_to include("leaked-key")
+  end
+
+  it "logs non-tool methods, batches and bad JSON without failing" do
+    batch = [{ method: "initialize" }, { method: "tools/call", params: { name: "list_kits" } }].to_json
+    expect(call(status: 200, consumer: "dw_agent", body: batch)).to include("rpc_method" => "initialize,tools/call", "tool" => "list_kits")
+    expect(call(status: 200, consumer: "dw_agent", body: "{nope")).not_to have_key("tool")
+    expect(call(status: 200, consumer: "dw_agent", method: "GET")).to include("http_method" => "GET", "status" => 200)
+  end
+
+  it "ignores names that are not plain identifiers" do
+    body = { method: "tools/call", params: { name: "x\n{\"forged\":1}" } }.to_json
+    expect(call(status: 200, consumer: "librechat", body: body)).not_to have_key("tool")
+  end
+
+  it "skips other paths" do
+    app = ->(_env) { [200, {}, ["ok"]] }
+    described_class.new(app).call({ "PATH_INFO" => "/health", "rack.input" => StringIO.new })
+    expect(lines).to be_empty
+  end
+end

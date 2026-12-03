@@ -16,6 +16,11 @@ RSpec.describe PlaybookMcp::HtmlSanitizer do
     expect(clean).not_to include("onerror")
   end
 
+  it "drops id attributes so children cannot clobber page globals" do
+    clean = described_class.sanitize(%(<div id="pbCharts" class="x">ok</div>))
+    expect(clean).to eq(%(<div class="x">ok</div>))
+  end
+
   it "only allows children on composition kits" do
     expect(described_class.children_allowed?("table")).to be(true)
     expect(described_class.children_allowed?("button")).to be(false)

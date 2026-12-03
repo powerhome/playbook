@@ -17,6 +17,9 @@ module PlaybookMcp
       events
     ].freeze
 
+    # Prototype-polluting shapes never reach Highcharts' option merge.
+    PROTOTYPE_KEYS = %w[__proto__ constructor prototype].freeze
+
   module_function
 
     def sanitize(value)
@@ -24,6 +27,8 @@ module PlaybookMcp
       when Hash
         value.each_with_object({}) do |(key, child), memo|
           next if blocked_key?(key)
+          # Highcharts `keys` maps point array positions to property names.
+          next if key.to_s == "keys" && !string_array?(child)
 
           memo[key] = sanitize(child)
         end
@@ -46,11 +51,16 @@ module PlaybookMcp
 
     def blocked_key?(key)
       key_s = key.to_s
+      return true if PROTOTYPE_KEYS.include?(key_s)
       return true if BLOCKED_KEYS.any? { |blocked| blocked.casecmp?(key_s) }
       return true if key_s.match?(/\Ausehtml\z/i)
       return true if key_s.match?(/formatter\z/i)
 
       false
+    end
+
+    def string_array?(value)
+      value.is_a?(Array) && value.all? { |item| item.is_a?(String) && !PROTOTYPE_KEYS.include?(item) }
     end
 
     def strip_dangerous_html(string)

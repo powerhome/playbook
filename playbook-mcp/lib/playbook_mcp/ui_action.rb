@@ -9,7 +9,11 @@ module PlaybookMcp
     MAX_BYTES = 4096
     MAX_STRING = 2000
     MAX_DEPTH = 4
-    TOOL_NAME = /\A[a-zA-Z][a-zA-Z0-9_-]{0,63}\z/
+    # A chart click must never ask the host to run another server's tool (chart
+    # data may be untrusted, so params built from it are an injection path).
+    ALLOWED_TOOLS = %w[render_kit render_layout render_chart get_kit_schema].freeze
+    # Stamped on chart mounts with clicks disabled, so no other attribute applies.
+    NONE_ATTRIBUTE = JSON.generate({ "type" => "none" }).freeze
 
   module_function
 
@@ -72,7 +76,7 @@ module PlaybookMcp
     end
 
     def attribute_json(action)
-      JSON.generate(action) if action
+      action ? JSON.generate(action) : NONE_ATTRIBUTE
     end
 
     def blank?(raw)
@@ -92,7 +96,7 @@ module PlaybookMcp
     def require_tool_name(value)
       name = value.to_s.strip
       raise ValidationError, "uiAction.toolName is required" if name.empty?
-      raise ValidationError, "uiAction.toolName is invalid" unless name.match?(TOOL_NAME)
+      raise ValidationError, "uiAction.toolName must be one of #{ALLOWED_TOOLS.join(', ')}" unless ALLOWED_TOOLS.include?(name)
 
       name
     end

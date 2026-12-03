@@ -33,6 +33,7 @@ module PlaybookMcp
           pass the Highcharts config verbatim under props.options — real Highcharts keys
           (series, xAxis, yAxis, title, subtitle); do NOT snake_case the keys inside options.
           Chart point clicks post MCP-UI actions to the host (LibreChat handles prompt, tool, intent).
+          A tool action may only call this server's render_kit, render_layout, render_chart or get_kit_schema.
           Pass uiAction as a sibling of props — not inside Highcharts options, and never as JS:
           { type: "prompt", prompt: "Show details for {{category}}" } (default if omitted),
           { type: "tool", toolName: "render_kit", params: { kit: "card" } },

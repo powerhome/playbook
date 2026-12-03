@@ -66,6 +66,8 @@ module PlaybookMcp
         # Classic external scripts only (no importmap / inline JS).
         "script-src #{origin}",
         "connect-src #{origin}",
+        # Form submits would navigate the iframe away from this render.
+        "form-action 'none'",
       ].join("; ")
 
       %(<meta http-equiv="Content-Security-Policy" content="#{content}" />)

@@ -29,4 +29,26 @@ RSpec.describe PlaybookMcp::ChartOptionsSanitizer do
     expect(clean.dig("title", "text")).not_to include("<script>")
     expect(clean.dig("title", "text")).to include("Ok")
   end
+
+  it "drops prototype-polluting keys at any depth" do
+    options = {
+      "__proto__" => { "x" => 1 },
+      "series" => [{ "data" => [1], "constructor" => { "prototype" => { "y" => 2 } } }],
+      "chart" => { "prototype" => {}, "type" => "bar" },
+    }
+    clean = described_class.sanitize(options)
+    expect(clean).not_to have_key("__proto__")
+    expect(clean.dig("series", 0)).to eq("data" => [1])
+    expect(clean["chart"]).to eq("type" => "bar")
+  end
+
+  it "keeps `keys` only as a plain array of strings" do
+    keep = described_class.sanitize("series" => [{ "keys" => %w[name y] }])
+    expect(keep.dig("series", 0, "keys")).to eq(%w[name y])
+
+    [{ "a" => 1 }, ["name", { "x" => 1 }], %w[__proto__ y], "name"].each do |bad|
+      clean = described_class.sanitize("series" => [{ "keys" => bad, "data" => [1] }])
+      expect(clean.dig("series", 0)).to eq("data" => [1])
+    end
+  end
 end

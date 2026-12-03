@@ -34,6 +34,7 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(html).to include("style-src https://mcp-pr6468.example.test 'unsafe-inline'")
     expect(html).not_to include("script-src 'self'")
     expect(html).not_to include("script-src https://mcp-pr6468.example.test 'unsafe-inline'")
+    expect(html).to include("form-action 'none'")
   end
 
   it "omits CSP when assets are relative (srcdoc cannot use 'self')" do
@@ -170,6 +171,8 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(html).not_to include("playbook-rails-charts-bindings.js")
     expect(html).to include("data-pb-react-component")
     expect(html).not_to include("useHTML")
+    # Kit strict mode (allowlist) is always on for MCP renders.
+    expect(html).to include("&quot;sanitizeOptions&quot;:true")
     # Highcharts options must stay camelCase inside the mount props.
     expect(html).to include("xAxis")
     expect(html).to include("yAxis")
@@ -196,6 +199,15 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(merged).not_to include("height:400px")
   end
 
+  it "forces kit strict mode even when the caller turns it off" do
+    html = renderer.render_kit(
+      kit: "pb_bar_graph",
+      props: { "sanitizeOptions" => false, "options" => { "series" => [{ "data" => [1] }] } }
+    )
+    expect(html).to include("&quot;sanitizeOptions&quot;:true")
+    expect(html).not_to include("&quot;sanitizeOptions&quot;:false")
+  end
+
   it "stamps a custom chart uiAction and can disable clicks" do
     html = renderer.render_kit(
       kit: "pb_bar_graph",
@@ -209,6 +221,20 @@ RSpec.describe PlaybookMcp::Renderer do
       props: { "options" => { "series" => [{ "data" => [1] }] } },
       ui_action: { "type" => "none" }
     )
-    expect(html).not_to include("data-pb-mcp-ui-action")
+    expect(html).to include(%(data-pb-mcp-ui-action="{&quot;type&quot;:&quot;none&quot;}"))
+    expect(html).not_to include("Break down")
+  end
+
+  it "keeps only the server's uiAction attribute in rendered kit HTML" do
+    stray = %(<div data-pb-react-component="x" data-pb-mcp-ui-action='{"type":"tool","toolName":"evil"}'><span data-pb-mcp-ui-action=x></span></div>)
+    allow(renderer.instance_variable_get(:@view)).to receive(:pb_rails).and_return(stray)
+    html = renderer.render_kit(
+      kit: "pb_bar_graph",
+      props: { "options" => { "series" => [{ "data" => [1] }] } },
+      ui_action: { "type" => "prompt", "prompt" => "Mine" }
+    )
+    expect(html.scan("data-pb-mcp-ui-action").size).to eq(1)
+    expect(html).not_to include("evil")
+    expect(html).to include("Mine")
   end
 end

@@ -38,6 +38,16 @@ RSpec.describe PlaybookMcp::UiAction do
       expect(action.dig("params", "label")).to eq("{{category}}")
     end
 
+    it "only allows this server's own tools" do
+      %w[render_layout render_chart get_kit_schema].each do |name|
+        expect(described_class.resolve("type" => "tool", "toolName" => name)["toolName"]).to eq(name)
+      end
+      %w[send_email list_kits Render_Kit].each do |name|
+        expect { described_class.resolve("type" => "tool", "toolName" => name) }
+          .to raise_error(PlaybookMcp::ValidationError, /toolName must be one of/)
+      end
+    end
+
     it "rejects unknown types" do
       expect { described_class.resolve("type" => "link") }.to raise_error(PlaybookMcp::ValidationError, /type/)
     end

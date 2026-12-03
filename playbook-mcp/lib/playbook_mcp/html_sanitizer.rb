@@ -18,8 +18,9 @@ module PlaybookMcp
       li ol p span strong sub sup table tbody td tfoot th thead tr u ul
     ].freeze
 
+    # No `id`: an injected id can shadow globals the page bundles rely on (DOM clobbering).
     ALLOWED_ATTRIBUTES = %w[
-      abbr align alt class colspan headers href id rowspan scope src title
+      abbr align alt class colspan headers href rowspan scope src title
       data-title
     ].freeze
 

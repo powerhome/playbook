@@ -7,6 +7,7 @@ module PlaybookMcp
     # LibreChat measures iframe height before Highcharts hydrates. Reserve this
     # height on the mount node + options.chart.height so auto-resize is correct.
     DEFAULT_CHART_HEIGHT_PX = 400
+    UI_ACTION_ATTR = /\s+data-pb-mcp-ui-action\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
 
     def initialize(validator: Validator.new)
       @validator = validator
@@ -123,6 +124,8 @@ module PlaybookMcp
       return hash unless Document.charts_kit?(kit)
 
       hash = ChartOptionsSanitizer.sanitize_props(hash)
+      # Kit strict mode: Highcharts gets an allowlist of presentation/data keys only.
+      hash["sanitizeOptions"] = true
       apply_chart_height_defaults!(hash)
       hash
     end
@@ -148,24 +151,19 @@ module PlaybookMcp
                @view.pb_rails(kit, props: kit_props)
              end
 
-      html = html.to_s
+      # Only the server's resolved uiAction may reach a chart's click handler.
+      html = html.to_s.gsub(UI_ACTION_ATTR, "")
       return html unless Document.charts_kit?(kit)
 
       html = reserve_chart_mount_height(html, kit_props)
       attach_ui_action_attr(html, ui_action)
     end
 
+    # nil (clicks disabled) stamps {"type":"none"} so no ancestor's action applies.
     def attach_ui_action_attr(html, ui_action)
-      json = UiAction.attribute_json(ui_action)
-      return html unless json
-
-      encoded = ERB::Util.html_escape(json)
+      encoded = ERB::Util.html_escape(UiAction.attribute_json(ui_action))
       html.sub(/(<div\b(?=[^>]*\bdata-pb-react-component=)[^>]*)(>)/) do
-        open_tag = Regexp.last_match(1)
-        close = Regexp.last_match(2)
-        next "#{open_tag}#{close}" if open_tag.include?("data-pb-mcp-ui-action")
-
-        %(#{open_tag} data-pb-mcp-ui-action="#{encoded}"#{close})
+        %(#{Regexp.last_match(1)} data-pb-mcp-ui-action="#{encoded}"#{Regexp.last_match(2)})
       end
     end
 
