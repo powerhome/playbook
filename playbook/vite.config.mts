@@ -63,6 +63,8 @@ export default defineConfig({
   build: {
     // Lazy chunks are re-bundled and renamed by consumers, so preloading our own chunk paths would 404
     modulePreload: false,
+    // Keep min/max media queries in the published CSS for Nitro's SassC asset pipeline.
+    cssTarget: 'chrome99',
     minify: isProduction ? 'terser' : false,
     terserOptions: {
       mangle: false,
