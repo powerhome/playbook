@@ -54,7 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash bin/restore_release_packages
       - name: Check External Runtime Dependencies
-        run: yarn check:external-deps
+        # Yarn 4 will not run a script until yarn install has created node_modules.
+        # This check is plain Node and has to run before that install.
+        run: node scripts/check-external-runtime-deps.js
       - name: Grab Current Version
         run: |
           playbook_npm_version=$(node -pe "require('./package.json').version")
@@ -189,7 +191,9 @@ jobs:
         run: bash bin/restore_release_packages
       - name: Check External Runtime Dependencies
         if: env.SKIP_REMAINING_STEPS != 'true'
-        run: yarn check:external-deps
+        # Yarn 4 will not run a script until yarn install has created node_modules.
+        # This check is plain Node and has to run before that install.
+        run: node scripts/check-external-runtime-deps.js
       - name: Grab Current Version and Set New RC Version
         if: env.SKIP_REMAINING_STEPS != 'true' && env.RELEASE_PACKAGES_RESTORED != 'true'
         run: |
