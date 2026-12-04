@@ -90,7 +90,7 @@ module PlaybookMcp
       props_hash, nested_action = UiAction.take_from_props(item["props"] || {})
       props_hash, children = lift_nested_children(props_hash, item["children"])
       item_action = nested_action
-      item_action = item["uiAction"] || item["ui_action"] if item.key?("uiAction") || item.key?("ui_action")
+      item_action = UiAction.pick(item) if item.key?("uiAction") || item.key?("ui_action")
       {
         "kit" => item["kit"],
         "props" => props_hash,

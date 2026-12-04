@@ -71,8 +71,15 @@ module PlaybookMcp
 
     def take_from_props(props)
       hash = Props.deep_stringify_keys(props || {})
-      nested = hash.delete("uiAction") || hash.delete("ui_action")
+      nested = pick(hash)
+      hash.delete("uiAction")
+      hash.delete("ui_action")
       [hash, nested]
+    end
+
+    # uiAction wins over ui_action. Not `||`: false (clicks off) must survive.
+    def pick(hash)
+      hash.key?("uiAction") ? hash["uiAction"] : hash["ui_action"]
     end
 
     def attribute_json(action)

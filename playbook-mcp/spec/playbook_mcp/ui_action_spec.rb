@@ -62,6 +62,13 @@ RSpec.describe PlaybookMcp::UiAction do
   end
 
   describe ".take_from_props" do
+    it "keeps false and strips both spellings" do
+      props, nested = described_class.take_from_props("text" => "Hi", "uiAction" => false, "ui_action" => { "type" => "prompt" })
+      expect(props).to eq("text" => "Hi")
+      expect(nested).to be(false)
+      expect(described_class.take_from_props("ui_action" => false).last).to be(false)
+    end
+
     it "strips nested uiAction so kit validation does not see it" do
       props, nested = described_class.take_from_props("text" => "Hi", "uiAction" => { "type" => "none" })
       expect(props).to eq("text" => "Hi")

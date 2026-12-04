@@ -149,6 +149,18 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(html).not_to match(/pb_button[^>]*data-pb-mcp-ui-action/)
   end
 
+  it "lets a layout item turn chart clicks off with uiAction false" do
+    none = %(data-pb-mcp-ui-action="{&quot;type&quot;:&quot;none&quot;}")
+    chart = { kit: "pb_bar_graph", props: { options: { series: [{ data: [1] }] } } }
+    layout_action = { "type" => "prompt", "prompt" => "Layout prompt" }
+
+    [chart.merge(uiAction: false), chart.merge(ui_action: false), chart.merge(props: chart[:props].merge(uiAction: false))].each do |item|
+      html = renderer.render_layout(items: [item], ui_action: layout_action)
+      expect(html).to include(none)
+      expect(html).not_to include("Layout prompt")
+    end
+  end
+
   it "loads a self-contained chart IIFE and strips useHTML from options" do
     html = renderer.render_kit(
       kit: "pb_bar_graph",
