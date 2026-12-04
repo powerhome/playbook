@@ -26,9 +26,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: 'Enable registry auth'
         shell: bash
+        env:
+          POWERHOME_NPM_REGISTRY_PASSWORD: ${{ secrets.POWERHOME_NPM_REGISTRY_PASSWORD }}
         run: |
-          echo "//npm.powerapp.cloud/:_auth="$(echo -n 'gh-actions:${{ secrets.POWERHOME_NPM_REGISTRY_PASSWORD }}' | base64)"" >> ~/.npmrc
+          # npm reads ~/.npmrc. Yarn 4 ignores it, so the same credentials also go in ~/.yarnrc.yml.
+          echo "//npm.powerapp.cloud/:_auth="$(printf '%s' "gh-actions:${POWERHOME_NPM_REGISTRY_PASSWORD}" | base64)"" >> ~/.npmrc
           echo "//npm.powerapp.cloud/:always-auth = true" >> .npmrc
+          node << 'JS'
+          const fs = require("fs")
+          const os = require("os")
+          const path = require("path")
+          const ident = `gh-actions:${process.env.POWERHOME_NPM_REGISTRY_PASSWORD}`
+          fs.writeFileSync(
+            path.join(os.homedir(), ".yarnrc.yml"),
+            `npmAlwaysAuth: true\n\nnpmAuthIdent: ${JSON.stringify(ident)}\n`,
+          )
+          JS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22.23.4
@@ -54,7 +67,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash bin/restore_release_packages
       - name: Check External Runtime Dependencies
-        run: yarn check:external-deps
+        # Yarn 4 will not run a script until yarn install has created node_modules.
+        # This check is plain Node and has to run before that install.
+        run: node scripts/check-external-runtime-deps.js
       - name: Grab Current Version
         run: |
           playbook_npm_version=$(node -pe "require('./package.json').version")
@@ -81,7 +96,9 @@ jobs:
         if: github.event.pull_request.head.repo.full_name == github.repository && env.RELEASE_PACKAGES_RESTORED != 'true'
         run: |
           yarn install
-          yarn version --new-version ${{ env.new_npm_version }}
+          # --no-workspaces-update only edits package.json. The default also
+          # reinstalls the workspace with npm, which rejects peer deps Yarn allows.
+          npm version "${{ env.new_npm_version }}" --no-git-tag-version --no-workspaces-update
           bundle
           bash bin/package_release "$new_npm_version" "$new_ruby_version"
       - name: Save release packages for reruns
@@ -147,9 +164,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: 'Enable registry auth'
         shell: bash
+        env:
+          POWERHOME_NPM_REGISTRY_PASSWORD: ${{ secrets.POWERHOME_NPM_REGISTRY_PASSWORD }}
         run: |
-          echo "//npm.powerapp.cloud/:_auth="$(echo -n 'gh-actions:${{ secrets.POWERHOME_NPM_REGISTRY_PASSWORD }}' | base64)"" >> ~/.npmrc
+          # npm reads ~/.npmrc. Yarn 4 ignores it, so the same credentials also go in ~/.yarnrc.yml.
+          echo "//npm.powerapp.cloud/:_auth="$(printf '%s' "gh-actions:${POWERHOME_NPM_REGISTRY_PASSWORD}" | base64)"" >> ~/.npmrc
           echo "//npm.powerapp.cloud/:always-auth = true" >> .npmrc
+          node << 'JS'
+          const fs = require("fs")
+          const os = require("os")
+          const path = require("path")
+          const ident = `gh-actions:${process.env.POWERHOME_NPM_REGISTRY_PASSWORD}`
+          fs.writeFileSync(
+            path.join(os.homedir(), ".yarnrc.yml"),
+            `npmAlwaysAuth: true\n\nnpmAuthIdent: ${JSON.stringify(ident)}\n`,
+          )
+          JS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22.23.4
@@ -189,11 +219,16 @@ jobs:
         run: bash bin/restore_release_packages
       - name: Check External Runtime Dependencies
         if: env.SKIP_REMAINING_STEPS != 'true'
-        run: yarn check:external-deps
+        # Yarn 4 will not run a script until yarn install has created node_modules.
+        # This check is plain Node and has to run before that install.
+        run: node scripts/check-external-runtime-deps.js
       - name: Grab Current Version and Set New RC Version
         if: env.SKIP_REMAINING_STEPS != 'true' && env.RELEASE_PACKAGES_RESTORED != 'true'
         run: |
-          new_npm_version=$(yarn version --preminor --preid rc --no-git-tag-version | grep "New version:" | awk '{print $4}')
+          # Yarn 4 dropped classic `yarn version --preid`. npm keeps the rc.0
+          # numbering this job already publishes. --no-workspaces-update only
+          # edits package.json; the default also reinstalls with npm.
+          new_npm_version=$(npm version preminor --preid=rc --no-git-tag-version --no-workspaces-update | tail -n 1)
           new_npm_version=${new_npm_version#v}
           new_ruby_version=$(echo $new_npm_version | sed 's/-rc\./.pre.rc./')
 
@@ -211,7 +246,7 @@ jobs:
               --write-out '%{http_code}' "https://registry.npmjs.org/playbook-ui/$current_version")
             if [[ "$status" == 200 ]]; then
               echo "Version $current_version already exists. Incrementing..."
-              current_version=$(yarn version --prerelease --preid rc --no-git-tag-version | grep "New version:" | awk '{print $4}')
+              current_version=$(npm version prerelease --preid=rc --no-git-tag-version --no-workspaces-update | tail -n 1)
               current_version=${current_version#v}
             elif [[ "$status" == 404 ]]; then
               echo "Version $current_version is available."
