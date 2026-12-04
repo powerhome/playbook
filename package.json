@@ -62,6 +62,7 @@
     "@tiptap/pm": "3.0.7",
     "@tiptap/react": "3.0.7",
     "@tiptap/starter-kit": "3.0.7",
+    "@types/react": "17.0.54",
     "prosemirror-model": "1.25.12",
     "prosemirror-state": "1.4.4",
     "prosemirror-view": "1.42.6"
