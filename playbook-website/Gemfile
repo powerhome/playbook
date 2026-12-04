@@ -12,7 +12,7 @@ gem "ostruct"
 gem "rails", "~> 8.1.4.1"
 gem "puma", "~> 7.2.0"
 gem "vite_rails"
-gem "vite_ruby", "3.8.0"
+gem "vite_ruby", "3.11.1"
 gem "bootsnap", "~> 1.26.1", require: false
 
 # livenessProbe and readinessProbe. See: https://github.com/powerhome/playbook/blob/master/playbook/config/deploy/templates/deployment.yaml.erb
