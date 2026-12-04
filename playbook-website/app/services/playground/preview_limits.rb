@@ -9,6 +9,9 @@ module Playground
     MAX_HASH_DEPTH = 8
     MAX_CHILDREN_DEPTH = 6
     MAX_PREVIEW_PER_MINUTE = 30
+    MAX_COUNT_PROP_VALUE = 100
+    # Kit props used as a loop count or output length (ProgressPills, SkeletonLoading, StatValue).
+    COUNT_PROP_NAMES = %w[steps stack precision].freeze
 
     CLIENT_ERROR = "Failed to render preview"
     CLIENT_LIMIT_ERROR = "Preview input is too large or too deeply nested"
@@ -36,6 +39,17 @@ module Playground
 
       values = value.is_a?(Hash) ? value.values : value
       values.each { |nested| validate_hash_depth!(nested, label: label, depth: depth + 1) }
+    end
+
+    # name is snake_case. Numeric strings count, since Rails number props coerce them.
+    def self.validate_count_prop!(name, value)
+      return unless COUNT_PROP_NAMES.include?(name)
+
+      number = value.is_a?(String) ? Float(value, exception: false) : value
+      return unless number.is_a?(Numeric)
+      return if number.to_f.abs <= MAX_COUNT_PROP_VALUE
+
+      raise LimitExceeded, "#{name} exceeds #{MAX_COUNT_PROP_VALUE}"
     end
 
     def self.validate_children_depth!(depth)
