@@ -115,9 +115,11 @@ module PlaybookMcp
     def require_chart_mount!(kit)
       return if ChartPeers.available?
 
+      # render_chart uses this same path, so retrying with it cannot help the caller.
       raise RenderError,
-            "Chart kit '#{kit}' must hydrate via the Highcharts mount (playbook-charts.js). " \
-            "Run bin/vendor_chart_peers, or render it with render_chart as its own document."
+            "Chart kit '#{kit}' is unavailable: this server is missing its Highcharts mount " \
+            "(playbook-charts.js), so no chart tool can render it. Show the data without a chart " \
+            "(for example a table). Operators: run bin/vendor_chart_peers and redeploy."
     end
 
     def prepare_props(kit, props)

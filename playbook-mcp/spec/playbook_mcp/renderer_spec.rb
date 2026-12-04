@@ -120,7 +120,7 @@ RSpec.describe PlaybookMcp::Renderer do
       renderer.render_layout(
         items: [{ kit: "pb_bar_graph", props: { options: { series: [{ data: [1] }] } } }]
       )
-    end.to raise_error(PlaybookMcp::RenderError, /Highcharts mount/)
+    end.to raise_error(PlaybookMcp::RenderError, /Highcharts mount/) { |e| expect(e.message).not_to include("render_chart") }
   end
 
   it "allows rails.js and chart IIFE from the same CSP origin" do

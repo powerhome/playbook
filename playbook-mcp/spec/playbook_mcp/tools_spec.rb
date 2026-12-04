@@ -65,6 +65,14 @@ RSpec.describe "MCP tools" do
     expect(response.content.first[:text]).to match(/Highcharts mount/)
   end
 
+  it "render_chart fails the same way without suggesting a retry when the bundle is missing" do
+    allow(PlaybookMcp::ChartPeers).to receive(:available?).and_return(false)
+    response = PlaybookMcp::Tools::RenderChart.call(**deliver(type: "bar", options: { series: [{ data: [1] }] }), server_context: nil)
+    expect(response.error?).to be(true)
+    expect(response.content.first[:text]).to include("no chart tool can render it")
+    expect(response.content.first[:text]).not_to include("render it with render_chart")
+  end
+
   it "list_icons returns playbook-icons names" do
     skip "icon_path not configured" unless PlaybookMcp::IconCatalog.available?
 
