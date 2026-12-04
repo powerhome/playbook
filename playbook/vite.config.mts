@@ -45,6 +45,17 @@ const webpackSafeExternalRequire = () => ({
       return { code: next, map: null }
     },
   },
+  // Checks the final output, so a Rolldown change to the shim's shape fails here instead of in Pulse UI.
+  generateBundle(_options, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk') continue
+      for (const [, name] of chunk.code.matchAll(/import\s*\*\s*as\s*([\w$]+)\s*from/g)) {
+        if (chunk.code.includes(`${name}["module.exports"]`)) {
+          this.error(`${chunk.fileName} reads ${name}["module.exports"] from a namespace import, which webpack rewrites to a missing named export. Update webpackSafeExternalRequire.`)
+        }
+      }
+    }
+  },
 })
 
 // These modules share the `lib` chunk. Rolldown would also pull in everything they
