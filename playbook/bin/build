@@ -8,4 +8,10 @@ echo ">>> Building"
 time bin/rubocop --display-cop-names --extra-details --parallel --display-style-guide
 time yarn lint
 time yarn check:external-deps
+
+# CI mounts the checkout over the image's built dist/, so build the CSS here when it is missing.
+if [ ! -f dist/playbook.css ]; then
+  echo ">>> Building dist/playbook.css for the SassC check"
+  time npx vite build
+fi
 time bundle exec bin/check-sassc

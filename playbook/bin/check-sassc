@@ -10,7 +10,7 @@ require "sassc"
 css_path = File.expand_path("../dist/playbook.css", __dir__)
 
 unless File.exist?(css_path)
-  warn "#{css_path} is missing. Run `yarn release` before this check."
+  warn "#{css_path} is missing. Run `npx vite build` before this check."
   exit 1
 end
 
