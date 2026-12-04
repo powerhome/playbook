@@ -39,8 +39,7 @@
       "platforms": [
         "react",
         "rails"
-      ],
-      "default": {}
+      ]
     },
     "inline": {
       "type": "boolean",
@@ -72,25 +71,6 @@
         "react": "GenericObject",
         "rails": "array"
       },
-      "platforms": [
-        "react",
-        "rails"
-      ]
-    },
-    "name": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "onChange": {
-      "type": "function",
-      "platforms": [
-        "react"
-      ]
-    },
-    "placeholder": {
-      "type": "string",
       "platforms": [
         "react",
         "rails"
@@ -145,21 +125,6 @@
       ],
       "default": false
     },
-    "template": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ],
-      "default": ""
-    },
-    "value": {
-      "type": "string",
-      "platforms": [
-        "react",
-        "rails"
-      ],
-      "default": ""
-    },
     "maxWidth": {
       "type": "string",
       "platforms": [
@@ -167,16 +132,14 @@
       ],
       "default": "md"
     },
-    "TrixEditor": {
-      "type": "ReactNode",
+    "value": {
       "platforms": [
-        "react"
+        "rails"
       ]
     },
-    "trixInstance": {
-      "type": "any",
+    "placeholder": {
       "platforms": [
-        "react"
+        "rails"
       ]
     }
   },

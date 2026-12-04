@@ -63,7 +63,9 @@ export function resolveSchemaValues(
   platform: SchemaPlatform = "react"
 ): string[] | undefined {
   if (!def || def.values === undefined) return undefined;
-  const resolved: unknown = resolvePlatformSplit<unknown>(def.values, platform);
+  // No cross-platform fallback: `{ rails: [...] }` means React values are open (e.g. a plain `string`).
+  const values: unknown = def.values;
+  const resolved = isPlatformSplit(values) ? values[platform] : values;
   return Array.isArray(resolved) ? resolved : undefined;
 }
 

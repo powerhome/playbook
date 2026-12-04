@@ -8,13 +8,14 @@
  * How it works:
  *   1. Parse .tsx files for React prop definitions
  *   2. Parse .rb files for Rails prop definitions  
- *   3. Merge props from both platforms (`type`, `values` and `default` split to `{ react, rails }` when they differ)
+ *   3. Merge props from both platforms (`type`, `values` and `default` split to `{ react, rails }` when they differ;
+ *      `values` is `{ rails }` only when React has no literal values to compare, e.g. a plain `string`)
  *   4. Generate descriptions from component names
  * 
  * Limitations (regex-based parsing):
  *   - Only parses `type XProps = {}` patterns, not interfaces
  *   - May miss composed/extended types
- *   - Imported prop types are not followed
+ *   - Imported prop types are not followed (only literal-union aliases, local or imported, are resolved)
  * 
  * Usage:
  *   yarn generate:ai-metadata                    # All components
@@ -25,7 +26,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
+import { TypeRegistry, parseTypeDefinitions, splitUnionType } from './lib/global-props-parser.mjs';
 
 // =============================================================================
 // CONFIGURATION
@@ -141,8 +143,8 @@ function extractImports(content, currentFilePath) {
   const imports = new Map();
   const currentDir = path.dirname(currentFilePath);
   
-  // Match: import { TypeName } from "./path" or import { TypeName as Alias } from "./path"
-  const importRegex = /import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g;
+  // Match: import { TypeName } from "./path", import type { TypeName as Alias } from "./path"
+  const importRegex = /import\s+(?:type\s+)?\{([^}]+)\}\s*from\s*["']([^"']+)["']/g;
   
   for (const match of content.matchAll(importRegex)) {
     const importedNames = match[1];
@@ -160,7 +162,7 @@ function extractImports(content, currentFilePath) {
     
     // Parse individual imports: Type1, Type2 as Alias, Type3
     for (const item of importedNames.split(',')) {
-      const trimmed = item.trim();
+      const trimmed = item.trim().replace(/^type\s+/, '');
       if (!trimmed) continue;
       
       const asMatch = trimmed.match(/(\w+)\s+as\s+(\w+)/);
@@ -308,12 +310,99 @@ function parseTypeString(typeStr, imports = new Map()) {
   return { type: typeStr };
 }
 
+// `ResponsiveProp<X>` adds breakpoint objects around X; a bare `SizeResponsiveType` is such a breakpoint map.
+// Object types are never registered as aliases, so the name check only applies to names that are not aliases.
+const RESPONSIVE_WRAPPER = /^\w*Responsive\w*<(.+)>$/;
+const RESPONSIVE_MAP = /^\w*Responsive\w*$/;
+
+/**
+ * Literal values of a union whose members are literals, `boolean` or aliases (local or imported),
+ * unwrapping responsive wrappers. Returns null as soon as any member is not a literal union
+ * (`string`, unknown alias, object, ...), so a partial list is never published.
+ */
+function collectLiteralValues(typeStr, registry, seen = new Set()) {
+  const values = [];
+  for (const part of splitUnionType(typeStr)) {
+    const wrapped = part.match(RESPONSIVE_WRAPPER)?.[1];
+    const alias = registry.types.get(part);
+    if (wrapped) {
+      const inner = collectLiteralValues(wrapped, registry, seen);
+      if (!inner) return null;
+      values.push(...inner);
+    } else if (isQuoted(part)) {
+      if (stripQuotes(part)) values.push(stripQuotes(part));
+    } else if (/^-?\d+(\.\d+)?$/.test(part)) {
+      values.push(Number(part));
+    } else if (part === 'boolean') {
+      values.push(false, true);
+    } else if (alias && !seen.has(part)) {
+      const inner = typeof alias === 'string' ? collectLiteralValues(alias, registry, new Set(seen).add(part)) : alias.values;
+      if (!inner) return null;
+      values.push(...inner);
+    } else if (part === 'null' || part === 'undefined' || RESPONSIVE_MAP.test(part)) {
+      continue;
+    } else {
+      return null;
+    }
+  }
+  return values;
+}
+
+/** React literal values behind aliases and responsive wrappers, or null when the type is open or unresolved. */
+function resolveReactValues(typeStr, registry) {
+  const values = collectLiteralValues(typeStr, registry);
+  return values?.some((value) => typeof value !== 'boolean') ? [...new Set(values)] : null;
+}
+
+const typeFileRegistries = new Map();
+
+/**
+ * Type aliases declared in a shared type file, following `export * from './other'` barrels.
+ * Each alias is resolved against the file that declares it, so its own references keep working.
+ */
+function loadTypeFileRegistry(filePath) {
+  if (typeFileRegistries.has(filePath)) return typeFileRegistries.get(filePath);
+
+  const registry = new TypeRegistry();
+  typeFileRegistries.set(filePath, registry);
+  const content = readFile(filePath) || '';
+  parseTypeDefinitions(content, registry);
+
+  for (const [, reexportPath] of content.matchAll(/export\s*\*\s*from\s*["'](\.[^"']*)["']/g)) {
+    const reexportFile = resolveFilePath(path.resolve(path.dirname(filePath), reexportPath));
+    if (!reexportFile) continue;
+    for (const [name, definition] of loadTypeFileRegistry(reexportFile).types) {
+      if (!registry.types.has(name)) registry.register(name, definition);
+    }
+  }
+  return registry;
+}
+
+/** Aliases a kit file can use: imported ones resolved to their literals, then its own (which win on a name clash). */
+function buildKitTypeRegistry(content, imports) {
+  const registry = new TypeRegistry();
+  for (const [name, { file, exportName }] of imports) {
+    const values = collectLiteralValues(exportName, loadTypeFileRegistry(file));
+    if (values?.length) registry.register(name, { type: 'enum', values });
+  }
+  parseTypeDefinitions(content, registry);
+  return registry;
+}
+
+/** `{ type, platforms, values? }` for one React prop. */
+function buildReactProp(name, typeStr, imports, aliasValues) {
+  const typeInfo = parseTypeString(typeStr, imports);
+  const values = typeInfo.values || aliasValues(name, typeStr);
+  return { type: typeInfo.type, platforms: ['react'], ...values && { values } };
+}
+
 /**
  * Parse props from a TypeScript type block.
  * @param {string} block - The type block content
  * @param {Map} imports - Map of imported types for resolution
+ * @param {Function} aliasValues - (propName, typeStr) => literal values behind aliases, or null
  */
-function parseTypeBlock(block, imports = new Map()) {
+function parseTypeBlock(block, imports = new Map(), aliasValues = () => null) {
   const props = {};
   let currentProp = null;
   let currentType = '';
@@ -335,8 +424,7 @@ function parseTypeBlock(block, imports = new Map()) {
     const match = trimmed.match(/^(\w+)\??:\s*(.*)$/);
     if (match && depth === 0) {
       if (currentProp && currentType && !KIT_TYPE_BLOCK_SKIP_PROPS.has(currentProp)) {
-        const typeInfo = parseTypeString(currentType.replace(/,\s*$/, '').trim(), imports);
-        props[currentProp] = { type: typeInfo.type, platforms: ['react'], ...typeInfo.values && { values: typeInfo.values } };
+        props[currentProp] = buildReactProp(currentProp, currentType.replace(/,\s*$/, '').trim(), imports, aliasValues);
       }
       if (omitNextProp) {
         // Keep brace depth so a multiline object is skipped as a whole.
@@ -364,8 +452,7 @@ function parseTypeBlock(block, imports = new Map()) {
   }
 
   if (currentProp && currentType && !KIT_TYPE_BLOCK_SKIP_PROPS.has(currentProp)) {
-    const typeInfo = parseTypeString(currentType.replace(/,\s*$/, '').trim(), imports);
-    props[currentProp] = { type: typeInfo.type, platforms: ['react'], ...typeInfo.values && { values: typeInfo.values } };
+    props[currentProp] = buildReactProp(currentProp, currentType.replace(/,\s*$/, '').trim(), imports, aliasValues);
   }
 
   return props;
@@ -413,13 +500,17 @@ function splitTopLevel(str) {
 
 /**
  * Parse all props from a .tsx file.
+ * Alias values are resolved only for props where Rails also lists values, since that is the case
+ * where the two lists must be compared; other props keep the type string alone.
  */
-function parseTypeScript(filePath) {
+function parseTypeScript(filePath, railsProps = {}) {
   const content = readFile(filePath);
   if (!content) return {};
 
   // Extract imports for resolving type aliases
   const imports = extractImports(content, filePath);
+  const registry = buildKitTypeRegistry(content, imports);
+  const aliasValues = (name, typeStr) => railsProps[name]?.values?.length ? resolveReactValues(typeStr, registry) : null;
 
   const props = {};
   const typeRegex = /type\s+(\w*(?:Props|PropTypes))\s*=\s*\{/g;
@@ -437,7 +528,7 @@ function parseTypeScript(filePath) {
 
   for (const match of ordered) {
     const block = extractBracedContent(content, match.index + match[0].length);
-    Object.assign(props, parseTypeBlock(block, imports));
+    Object.assign(props, parseTypeBlock(block, imports, aliasValues));
   }
 
   extractDefaults(content, props);
@@ -544,13 +635,13 @@ function mergePlatformValue(reactVal, railsVal) {
 /**
  * Enum values follow the same rule as `type` and `default`: one list when the
  * platforms agree (ignoring order, duplicates and blanks), `{ react, rails }` when not.
- * A missing or single-literal React list is treated as a parse gap and falls back to Rails.
+ * When React has no literal values (a plain `string`, an unresolved type), only Rails is
+ * recorded as `{ rails }`; the Rails list is never presented as React's.
  */
 function mergePlatformValues(rValues, rbValues) {
   const clean = (values) => [...new Set(values.filter((v) => v !== '' && v !== null))];
   const r = clean(rValues), rb = clean(rbValues);
-  const reactLooksTruncated = r.length === 1 && rb.length > 1 && rb.includes(r[0]);
-  if (!r.length || reactLooksTruncated) return rbValues;
+  if (!r.length) return { rails: rbValues };
   if (!rb.length) return rValues;
   const sameSet = r.length === rb.length && r.every((v) => rb.includes(v));
   return sameSet ? rValues : { react: r, rails: rb };
@@ -596,8 +687,9 @@ function mergeProps(react, rails) {
         // is stored for its own platform only, instead of being published as a shared default.
         const values = merged[name].values;
         if (values && !Array.isArray(values)) {
-          if (rd === undefined && typeof rbd === 'string' && !values.react.includes(rbd)) merged[name].default = { rails: rbd };
-          if (rbd === undefined && typeof rd === 'string' && !values.rails.includes(rd)) merged[name].default = { react: rd };
+          const reactValues = valuesForPlatform(values, 'react');
+          if (rd === undefined && typeof rbd === 'string' && reactValues.length && !reactValues.includes(rbd)) merged[name].default = { rails: rbd };
+          if (rbd === undefined && typeof rd === 'string' && !valuesForPlatform(values, 'rails').includes(rd)) merged[name].default = { react: rd };
         }
       }
     } else {
@@ -654,15 +746,15 @@ function usesGlobalEventProps(filePath) {
   return /&\s*GlobalEventProps\b/.test(content) || /\bGlobalEventProps\s*&/.test(content);
 }
 
-function generateSchema(kitName, options = {}) {
-  const kitDir = path.join(CONFIG.pbKitsDir, `pb_${kitName}`);
+export function generateSchema(kitName, options = {}) {
+  const kitDir = path.join(options.kitsDir || CONFIG.pbKitsDir, `pb_${kitName}`);
   if (!fs.existsSync(kitDir)) return null;
 
   const tsxFile = path.join(kitDir, `_${kitName}.tsx`);
   const rbFile = path.join(kitDir, `${kitName}.rb`);
 
-  const reactProps = parseTypeScript(tsxFile);
   const railsProps = parseRuby(rbFile);
+  const reactProps = parseTypeScript(tsxFile, railsProps);
   const props = mergeProps(reactProps, railsProps);
 
   if (Object.keys(props).length === 0) {
@@ -788,4 +880,7 @@ async function main() {
   console.log('\n✨ Done!\n');
 }
 
-main().catch(e => { console.error('Fatal:', e); process.exit(1); });
+// Skip the CLI when imported by tests.
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(e => { console.error('Fatal:', e); process.exit(1); });
+}
