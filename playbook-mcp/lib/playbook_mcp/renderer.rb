@@ -185,7 +185,7 @@ module PlaybookMcp
     end
 
     def reserve_chart_mount_height(html, kit_props)
-      height = chart_height_px(kit_props)
+      size = chart_mount_size(kit_props)
       html.sub(/(<div\b(?=[^>]*\bdata-pb-react-component=)[^>]*)(>)/) do
         open_tag = Regexp.last_match(1)
         close = Regexp.last_match(2)
@@ -196,12 +196,12 @@ module PlaybookMcp
             merged = if css_declares_height?(existing)
                        existing
                      else
-                       "#{existing};height:#{height}px;width:100%"
+                       "#{existing};#{size};width:100%"
                      end
             %(style=#{quote}#{merged}#{quote})
           end + close
         else
-          %(#{open_tag} style="height:#{height}px;width:100%"#{close})
+          %(#{open_tag} style="#{size};width:100%"#{close})
         end
       end
     end
@@ -211,13 +211,16 @@ module PlaybookMcp
       style.match?(/(?<![\w-])height\s*:/i)
     end
 
-    def chart_height_px(kit_props)
+    # CSS that reserves the mount's height before Highcharts hydrates. A "NN%"
+    # chart.height is relative to chart width, so it becomes an aspect ratio.
+    def chart_mount_size(kit_props)
       options = kit_props[:options] || kit_props["options"] || {}
       chart = options["chart"] || options[:chart] || {}
       raw = chart["height"] || chart[:height] || DEFAULT_CHART_HEIGHT_PX
-      Integer(raw)
-    rescue ArgumentError, TypeError
-      DEFAULT_CHART_HEIGHT_PX
+      return "height:#{raw.round}px" if raw.is_a?(Numeric)
+
+      percent = raw.to_s.match(CHART_SIZE_PERCENT)
+      percent ? "aspect-ratio:100 / #{percent[1]}" : "height:#{DEFAULT_CHART_HEIGHT_PX}px"
     end
   end
 end

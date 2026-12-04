@@ -153,12 +153,26 @@ RSpec.describe PlaybookMcp::Renderer do
     render = ->(chart) { renderer.render_kit(kit: "pb_bar_graph", props: { "options" => { "chart" => chart, "series" => [{ "data" => [1] }] } }) }
 
     expect(render.call({ "height" => 2_000 })).to include("height:2000px")
-    expect(render.call({ "height" => "56%", "width" => 600 })).to include("&quot;height&quot;:&quot;56%&quot;")
+    percent = render.call({ "height" => "56%", "width" => 600 })
+    expect(percent).to include("&quot;height&quot;:&quot;56%&quot;")
     expect(render.call({ "height" => nil })).to include("data-pb-react-component")
     [1e12, 2_001, 0, -5, "1000000px", "500%", "400", true].each do |bad|
       expect { render.call({ "height" => bad }) }.to raise_error(PlaybookMcp::ValidationError, /options\.chart\.height/)
     end
     expect { render.call({ "width" => 1e9 }) }.to raise_error(PlaybookMcp::ValidationError, /options\.chart\.width/)
+  end
+
+  it "reserves a percentage chart height as an aspect ratio, not a fixed 400px" do
+    html = renderer.render_kit(kit: "pb_bar_graph", props: { "options" => { "chart" => { "height" => "56.25%" }, "series" => [{ "data" => [1] }] } })
+    expect(html).to include("aspect-ratio:100 / 56.25;width:100%")
+    expect(html).not_to include("height:400px")
+  end
+
+  it "turns on kit strict mode for every chart kit" do
+    %w[pb_bar_graph pb_line_graph pb_circle_chart pb_gauge_chart].each do |kit|
+      html = renderer.render_kit(kit: kit, props: { "options" => { "series" => [{ "data" => [1] }] } })
+      expect(html).to include("&quot;sanitizeOptions&quot;:true"), "#{kit} did not enable sanitizeOptions"
+    end
   end
 
   it "lets a layout item turn chart clicks off with uiAction false" do
