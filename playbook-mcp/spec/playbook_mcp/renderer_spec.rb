@@ -149,6 +149,18 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(html).not_to match(/pb_button[^>]*data-pb-mcp-ui-action/)
   end
 
+  it "bounds options.chart height and width" do
+    render = ->(chart) { renderer.render_kit(kit: "pb_bar_graph", props: { "options" => { "chart" => chart, "series" => [{ "data" => [1] }] } }) }
+
+    expect(render.call({ "height" => 2_000 })).to include("height:2000px")
+    expect(render.call({ "height" => "56%", "width" => 600 })).to include("&quot;height&quot;:&quot;56%&quot;")
+    expect(render.call({ "height" => nil })).to include("data-pb-react-component")
+    [1e12, 2_001, 0, -5, "1000000px", "500%", "400", true].each do |bad|
+      expect { render.call({ "height" => bad }) }.to raise_error(PlaybookMcp::ValidationError, /options\.chart\.height/)
+    end
+    expect { render.call({ "width" => 1e9 }) }.to raise_error(PlaybookMcp::ValidationError, /options\.chart\.width/)
+  end
+
   it "lets a layout item turn chart clicks off with uiAction false" do
     none = %(data-pb-mcp-ui-action="{&quot;type&quot;:&quot;none&quot;}")
     chart = { kit: "pb_bar_graph", props: { options: { series: [{ data: [1] }] } } }

@@ -7,6 +7,12 @@ module PlaybookMcp
     # LibreChat measures iframe height before Highcharts hydrates. Reserve this
     # height on the mount node + options.chart.height so auto-resize is correct.
     DEFAULT_CHART_HEIGHT_PX = 400
+    # chart.height/width size the mount and the iframe (the resize script reports
+    # scroll height to the host), so they get real bounds, not the nested 1e15 cap.
+    CHART_SIZE_PX = (1..2_000)
+    # Highcharts reads "NN%" relative to chart width; any other string as pixels.
+    CHART_SIZE_PERCENT = /\A(\d{1,3}(?:\.\d+)?)%\z/
+    CHART_SIZE_MAX_PERCENT = 200
     UI_ACTION_ATTR = /\s+data-pb-mcp-ui-action\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
 
     def initialize(validator: Validator.new)
@@ -136,9 +142,20 @@ module PlaybookMcp
       chart = options["chart"]
       chart = {} unless chart.is_a?(Hash)
       chart["height"] = DEFAULT_CHART_HEIGHT_PX unless chart.key?("height")
+      %w[height width].each { |dim| validate_chart_size!(dim, chart[dim]) }
       options["chart"] = chart
       hash["options"] = options
       hash
+    end
+
+    def validate_chart_size!(dim, value)
+      return if value.nil?
+      return if value.is_a?(Numeric) && value.finite? && CHART_SIZE_PX.cover?(value)
+      return if value.is_a?(String) && (match = value.match(CHART_SIZE_PERCENT)) && match[1].to_f.between?(1, CHART_SIZE_MAX_PERCENT)
+
+      raise ValidationError,
+            "options.chart.#{dim} must be #{CHART_SIZE_PX.min}-#{CHART_SIZE_PX.max} (pixels) " \
+            "or a percentage up to #{CHART_SIZE_MAX_PERCENT}%"
     end
 
     def render_fragment(kit, kit_props, children, ui_action: nil)

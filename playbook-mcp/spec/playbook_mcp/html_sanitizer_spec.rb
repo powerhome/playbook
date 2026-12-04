@@ -21,6 +21,14 @@ RSpec.describe PlaybookMcp::HtmlSanitizer do
     expect(clean).to eq(%(<div class="x">ok</div>))
   end
 
+  it "strips script and data URLs from href and src despite the custom allowlist" do
+    %w[javascript:alert(1) JaVaScRiPt:alert(1) java&#x09;script:alert(1) &#106;avascript:alert(1) vbscript:x data:text/html,x].each do |url|
+      expect(described_class.sanitize(%(<a href="#{url}">x</a>))).to eq("<a>x</a>")
+      expect(described_class.sanitize(%(<img src="#{url}">))).to eq("<img>")
+    end
+    expect(described_class.sanitize(%(<a href="https://ok.test">ok</a>))).to eq(%(<a href="https://ok.test">ok</a>))
+  end
+
   it "only allows children on composition kits" do
     expect(described_class.children_allowed?("table")).to be(true)
     expect(described_class.children_allowed?("button")).to be(false)
