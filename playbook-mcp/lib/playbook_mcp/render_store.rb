@@ -31,6 +31,9 @@ module PlaybookMcp
     end
 
     def initialize(ttl_seconds: 900, max_entries: 256)
+      # Below 1, eviction in #put would loop forever on an empty map under the mutex.
+      raise ArgumentError, "max_entries must be at least 1 (got #{max_entries})" if max_entries < 1
+
       @ttl_seconds = ttl_seconds
       @max_entries = max_entries
       @mutex = Mutex.new

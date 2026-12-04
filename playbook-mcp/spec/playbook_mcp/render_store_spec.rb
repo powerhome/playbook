@@ -41,4 +41,10 @@ RSpec.describe PlaybookMcp::RenderStore do
     expect(store.size).to eq(2)
     expect(store.get(first)).to be_nil
   end
+
+  it "rejects a max_entries below 1 instead of hanging on put" do
+    [0, -1].each do |max|
+      expect { described_class.new(max_entries: max) }.to raise_error(ArgumentError, /at least 1/)
+    end
+  end
 end

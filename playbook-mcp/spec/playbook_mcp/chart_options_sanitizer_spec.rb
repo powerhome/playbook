@@ -51,4 +51,17 @@ RSpec.describe PlaybookMcp::ChartOptionsSanitizer do
       expect(clean.dig("series", 0)).to eq("data" => [1])
     end
   end
+
+  it "drops link keys and anchor tags so nothing navigates the iframe" do
+    options = {
+      "title" => { "text" => %(<a href="https://evil.test">Q3</a> <A HREF='x'>more</A>) },
+      "series" => [{ "data" => [{ "y" => 1, "url" => "https://evil.test" }], "point" => { "href" => "https://x" } }],
+      "subtitle" => { "text" => "<abbr>ok</abbr>" },
+    }
+    clean = described_class.sanitize(options)
+    expect(clean.dig("title", "text")).to eq("Q3 more")
+    expect(clean.dig("series", 0, "data", 0)).to eq("y" => 1)
+    expect(clean.dig("series", 0, "point")).to eq({})
+    expect(clean.dig("subtitle", "text")).to eq("<abbr>ok</abbr>")
+  end
 end

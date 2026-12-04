@@ -98,6 +98,17 @@ export function emitUiAction(action, point) {
   window.parent.postMessage(message, "*")
 }
 
+// Highcharts keeps <a href> from label/format text as a live SVG link. Following
+// it would navigate the render iframe, and the loaded page could post its own
+// MCP-UI messages to the host. Only in-page "#" references stay allowed, so
+// href/src values that load another page are dropped and the text stays.
+// (allowedAttributes would not do it: Highcharts re-validates href by reference.)
+export function disableChartLinks(Highcharts) {
+  const ast = Highcharts && Highcharts.AST
+  if (!ast || !Array.isArray(ast.allowedReferences)) return
+  ast.allowedReferences = ast.allowedReferences.filter((ref) => ref === "#")
+}
+
 export function bindChartUiActions(Highcharts) {
   if (!Highcharts || typeof Highcharts.addEvent !== "function" || bindChartUiActions.bound) return
   bindChartUiActions.bound = true

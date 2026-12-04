@@ -11,7 +11,7 @@ import PbBarGraph from "../../playbook/app/pb_kits/playbook/pb_pb_bar_graph/_pb_
 import PbCircleChart from "../../playbook/app/pb_kits/playbook/pb_pb_circle_chart/_pb_circle_chart"
 import PbLineGraph from "../../playbook/app/pb_kits/playbook/pb_pb_line_graph/_pb_line_graph"
 import PbGaugeChart from "../../playbook/app/pb_kits/playbook/pb_pb_gauge_chart/_pb_gauge_chart"
-import { bindChartUiActions } from "./uiAction"
+import { bindChartUiActions, disableChartLinks } from "./uiAction"
 
 ComponentRegistry.registerComponents({
   PbBarGraph,
@@ -25,6 +25,8 @@ function mountPlaybookCharts(root = document) {
 }
 
 function boot() {
+  // Before any chart renders, so no label text becomes a link.
+  disableChartLinks(Highcharts)
   try {
     bindChartUiActions(Highcharts)
   } catch (err) {

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { interpolate, pointContext, buildUiMessage, parseAction } from "./uiAction.js"
+import { interpolate, pointContext, buildUiMessage, parseAction, disableChartLinks } from "./uiAction.js"
 
 const point = {
   category: "Q3",
@@ -55,4 +55,11 @@ test("builds an intent UI action", () => {
 test("ignores unknown action types", () => {
   assert.equal(parseAction({ type: "link" }), null)
   assert.equal(buildUiMessage({ type: "none" }, point), null)
+})
+
+test("only keeps in-page references in the Highcharts AST", () => {
+  const Highcharts = { AST: { allowedReferences: ["https://", "http://", "mailto:", "/", "../", "./", "#"] } }
+  disableChartLinks(Highcharts)
+  assert.deepEqual(Highcharts.AST.allowedReferences, ["#"])
+  assert.doesNotThrow(() => disableChartLinks({}))
 })

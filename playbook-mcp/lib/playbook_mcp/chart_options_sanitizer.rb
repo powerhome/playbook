@@ -17,6 +17,11 @@ module PlaybookMcp
       events
     ].freeze
 
+    # Links would navigate the render iframe (Highcharts keeps <a href> in label
+    # text as a live SVG link), and a navigated frame can post to the host.
+    LINK_KEYS = %w[href url].freeze
+    ANCHOR_TAG = %r{<\s*/?\s*a\b[^>]*>}i
+
     # Prototype-polluting shapes never reach Highcharts' option merge.
     PROTOTYPE_KEYS = %w[__proto__ constructor prototype].freeze
 
@@ -35,7 +40,7 @@ module PlaybookMcp
       when Array
         value.map { |child| sanitize(child) }
       when String
-        strip_dangerous_html(value)
+        strip_dangerous_html(value).gsub(ANCHOR_TAG, "")
       when Proc, Method
         nil
       else
@@ -52,6 +57,7 @@ module PlaybookMcp
     def blocked_key?(key)
       key_s = key.to_s
       return true if PROTOTYPE_KEYS.include?(key_s)
+      return true if LINK_KEYS.any? { |link| link.casecmp?(key_s) }
       return true if BLOCKED_KEYS.any? { |blocked| blocked.casecmp?(key_s) }
       return true if key_s.match?(/\Ausehtml\z/i)
       return true if key_s.match?(/formatter\z/i)
