@@ -104,6 +104,10 @@ RUN --mount=id=playbook-yarncache,type=cache,target=/home/app/.cache/yarn,uid=99
     cd playbook-website; NODE_ENV=production; yarn release
 
 FROM base AS prod
+# Tests run `yarn install` in this image. These files keep that install on the
+# node-modules linker, with build scripts and the repo lockfile.
+COPY --link --chown=9999:9999 package.json .npmrc .yarnrc.yml yarn.lock ./
+COPY --link --chown=9999:9999 .yarn ./.yarn
 COPY --from=rubydeps --link $BUNDLE_TO $BUNDLE_TO
 COPY --link --chown=9999:9999 playbook /home/app/src/playbook
 COPY --link --chown=9999:9999 playbook-website /home/app/src/playbook-website
