@@ -1,13 +1,14 @@
 import React, {useRef} from 'react'
 import classnames from 'classnames'
 
-import { globalProps, GlobalProps } from '../utilities/globalProps'
+import { domSafeProps, globalProps, globalInlineProps, GlobalProps } from '../utilities/globalProps'
 import {
   buildAriaProps,
   buildCss,
   buildDataProps,
   noop,
   buildHtmlProps } from '../utilities/props'
+import { omit, omitBy } from '../utilities/object'
 
 import Icon from '../pb_icon/_icon'
 import Checkbox from '../pb_checkbox/_checkbox'
@@ -36,6 +37,10 @@ type SelectableCardProps = {
   value?: string,
   variant?: string,
 } & GlobalProps
+
+const PADDING_PROPS = ['padding', 'paddingBottom', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingX', 'paddingY']
+// The label is the clickable surface and sets its own cursor, so it needs the cursor prop too
+const LABEL_PROPS = [...PADDING_PROPS, 'borderRadius', 'cursor']
 
 const SelectableCard = (props: SelectableCardProps) => {
   const {
@@ -105,14 +110,20 @@ const SelectableCard = (props: SelectableCardProps) => {
   delete filteredProps?.dark
   delete filteredProps?.multi
   delete filteredProps?.customIcon
-  const labelProps: GlobalProps = variant === 'displayInput' ? { ...filteredProps, padding: 'none' } : { ...filteredProps }
+  // Padding stays on the label so it remains inside the card border;
+  // every other global prop is applied to the parent wrapper.
+  const wrapperProps: GlobalProps = omit(filteredProps, PADDING_PROPS)
+  const labelOwnProps: GlobalProps = omitBy(filteredProps, (_value, key) => !LABEL_PROPS.includes(key))
+  const labelProps: GlobalProps = variant === 'displayInput' ? { ...labelOwnProps, padding: 'none' } : labelOwnProps
+  const { style: htmlStyle, ...restHtmlProps } = htmlProps as { style?: React.CSSProperties }
 
   return (
     <div
         {...ariaProps}
         {...dataProps}
-        {...htmlProps}
-        className={classes}
+        {...restHtmlProps}
+        className={classnames(classes, globalProps(wrapperProps))}
+        style={{ ...htmlStyle, ...globalInlineProps(wrapperProps) }}
     >
       <input
           checked={checked}
@@ -123,7 +134,7 @@ const SelectableCard = (props: SelectableCardProps) => {
           ref={inputRef}
           type={inputType}
           value={value}
-          {...filteredProps}
+          {...domSafeProps(omit(filteredProps, 'borderRadius'))}
       />
 
       <label
