@@ -1,3 +1,41 @@
+# Awesome Release Title Here!
+
+##### December 04, 2026
+
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
+
+Your feature description goes here.
+
+[18.5.1](https://github.com/powerhome/playbook/tree/18.5.1) full list of changes:
+
+**Enhancement:**
+
+- Rich Text Editor: **Remove the Legacy Trix Editor** [\#7012](https://github.com/powerhome/playbook/pull/7012) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Website: **Cap Count Props In Rails Playground Preview** [\#7043](https://github.com/powerhome/playbook/pull/7043) ([nidaqg](https://github.com/nidaqg))
+- Ci: **Link the Docs Site to the Local Kit So Rc Builds Install** [\#7041](https://github.com/powerhome/playbook/pull/7041) ([nidaqg](https://github.com/nidaqg))
+- Collapsible: **Fix Inconsistent Close Animation** [\#7023](https://github.com/powerhome/playbook/pull/7023) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Split React and Rails Prop Enum Values [\#7022](https://github.com/powerhome/playbook/pull/7022) ([kangaree](https://github.com/kangaree))
+
+**Dependencies:**
+
+- Upgrade Yarn to 4.19.0 [\#7039](https://github.com/powerhome/playbook/pull/7039) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Rc_changelog.md Image** [\#7034](https://github.com/powerhome/playbook/pull/7034) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Bump Ws from 8.22.1 to 8.23.1** [\#7033](https://github.com/powerhome/playbook/pull/7033) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Rack from 3.2.8 to 3.2.9 In /playbook-website** [\#7031](https://github.com/powerhome/playbook/pull/7031) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Msgpack from 1.8.2 to 1.8.7 In /playbook-website** [\#7030](https://github.com/powerhome/playbook/pull/7030) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Playground: **Remove Playground Share Links** [\#7025](https://github.com/powerhome/playbook/pull/7025) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Changelog and Generator With New Image** [\#7024](https://github.com/powerhome/playbook/pull/7024) ([nidaqg](https://github.com/nidaqg))
+- Release: **Version Bump 18.5.0** [\#7001](https://github.com/powerhome/playbook/pull/7001) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.5.0...18.5.1)
+
+
 # 🪲 Bugs Out, Thugs Out 🔪
 
 ##### December 02, 2026

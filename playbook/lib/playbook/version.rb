@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
 module Playbook
-  PREVIOUS_VERSION = "18.4.0"
+  PREVIOUS_VERSION = "18.5.0"
   VERSION = "18.5.1" # x-release-please-version
 end
