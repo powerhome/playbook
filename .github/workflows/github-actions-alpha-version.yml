@@ -81,7 +81,7 @@ jobs:
         if: github.event.pull_request.head.repo.full_name == github.repository && env.RELEASE_PACKAGES_RESTORED != 'true'
         run: |
           yarn install
-          yarn version --new-version ${{ env.new_npm_version }}
+          npm version "${{ env.new_npm_version }}" --no-git-tag-version
           bundle
           bash bin/package_release "$new_npm_version" "$new_ruby_version"
       - name: Save release packages for reruns
@@ -193,7 +193,9 @@ jobs:
       - name: Grab Current Version and Set New RC Version
         if: env.SKIP_REMAINING_STEPS != 'true' && env.RELEASE_PACKAGES_RESTORED != 'true'
         run: |
-          new_npm_version=$(yarn version --preminor --preid rc --no-git-tag-version | grep "New version:" | awk '{print $4}')
+          # Yarn 4 dropped classic `yarn version --preid`. npm keeps the rc.0
+          # numbering this job already publishes, and does not reinstall.
+          new_npm_version=$(npm version preminor --preid=rc --no-git-tag-version)
           new_npm_version=${new_npm_version#v}
           new_ruby_version=$(echo $new_npm_version | sed 's/-rc\./.pre.rc./')
 
@@ -211,7 +213,7 @@ jobs:
               --write-out '%{http_code}' "https://registry.npmjs.org/playbook-ui/$current_version")
             if [[ "$status" == 200 ]]; then
               echo "Version $current_version already exists. Incrementing..."
-              current_version=$(yarn version --prerelease --preid rc --no-git-tag-version | grep "New version:" | awk '{print $4}')
+              current_version=$(npm version prerelease --preid=rc --no-git-tag-version)
               current_version=${current_version#v}
             elif [[ "$status" == 404 ]]; then
               echo "Version $current_version is available."

@@ -22,7 +22,13 @@ ENV BUNDLE_TO=/usr/local/bundle
 ENV NVM_VERSION=v0.33.8
 ENV NODE_VERSION=v22.23.4
 ENV NPM_VERSION=8.19.3
-ENV YARN_VERSION=1.22.22
+# Must match packageManager in package.json. Corepack installs Yarn in the base image
+# because later stages run yarn without reinstalling it. If the two drift, Corepack
+# tries to download the other version on the first yarn call.
+ENV YARN_VERSION=4.19.0
+# Align Yarn's cache with the BuildKit mount at /home/app/.cache/yarn.
+ENV YARN_CACHE_FOLDER=/home/app/.cache/yarn
+ENV YARN_ENABLE_GLOBAL_CACHE=false
 ENV NVM_DIR=/home/app/.nvm
 ENV PATH=$NVM_DIR/versions/node/$NODE_VERSION/bin:$PATH
 
@@ -33,7 +39,10 @@ RUN curl -o- https://raw.githubusercontent.com/creationix/nvm/$NVM_VERSION/insta
     && nvm install $NODE_VERSION \
     && nvm alias default $NODE_VERSION \
     && nvm use default \
-    && npm install -g npm@$NPM_VERSION yarn@$YARN_VERSION
+    && npm install -g npm@$NPM_VERSION \
+    && npm install -g corepack \
+    && corepack enable \
+    && corepack prepare yarn@${YARN_VERSION} --activate
 
 RUN --mount=type=cache,id=playbook-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=playbook-apt-lib,target=/var/lib/apt,sharing=locked \
@@ -83,7 +92,7 @@ COPY --link --chown=9999:9999 playbook-website/scripts/generate-icon-list.mjs /h
 
 # Build Library
 RUN --mount=id=playbook-yarncache,type=cache,target=/home/app/.cache/yarn,uid=9999,gid=9999,sharing=locked \
-    yarn install --frozen-lockfile
+    yarn install --immutable
 
 FROM jsdeps AS release
 COPY --from=rubydeps --link $BUNDLE_TO $BUNDLE_TO
