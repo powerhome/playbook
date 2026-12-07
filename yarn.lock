@@ -3105,21 +3105,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@powerhome/eslint-config@npm:0.1.0":
-  version: 0.1.0
-  resolution: "@powerhome/eslint-config@npm:0.1.0"
+"@powerhome/eslint-config@npm:0.3.0":
+  version: 0.3.0
+  resolution: "@powerhome/eslint-config@npm:0.3.0"
+  dependencies:
+    eslint-config-prettier: "npm:^10.0.0"
   peerDependencies:
-    "@typescript-eslint/eslint-plugin": 4.16.1
-    "@typescript-eslint/parser": 4.16.1
-    babel-eslint: 8
-    eslint: 7.21.0
-    eslint-plugin-flowtype: 5.2.0
-    eslint-plugin-jsx-control-statements: 2.2.1
-    eslint-plugin-react: 7.22.0
-    eslint-plugin-react-hooks: 4.2.0
-    eslint-webpack-plugin: 2.5.1
-    typescript: 4.2.2
-  checksum: 10c0/9e1201081e20af77649a928231d0d66e1403e3b0edbd41ece7b20a1ee8792410392cf68e290bbdd3c56383bc6333fe60fd339630d09311447116c85ab915555e
+    "@babel/eslint-parser": 8 || 10 || 7
+    "@typescript-eslint/eslint-plugin": 8.18.0
+    "@typescript-eslint/parser": 8.18.0
+    eslint: 8.57.1
+    eslint-plugin-flowtype: 8.0.3
+    eslint-plugin-jsx-control-statements: 3.0.0
+    eslint-plugin-react: 7.37.2
+    eslint-plugin-react-hooks: 5.1.0
+    eslint-webpack-plugin: 4.2.0
+    typescript: 5.7.2
+  checksum: 10c0/d27480085c8d82101b739f817d01fb1fa2099067e4887cf8921b8a81ab7bb8839b1de0bd5f4a4a566b73cb3e60c1096b0820a5146bed334dca9c63e23c6bc8be
   languageName: node
   linkType: hard
 
@@ -6198,6 +6200,17 @@ __metadata:
     escodegen: bin/escodegen.js
     esgenerate: bin/esgenerate.js
   checksum: 10c0/7d9834841db85d7cce2026c18da56c803564ca18bd6c1e81934cc08329ac4d366fac8b571e8708a81e21143f3dada56a4e34c9a9904c8b066f13abe8d9869871
+  languageName: node
+  linkType: hard
+
+"eslint-config-prettier@npm:^10.0.0":
+  version: 10.1.9
+  resolution: "eslint-config-prettier@npm:10.1.9"
+  peerDependencies:
+    eslint: ">=7.0.0"
+  bin:
+    eslint-config-prettier: bin/cli.js
+  checksum: 10c0/e0dc423810f9877f0b72805ba4e166dc11ff801ee1a5d70f20e973aa3279abcfbffa242c248ce63f04e49a4b543aa6849d2f330bb6961b0b745f6a4c7eeaa30c
   languageName: node
   linkType: hard
 
@@ -10096,7 +10109,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "playbook-project@workspace:."
   dependencies:
-    "@powerhome/eslint-config": "npm:0.1.0"
+    "@powerhome/eslint-config": "npm:0.3.0"
     "@typescript-eslint/eslint-plugin": "npm:5.48.2"
     "@typescript-eslint/parser": "npm:5.48.2"
     babel-eslint: "npm:10.1.0"
