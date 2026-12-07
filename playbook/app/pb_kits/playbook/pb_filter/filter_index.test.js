@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import PbFilter from "./index";
 
 const CHIP_ID = "pb-interactive-filter-test-week";

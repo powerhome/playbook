@@ -1,13 +1,17 @@
 // Playbook's ESLint config. The base and TypeScript rules come from
 // @powerhome/eslint-config 0.1.0, which Playbook now owns.
+const { fixupPluginRules } = require("@eslint/compat")
 const js = require("@eslint/js")
-const babelParser = require("@babel/eslint-parser")
 const react = require("eslint-plugin-react")
 const reactHooks = require("eslint-plugin-react-hooks")
 const globals = require("globals")
 const tseslint = require("typescript-eslint")
 
 const tsFiles = ["**/*.ts", "**/*.tsx"]
+
+// eslint-plugin-react 7.37 calls context methods that ESLint 10 removed,
+// such as context.getFilename(); @eslint/compat adds them back
+const reactPlugin = fixupPluginRules(react)
 
 module.exports = [
   {
@@ -29,7 +33,7 @@ module.exports = [
     ],
   },
   js.configs.recommended,
-  react.configs.flat.recommended,
+  { ...react.configs.flat.recommended, plugins: { react: reactPlugin } },
   {
     name: "playbook/react-hooks",
     plugins: { "react-hooks": reactHooks },
@@ -37,20 +41,14 @@ module.exports = [
   },
   {
     name: "playbook/base",
+    linterOptions: {
+      // ESLint 9 started reporting unused disable comments by default
+      reportUnusedDisableDirectives: "off",
+    },
     languageOptions: {
-      parser: babelParser,
-      ecmaVersion: 2015,
       sourceType: "module",
       parserOptions: {
         ecmaFeatures: { jsx: true },
-        // Lint with a fixed set of syntax plugins instead of loading
-        // playbook/babel.config.js, which only applies inside playbook/
-        requireConfigFile: false,
-        babelOptions: {
-          babelrc: false,
-          configFile: false,
-          parserOpts: { plugins: ["jsx"] },
-        },
       },
       globals: {
         ...globals.browser,
@@ -64,6 +62,12 @@ module.exports = [
     },
     rules: {
       "no-console": 1,
+      // New in ESLint 10's recommended set; warnings until the findings
+      // are fixed, because each fix changes runtime behavior
+      "no-useless-assignment": 1,
+      "preserve-caught-error": 1,
+      // ESLint 9 changed caughtErrors' default from "none" to "all"
+      "no-unused-vars": [2, { caughtErrors: "none" }],
       "no-restricted-globals": [1, { name: "moment" }],
       "no-use-before-define": [2, { functions: true, classes: true }],
       "react/forbid-prop-types": 2,
