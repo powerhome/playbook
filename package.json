@@ -4,8 +4,8 @@
   "scripts": {
     "start-dev": "yarn nf start",
     "prepare": "husky install",
-    "lint": "eslint . --ext .js,.jsx,.tsx,.ts",
-    "lint-fix": "eslint . --ext .js,.jsx,.tsx,.ts --fix",
+    "lint": "eslint . --ignore-pattern playbook-website/",
+    "lint-fix": "eslint . --ignore-pattern playbook-website/ --fix",
     "generate:docs-metadata": "bash scripts/generate-docs-metadata.sh",
     "check:external-deps": "node playbook/scripts/check-external-runtime-deps.js"
   },
@@ -18,18 +18,18 @@
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/eslint-parser": "7.29.17",
-    "@typescript-eslint/eslint-plugin": "8.74.0",
-    "@typescript-eslint/parser": "8.74.0",
+    "@eslint/js": "8.57.1",
     "eslint": "8.57.1",
-    "eslint-plugin-jsx-control-statements": "3.0.0",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "5.2.0",
     "foreman": "3.0.1",
+    "globals": "17.15.0",
     "husky": "6.0.0",
-    "lint-staged": "10.5.4"
+    "lint-staged": "10.5.4",
+    "typescript-eslint": "8.74.0"
   },
   "lint-staged": {
-    "*.{js,jsx,tsx,ts}": "eslint",
+    "*.{js,jsx,tsx,ts}": "eslint --ignore-pattern playbook-website/",
     "*.rb": "bundle exec --gemfile=playbook-website/Gemfile rubocop --parallel"
   },
   "resolutions": {
