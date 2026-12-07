@@ -495,7 +495,7 @@ kits:
   - name: typeahead
     platforms: *1
     description: Autocomplete options that narrow as users type, cutting errors and extra typing.
-    status: stable
+    status: deprecated
     icons_used: true
     react_rendered: true
     enhanced_element_used: true
