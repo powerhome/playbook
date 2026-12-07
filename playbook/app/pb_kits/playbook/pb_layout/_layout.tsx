@@ -211,7 +211,7 @@ const Layout = (props: LayoutPropTypes) => {
   }).length
 
   const bracketChildren = nonSideChildren.map(child =>
-    React.isValidElement(child) ? React.cloneElement(child, { numberOfRounds, lastRoundWithSelf }) : child
+    React.isValidElement<{ numberOfRounds?: number, lastRoundWithSelf?: number }>(child) ? React.cloneElement(child, { numberOfRounds, lastRoundWithSelf }) : child
   )
   
   const filteredProps = {...props}

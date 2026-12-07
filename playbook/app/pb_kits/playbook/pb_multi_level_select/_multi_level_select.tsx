@@ -640,7 +640,7 @@ const MultiLevelSelect = forwardRef<HTMLInputElement, MultiLevelSelectProps>(
       if (hasOptionsChild) {
         return React.Children.map(props.children, (child) => {
           if (
-            React.isValidElement(child) &&
+            React.isValidElement<{ items?: typeof items }>(child) &&
             child.type === MultiLevelSelect.Options
           ) {
             return React.cloneElement(child, { items });
