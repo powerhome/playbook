@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Button, Card, Date as DateKit, DatePicker, Dropdown, Filter, Flex, SectionSeparator, Select, Table, TextInput, Title, Typeahead } from "playbook-ui";
 
-const TableFilterCard = (props) => {
+const TableFilterCard = () => {
   const [territory, setTerritory] = useState("");
   const [firstName, setFirstName] = useState("");
   
@@ -45,7 +45,10 @@ const TableFilterCard = (props) => {
           }}
           padding="none"
       >
-        <Flex align="stretch" flexDirection="column" gap="none">
+        <Flex align="stretch"
+            flexDirection="column"
+            gap="none"
+        >
           <Filter
               background={false}
               double
@@ -62,24 +65,24 @@ const TableFilterCard = (props) => {
                 branch_branch_name: "Branch",
               }}
               sortValue={[{ name: 'started_on', dir: 'asc' }]}
-            >
+          >
                 {({ closePopover }) => (
                 <>
                   <TextInput
-                    label="Territory ID"
-                    onChange={event => setTerritory(event.target.value)}
-                    value={territory}
+                      label="Territory ID"
+                      onChange={event => setTerritory(event.target.value)}
+                      value={territory}
                   />
 
                   <TextInput
-                    label="First Name"
-                    onChange={event => setFirstName(event.target.value)}
-                    value={firstName}
+                      label="First Name"
+                      onChange={event => setFirstName(event.target.value)}
+                      value={firstName}
                   />
 
                   <Typeahead
-                    label="Title"
-                    options={[
+                      label="Title"
+                      options={[
                       { key: "senior-ux-engineer", label: "Senior UX Engineer", value: "senior-ux-engineer" },
                       { key: "ux-engineer", label: "UX Engineer", value: "ux-engineer" },
                       { key: "ux-designer", label: "UX Designer", value: "ux-designer" }
@@ -87,9 +90,9 @@ const TableFilterCard = (props) => {
                   />
 
                   <Select
-                    blankSelection="All Departments"
-                    label="Department"
-                    options={[
+                      blankSelection="All Departments"
+                      label="Department"
+                      options={[
                       { value: "Business Technology", label: "Business Technology", key: "business-technology" },
                       { value: "Customer Development", label: "Customer Development", key: "customer-development" },
                       { value: "Talent Acquisition", label: "Talent Acquisition", key: "talent-acquisition" }
@@ -97,8 +100,8 @@ const TableFilterCard = (props) => {
                   />
 
                   <Dropdown
-                    label="Branch"
-                    options={[
+                      label="Branch"
+                      options={[
                       { key: "Philadelphia", label: "Philadelphia", value: "philadelphia" },
                       { key: "New York", label: "New York", value: "new-york" },
                       { key: "Austin", label: "Austin", value: "austin" }
@@ -106,24 +109,24 @@ const TableFilterCard = (props) => {
                   />
 
                   <DatePicker
-                    label="Start Date"
-                    paddingY="sm"
-                    pickerId="startedOn"
+                      label="Start Date"
+                      paddingY="sm"
+                      pickerId="startedOn"
                   />
 
                   <Flex
-                    spacing="between"
+                      spacing="between"
                   >
                     <Button
-                      onClick={() => {
+                        onClick={() => {
                         alert("No filtering functionality - just a pattern demo!");
                         closePopover();
                       }}
-                      text="Filter"
+                        text="Filter"
                     />
                     <Button
-                      text="Defaults"
-                      variant="secondary"
+                        text="Defaults"
+                        variant="secondary"
                     />
                   </Flex>
                 </>
@@ -148,15 +151,17 @@ const TableFilterCard = (props) => {
             <Table.Body>
               {users.map((user) => (
                 <Table.Row key={user.id}>
-                  <Table.Cell marginX={{ xs: "sm" }} numberSpacing="tabular">{user.id}</Table.Cell>
+                  <Table.Cell marginX={{ xs: "sm" }}
+                      numberSpacing="tabular"
+                  >{user.id}</Table.Cell>
                   <Table.Cell marginX={{ xs: "sm" }}>{user.name}</Table.Cell>
                   <Table.Cell marginX={{ xs: "sm" }}>{user.title}</Table.Cell>
                   <Table.Cell marginX={{ xs: "sm" }}>{user.department}</Table.Cell>
                   <Table.Cell marginX={{ xs: "sm" }}>{user.branch}</Table.Cell>
                   <Table.Cell marginX={{ xs: "sm" }}>
                     <DateKit 
-                      alignment="right"
-                      value={user.startDate}
+                        alignment="right"
+                        value={user.startDate}
                     />
                   </Table.Cell>
                 </Table.Row>

@@ -1,11 +1,13 @@
 import React from "react";
 import { Body, Card, Flex, Icon, Title } from "playbook-ui";
 
-const NotificationBanner = (props) => {
+const NotificationBanner = () => {
 
   return (
     <>
-    <Flex orientation="column" gap="md">
+    <Flex gap="md"
+        orientation="column"
+    >
       {/* Card #1 - Success */}
       <Card
           background="success_subtle"
