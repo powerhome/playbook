@@ -206,7 +206,7 @@ const DropdownTrigger = (props: DropdownTriggerProps) => {
                                  e.stopPropagation(); //Fixes issue with keyboard accessibility
                                }}
                               placeholder={
-                                joinedLabels
+                                selectedArray.length > 0
                                   ? ""
                                   : placeholder
                                   ? placeholder

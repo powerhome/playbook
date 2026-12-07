@@ -519,6 +519,46 @@ test("multiSelect and autocomplete to work together", () => {
   expect(formPill).toBeInTheDocument()
 })
 
+describe("multiSelect autocomplete placeholder", () => {
+  const renderMultiAutocomplete = (props = {}) => render(
+    <Dropdown
+        autocomplete
+        data={{ testid: testId }}
+        multiSelect
+        options={options}
+        placeholder="Select countries"
+        {...props}
+    />
+  )
+  const getInput = () => screen.getByTestId(testId).querySelector('.dropdown_input')
+
+  test("hides after the first selection and returns when the last is removed", () => {
+    renderMultiAutocomplete()
+    const kit = screen.getByTestId(testId)
+    expect(getInput()).toHaveAttribute("placeholder", "Select countries")
+
+    fireEvent.click(kit.querySelector('.pb_dropdown_option_list'))
+    expect(getInput()).toHaveAttribute("placeholder", "")
+
+    fireEvent.click(kit.querySelector('.pb_form_pill_close'))
+    expect(getInput()).toHaveAttribute("placeholder", "Select countries")
+  })
+
+  test("stays hidden while preselected values remain", () => {
+    renderMultiAutocomplete({ defaultValue: [options[0], options[1]] })
+    expect(getInput()).toHaveAttribute("placeholder", "")
+
+    fireEvent.click(screen.getByTestId(testId).querySelector('.pb_form_pill_close'))
+    expect(getInput()).toHaveAttribute("placeholder", "")
+  })
+
+  test("still allows typing while hidden", () => {
+    renderMultiAutocomplete({ defaultValue: [options[0]] })
+    fireEvent.change(getInput(), { target: { value: "Can" } })
+    expect(getInput()).toHaveValue("Can")
+  })
+})
+
 test("renders form pills with size and color", () => {
       render(
         <Dropdown 
