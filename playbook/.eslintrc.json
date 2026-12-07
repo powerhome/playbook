@@ -9,12 +9,20 @@
     "plugin:react/recommended",
     "plugin:react-hooks/recommended"
   ],
-  "parser": "babel-eslint",
+  "parser": "@babel/eslint-parser",
   "parserOptions": {
     "ecmaVersion": 6,
     "sourceType": "module",
     "ecmaFeatures": {
       "jsx": true
+    },
+    "requireConfigFile": false,
+    "babelOptions": {
+      "babelrc": false,
+      "configFile": false,
+      "parserOpts": {
+        "plugins": ["jsx"]
+      }
     }
   },
   "env": {
@@ -75,7 +83,11 @@
         "no-use-before-define": 0,
         "@typescript-eslint/no-array-constructor": 0,
         "@typescript-eslint/no-var-requires": 0,
-        "@typescript-eslint/no-use-before-define": [2, { "functions": true, "classes": true }]
+        "@typescript-eslint/no-use-before-define": [2, { "functions": true, "classes": true }],
+        "@typescript-eslint/no-explicit-any": 1,
+        "@typescript-eslint/no-non-null-assertion": 1,
+        "@typescript-eslint/no-unused-expressions": 1,
+        "@typescript-eslint/no-unused-vars": [1, { "caughtErrors": "none" }]
       }
     }
   ]
