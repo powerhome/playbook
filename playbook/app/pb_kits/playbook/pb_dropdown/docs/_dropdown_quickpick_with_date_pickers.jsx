@@ -8,6 +8,7 @@ const DropdownQuickpickWithDatePickers = (props) => {
       <Dropdown
           controlsEndId="end-date-picker"
           controlsStartId="start-date-picker"
+          defaultValue="Last Month"
           id="dropdown-quickpick"
           label="Range"
           marginBottom="sm"
