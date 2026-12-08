@@ -512,6 +512,10 @@
     "category": "Buildings"
   },
   {
+    "name": "house-circle-check",
+    "category": "Buildings"
+  },
+  {
     "name": "house-circle-exclamation",
     "category": "Buildings"
   },
@@ -605,6 +609,10 @@
   },
   {
     "name": "inventory",
+    "category": "Business"
+  },
+  {
+    "name": "money-check-dollar",
     "category": "Business"
   },
   {
@@ -1396,6 +1404,10 @@
     "category": "Interface Core"
   },
   {
+    "name": "link-slash",
+    "category": "Interface Core"
+  },
+  {
     "name": "link",
     "category": "Interface Core"
   },
@@ -1669,6 +1681,10 @@
   },
   {
     "name": "tree-palm",
+    "category": "Location"
+  },
+  {
+    "name": "umbrella-beach",
     "category": "Location"
   },
   {
@@ -2417,6 +2433,10 @@
   },
   {
     "name": "calendar-circle-user",
+    "category": "Time"
+  },
+  {
+    "name": "calendar-clock",
     "category": "Time"
   },
   {

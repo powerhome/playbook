@@ -3123,19 +3123,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@powerhome/playbook-icons-react@npm:2.11.0":
-  version: 2.11.0
-  resolution: "@powerhome/playbook-icons-react@npm:2.11.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons-react%2F-%2F880b8be9aa217250be557009388feb7f27e2f05f"
+"@powerhome/playbook-icons-react@npm:2.12.0":
+  version: 2.12.0
+  resolution: "@powerhome/playbook-icons-react@npm:2.12.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons-react%2F-%2Fa7b0eb2f2bb3580b9b0bff9082c87dcc141fbd46"
   peerDependencies:
     react: ^16.8.6 || ^17 || ^18
-  checksum: 10c0/fb94bd2e1d469cc1f18f8a909c89409bff39d9aa7dc1bf24400552fdbcf9b2997a4285de0f3fb53bc87207cbc94023929f65f326ff88b8eb2020dc18ea58d5f4
+  checksum: 10c0/85c9a37bab39d787558be56b8c5d8139ff8a71927dc2798ef0ed4a1648a1aa15ff6d20ccadab9995c901d69538dcaee451cc0dbb88b8a1d55c79e31c3768ab63
   languageName: node
   linkType: hard
 
-"@powerhome/playbook-icons@npm:2.11.0":
-  version: 2.11.0
-  resolution: "@powerhome/playbook-icons@npm:2.11.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons%2F-%2F7cae3c9b35509b359f1f2f8a949d4b132e9dadae"
-  checksum: 10c0/a1c7c56f2d79a191c727711fe6732e74915cb1d568cd2c7cd2198b9b5e1bc83564f9e01639c0497204211e4cb072790dcf280c2a51cb7db35482a83a89df906a
+"@powerhome/playbook-icons@npm:2.12.0":
+  version: 2.12.0
+  resolution: "@powerhome/playbook-icons@npm:2.12.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons%2F-%2F76bfecddc6fee0f1dec5f90f50aa2161d54c5957"
+  checksum: 10c0/656b68f45bca8fd60340c6f9a26bf5008a54c5c54af82dffd73f4ca8a875efd2ee80d4d83601e6b1f9cddd0be03bb8054f9e154e6bf9647a859a887b98e10923
   languageName: node
   linkType: hard
 
@@ -10186,8 +10186,8 @@ __metadata:
   resolution: "playbook-website@workspace:playbook-website"
   dependencies:
     "@mapbox/mapbox-gl-draw": "npm:^1.4.1"
-    "@powerhome/playbook-icons": "npm:2.11.0"
-    "@powerhome/playbook-icons-react": "npm:2.11.0"
+    "@powerhome/playbook-icons": "npm:2.12.0"
+    "@powerhome/playbook-icons-react": "npm:2.12.0"
     "@powerhome/power-fonts": "npm:0.0.1"
     "@tiptap/core": "npm:3.0.7"
     "@tiptap/extension-document": "npm:3.0.7"
