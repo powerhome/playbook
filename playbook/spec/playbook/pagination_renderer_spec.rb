@@ -30,6 +30,27 @@ RSpec.describe Playbook::Pagination::Rails, type: :helper do
       end
     end
 
+    context "with a collection at the page cap" do
+      let(:current_page) { 50 }
+      let(:total_pages) { described_class::MOBILE_DROPDOWN_MAX_PAGES }
+
+      it "lists every page" do
+        expect(subject).to have_tag(".pagination-dropdown-option", count: described_class::MOBILE_DROPDOWN_MAX_PAGES)
+        expect(subject).to have_tag(".pagination-dropdown-option a[href='/calls?page=1']", text: "Page 1")
+        expect(subject).to have_tag(".pagination-dropdown-option a[href='/calls?page=#{total_pages}']", text: "Page #{total_pages}")
+      end
+    end
+
+    context "with a collection one page over the cap" do
+      let(:current_page) { 50 }
+      let(:total_pages) { described_class::MOBILE_DROPDOWN_MAX_PAGES + 1 }
+
+      it "lists only the desktop pages" do
+        expect(subject).to have_tag(".pagination-dropdown-option", count: 13)
+        expect(subject).not_to have_tag(".pagination-dropdown-option a[href='/calls?page=3']")
+      end
+    end
+
     context "with a long collection" do
       let(:current_page) { 20_932 }
       let(:total_pages) { 41_864 }
