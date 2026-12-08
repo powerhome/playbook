@@ -114,11 +114,13 @@ module Playbook
 
         trigger = template.content_tag(:summary, trigger_content, class: "pagination-dropdown-trigger rails-trigger", role: "button")
 
-        option_nodes = (1..@collection.total_pages).map do |page|
+        option_nodes = windowed_page_numbers.map do |page|
+          next if page == :gap
+
           option_class = "pagination-dropdown-option"
           option_class += " active" if page == current_page
           template.content_tag(:div, link("Page #{page}", page), class: option_class)
-        end
+        end.compact
 
         menu = template.content_tag(:div, template.safe_join(option_nodes), class: "pagination-dropdown-menu below")
         template.content_tag(:details, template.safe_join([trigger, menu]), class: "pagination-dropdown")
