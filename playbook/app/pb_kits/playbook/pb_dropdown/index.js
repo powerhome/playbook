@@ -2053,6 +2053,15 @@ export default class PbDropdown extends PbEnhancedElement {
       }
     }
 
+    const autocompleteInput = this.element.querySelector(SEARCH_INPUT_SELECTOR);
+    if (autocompleteInput) {
+      // Remember the configured placeholder so it can be restored when the selection empties.
+      autocompleteInput.dataset.pbDropdownPlaceholder ??= autocompleteInput.placeholder;
+      autocompleteInput.placeholder = this.selectedOptions.size > 0
+        ? ""
+        : autocompleteInput.dataset.pbDropdownPlaceholder;
+    }
+
     const reorderEnabled = this.enablePillReorder && !this.isDisabled;
     let pillsContainer = wrapper;
     if (reorderEnabled) {
