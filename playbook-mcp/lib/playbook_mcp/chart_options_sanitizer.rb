@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "nokogiri"
+
 module PlaybookMcp
   # Strips Highcharts HTML/JS sinks from chart options before render.
   module ChartOptionsSanitizer
@@ -20,6 +22,10 @@ module PlaybookMcp
     # Links would navigate the render iframe (Highcharts keeps <a href> in label
     # text as a live SVG link), and a navigated frame can post to the host.
     LINK_KEYS = %w[href url].freeze
+
+    # Elements that load or run something; removed with their content.
+    ACTIVE_ELEMENTS = %w[script iframe frame frameset object embed applet base link meta style].freeze
+    SCRIPT_URL = /\A[\s\u0000-\u001f]*(?:javascript|vbscript|data)\s*:/i
 
     # Prototype-polluting shapes never reach Highcharts' option merge.
     PROTOTYPE_KEYS = %w[__proto__ constructor prototype].freeze
@@ -68,13 +74,29 @@ module PlaybookMcp
       value.is_a?(Array) && value.all? { |item| item.is_a?(String) && !PROTOTYPE_KEYS.include?(item) }
     end
 
+    # Parsed as HTML5, as a browser (or Highcharts' DOMParser) would, so
+    # `<svg/onload=…>` or a quoted ">" cannot hide a handler. Strings without
+    # markup only lose "javascript:"; markup is re-serialized only if changed.
     def strip_dangerous_html(string)
-      string
-        .gsub(%r{<\s*script\b[^>]*>.*?<\s*/\s*script\s*>}mi, "")
-        .gsub(%r{<\s*/?\s*script\b[^>]*>}mi, "")
-        .gsub(/\son\w+\s*=\s*(['"]).*?\1/mi, "")
-        .gsub(/\son\w+\s*=\s*[^\s>]+/mi, "")
-        .gsub(/javascript\s*:/i, "")
+      text = string.gsub(/javascript\s*:/i, "")
+      return text unless text.include?("<")
+
+      fragment = Nokogiri::HTML5.fragment(text)
+      changed = false
+      fragment.xpath("descendant-or-self::*").each do |node|
+        if ACTIVE_ELEMENTS.include?(node.name.downcase)
+          node.remove
+          changed = true
+          next
+        end
+        node.attribute_nodes.each do |attr|
+          next unless attr.name.downcase.start_with?("on") || attr.value.match?(SCRIPT_URL)
+
+          attr.remove
+          changed = true
+        end
+      end
+      changed ? fragment.to_html : text
     end
   end
 end

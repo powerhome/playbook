@@ -23,6 +23,26 @@ RSpec.describe PlaybookMcp::ChartOptionsSanitizer do
     expect(clean.dig("plotOptions", "series", "cursor")).to eq("pointer")
   end
 
+  it "removes event handlers and script URLs however the markup is written" do
+    payloads = [
+      %(<svg/onload=alert(1)>Q3),
+      %(<img src=x onerror="alert(1)">Q3),
+      %(<b title="a>b" onclick=alert(1)>Q3</b>),
+      %(<a href="java&#115;cript:alert(1)">Q3</a>),
+      %(<iframe srcdoc="<p>x</p>"></iframe>Q3),
+    ]
+    payloads.each do |payload|
+      text = described_class.sanitize({ "title" => { "text" => payload } }).dig("title", "text")
+      expect(text).not_to match(/on(load|error|click)|javascript|iframe/i), "#{payload} -> #{text}"
+      expect(text).to include("Q3")
+    end
+  end
+
+  it "leaves format strings without active content unchanged" do
+    format = "<b>{series.name}</b>: {point.y} & more"
+    expect(described_class.sanitize({ "tooltip" => { "pointFormat" => format } }).dig("tooltip", "pointFormat")).to eq(format)
+  end
+
   it "strips script-like strings" do
     options = { "title" => { "text" => "<script>alert(1)</script>Ok" } }
     clean = described_class.sanitize(options)
