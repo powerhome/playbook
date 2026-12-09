@@ -84,9 +84,22 @@ RSpec.describe PlaybookMcp::Validator do
 
   describe "top-level string props" do
     it "rejects markup that could end an inline script" do
-      result = validator.validate_kit!(kit: "date_picker", props: { "pickerId" => "d", "format" => "</script><meta http-equiv=refresh content=0>" })
+      result = validator.validate_kit!(kit: "date_picker", props: { "pickerId" => "date-1", "format" => "</script><meta http-equiv=refresh content=0>" })
       expect(result.ok?).to be(false)
       expect(result.errors.join).to include("Prop 'format' contains HTML markup")
+    end
+
+    it "rejects element ids that are bare identifiers, which would shadow page globals" do
+      %w[ComponentRegistry Highcharts x].each do |bad|
+        result = validator.validate_kit!(kit: "date_picker", props: { "pickerId" => bad })
+        expect(result.errors.join).to include("Prop 'pickerId' must not be a bare identifier like '#{bad}'")
+      end
+      start_id = validator.validate_kit!(kit: "date_picker", props: { "pickerId" => "date-1", "startDateId" => "PbFormValidation" })
+      expect(start_id.errors.join).to include("Prop 'startDateId' must not be a bare identifier")
+    end
+
+    it "accepts kebab-case element ids" do
+      expect(validator.validate_kit!(kit: "date_picker", props: { "pickerId" => "date-range-1" }).ok?).to be(true)
     end
 
     it "accepts plain text, including '<'" do

@@ -120,7 +120,7 @@ There is no in-app IP allowlist: the Ingress keeps every environment VPN-only, a
 | `PLAYBOOK_MCP_MAX_BODY_BYTES` | `262144` | Max raw `/mcp` request body; larger bodies get 413 before parsing or auth |
 | `PLAYBOOK_MCP_MAX_LAYOUT_ITEMS` | `50` | Max kits in one `render_layout` call |
 | `PLAYBOOK_MCP_ASSET_BASE_URL` | relative `/assets` | Absolute origin for iframe assets + `/ui/:id` external_url |
-| `PLAYBOOK_MCP_PARENT_ORIGINS` | unset (any parent) | Comma-separated host origins allowed to frame renders and receive their `postMessage`s (e.g. `https://powerhome.ai`) |
+| `PLAYBOOK_MCP_PARENT_ORIGINS` | unset (any parent; **required in production**) | Comma-separated host origins allowed to frame renders and receive their `postMessage`s (e.g. `https://powerhome.ai`) |
 | `PLAYBOOK_MCP_UI_ACTION_TYPES` | `prompt,tool,intent` | Chart click types allowed; `none` turns clicks off. Deployments set `prompt` |
 | `PLAYBOOK_MCP_RESOURCE_TYPE` | `external_url` | Default MCP-UI resource type (`external_url` or `raw_html`); calls may override with `resourceType` |
 | `PLAYBOOK_MCP_RENDER_TTL_SECONDS` | `900` | Ephemeral `/ui/:id` HTML lifetime |

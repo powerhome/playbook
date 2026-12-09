@@ -18,6 +18,10 @@ module PlaybookMcp
     # SVG-text markup, and ChartOptionsSanitizer plus kit strict mode handle it.
     # Other kits' `options` (dropdown, select, typeahead) are checked.
     CHART_MARKUP_EXEMPT_PROPS = %w[options].freeze
+    # An element id that is a bare JS identifier becomes window[id] and can shadow
+    # globals the page bundles read (`window.ComponentRegistry || …`, Highcharts).
+    ID_PROP = /\A(?:id|\w+Id)\z/
+    JS_IDENTIFIER = /\A[A-Za-z_$][\w$]*\z/
 
     Result = Struct.new(:ok?, :errors, keyword_init: true) do
       def self.success
@@ -145,11 +149,18 @@ module PlaybookMcp
         max = DISPLAY_NUMBER_PROPS.include?(key) ? DISPLAY_NUMBER_MAX : DEFAULT_NUMBER_MAX
         return number_in_range?(value, max) ? [] : ["Prop '#{key}' must be a finite number between -#{max.to_i} and #{max.to_i}"]
       end
-      return check_markup && value.match?(MARKUP) ? ["Prop '#{key}' contains HTML markup"] : [] if value.is_a?(String)
+      return string_errors(key, value, check_markup: check_markup) if value.is_a?(String)
       return [] unless value.is_a?(Hash) || value.is_a?(Array)
 
       error = nested_error(value, check_markup: check_markup)
       error ? ["Prop '#{key}' #{error}"] : []
+    end
+
+    def string_errors(key, value, check_markup:)
+      return ["Prop '#{key}' contains HTML markup"] if check_markup && value.match?(MARKUP)
+      return ["Prop '#{key}' must not be a bare identifier like '#{value}' (it would shadow page globals); use kebab-case such as 'kpi-#{value.downcase}'"] if key.match?(ID_PROP) && value.match?(JS_IDENTIFIER)
+
+      []
     end
 
     def nested_error(value, check_markup:, depth: 1)
