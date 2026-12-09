@@ -28,6 +28,8 @@ module.exports = [
       "**/flow-typed/",
       "playbook/dist/",
       "playbook/fonts/",
+      // Unrouted building block pages: no route or import reaches them
+      "playbook-website/app/views/building_blocks/",
       // eslintrc skipped dotfiles and dot-directories; flat config doesn't
       "**/.*",
     ],
