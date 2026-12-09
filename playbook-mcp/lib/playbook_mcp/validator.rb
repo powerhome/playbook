@@ -14,9 +14,10 @@ module PlaybookMcp
     NESTED_NUMBER_MAX = 1e15
     # Tag-like markup. Plain text such as "a < b" is still allowed.
     MARKUP = %r{<[a-z!/?]}i
-    # Opaque Highcharts config: format strings may carry SVG-text markup, and
-    # ChartOptionsSanitizer plus kit strict mode handle it instead.
-    MARKUP_EXEMPT_PROPS = %w[options].freeze
+    # Opaque Highcharts config on chart kits only: format strings may carry
+    # SVG-text markup, and ChartOptionsSanitizer plus kit strict mode handle it.
+    # Other kits' `options` (dropdown, select, typeahead) are checked.
+    CHART_MARKUP_EXEMPT_PROPS = %w[options].freeze
 
     Result = Struct.new(:ok?, :errors, keyword_init: true) do
       def self.success
@@ -45,7 +46,7 @@ module PlaybookMcp
       errors << "Kit '#{kit}' does not support the rails render path" unless (schema["platforms"] || []).include?("rails")
 
       camel_props = Props.deep_stringify_keys(props || {})
-      errors.concat(validate_props(schema, camel_props))
+      errors.concat(validate_props(schema, camel_props, chart: @store.chart_kit?(kit)))
       errors.concat(validate_conditionals(kit, camel_props))
 
       errors << "Kit '#{kit}' does not allow HTML children" if children.present? && !HtmlSanitizer.children_allowed?(kit)
@@ -93,7 +94,7 @@ module PlaybookMcp
       Props.byte_size(item[:props] || {}) + item[:children].to_s.bytesize
     end
 
-    def validate_props(schema, camel_props)
+    def validate_props(schema, camel_props, chart:)
       errors = []
       prop_defs = schema["props"] || {}
       global = @store.global_props["props"] || {}
@@ -109,7 +110,7 @@ module PlaybookMcp
         errors << "Prop '#{key}' is not available on rails (platforms: #{platforms.join(', ')})" if platforms && !platforms.include?("rails")
 
         errors.concat(validate_type(key, value, definition))
-        errors.concat(validate_value(key, value))
+        errors.concat(validate_value(key, value, check_markup: !(chart && CHART_MARKUP_EXEMPT_PROPS.include?(key))))
       end
 
       errors
@@ -136,15 +137,18 @@ module PlaybookMcp
       []
     end
 
-    # Top-level numbers get the kit cap; nested values get depth, markup and size checks.
-    def validate_value(key, value)
+    # Top-level numbers get the kit cap; strings get the markup check (kits such
+    # as date_picker embed props in inline <script> JSON, where "</script>" would
+    # end the element); nested values get depth, markup and size checks.
+    def validate_value(key, value, check_markup:)
       if value.is_a?(Numeric)
         max = DISPLAY_NUMBER_PROPS.include?(key) ? DISPLAY_NUMBER_MAX : DEFAULT_NUMBER_MAX
         return number_in_range?(value, max) ? [] : ["Prop '#{key}' must be a finite number between -#{max.to_i} and #{max.to_i}"]
       end
+      return check_markup && value.match?(MARKUP) ? ["Prop '#{key}' contains HTML markup"] : [] if value.is_a?(String)
       return [] unless value.is_a?(Hash) || value.is_a?(Array)
 
-      error = nested_error(value, check_markup: !MARKUP_EXEMPT_PROPS.include?(key))
+      error = nested_error(value, check_markup: check_markup)
       error ? ["Prop '#{key}' #{error}"] : []
     end
 

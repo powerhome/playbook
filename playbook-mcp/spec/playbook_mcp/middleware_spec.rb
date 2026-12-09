@@ -130,3 +130,31 @@ RSpec.describe PlaybookMcp::Middleware::McpCallLogger do
     expect(lines).to be_empty
   end
 end
+
+RSpec.describe PlaybookMcp::Middleware::BodyLimit do
+  let(:app) { ->(env) { [200, {}, [env["rack.input"].read]] } }
+
+  before { allow(Rails.application.config.playbook_mcp).to receive(:max_body_bytes).and_return(10) }
+
+  def call(path: "/mcp", body: "", length: body.bytesize)
+    env = { "PATH_INFO" => path, "REQUEST_METHOD" => "POST", "rack.input" => StringIO.new(body) }
+    env["CONTENT_LENGTH"] = length.to_s if length
+    described_class.new(app).call(env)
+  end
+
+  it "rejects an /mcp body over the cap by Content-Length, before the app reads it" do
+    status, _, body = call(body: "x" * 11)
+    expect(status).to eq(413)
+    expect(JSON.parse(body.first)).to include("error" => "payload_too_large", "max_bytes" => 10)
+  end
+
+  it "rejects an oversized chunked body and leaves a small one readable" do
+    expect(call(body: "x" * 11, length: nil).first).to eq(413)
+    status, _, body = call(body: "x" * 10, length: nil)
+    expect([status, body.first]).to eq([200, "x" * 10])
+  end
+
+  it "skips other paths" do
+    expect(call(path: "/ui/abc", body: "x" * 11).first).to eq(200)
+  end
+end

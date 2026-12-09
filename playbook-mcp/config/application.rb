@@ -41,6 +41,8 @@ module PlaybookMcp
     config.playbook_mcp.ui_action_types = ENV.fetch("PLAYBOOK_MCP_UI_ACTION_TYPES", "prompt,tool,intent")
     config.playbook_mcp.resource_type = ENV.fetch("PLAYBOOK_MCP_RESOURCE_TYPE", "external_url")
     config.playbook_mcp.max_props_bytes = Integer(ENV.fetch("PLAYBOOK_MCP_MAX_PROPS_BYTES", "65536"))
+    # Whole /mcp request body. Leaves room for JSON escaping and the RPC envelope around max_props_bytes.
+    config.playbook_mcp.max_body_bytes = Integer(ENV.fetch("PLAYBOOK_MCP_MAX_BODY_BYTES", "262144"))
     config.playbook_mcp.max_layout_items = Integer(ENV.fetch("PLAYBOOK_MCP_MAX_LAYOUT_ITEMS", "50"))
     config.playbook_mcp.rate_limit_max = Integer(ENV.fetch("PLAYBOOK_MCP_RATE_LIMIT_MAX", "60"))
     config.playbook_mcp.rate_limit_window = Integer(ENV.fetch("PLAYBOOK_MCP_RATE_LIMIT_WINDOW", "60"))

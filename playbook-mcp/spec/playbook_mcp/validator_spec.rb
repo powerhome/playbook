@@ -75,6 +75,23 @@ RSpec.describe PlaybookMcp::Validator do
       options = { "tooltip" => { "pointFormat" => "<b>{point.y}</b>" }, "series" => [{ "data" => [1] }] }
       expect(validator.validate_kit!(kit: "pb_bar_graph", props: { "options" => options }).ok?).to be(true)
     end
+
+    it "checks options for markup on kits that are not charts" do
+      result = validator.validate_kit!(kit: "select", props: { "options" => [{ "value" => "a", "text" => "</script><b>" }] })
+      expect(result.errors.join).to include("'options' contains HTML markup")
+    end
+  end
+
+  describe "top-level string props" do
+    it "rejects markup that could end an inline script" do
+      result = validator.validate_kit!(kit: "date_picker", props: { "pickerId" => "d", "format" => "</script><meta http-equiv=refresh content=0>" })
+      expect(result.ok?).to be(false)
+      expect(result.errors.join).to include("Prop 'format' contains HTML markup")
+    end
+
+    it "accepts plain text, including '<'" do
+      expect(validator.validate_kit!(kit: "button", props: { "text" => "a < b" }).ok?).to be(true)
+    end
   end
 
   it "rejects unknown kits" do
