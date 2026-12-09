@@ -1,4 +1,4 @@
-@import "../tokens/exports/scale.module";
+@import "../tokens/scale";
 
 @mixin hover-scale-classes($scales-list) {
   @each $name, $scale in $scales-list {

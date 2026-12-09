@@ -8,7 +8,8 @@ end
 
 gem "appraisal", "~> 2.5"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
+gem "sassc", "2.4.0", require: false
 gem "vite_rails"
-gem "vite_ruby", "3.8.0"
+gem "vite_ruby", "3.11.1"
 
 gemspec

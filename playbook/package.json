@@ -79,7 +79,6 @@
     "@babel/preset-react": "^7.12.5",
     "@babel/preset-typescript": "^7.15.0",
     "@floating-ui/react": "^0.26.23",
-    "@rollup/pluginutils": "^5.1.0",
     "@tanstack/react-table": "8.20.5",
     "@tanstack/react-virtual": "^3.12.0",
     "@testing-library/jest-dom": "6.7.0",
@@ -95,7 +94,7 @@
     "@types/react": "17.0.54",
     "@types/react-dom": "^18.0.11",
     "@types/react-modal": "3.16.1",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "axe-core": "4.10.2",
     "babel-jest": "29.7.0",
     "classnames": "2.5.1",
@@ -118,12 +117,12 @@
     "react-zoom-pan-pinch": "3.6.0",
     "rollup-plugin-copy": "^3.5.0",
     "sass": "^1.77.8",
-    "terser": "^5.39.0",
+    "terser": "^5.51.4",
     "ts-jest": "29.4.0",
     "typescript": "4.3.5",
-    "vite": "7.3.7",
+    "vite": "8.3.8",
     "vite-bundle-visualizer": "^1.2.1",
-    "vite-plugin-ruby": "^5.0.0"
+    "vite-plugin-ruby": "^5.2.6"
   },
   "peerDependencies": {
     "highcharts": "^11.0.0",
