@@ -14,10 +14,11 @@ class UiController < ActionController::Base
       return
     end
 
-    # Allow LibreChat (and other hosts) to frame this document. Prefer CSP;
-    # clear Rails' default X-Frame-Options: SAMEORIGIN.
+    # Only the configured hosts may frame this document (any, when none are set).
+    # Prefer CSP; clear Rails' default X-Frame-Options: SAMEORIGIN.
     response.delete_header("X-Frame-Options")
-    response.set_header("Content-Security-Policy", "frame-ancestors *")
+    ancestors = PlaybookMcp::HostPolicy.parent_origins.presence || ["*"]
+    response.set_header("Content-Security-Policy", "frame-ancestors #{ancestors.join(' ')}")
     response.set_header("Cache-Control", "private, no-store")
     # Do not leak the bearer /ui/:id URL to anything the render links to.
     response.set_header("Referrer-Policy", "no-referrer")

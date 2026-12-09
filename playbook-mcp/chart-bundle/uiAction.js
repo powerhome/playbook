@@ -92,10 +92,22 @@ export function buildUiMessage(action, point) {
   return null
 }
 
+// The server stamps the allowed host origins on <body>. Posting to each one
+// means only a matching parent receives the message; with none set (local
+// hosts), any parent does.
+export function parentOrigins(doc = typeof document !== "undefined" ? document : null) {
+  const raw = doc && doc.body ? doc.body.getAttribute("data-pb-mcp-parent-origins") : ""
+  const origins = (raw || "").split(/\s+/).filter(Boolean)
+  return origins.length ? origins : ["*"]
+}
+
+export function postToParent(message, target = typeof window !== "undefined" ? window : null, doc) {
+  if (!message || !target || !target.parent || target.parent === target) return
+  parentOrigins(doc).forEach((origin) => target.parent.postMessage(message, origin))
+}
+
 export function emitUiAction(action, point) {
-  const message = buildUiMessage(action, point)
-  if (!message || typeof window === "undefined" || !window.parent || window.parent === window) return
-  window.parent.postMessage(message, "*")
+  postToParent(buildUiMessage(action, point))
 }
 
 // Highcharts keeps <a href> from label/format text as a live SVG link. Following

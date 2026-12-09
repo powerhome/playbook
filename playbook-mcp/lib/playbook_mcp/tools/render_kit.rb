@@ -27,6 +27,7 @@ module PlaybookMcp
             type: "object",
             description: "For chart kits only. Declarative click action (prompt|tool|intent|none) with {{category}} {{series}} {{value}} templates. Omit for a default prompt.",
           },
+          resourceType: PlaybookMcp::UiResource::RESOURCE_TYPE_SCHEMA,
         },
         required: ["kit"]
       )
@@ -43,7 +44,8 @@ module PlaybookMcp
           )
           ui = PlaybookMcp::UiResource.build(
             uri: "ui://playbook/kit/#{kit}/#{SecureRandom.hex(6)}",
-            html: html
+            html: html,
+            resource_type: PlaybookMcp::UiResource.from_tool_args(args)
           )
           MCP::Tool::Response.new([
                                     { type: "text", text: "Rendered Playbook kit '#{kit}'." },

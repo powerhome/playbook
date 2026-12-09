@@ -12,3 +12,7 @@ appConfig:
 
 # Smaller footprint on review stacks
 replicas: 1
+
+# Hosts allowed to frame renders and receive their postMessages (LibreChat).
+parentOrigins:
+  - https://staging.powerhome.ai

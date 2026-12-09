@@ -1,6 +1,14 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { interpolate, pointContext, buildUiMessage, parseAction, disableChartLinks } from "./uiAction.js"
+import {
+  interpolate,
+  pointContext,
+  buildUiMessage,
+  parseAction,
+  disableChartLinks,
+  parentOrigins,
+  postToParent,
+} from "./uiAction.js"
 
 const point = {
   category: "Q3",
@@ -62,4 +70,37 @@ test("only keeps in-page references in the Highcharts AST", () => {
   disableChartLinks(Highcharts)
   assert.deepEqual(Highcharts.AST.allowedReferences, ["#"])
   assert.doesNotThrow(() => disableChartLinks({}))
+})
+
+function fakeDoc(origins) {
+  return { body: { getAttribute: (name) => (name === "data-pb-mcp-parent-origins" ? origins : null) } }
+}
+
+function fakeWindow() {
+  const sent = []
+  const win = {}
+  win.parent = { postMessage: (message, origin) => sent.push([message, origin]) }
+  return { win, sent }
+}
+
+test("posts only to the stamped parent origins", () => {
+  const { win, sent } = fakeWindow()
+  postToParent({ type: "prompt" }, win, fakeDoc("https://powerhome.ai https://staging.powerhome.ai"))
+  assert.deepEqual(sent.map(([, origin]) => origin), ["https://powerhome.ai", "https://staging.powerhome.ai"])
+})
+
+test("posts to any parent when no origins are stamped", () => {
+  assert.deepEqual(parentOrigins(fakeDoc(null)), ["*"])
+  const { win, sent } = fakeWindow()
+  postToParent({ type: "prompt" }, win, fakeDoc(""))
+  assert.deepEqual(sent.map(([, origin]) => origin), ["*"])
+})
+
+test("does not post without a message or a parent frame", () => {
+  const { win, sent } = fakeWindow()
+  postToParent(null, win, fakeDoc(""))
+  const top = {}
+  top.parent = top
+  postToParent({ type: "prompt" }, top, fakeDoc(""))
+  assert.equal(sent.length, 0)
 })

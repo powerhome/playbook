@@ -37,6 +37,9 @@ module PlaybookMcp
 
     config.playbook_mcp = ActiveSupport::OrderedOptions.new
     config.playbook_mcp.asset_base_url = ENV.fetch("PLAYBOOK_MCP_ASSET_BASE_URL", "")
+    config.playbook_mcp.parent_origins = ENV.fetch("PLAYBOOK_MCP_PARENT_ORIGINS", "")
+    config.playbook_mcp.ui_action_types = ENV.fetch("PLAYBOOK_MCP_UI_ACTION_TYPES", "prompt,tool,intent")
+    config.playbook_mcp.resource_type = ENV.fetch("PLAYBOOK_MCP_RESOURCE_TYPE", "external_url")
     config.playbook_mcp.max_props_bytes = Integer(ENV.fetch("PLAYBOOK_MCP_MAX_PROPS_BYTES", "65536"))
     config.playbook_mcp.max_layout_items = Integer(ENV.fetch("PLAYBOOK_MCP_MAX_LAYOUT_ITEMS", "50"))
     config.playbook_mcp.rate_limit_max = Integer(ENV.fetch("PLAYBOOK_MCP_RATE_LIMIT_MAX", "60"))

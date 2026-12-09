@@ -10,6 +10,7 @@ metadata:
   replica_count = 1
   replica_count = replicas if defined?(replicas) && !replicas.nil?
   replica_count = appConfig["replicas"] if defined?(appConfig) && appConfig.is_a?(Hash) && appConfig["replicas"]
+  parent_origins = defined?(parentOrigins) && parentOrigins ? Array(parentOrigins).join(",") : ""
   asset_base = ""
   if defined?(ingress) && ingress.is_a?(Hash) && ingress["hosts"].is_a?(Array) && ingress["hosts"].first
     asset_base = ingress["hosts"].first.to_s.sub(%r{/\z}, "")
@@ -56,6 +57,12 @@ spec:
               value: "1"
             - name: PLAYBOOK_MCP_ASSET_BASE_URL
               value: "<%= asset_base %>"
+            - name: PLAYBOOK_MCP_PARENT_ORIGINS
+              value: "<%= parent_origins %>"
+            # Hosts submit clicks without asking the user, and a tool action
+            # lets the model call any tool it has. Only prompts until hosts confirm.
+            - name: PLAYBOOK_MCP_UI_ACTION_TYPES
+              value: "prompt"
             - name: PLAYBOOK_MCP_RATE_LIMIT_MAX
               value: "60"
             - name: PLAYBOOK_MCP_RATE_LIMIT_WINDOW

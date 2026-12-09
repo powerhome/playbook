@@ -37,6 +37,17 @@ RSpec.describe PlaybookMcp::Renderer do
     expect(html).to include("form-action 'none'")
   end
 
+  it "stamps the allowed parent origins for the iframe scripts" do
+    allow(Rails.application.config.playbook_mcp).to receive(:parent_origins).and_return("https://powerhome.ai")
+    html = PlaybookMcp::Document.new(body_html: "<div>ok</div>", asset_base_url: "", charts: false).to_html
+    expect(html).to include(%(<body style="margin:0;padding:16px;background:#fff;" data-pb-mcp-parent-origins="https://powerhome.ai">))
+  end
+
+  it "stamps no parent origins when none are configured" do
+    html = PlaybookMcp::Document.new(body_html: "<div>ok</div>", asset_base_url: "", charts: false).to_html
+    expect(html).not_to include("data-pb-mcp-parent-origins")
+  end
+
   it "omits CSP when assets are relative (srcdoc cannot use 'self')" do
     html = PlaybookMcp::Document.new(
       body_html: "<div>ok</div>",

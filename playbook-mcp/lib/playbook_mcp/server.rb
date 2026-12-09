@@ -32,8 +32,10 @@ module PlaybookMcp
           For charts (pb_bar_graph, pb_line_graph, pb_gauge_chart, pb_circle_chart),
           pass the Highcharts config verbatim under props.options — real Highcharts keys
           (series, xAxis, yAxis, title, subtitle); do NOT snake_case the keys inside options.
-          Chart point clicks post MCP-UI actions to the host (LibreChat handles prompt, tool, intent).
-          A tool action may only call this server's render_kit, render_layout, render_chart or get_kit_schema.
+          Chart point clicks post MCP-UI actions to the host.
+          Allowed click types on this server: #{(PlaybookMcp::HostPolicy.ui_action_types + ['none']).join(', ')}.
+          A tool action may only name this server's render_kit, render_layout, render_chart or get_kit_schema.
+          If the host renders nothing for an external_url resource, pass resourceType: "raw_html".
           Pass uiAction as a sibling of props — not inside Highcharts options, and never as JS:
           { type: "prompt", prompt: "Show details for {{category}}" } (default if omitted),
           { type: "tool", toolName: "render_kit", params: { kit: "card" } },

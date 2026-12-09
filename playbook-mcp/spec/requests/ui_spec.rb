@@ -19,6 +19,15 @@ RSpec.describe "UiController", type: :request do
     expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
   end
 
+  it "lets only the configured parent origins frame the document" do
+    allow(Rails.application.config.playbook_mcp).to receive(:parent_origins)
+      .and_return("https://powerhome.ai, https://staging.powerhome.ai")
+    id = PlaybookMcp::RenderStore.instance.put("<!DOCTYPE html><html><body>kpi</body></html>")
+    get "/ui/#{id}"
+    expect(response.headers["Content-Security-Policy"])
+      .to eq("frame-ancestors https://powerhome.ai https://staging.powerhome.ai")
+  end
+
   it "keeps the render id out of request logs" do
     id = PlaybookMcp::RenderStore.instance.put("<!DOCTYPE html><html><body>kpi</body></html>")
     log = StringIO.new

@@ -30,9 +30,11 @@ It is important to regularly update and upgrade the design system to ensure that
 - Kit names resolved only through Playbook `KitResolver` + `dist/ai` schema validation.
 - Prop values are checked beyond their top-level type: every number prop is capped (±1000 by default, larger only for named display values such as `value`), non-finite numbers are rejected, and array/object props are limited in nesting depth and may not contain HTML markup.
 - HTML `children` allowed only for composition kits (`table`, `card`, etc.) and sanitized with a SafeList (no scripts / event handlers / `id`).
-- Every link in a rendered document opens a new tab (`target="_blank" rel="noopener noreferrer"`) and the CSP sets `form-action 'none'`. Chart options lose `href` / `url` keys and `<a>` tags, and the chart bundle limits Highcharts to in-page `#` references, so nothing navigates the render iframe to another page.
+- Links in a rendered document keep their text but lose `href` (and `target` / `rel`), and the CSP sets `form-action 'none'`. (A new tab is no option: hosts sandbox the iframe without `allow-popups`.) Chart options lose `href` / `url` keys and `<a>` tags, and the chart bundle limits Highcharts to in-page `#` references, so nothing navigates the render iframe to another page.
 - Chart `options` are scrubbed of Highcharts HTML/JS sinks (`useHTML`, `*formatter`, `events`, etc.) and prototype-polluting keys, and chart kits always render in strict mode (`sanitize_options: true`, an allowlist of presentation and data keys).
-- Chart click follow-ups are **declarative** `uiAction` templates (`prompt` / `tool` / `intent`) posted via `postMessage`. A `tool` action may only name this server's own tools (`render_kit`, `render_layout`, `render_chart`, `get_kit_schema`), and the server's resolved action is the only one a chart mount carries. User-supplied Highcharts event functions are not accepted.
+- Chart click follow-ups are **declarative** `uiAction` templates posted via `postMessage`; the server's resolved action is the only one a chart mount carries, and user-supplied Highcharts event functions are not accepted. `PLAYBOOK_MCP_UI_ACTION_TYPES` sets which types are allowed, and deployments allow `prompt` only.
+  - LibreChat submits a click to the model as a user message without asking the user. A `tool` action may only name this server's own tools (`render_kit`, `render_layout`, `render_chart`, `get_kit_schema`), but that only limits what the chart asks for: the model may then call any tool it has. That is why `tool` and `intent` are off until the host confirms clicks with the user.
+- Iframe scripts `postMessage` only to the host origins in `PLAYBOOK_MCP_PARENT_ORIGINS` (stamped on each document), and `/ui/:id` sends `frame-ancestors` with the same list. Unset means any parent, for local hosts only.
 - Generated MCP-UI documents set a Content-Security-Policy; chart peers are self-hosted under `/assets/vendor` (run `bin/vendor_chart_peers`), not third-party CDNs at runtime.
 - Static assets are path-allowlisted under gem `dist/` / `fonts/` + vendored chart peers, with permissive CORS (`Access-Control-Allow-Origin: *`) so opaque-origin sandboxed iframes can load web fonts.
 - Per-consumer shared secrets: every `/mcp` request must send a configured key in `X-Playbook-Mcp-Key` (compared in constant time). Each consumer has its own key, so one can be rotated or revoked without breaking the others.
@@ -50,6 +52,9 @@ Browser iframes cannot send the consumer key, so `/ui/:id` is reachable by whoev
 - 144-bit random ids and a 15-minute expiry (`PLAYBOOK_MCP_RENDER_TTL_SECONDS`). LibreChat stores these links in conversations, including shared ones, which is why the expiry is short.
 - `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`.
 - Ids are masked in request logs (`/ui/[FILTERED]`).
+- `frame-ancestors` limited to `PLAYBOOK_MCP_PARENT_ORIGINS`.
+
+A render call can pass `resourceType: "raw_html"` to get the document inline instead of a `/ui/:id` link (some hosts only render inline HTML); `PLAYBOOK_MCP_RESOURCE_TYPE` sets the default.
 
 ### When this model stops being enough
 

@@ -7,3 +7,5 @@ require "playbook_mcp"
 PlaybookMcp::SchemaStore.instance
 # Build the render store at boot too, so a bad PLAYBOOK_MCP_RENDER_* value fails the deploy.
 PlaybookMcp::RenderStore.instance
+# Same for the host policy (parent origins, click action types, resource type).
+PlaybookMcp::HostPolicy.validate!

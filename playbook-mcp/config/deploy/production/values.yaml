@@ -2,3 +2,7 @@ ingress:
   hosts:
     - https://playbook-mcp.powerapp.cloud
   issueCert: true
+
+# Hosts allowed to frame renders and receive their postMessages (LibreChat).
+parentOrigins:
+  - https://powerhome.ai

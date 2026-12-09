@@ -48,6 +48,28 @@ RSpec.describe PlaybookMcp::UiAction do
       end
     end
 
+    context "when PLAYBOOK_MCP_UI_ACTION_TYPES is prompt" do
+      before { allow(Rails.application.config.playbook_mcp).to receive(:ui_action_types).and_return("prompt") }
+
+      it "rejects tool and intent actions" do
+        expect { described_class.resolve("type" => "tool", "toolName" => "render_kit") }
+          .to raise_error(PlaybookMcp::ValidationError, /'tool' is turned off on this server \(allowed: prompt, none\)/)
+        expect { described_class.resolve("type" => "intent", "intent" => "x") }
+          .to raise_error(PlaybookMcp::ValidationError, /'intent' is turned off/)
+      end
+
+      it "still accepts prompts" do
+        expect(described_class.resolve(nil)["type"]).to eq("prompt")
+      end
+    end
+
+    it "gives charts no default action when clicks are off" do
+      allow(Rails.application.config.playbook_mcp).to receive(:ui_action_types).and_return("none")
+      expect(described_class.resolve(nil)).to be_nil
+      expect { described_class.resolve("type" => "prompt", "prompt" => "x") }
+        .to raise_error(PlaybookMcp::ValidationError, /turned off/)
+    end
+
     it "rejects unknown types" do
       expect { described_class.resolve("type" => "link") }.to raise_error(PlaybookMcp::ValidationError, /type/)
     end

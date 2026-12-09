@@ -4,7 +4,7 @@ Hosted MCP-UI render server for Playbook. Renders kits server-side via `pb_rails
 
 Consumers do **not** need a Playbook install. CSS/JS/fonts are self-served from this service’s `/assets` (gem `dist/` + `fonts/`) with **permissive CORS** (`Access-Control-Allow-Origin: *`) so sandboxed MCP-UI iframes with opaque origin can load web fonts. Icons are inlined as SVG from `@powerhome/playbook-icons` (configured via `icon_path` / `icon_alias_path`; vendored into the image at `vendor/playbook-icons/`) — not Font Awesome webfonts. Charts load one self-contained IIFE (`bin/vendor_chart_peers` → `/assets/vendor/playbook-charts.js`) — no importmap / jsDelivr `/+esm`. Mixed `render_layout` documents load `/assets/vendor/playbook-rails.js` (table/collapsible JS) plus that chart IIFE when a Highcharts kit is present. The chart bundle uses a private React registry so it does not collide with rails.js. Vite `yarn release` does not emit `playbook-rails.js`.
 
-When `PLAYBOOK_MCP_ASSET_BASE_URL` is an absolute origin, render tools return MCP-UI **`external_url`** pointing at ephemeral `/ui/:id` HTML (TTL ~15m). That keeps large inline-SVG dashboards out of the tool-result payload so hosts like LibreChat do not truncate mid-document. Without an absolute base (local smoke), tools fall back to `rawHtml`.
+When `PLAYBOOK_MCP_ASSET_BASE_URL` is an absolute origin, render tools return MCP-UI **`external_url`** pointing at ephemeral `/ui/:id` HTML (TTL ~15m). That keeps large inline-SVG dashboards out of the tool-result payload so hosts like LibreChat do not truncate mid-document. Without an absolute base (local smoke), tools fall back to `rawHtml`. A render call can pass `"resourceType": "raw_html"` to get the inline document anyway (hosts such as LibreChat 0.8.9 only display inline HTML); `PLAYBOOK_MCP_RESOURCE_TYPE` sets the default.
 
 `/ui/:id` links work for whoever holds them (iframes cannot send the consumer key), so they rely on unguessable ids, the short TTL, `Referrer-Policy: no-referrer`, and ids being masked in request logs. See `SECURITY.md`.
 
@@ -39,7 +39,7 @@ Chart **point clicks** post MCP-UI actions to the host (LibreChat handles `promp
 }
 ```
 
-Omit `uiAction` for a default prompt. `{ "type": "none" }` disables clicks. Templates: `{{category}}` `{{series}}` `{{value}}` `{{name}}` `{{x}}` `{{y}}`. Highcharts event functions are stripped.
+Omit `uiAction` for a default prompt. `{ "type": "none" }` disables clicks. `PLAYBOOK_MCP_UI_ACTION_TYPES` limits the allowed types (deployments: `prompt` only, since LibreChat submits clicks without asking the user). Templates: `{{category}}` `{{series}}` `{{value}}` `{{name}}` `{{x}}` `{{y}}`. Highcharts event functions are stripped.
 
 ## Local setup
 
@@ -119,6 +119,9 @@ There is no in-app IP allowlist: the Ingress keeps every environment VPN-only, a
 | `PLAYBOOK_MCP_MAX_PROPS_BYTES` | `65536` | Max props+children JSON/HTML bytes per request (`render_layout`: all items combined) |
 | `PLAYBOOK_MCP_MAX_LAYOUT_ITEMS` | `50` | Max kits in one `render_layout` call |
 | `PLAYBOOK_MCP_ASSET_BASE_URL` | relative `/assets` | Absolute origin for iframe assets + `/ui/:id` external_url |
+| `PLAYBOOK_MCP_PARENT_ORIGINS` | unset (any parent) | Comma-separated host origins allowed to frame renders and receive their `postMessage`s (e.g. `https://powerhome.ai`) |
+| `PLAYBOOK_MCP_UI_ACTION_TYPES` | `prompt,tool,intent` | Chart click types allowed; `none` turns clicks off. Deployments set `prompt` |
+| `PLAYBOOK_MCP_RESOURCE_TYPE` | `external_url` | Default MCP-UI resource type (`external_url` or `raw_html`); calls may override with `resourceType` |
 | `PLAYBOOK_MCP_RENDER_TTL_SECONDS` | `900` | Ephemeral `/ui/:id` HTML lifetime |
 | `PLAYBOOK_MCP_RENDER_MAX_ENTRIES` | `256` | Max in-memory rendered documents |
 | `SECRET_KEY_BASE` | dev default only | **Required in production** (boot fails if missing) |

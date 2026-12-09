@@ -42,6 +42,7 @@ module PlaybookMcp
             type: "object",
             description: "Declarative click action posted to the host. Types: prompt, tool, intent, none. Templates: {{category}} {{series}} {{value}} {{name}} {{x}} {{y}}. Omit for a default prompt; { type: none } to disable. Do not pass Highcharts event functions.",
           },
+          resourceType: PlaybookMcp::UiResource::RESOURCE_TYPE_SCHEMA,
         },
         required: []
       )
@@ -73,7 +74,8 @@ module PlaybookMcp
           )
           ui = PlaybookMcp::UiResource.build(
             uri: "ui://playbook/chart/#{resolved}/#{SecureRandom.hex(6)}",
-            html: html
+            html: html,
+            resource_type: PlaybookMcp::UiResource.from_tool_args(args)
           )
           MCP::Tool::Response.new([
                                     { type: "text", text: "Rendered Playbook chart '#{resolved}'." },

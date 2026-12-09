@@ -19,7 +19,9 @@ module PlaybookMcp
 
     def resolve(raw)
       return nil if disabled?(raw)
-      return DEFAULT.dup if raw.nil? || blank?(raw)
+      if raw.nil? || blank?(raw)
+        return HostPolicy.ui_action_types.include?("prompt") ? DEFAULT.dup : nil
+      end
 
       hash = Props.deep_stringify_keys(raw)
       raise ValidationError, "uiAction must be an object" unless hash.is_a?(Hash)
@@ -28,6 +30,9 @@ module PlaybookMcp
       type = "prompt" if type.empty?
       raise ValidationError, "uiAction.type must be one of #{TYPES.join(', ')}" unless TYPES.include?(type)
       return nil if type == "none"
+
+      allowed = HostPolicy.ui_action_types
+      raise ValidationError, "uiAction.type '#{type}' is turned off on this server (allowed: #{(allowed + ['none']).join(', ')})" unless allowed.include?(type)
 
       action = { "type" => type }
       case type

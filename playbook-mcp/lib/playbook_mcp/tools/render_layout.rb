@@ -47,6 +47,7 @@ module PlaybookMcp
             type: "object",
             description: "Default chart click action for items that do not set their own uiAction.",
           },
+          resourceType: PlaybookMcp::UiResource::RESOURCE_TYPE_SCHEMA,
         },
         required: ["items"]
       )
@@ -61,7 +62,8 @@ module PlaybookMcp
           )
           ui = PlaybookMcp::UiResource.build(
             uri: "ui://playbook/layout/#{SecureRandom.hex(6)}",
-            html: html
+            html: html,
+            resource_type: PlaybookMcp::UiResource.from_tool_args(args)
           )
           MCP::Tool::Response.new([
                                     { type: "text", text: "Rendered Playbook layout (#{Array(items).size} kits)." },

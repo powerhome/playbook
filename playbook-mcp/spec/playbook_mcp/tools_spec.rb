@@ -31,6 +31,17 @@ RSpec.describe "MCP tools" do
     expect(ui.dig(:resource, :uri) || ui.dig("resource", "uri")).to start_with("ui://playbook/kit/table/")
   end
 
+  it "render_kit inlines the document when the call asks for raw_html" do
+    allow(Rails.application.config.playbook_mcp).to receive(:asset_base_url).and_return("https://mcp.example.com")
+    response = PlaybookMcp::Tools::RenderKit.call(
+      **deliver(kit: "badge", props: { text: "New" }, resourceType: "raw_html"),
+      server_context: nil
+    )
+    expect(response.error?).to be(false)
+    ui = response.content.find { |c| (c[:type] || c["type"]) == "resource" }
+    expect(ui.dig(:resource, :mimeType)).to eq("text/html")
+  end
+
   it "render_layout returns error: true when pb_rails fails after validation" do
     allow_any_instance_of(PlaybookMcp::Renderer).to receive(:render_fragment).and_raise(
       NoMethodError, "undefined method `[]' for nil:NilClass"

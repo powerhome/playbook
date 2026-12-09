@@ -29,7 +29,7 @@ module PlaybookMcp
           <title>#{ERB::Util.html_escape(@title)}</title>
           <link rel="stylesheet" href="#{asset_url('playbook.css')}" />
         </head>
-        <body style="margin:0;padding:16px;background:#fff;">
+        <body style="margin:0;padding:16px;background:#fff;"#{parent_origins_attr}>
           #{body}
           #{scripts}
         </body>
@@ -42,6 +42,14 @@ module PlaybookMcp
     end
 
   private
+
+    # Iframe scripts post only to these parent origins (none set: any parent).
+    def parent_origins_attr
+      origins = HostPolicy.parent_origins
+      return "" if origins.empty?
+
+      %( data-pb-mcp-parent-origins="#{ERB::Util.html_escape(origins.join(' '))}")
+    end
 
     def asset_url(path)
       # Version-stamp so sandboxed iframes bust cache across Playbook releases.
