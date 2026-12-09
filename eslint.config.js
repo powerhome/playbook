@@ -129,7 +129,6 @@ module.exports = [
     rules: {
       "no-use-before-define": 0,
       "@typescript-eslint/no-array-constructor": 0,
-      "@typescript-eslint/no-var-requires": 0,
       "@typescript-eslint/no-use-before-define": [2, { functions: true, classes: true }],
       // typescript-eslint 8 made these errors or dropped them from its
       // recommended set; keep the severities from typescript-eslint 5
