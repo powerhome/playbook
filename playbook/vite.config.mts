@@ -34,12 +34,13 @@ const webpackSafeExternalRequire = () => ({
   name: 'webpack-safe-external-require',
   // Rewrites the final chunk code: with minification off (NODE_ENV other than production), a
   // renderChunk rewrite is lost when the chunk is rendered again. Whitespace is optional so
-  // minified and unminified output both match.
+  // minified and unminified output both match, and [\w$]+ matches a second shim in the same
+  // chunk, which Rolldown names m$1.
   generateBundle(_options, bundle) {
     for (const chunk of Object.values(bundle)) {
       if (chunk.type !== 'chunk') continue
       chunk.code = chunk.code.replace(
-        /Object\.prototype\.hasOwnProperty\.call\((\w+),(\s*)"module\.exports"\)(\s*)\?(\s*)\1\["module\.exports"\]/g,
+        /Object\.prototype\.hasOwnProperty\.call\(([\w$]+),(\s*)"module\.exports"\)(\s*)\?(\s*)\1\["module\.exports"\]/g,
         'Object.prototype.hasOwnProperty.call($1,$2"module"+".exports")$3?$4$1["module"+".exports"]',
       )
       // Checks the result, so a Rolldown change to the shim's shape fails here instead of in Pulse UI.
