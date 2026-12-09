@@ -154,7 +154,12 @@ const Icon = (props: IconProps) => {
       : props
   ) as GlobalProps
 
-  let iconElement: ReactSVGElement | null = typeof(icon) === "object" ? icon : null
+  // Only genuine React elements may be cloned: cloneElement would turn any plain
+  // object with `type` and `props` (e.g. from JSON.parse) into a renderable element.
+  let iconElement: ReactSVGElement | null = React.isValidElement(icon) ? icon : null
+  const customIconElement: React.ReactElement | null = React.isValidElement(customIcon) ? customIcon : null
+
+  if (!iconElement && !customIconElement && typeof icon !== "string") return null
 
   const faClasses: Record<string, unknown> = {
     'fa-border': faBorder,
@@ -168,7 +173,7 @@ const Icon = (props: IconProps) => {
     [`fa-rotate-${rotation}`]: rotation,
   }
 
-  if (!customIcon && !iconElement) {
+  if (!customIconElement && !iconElement) {
     const PowerIcon: React.FunctionComponent<any> | undefined =
       window.PB_ICONS ? window.PB_ICONS[icon as string] : null
 
@@ -179,11 +184,11 @@ const Icon = (props: IconProps) => {
     }
   }
 
-  const isFA = !iconElement && !customIcon 
+  const isFA = !iconElement && !customIconElement
 
   let classes = classnames(
-    (!iconElement && !customIcon) ? 'pb_icon_kit' : '',
-    (iconElement || customIcon) ? 'pb_custom_icon' : fontStyle,
+    isFA ? 'pb_icon_kit' : '',
+    isFA ? fontStyle : 'pb_custom_icon',
     iconElement ? 'svg-inline--fa' : '',
     color ? `color_${color}` : '',
     globalProps(globalPropsForCss),
@@ -237,12 +242,12 @@ const Icon = (props: IconProps) => {
   const eventProps = globalEventProps(props)
 
   // Add a conditional here to show only the SVG if custom
-  const displaySVG = (customIcon: any) => {
-    if (iconElement || customIcon)
+  const displaySVG = () => {
+    if (iconElement || customIconElement)
       return (
         <>
           {
-            React.cloneElement(iconElement || customIcon, {
+            React.cloneElement(iconElement || customIconElement, {
               ...ariaProps,
               ...dataProps,
               ...htmlProps,
@@ -290,7 +295,7 @@ const Icon = (props: IconProps) => {
 
   return (
     <>
-      {displaySVG(customIcon)}
+      {displaySVG()}
     </>
   )
 }
