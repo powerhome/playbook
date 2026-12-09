@@ -34,7 +34,7 @@
     // that use these classes without data-sticky-id) pinned. Multi-column JS
     // offsets override via inline style.
     .sticky-left-shadow {
-        box-shadow: 4px 0 10px rgba(60, 106, 172, 0.16) !important;
+        box-shadow: var(--pb-table-side-highlight, 0 0 0 0 transparent), 4px 0 10px rgba(60, 106, 172, 0.16) !important;
         left: 0;
     }
 

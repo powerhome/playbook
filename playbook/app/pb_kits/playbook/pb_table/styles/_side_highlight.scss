@@ -3,7 +3,8 @@
 $pb_table_row_kit_side_highlight_colors: map-merge(map-merge($status_colors, $product_colors), $category_colors);
 
 @mixin pb_table_row_kit_side_highlight($background) {
-  box-shadow: inset 4px 0 0 0 $background;
+  --pb-table-side-highlight: inset 4px 0 0 0 #{$background};
+  box-shadow: var(--pb-table-side-highlight);
   border-top: 0px;
 }
 
