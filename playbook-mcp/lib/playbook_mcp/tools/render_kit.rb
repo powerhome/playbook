@@ -36,7 +36,8 @@ module PlaybookMcp
       class << self
         def call(kit:, props: nil, children: nil, server_context: nil, **args) # rubocop:disable Lint/UnusedMethodArgument
           # Fresh Renderer per call — shared ActionView context is not thread-safe.
-          html = PlaybookMcp::Renderer.new.render_kit(
+          renderer = PlaybookMcp::Renderer.new
+          html = renderer.render_kit(
             kit: kit,
             props: props || {},
             children: children,
@@ -48,7 +49,7 @@ module PlaybookMcp
             resource_type: PlaybookMcp::UiResource.from_tool_args(args)
           )
           MCP::Tool::Response.new([
-                                    { type: "text", text: "Rendered Playbook kit '#{kit}'." },
+                                    { type: "text", text: ["Rendered Playbook kit '#{kit}'.", *renderer.notices].join(" ") },
                                     ui,
                                   ])
         rescue PlaybookMcp::ValidationError, PlaybookMcp::RenderError, McpUiServer::Error => e

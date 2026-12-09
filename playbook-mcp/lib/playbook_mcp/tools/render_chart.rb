@@ -67,7 +67,8 @@ module PlaybookMcp
           end
 
           # Fresh Renderer per call — shared ActionView context is not thread-safe.
-          html = PlaybookMcp::Renderer.new.render_kit(
+          renderer = PlaybookMcp::Renderer.new
+          html = renderer.render_kit(
             kit: resolved,
             props: kit_props,
             ui_action: UiAction.from_tool_args(args)
@@ -78,7 +79,7 @@ module PlaybookMcp
             resource_type: PlaybookMcp::UiResource.from_tool_args(args)
           )
           MCP::Tool::Response.new([
-                                    { type: "text", text: "Rendered Playbook chart '#{resolved}'." },
+                                    { type: "text", text: ["Rendered Playbook chart '#{resolved}'.", *renderer.notices].join(" ") },
                                     ui,
                                   ])
         rescue PlaybookMcp::ValidationError, PlaybookMcp::RenderError, McpUiServer::Error => e

@@ -26,7 +26,7 @@ module PlaybookMcp
           props are camelCase from the dist/ai schemas.
           Icon names must be valid @powerhome/playbook-icons ids (kebab-case, e.g. chart-line,
           users, cart-shopping, currency-dollar). Call list_icons to discover or filter names —
-          unknown icons render as empty circles (no Font Awesome webfont in MCP docs).
+          an unknown icon renders as circle-info, and the tool result names every icon it replaced.
           Composition kits (card, table) accept a sanitized HTML children string
           (item-level children, or props.children — equivalent).
           For charts (pb_bar_graph, pb_line_graph, pb_gauge_chart, pb_circle_chart),

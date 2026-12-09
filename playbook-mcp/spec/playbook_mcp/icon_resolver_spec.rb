@@ -27,16 +27,29 @@ RSpec.describe PlaybookMcp::IconResolver do
     expect(described_class.resolve("not-a-real-icon-xyz")).to eq(described_class::DEFAULT_ICON)
   end
 
-  it "rewrites icon keys nested in props" do
+  it "rewrites only the top-level icon prop and reports it" do
     props = {
       "icon" => "trending-up",
-      "nested" => { "icon" => "mail" },
-      "items" => [{ "icon" => "settings" }],
+      "tableData" => [{ "icon" => "mail" }],
     }
-    out = described_class.apply(props)
+    notices = []
+    out = described_class.apply(props, notices)
     expect(out["icon"]).to eq("chart-line-up")
-    expect(out.dig("nested", "icon")).to eq("envelope")
-    expect(out.dig("items", 0, "icon")).to eq("cog")
+    expect(out.dig("tableData", 0, "icon")).to eq("mail")
+    expect(notices).to eq(["Icon 'trending-up' rendered as 'chart-line-up'."])
+  end
+
+  it "does not guess a different glyph from a partial name" do
+    notices = []
+    out = described_class.apply({ "icon" => "users-groupx" }, notices)
+    expect(out["icon"]).to eq(described_class::DEFAULT_ICON)
+    expect(notices.first).to include("not a playbook-icons id", "list_icons")
+  end
+
+  it "reports nothing for a valid icon" do
+    notices = []
+    expect(described_class.apply({ "icon" => "users" }, notices)).to eq("icon" => "users")
+    expect(notices).to be_empty
   end
 
   it "renders remapped icons as SVG, not empty FA circles" do

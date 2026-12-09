@@ -15,8 +15,12 @@ module PlaybookMcp
     CHART_SIZE_MAX_PERCENT = 200
     UI_ACTION_ATTR = /\s+data-pb-mcp-ui-action\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
 
+    # Notes for the caller about changes made while rendering (e.g. icon substitutions).
+    attr_reader :notices
+
     def initialize(validator: Validator.new)
       @validator = validator
+      @notices = []
       @controller = ApplicationController.new
       @controller.request = ActionDispatch::Request.empty
       @controller.set_response!(ActionDispatch::Response.new)
@@ -129,7 +133,7 @@ module PlaybookMcp
       hash.delete("ui_action")
       # Map colloquial / FA icon names onto @powerhome/playbook-icons ids so we
       # never emit empty Font Awesome <i> fallbacks inside MCP documents.
-      hash = IconResolver.apply(hash)
+      hash = IconResolver.apply(hash, @notices)
       return hash unless Document.charts_kit?(kit)
 
       hash = ChartOptionsSanitizer.sanitize_props(hash)

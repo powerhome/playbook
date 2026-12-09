@@ -4,7 +4,8 @@ module PlaybookMcp
   # Agents often pass Font Awesome / colloquial icon names that are not in
   # @powerhome/playbook-icons. Playbook then falls back to empty <i class="fa-…">
   # (no webfont in MCP docs) — looks like a colored circle with no glyph.
-  # Rewrite icon props to real catalog ids before pb_rails. MCP-only; no Playbook changes.
+  # Rewrite top-level icon props to real catalog ids before pb_rails, and report
+  # every substitution so the model knows what rendered. MCP-only; no Playbook changes.
   module IconResolver
     # Common LLM / FA names → playbook-icons ids (when alias map does not cover them).
     REMAPS = {
@@ -30,10 +31,26 @@ module PlaybookMcp
     DEFAULT_ICON = "circle-info"
 
     class << self
-      def apply(props)
-        return props unless IconCatalog.available?
+      # Only the kit's own top-level `icon` prop: an `icon` key inside table data
+      # or chart options is the caller's data, not a glyph. Appends one note per
+      # rewritten name to `notices`.
+      def apply(props, notices = nil)
+        icon = props["icon"]
+        return props unless icon.is_a?(String) && IconCatalog.available?
 
-        walk(props)
+        resolved = resolve(icon)
+        return props if resolved == icon
+
+        notices&.push(notice(icon, resolved))
+        props.merge("icon" => resolved)
+      end
+
+      def notice(name, resolved)
+        if resolved == DEFAULT_ICON && normalize(name) != DEFAULT_ICON
+          "Icon '#{name}' is not a playbook-icons id; rendered '#{DEFAULT_ICON}' instead. Call list_icons for valid names."
+        else
+          "Icon '#{name}' rendered as '#{resolved}'."
+        end
       end
 
       def resolve(name)
@@ -49,31 +66,11 @@ module PlaybookMcp
         aliased = resolve_alias(normalized)
         return aliased if aliased && known?(aliased)
 
-        fuzzy = fuzzy_match(normalized)
-        return fuzzy if fuzzy
-
+        # No guessing by substring: a near match is a different glyph.
         DEFAULT_ICON
       end
 
     private
-
-      def walk(value)
-        case value
-        when Hash
-          value.each_with_object({}) do |(key, child), memo|
-            key_s = key.to_s
-            memo[key] = if key_s == "icon" && child.is_a?(String)
-                          resolve(child)
-                        else
-                          walk(child)
-                        end
-          end
-        when Array
-          value.map { |child| walk(child) }
-        else
-          value
-        end
-      end
 
       def normalize(name)
         name.to_s.strip.downcase
@@ -96,18 +93,6 @@ module PlaybookMcp
         else
           aliases.to_s
         end
-      end
-
-      def fuzzy_match(name)
-        catalog = IconCatalog.names
-        tokens = name.split("-").reject { |t| t.length < 2 }
-        return nil if tokens.empty?
-
-        hit = catalog.find { |n| tokens.all? { |t| n.include?(t) } }
-        return hit if hit
-
-        catalog.find { |n| name.include?(n) && n.length >= 3 } ||
-          catalog.find { |n| n.include?(name) && name.length >= 3 }
       end
     end
   end

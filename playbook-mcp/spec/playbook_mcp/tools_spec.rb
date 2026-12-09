@@ -54,6 +54,16 @@ RSpec.describe "MCP tools" do
     expect(response.content.first[:text]).to match(/Failed to render layout/)
   end
 
+  it "tells the caller when an icon was replaced" do
+    skip "icon_path not configured" unless PlaybookMcp::IconCatalog.available?
+    response = PlaybookMcp::Tools::RenderKit.call(
+      **deliver(kit: "icon_stat_value", props: { icon: "not-a-real-icon-xyz", text: "x", value: 1 }),
+      server_context: nil
+    )
+    text = response.content.find { |c| (c[:type] || c["type"]) == "text" }[:text]
+    expect(text).to include("Icon 'not-a-real-icon-xyz' is not a playbook-icons id; rendered 'circle-info'")
+  end
+
   it "prefers nested props.children over a blank children sibling" do
     allow(Rails.application.config.playbook_mcp).to receive(:asset_base_url).and_return("")
     layout = PlaybookMcp::Tools::RenderLayout.call(
