@@ -106,10 +106,11 @@ module PlaybookMcp
     end
 
     # Agents often nest HTML children under props; composition kits expect a sibling field.
+    # A blank sibling (agents often send children: "") must not discard nested HTML.
     def lift_nested_children(props, children)
       hash = Props.deep_stringify_keys(props || {})
       nested = hash.delete("children")
-      [hash, children.nil? ? nested : children]
+      [hash, children.to_s.strip.empty? ? nested : children]
     end
 
     def require_chart_mount!(kit)

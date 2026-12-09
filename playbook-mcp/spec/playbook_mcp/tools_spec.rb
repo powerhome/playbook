@@ -54,6 +54,23 @@ RSpec.describe "MCP tools" do
     expect(response.content.first[:text]).to match(/Failed to render layout/)
   end
 
+  it "prefers nested props.children over a blank children sibling" do
+    allow(Rails.application.config.playbook_mcp).to receive(:asset_base_url).and_return("")
+    layout = PlaybookMcp::Tools::RenderLayout.call(
+      **deliver(items: [{ kit: "card", children: "", props: { children: "Hello layout" } }]),
+      server_context: nil
+    )
+    kit = PlaybookMcp::Tools::RenderKit.call(
+      **deliver(kit: "card", children: " ", props: { children: "Hello kit" }),
+      server_context: nil
+    )
+    [[layout, "Hello layout"], [kit, "Hello kit"]].each do |response, text|
+      expect(response.error?).to be(false)
+      ui = response.content.find { |c| (c[:type] || c["type"]) == "resource" }
+      expect(ui.dig(:resource, :text) || ui.dig("resource", "text")).to include(text)
+    end
+  end
+
   it "render_layout accepts children nested inside props" do
     allow(Rails.application.config.playbook_mcp).to receive(:asset_base_url).and_return("")
     response = PlaybookMcp::Tools::RenderLayout.call(
