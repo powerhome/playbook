@@ -64,4 +64,9 @@ RSpec.describe PlaybookMcp::ChartOptionsSanitizer do
     expect(clean.dig("series", 0, "point")).to eq({})
     expect(clean.dig("subtitle", "text")).to eq("<abbr>ok</abbr>")
   end
+
+  it "unwraps anchors whose earlier attribute hides a quoted '>'" do
+    clean = described_class.sanitize({ "title" => { "text" => %(<a title="x>y" href="https://evil.test">Q3</a> <b>bold</b>) } })
+    expect(clean.dig("title", "text")).to eq("Q3 <b>bold</b>")
+  end
 end

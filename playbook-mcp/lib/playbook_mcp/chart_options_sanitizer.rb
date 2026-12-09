@@ -20,7 +20,6 @@ module PlaybookMcp
     # Links would navigate the render iframe (Highcharts keeps <a href> in label
     # text as a live SVG link), and a navigated frame can post to the host.
     LINK_KEYS = %w[href url].freeze
-    ANCHOR_TAG = %r{<\s*/?\s*a\b[^>]*>}i
 
     # Prototype-polluting shapes never reach Highcharts' option merge.
     PROTOTYPE_KEYS = %w[__proto__ constructor prototype].freeze
@@ -40,7 +39,7 @@ module PlaybookMcp
       when Array
         value.map { |child| sanitize(child) }
       when String
-        strip_dangerous_html(value).gsub(ANCHOR_TAG, "")
+        HtmlPostprocess.unwrap_links(strip_dangerous_html(value))
       when Proc, Method
         nil
       else
