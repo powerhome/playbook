@@ -4,7 +4,7 @@ import { BaseOptions } from 'flatpickr/dist/types/options'
 import selectionTypePlugins from './selection_type_plugins'
 import timeSelectPlugin from './plugins/timeSelect'
 import quickPickPlugin from './plugins/quickPick'
-import { getAllIcons } from '../utilities/icons/allicons';
+import { angleDownString, angleLeftString, angleRightString } from '../utilities/icons/iconStrings';
 import {
   announceFloatingKitOpen,
   nextPortaledFloatingZIndex,
@@ -17,11 +17,6 @@ import {
   subscribeFloatingKitOpen,
   subscribeFloatingKitReposition,
 } from '../utilities/floatingPortalHosts'
-
-const { angleDown, angleLeft, angleRight } = getAllIcons()
-const angleDownString = angleDown.string
-const angleLeftString = angleLeft.string
-const angleRightString = angleRight.string
 
 const getPositionElement = (element: string | Element) => {
   return (typeof element === 'string') ? document.querySelectorAll(element)[0] : element

@@ -1,6 +1,5 @@
 
 import React from "react"
-import ReactDOMServer from "react-dom/server"
 import classnames from "classnames"
 import { buildAriaProps, buildCss, buildDataProps, buildHtmlProps } from "../utilities/props"
 import { globalProps } from "../utilities/globalProps"
@@ -132,8 +131,7 @@ const EmptyState = (props: EmptyStateProps) => {
     const alignText = alignment === "center" ? "center" : alignment === "right" ? "right" : undefined
 
     const getSvgAsDataUrl = () => {
-      const svgString = ReactDOMServer.renderToStaticMarkup(computer)
-      const encodedSvg = encodeURIComponent(svgString)
+      const encodedSvg = encodeURIComponent(computer)
       return `data:image/svg+xml,${encodedSvg}`
     }
 
