@@ -4,6 +4,17 @@ set -o pipefail
 workDir=$(cd "$(dirname "$0")/.." && pwd)
 cd "$workDir"
 
+# sops output is plaintext secretKeyBase/consumerKeys on the bind-mounted repo.
+# Remove it however the script ends, including Ctrl-C or a killed CI job.
+remove_decrypted_secrets() {
+  rm -f "${workDir}"/config/deploy/*/secrets.dec.yaml
+}
+trap remove_decrypted_secrets EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# Decrypted files are readable by the deploy user only.
+umask 077
+
 environmentValuesFile=""
 environmentValuesPath=""
 if [ -e "${workDir}/config/deploy/$environment/values.yaml" ]; then
@@ -87,7 +98,6 @@ krane render \
   --stdin
 
 deploy_exit=$?
-rm -f ${workDir}/config/deploy/**/*.dec.yaml 2>/dev/null || true
 
 if [ -n "${mcp_deploy_url}" ]; then
   echo "playbook-mcp review URL: ${mcp_deploy_url}/mcp"

@@ -9,3 +9,5 @@
 /vendor/bundle
 /vendor/chart-peers/*
 !/vendor/chart-peers/.gitkeep
+# Plaintext sops output from bin/deploy (removed on exit; never commit)
+*.dec.yaml
