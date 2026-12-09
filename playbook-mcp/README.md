@@ -138,7 +138,7 @@ Each calling system gets its own key so it can be rotated or revoked alone. Gene
 
 ### Ingress
 
-`config/deploy/templates/ingress.yaml.erb` renders one Traefik Ingress, `playbook-mcp-traefik`, matching the website after its nginx Ingress was removed. It stays on the cluster's default VPN scope in every environment. Keep it separate from the website Ingress, and never add Traefik `https-public` (the website sets that in production so the docs site is public). Cookie affinity was dropped because it cannot pin `/mcp` and `/ui/:id` to the same pod. When verifying staging, confirm long-lived Streamable HTTP responses are not cut off by Traefik's entrypoint timeouts.
+`config/deploy/templates/ingress.yaml.erb` renders two Traefik Ingresses, matching the website after its nginx Ingress was removed: `playbook-mcp-traefik` for `/`, and `playbook-mcp-traefik-ui` for `/ui/` with Traefik access logs off (those paths carry bearer render ids; the app log masks them). Only the first requests the cert. It stays on the cluster's default VPN scope in every environment. Keep it separate from the website Ingress, and never add Traefik `https-public` (the website sets that in production so the docs site is public). Cookie affinity was dropped because it cannot pin `/mcp` and `/ui/:id` to the same pod. When verifying staging, confirm long-lived Streamable HTTP responses are not cut off by Traefik's entrypoint timeouts.
 
 Deploy manifests live under `config/deploy/`. Image build:
 

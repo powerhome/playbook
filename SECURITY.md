@@ -24,7 +24,7 @@ It is important to regularly update and upgrade the design system to ensure that
 
 ### Controls
 
-- Network exposure is enforced by the Ingress, not in-app. `playbook-mcp` has its own Traefik Ingress (`playbook-mcp-traefik`), separate from the website's. It stays on the cluster's default VPN scope in every environment and does not set Traefik `https-public` (the website sets that in production to be reachable off VPN). There is no application IP allowlist.
+- Network exposure is enforced by the Ingress, not in-app. `playbook-mcp` has its own Traefik Ingresses (`playbook-mcp-traefik`, plus `playbook-mcp-traefik-ui` for `/ui/`), separate from the website's. It stays on the cluster's default VPN scope in every environment and does not set Traefik `https-public` (the website sets that in production to be reachable off VPN). There is no application IP allowlist.
 - Rate limiting (`PLAYBOOK_MCP_RATE_LIMIT_MAX`, `PLAYBOOK_MCP_RATE_LIMIT_WINDOW`) — per consumer key, per process.
 - Input size caps (`PLAYBOOK_MCP_MAX_PROPS_BYTES`), applied to a `render_layout` call's combined items, plus a layout item cap (`PLAYBOOK_MCP_MAX_LAYOUT_ITEMS`).
 - Kit names resolved only through Playbook `KitResolver` + `dist/ai` schema validation.
@@ -52,6 +52,7 @@ Browser iframes cannot send the consumer key, so `/ui/:id` is reachable by whoev
 - 144-bit random ids and a 15-minute expiry (`PLAYBOOK_MCP_RENDER_TTL_SECONDS`). LibreChat stores these links in conversations, including shared ones, which is why the expiry is short.
 - `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`.
 - Ids are masked in request logs (`/ui/[FILTERED]`).
+- Traefik access logs keep full paths and ship to the platform OpenSearch, so `/ui/` has its own Ingress (`playbook-mcp-traefik-ui`) with `router.observability.accesslogs: "false"`. Status and timing for those requests come from the app's request log instead, where the id is masked.
 - `frame-ancestors` limited to `PLAYBOOK_MCP_PARENT_ORIGINS`.
 
 A render call can pass `resourceType: "raw_html"` to get the document inline instead of a `/ui/:id` link (some hosts only render inline HTML); `PLAYBOOK_MCP_RESOURCE_TYPE` sets the default.
