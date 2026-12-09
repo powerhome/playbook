@@ -19,6 +19,8 @@ const external = [
   'react',
   'react/jsx-runtime',
   'react-dom',
+  // So a future import uses the app's copy instead of bundling Playbook's own server renderer
+  'react-dom/server',
   'react-is',
   'tiptap/react',
   'highcharts',
@@ -36,7 +38,8 @@ const webpackSafeExternalRequire = () => ({
     order: 'post',
     handler(code) {
       const next = code.replace(
-        /Object\.prototype\.hasOwnProperty\.call\((\w+),"module\.exports"\)\?\1\["module\.exports"\]/g,
+        // [\w$]+ because Rolldown renames a second shim in the same chunk to m$1
+        /Object\.prototype\.hasOwnProperty\.call\(([\w$]+),"module\.exports"\)\?\1\["module\.exports"\]/g,
         'Object.prototype.hasOwnProperty.call($1,"module"+".exports")?$1["module"+".exports"]',
       )
       if (next === code) return null
