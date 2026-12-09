@@ -20,6 +20,7 @@
     "@typescript-eslint/eslint-plugin": "5.48.2",
     "@typescript-eslint/parser": "5.48.2",
     "babel-eslint": "10.1.0",
+    "esbuild": "^0.28.2",
     "eslint": "7.1.0",
     "eslint-plugin-jsx-control-statements": "2.2.1",
     "eslint-plugin-react": "^7.33.2",
