@@ -1,3 +1,61 @@
+# ✨ 18.6.0.pre.rc.1
+
+##### December 08, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.6.0-rc.1](https://github.com/powerhome/playbook/tree/18.6.0-rc.1) full list of changes:
+
+**Enhancement:**
+
+- Dropdown: **Hide Placeholder With Selection(s) from Multi-select Autocomplete** [\#7051](https://github.com/powerhome/playbook/pull/7051) ([kangaree](https://github.com/kangaree))
+
+**Bug Fixes:**
+
+- Website: **Cap Count Props In Rails Playground Preview** [\#7043](https://github.com/powerhome/playbook/pull/7043) ([nidaqg](https://github.com/nidaqg))
+- Dropdown: **Revert-revert Dropdown Quickpick and Datepicker Synchronization Issues** [\#7000](https://github.com/powerhome/playbook/pull/7000) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Dependencies:**
+
+- Typeahead: **Mark As Deprecated** [\#7052](https://github.com/powerhome/playbook/pull/7052) ([kangaree](https://github.com/kangaree))
+- Deps: **Bump Websocket-driver from 0.9.1 to 0.9.2 In /playbook-website** [\#7050](https://github.com/powerhome/playbook/pull/7050) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Websocket-driver from 0.9.1 to 0.9.2 In /playbook** [\#7049](https://github.com/powerhome/playbook/pull/7049) ([dependabot[bot]](https://github.com/dependabot[bot]))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.6.0-rc.0...18.6.0-rc.1)
+
+# ✨ 18.6.0.pre.rc.0
+
+##### December 04, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.6.0-rc.0](https://github.com/powerhome/playbook/tree/18.6.0-rc.0) full list of changes:
+
+**Enhancement:**
+
+- Rich Text Editor: **Remove the Legacy Trix Editor** [\#7012](https://github.com/powerhome/playbook/pull/7012) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Ci: **Link the Docs Site to the Local Kit So Rc Builds Install** [\#7041](https://github.com/powerhome/playbook/pull/7041) ([nidaqg](https://github.com/nidaqg))
+- Collapsible: **Fix Inconsistent Close Animation** [\#7023](https://github.com/powerhome/playbook/pull/7023) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Split React and Rails Prop Enum Values [\#7022](https://github.com/powerhome/playbook/pull/7022) ([kangaree](https://github.com/kangaree))
+
+**Dependencies:**
+
+- Upgrade Yarn to 4.19.0 [\#7039](https://github.com/powerhome/playbook/pull/7039) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Rc_changelog.md Image** [\#7034](https://github.com/powerhome/playbook/pull/7034) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Bump Ws from 8.22.1 to 8.23.1** [\#7033](https://github.com/powerhome/playbook/pull/7033) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Rack from 3.2.8 to 3.2.9 In /playbook-website** [\#7031](https://github.com/powerhome/playbook/pull/7031) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Msgpack from 1.8.2 to 1.8.7 In /playbook-website** [\#7030](https://github.com/powerhome/playbook/pull/7030) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Playground: **Remove Playground Share Links** [\#7025](https://github.com/powerhome/playbook/pull/7025) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Changelog and Generator With New Image** [\#7024](https://github.com/powerhome/playbook/pull/7024) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.5.0...18.6.0-rc.0)
+
 # ✨ 18.5.0.pre.rc.3
 
 ##### December 01, 2026

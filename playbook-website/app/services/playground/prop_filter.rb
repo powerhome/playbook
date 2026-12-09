@@ -110,6 +110,8 @@ module Playground
         next if unsafe_icon_source?(camel_key, value)
         next if unsafe_url_or_css_value?(camel_key, value)
 
+        Playground::PreviewLimits.validate_count_prop!(camel_to_snake(camel_key), value)
+
         converted =
           if date_prop?(definition)
             convert_iso_date(value)
@@ -270,7 +272,9 @@ module Playground
             name = key.to_s
             next if blocked_prop_name?(name) || unsafe_url_or_css_value?(name, nested)
 
-            converted[camel_to_snake(name).to_sym] = deep_convert(nested)
+            snaked = camel_to_snake(name)
+            Playground::PreviewLimits.validate_count_prop!(snaked, nested)
+            converted[snaked.to_sym] = deep_convert(nested)
           end
         end
       when Array

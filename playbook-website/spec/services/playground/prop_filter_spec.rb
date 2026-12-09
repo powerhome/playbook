@@ -153,6 +153,36 @@ RSpec.describe Playground::PropFilter do
     end
   end
 
+  describe "count props" do
+    let(:limit_error) { Playground::PreviewLimits::LimitExceeded }
+
+    it "keeps steps, stack and precision within the limit" do
+      expect(described_class.filter_kit_and_globals(kit_name: "progress_pills", props: { "steps" => 100 })).to eq(steps: 100)
+      expect(described_class.filter_kit_and_globals(kit_name: "skeleton_loading", props: { "stack" => "5" })).to eq(stack: "5")
+    end
+
+    it "rejects huge top-level numbers and numeric strings" do
+      expect { described_class.filter_kit_and_globals(kit_name: "progress_pills", props: { "steps" => 10**12 }) }
+        .to raise_error(limit_error)
+      expect { described_class.filter_kit_and_globals(kit_name: "skeleton_loading", props: { "stack" => "999999999" }) }
+        .to raise_error(limit_error)
+      expect { described_class.filter_kit_and_globals(kit_name: "stat_value", props: { "precision" => 1e9 }) }
+        .to raise_error(limit_error)
+    end
+
+    it "rejects huge nested numbers such as dashboard_value statValue precision" do
+      props = { "statValue" => { "value" => 1, "precision" => 10**12 } }
+
+      expect { described_class.filter_kit_and_globals(kit_name: "dashboard_value", props: props) }
+        .to raise_error(limit_error)
+    end
+
+    it "rejects huge numbers in child props" do
+      expect { described_class.filter_child_props(kit_name: "progress_pills", props: { steps: 10**12 }) }
+        .to raise_error(limit_error)
+    end
+  end
+
   describe ".filter_kit_and_globals" do
     it "returns symbol-keyed plain hashes for nested request params" do
       params = ActiveSupport::HashWithIndifferentAccess.new(

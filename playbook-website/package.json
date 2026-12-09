@@ -14,13 +14,13 @@
   },
   "dependencies": {
     "@mapbox/mapbox-gl-draw": "^1.4.1",
-    "@powerhome/playbook-icons": "2.11.0",
-    "@powerhome/playbook-icons-react": "2.11.0",
+    "@powerhome/playbook-icons": "2.12.0",
+    "@powerhome/playbook-icons-react": "2.12.0",
     "@powerhome/power-fonts": "0.0.1",
     "highcharts": "^11.4.8",
     "highcharts-react-official": "^3.2.1",
     "maplibre-gl": "6.4.1",
-    "playbook-ui": ">= 1",
+    "playbook-ui": "workspace:*",
     "react-hook-form": "^7.28.1",
     "react-syntax-highlighter": "^16.1.2"
   },

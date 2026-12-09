@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import React from 'react'
+import React, { useState } from 'react'
 import { fireEvent, render, screen, waitFor, within } from '../utilities/test-utils'
 
 import DatePicker from './_date_picker'
@@ -520,6 +520,47 @@ describe('DatePicker Kit', () => {
     })
   })
 
+  test('does not throw when the quickpick reports its defaultValue on mount and the parent re-renders the linked DatePickers', async () => {
+    // eslint-disable-next-line react/no-multi-comp
+    const LinkedRangeWithState = () => {
+      const [range, setRange] = useState({ label: 'This Year', start: '', end: '' })
+      return (
+        <>
+          <Dropdown
+              controlsEndId="state-end"
+              controlsStartId="state-start"
+              defaultValue={range.label}
+              id="state-quickpick"
+              onSelect={(selected) => setRange({
+                label: selected?.label ?? null,
+                start: selected?.value?.[0]?.toLocaleDateString('en-US') ?? '',
+                end: selected?.value?.[1]?.toLocaleDateString('en-US') ?? '',
+              })}
+              variant="quickpick"
+          />
+          <DatePicker
+              defaultDate={range.start}
+              pickerId="state-start"
+              syncStartWith="state-quickpick"
+          />
+          <DatePicker
+              defaultDate={range.end}
+              pickerId="state-end"
+              syncEndWith="state-quickpick"
+          />
+        </>
+      )
+    }
+
+    expect(() => render(<LinkedRangeWithState />)).not.toThrow()
+
+    await waitFor(() => {
+      expect(document.getElementById('state-start')._flatpickr.config).toBeDefined()
+      expect(document.getElementById('state-end')._flatpickr.config).toBeDefined()
+      expect(document.getElementById('state-start').value).not.toBe('')
+    })
+  })
+
   test("renders required indicator asterisk when requiredIndicator is true", () => {
     const testId = "datepicker-required-indicator"
 
@@ -597,5 +638,60 @@ describe('DatePicker Kit', () => {
       const input = document.getElementById('date-picker-close-on-select')
       expect(input._flatpickr.config.closeOnSelect).toBe(false)
     })
+  })
+})
+
+describe('DatePicker defaultDate cleared by parent', () => {
+  test('clears the picker when defaultDate changes to an empty string', () => {
+    const { rerender } = render(
+      <DatePicker
+          defaultDate="03/15/2026"
+          pickerId="cleared-default"
+      />
+    )
+    expect(document.getElementById('cleared-default').value).toBe('03/15/2026')
+
+    rerender(
+      <DatePicker
+          defaultDate=""
+          pickerId="cleared-default"
+      />
+    )
+
+    const input = document.getElementById('cleared-default')
+    expect(input.value).toBe('')
+    expect(input._flatpickr.selectedDates).toHaveLength(0)
+  })
+
+  test('resets to a new non-empty defaultDate (smart default) after the user picked a date', () => {
+    const { rerender } = render(
+      <DatePicker
+          defaultDate="03/15/2026"
+          pickerId="smart-default"
+      />
+    )
+    document.getElementById('smart-default')._flatpickr.setDate('04/20/2026')
+
+    rerender(
+      <DatePicker
+          defaultDate="01/01/2026"
+          pickerId="smart-default"
+      />
+    )
+
+    const input = document.getElementById('smart-default')
+    expect(input.value).toBe('01/01/2026')
+    expect(input._flatpickr.selectedDates).toHaveLength(1)
+  })
+
+  test('keeps a picked date across re-renders when defaultDate was never set', () => {
+    const { rerender } = render(<DatePicker pickerId="never-default" />)
+    document.getElementById('never-default')._flatpickr.setDate('04/20/2026')
+
+    rerender(<DatePicker pickerId="never-default" />)
+
+    const input = document.getElementById('never-default')
+    expect(input.value).toBe('04/20/2026')
+    expect(input._flatpickr.selectedDates).toHaveLength(1)
   })
 })
