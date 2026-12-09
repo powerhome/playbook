@@ -4,7 +4,8 @@ source "https://rubygems.org"
 
 gem "appraisal", "~> 2.5"
 gem "rails", "~> 7.2.4"
+gem "sassc", "2.4.0", require: false
 gem "vite_rails"
-gem "vite_ruby", "3.8.0"
+gem "vite_ruby", "3.11.1"
 
 gemspec path: "../"

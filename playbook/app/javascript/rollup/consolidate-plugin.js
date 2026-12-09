@@ -1,10 +1,8 @@
-const createFilter = require('@rollup/pluginutils').createFilter,
-      fs = require('fs'),
+const fs = require('fs'),
       path = require('path')
 
 function consolidate(options = {}) {
-    const filter = createFilter(options.include, options.exclude),
-          groups = options.groups || [],
+    const groups = options.groups || [],
           remove = options.remove || true
 
     return {
@@ -23,12 +21,10 @@ function consolidate(options = {}) {
             let code = ''
 
             for (const file of files) {
-              if (filter(file)) {
-                const content = fs.readFileSync(file, 'utf8')
-                code += `${content}\n`
+              const content = fs.readFileSync(file, 'utf8')
+              code += `${content}\n`
 
-                if (remove) fs.unlinkSync(file)
-              }
+              if (remove) fs.unlinkSync(file)
             }
 
             const outputFile = path.resolve(process.cwd(), group.outputFile)

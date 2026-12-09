@@ -80,7 +80,8 @@ $avatar-sizes: (
       }
 
       .grayscale {
-        filter: grayscale(1);
+        --pb-avatar-grayscale-filter: grayscale(1);
+        filter: var(--pb-avatar-grayscale-filter);
       }
     }
   }
