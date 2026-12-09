@@ -11,6 +11,7 @@ module.exports = {
     '^.+\\.tsx?$': 'ts-jest',
     '^.+\\.js?$': 'babel-jest',
     '^.+\\.jsx?$': 'babel-jest',
+    '^.+\\.svg$': '<rootDir>/jest.raw-transform.js',
   },
   // All imported modules in your tests should be mocked automatically
   // automock: false,
@@ -90,6 +91,7 @@ module.exports = {
   // A map from regular expressions to module names or to arrays of module names that allow to stub out resources with a single module
   moduleNameMapper: {
     '.+\\.(css|scss)$': 'identity-obj-proxy',
+    '^(.+\\.svg)\\?raw$': '$1',
     'playbook-ui/advanced-table': '<rootDir>/app/entrypoints/playbook-advanced-table.js',
     'playbook-ui/charts': '<rootDir>/app/entrypoints/playbook-charts.js',
     'playbook-ui': '<rootDir>/app/entrypoints/playbook.js',

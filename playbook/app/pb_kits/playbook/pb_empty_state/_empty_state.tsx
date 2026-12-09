@@ -10,7 +10,7 @@ import Detail from "../pb_detail/_detail"
 import Flex from "../pb_flex/_flex"
 import FlexItem from "../pb_flex/_flex_item"
 import Image from "../pb_image/_image"
-import computer from "./utilities/default_image"
+import computer from "./utilities/computer_fly_no_branding.svg?raw"
 
 type EventHandler = (React.MouseEventHandler<HTMLElement>)
 
