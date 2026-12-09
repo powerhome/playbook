@@ -2143,3 +2143,55 @@ describe("PbDropdown server-rendered empty options", () => {
     expect(instance.hasAsyncMenuContent()).toBe(false);
   });
 });
+
+describe("PbDropdown multi-select autocomplete placeholder", () => {
+  let instance;
+  let input;
+  let root;
+
+  const connectDropdown = ({ autocomplete = true, multiSelect = true } = {}) => {
+    root = buildDropdownElement();
+    root.dataset.pbDropdownMultiSelect = String(multiSelect);
+    root.querySelector(".pb_dropdown_trigger").innerHTML = `
+      <div data-dropdown-pills-wrapper></div>
+      ${autocomplete ? '<input data-dropdown-autocomplete type="text" placeholder="Select countries" />' : ""}
+    `;
+    input = root.querySelector("[data-dropdown-autocomplete]");
+    instance = new PbDropdown(root);
+    instance.connect();
+  };
+
+  afterEach(() => {
+    instance.disconnect();
+    document.body.innerHTML = "";
+  });
+
+  test("hides after the first selection and returns when the selection empties", () => {
+    connectDropdown();
+    expect(input.placeholder).toBe("Select countries");
+
+    instance.setSelectionByOptionIds(["us"]);
+    expect(input.placeholder).toBe("");
+
+    instance.setSelectionByOptionIds(["us", "ca"]);
+    root.querySelector(".pb_form_pill_close").click();
+    expect(input.placeholder).toBe("");
+
+    root.querySelector(".pb_form_pill_close").click();
+    expect(input.placeholder).toBe("Select countries");
+  });
+
+  test("clearing the selection restores the placeholder", () => {
+    connectDropdown();
+    instance.setSelectionByOptionIds(["us"]);
+
+    instance.clearSelection();
+    expect(input.placeholder).toBe("Select countries");
+  });
+
+  test("single-select autocomplete keeps its placeholder", () => {
+    connectDropdown({ multiSelect: false });
+    instance.updatePills();
+    expect(input.placeholder).toBe("Select countries");
+  });
+});

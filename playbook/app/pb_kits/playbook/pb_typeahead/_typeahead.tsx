@@ -30,6 +30,7 @@ import {
   resolvePortaledKitHost,
 } from "../utilities/floatingPortalHosts"
 import {DialogContext} from "../pb_dialog/_dialog_context"
+import {deprecatedKitWarning} from "../utilities/deprecated"
 import {GenericObject, Noop} from "../types"
 
 type TypeaheadStylesConfig = Parameters<typeof mergeStyles>[0]
@@ -179,6 +180,10 @@ const Typeahead = forwardRef<HTMLInputElement, TypeaheadProps>(
         asyncLoadingTimeoutRef.current = null
       }
     }
+
+    useEffect(() => {
+      deprecatedKitWarning("Typeahead", "Please use Dropdown instead.")
+    }, [])
 
     useEffect(() => {
       mountedRef.current = true

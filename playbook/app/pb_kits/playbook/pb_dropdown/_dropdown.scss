@@ -126,6 +126,11 @@
         [data-dropdown-autocomplete] {
           width: 100%;
         }
+
+        // Rails multi-select: sit on the pills' line instead of forcing a new one.
+        [data-dropdown-pills-wrapper] + [data-dropdown-autocomplete] {
+          width: auto;
+        }
       }
 
       .dropdown_input:disabled {

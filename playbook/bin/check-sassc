@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Nitro compiles playbook.css with SassC during asset precompilation. Run the same
+# compiler here so CSS it rejects (for example an empty grayscale() from the minifier)
+# fails Playbook's CI instead of a consuming app's.
+
+require "sassc"
+
+css_path = File.expand_path("../dist/playbook.css", __dir__)
+
+unless File.exist?(css_path)
+  warn "#{css_path} is missing. Run `npx vite build` before this check."
+  exit 1
+end
+
+begin
+  SassC::Engine.new(File.read(css_path), syntax: :scss, style: :compressed).render
+rescue SassC::SyntaxError => e
+  warn "SassC #{SassC::VERSION} cannot compile dist/playbook.css:\n#{e.message}"
+  exit 1
+end
+
+puts "dist/playbook.css compiles with SassC #{SassC::VERSION}"

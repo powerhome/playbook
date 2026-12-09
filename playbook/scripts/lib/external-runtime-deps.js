@@ -33,6 +33,8 @@ const REFERENCE_HOSTS = new Set([
   'jedwatson.github.io',
   'example.com',
   'www.example.com',
+  // Vite 8's Rolldown runtime throws this docs URL when require() has no host function. It is not fetched.
+  'rolldown.rs',
 ])
 
 const URL_PATTERN = /(https?:)?\/\/((?:[a-z0-9-]+\.)+[a-z]{2,})(?![a-z0-9-])/gi

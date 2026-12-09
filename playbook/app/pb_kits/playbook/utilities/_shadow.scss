@@ -1,4 +1,4 @@
-@import "../tokens/exports/shadows.module";
+@import "../tokens/shadows";
 
 @mixin shadow-classes($shadows-list) {
   @each $name, $shadow in $shadows-list {
