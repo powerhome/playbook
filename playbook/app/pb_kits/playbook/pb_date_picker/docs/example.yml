@@ -53,6 +53,10 @@ examples:
   - date_picker_quick_pick_default_date: Range (Quick Pick w/ Default Date)
   # - date_picker_range_pattern: Range with 2 Date Pickers and a Quick Pick
   - date_picker_and_dropdown_range: Range with Dropdown and 2 Date Pickers
+  - date_picker_range_slider_single: Single Slider with Snap Points
+  - date_picker_range_slider: Range Slider
+  - date_picker_range_slider_dates: Range Slider with Date Inputs
+  - date_picker_range_slider_date_pickers: Range Slider with Date Pickers
   - date_picker_format: Format
   - date_picker_disabled: Disabled Dates
   - date_picker_min_max: Min Max

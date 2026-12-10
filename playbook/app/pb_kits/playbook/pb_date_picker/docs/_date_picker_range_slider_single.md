@@ -1,0 +1,1 @@
+A single-thumb slider that snaps to fixed points (`step`), shows a tick and label at every point, and displays the selected value above the thumb. The track fills up to the thumb and ticks already passed are highlighted. This example models a loan term in years.

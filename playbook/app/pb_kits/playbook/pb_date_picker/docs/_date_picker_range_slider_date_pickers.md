@@ -1,0 +1,1 @@
+The dual-thumb date slider paired with two Playbook DatePickers using `format="Y-m-d"`. The slider drives each picker through `defaultDate`, and each picker's `onChange` moves the slider. The start picker's `maxDate` is the end date, and the end picker's `minDate` is the start date, so the range can't become invalid.
