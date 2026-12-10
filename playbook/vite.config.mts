@@ -32,21 +32,18 @@ const external = [
 // Splitting the string keeps the runtime check and stops that rewrite.
 const webpackSafeExternalRequire = () => ({
   name: 'webpack-safe-external-require',
-  renderChunk: {
-    order: 'post',
-    handler(code) {
-      const next = code.replace(
-        /Object\.prototype\.hasOwnProperty\.call\((\w+),"module\.exports"\)\?\1\["module\.exports"\]/g,
-        'Object.prototype.hasOwnProperty.call($1,"module"+".exports")?$1["module"+".exports"]',
-      )
-      if (next === code) return null
-      return { code: next, map: null }
-    },
-  },
-  // Checks the final output, so a Rolldown change to the shim's shape fails here instead of in Pulse UI.
+  // Rewrites the final chunk code: with minification off (NODE_ENV other than production), a
+  // renderChunk rewrite is lost when the chunk is rendered again. Whitespace is optional so
+  // minified and unminified output both match, and [\w$]+ matches a second shim in the same
+  // chunk, which Rolldown names m$1.
   generateBundle(_options, bundle) {
     for (const chunk of Object.values(bundle)) {
       if (chunk.type !== 'chunk') continue
+      chunk.code = chunk.code.replace(
+        /Object\.prototype\.hasOwnProperty\.call\(([\w$]+),(\s*)"module\.exports"\)(\s*)\?(\s*)\1\["module\.exports"\]/g,
+        'Object.prototype.hasOwnProperty.call($1,$2"module"+".exports")$3?$4$1["module"+".exports"]',
+      )
+      // Checks the result, so a Rolldown change to the shim's shape fails here instead of in Pulse UI.
       for (const [, name] of chunk.code.matchAll(/import\s*\*\s*as\s*([\w$]+)\s*from/g)) {
         if (chunk.code.includes(`${name}["module.exports"]`)) {
           this.error(`${chunk.fileName} reads ${name}["module.exports"] from a namespace import, which webpack rewrites to a missing named export. Update webpackSafeExternalRequire.`)

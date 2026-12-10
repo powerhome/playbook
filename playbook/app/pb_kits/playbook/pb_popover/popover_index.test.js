@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import PbPopover from "./index";
 
 jest.useFakeTimers();
