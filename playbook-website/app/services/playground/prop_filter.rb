@@ -11,7 +11,8 @@ module Playground
   # - Code-like playground values are dropped
   # - ISO date strings for schema `Date` props become Date / DateTime objects
   # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
-  # - icon / custom_icon values that look like URLs or paths are dropped (SSRF defense)
+  # - Icon-named props (icon, custom_icon, icon_right, …) that look like URLs or paths
+  #   are dropped at any nesting level (SSRF / file-read defense)
   # - Link and image URLs must be relative or http(s) / mailto / tel (no javascript:)
   # - Values interpolated into inline CSS (Background custom_color, background_position)
   #   cannot contain characters that end the declaration
@@ -27,11 +28,7 @@ module Playground
       onError
     ].freeze
 
-    ICON_SOURCE_KEYS = %w[
-      icon
-      custom_icon
-      customIcon
-    ].freeze
+    ICON_SOURCE_KEY = /(?:\A|_)icon(?:_|\z)/
 
     URL_PROP_KEYS = %w[
       link
@@ -133,8 +130,7 @@ module Playground
     end
 
     def icon_source_key?(name)
-      snaked = camel_to_snake(name)
-      ICON_SOURCE_KEYS.include?(name) || ICON_SOURCE_KEYS.include?(snaked)
+      camel_to_snake(name).match?(ICON_SOURCE_KEY)
     end
 
     def unsafe_icon_source?(key, value)
@@ -144,7 +140,7 @@ module Playground
       when String
         unsafe_icon_string?(value)
       when Array
-        value.any? { |item| item.is_a?(String) && unsafe_icon_string?(item) }
+        value.any? { |item| unsafe_icon_source?(key, item) }
       else
         false
       end
@@ -270,7 +266,7 @@ module Playground
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
             name = key.to_s
-            next if blocked_prop_name?(name) || unsafe_url_or_css_value?(name, nested)
+            next if blocked_prop_name?(name) || unsafe_icon_source?(name, nested) || unsafe_url_or_css_value?(name, nested)
 
             snaked = camel_to_snake(name)
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)

@@ -243,5 +243,28 @@ RSpec.describe Playground::PropFilter do
       expect(kept).to eq(custom_color: "rgba(29, 153, 168, 0.5)", background_position: "center right")
       expect(dropped).to eq({})
     end
+
+    it "drops path-like values on any icon-named prop, including icon_right and icon_left" do
+      kept = described_class.filter_kit_and_globals(kit_name: "link", props: { "iconRight" => "arrow-right", "text" => "x" })
+      link = described_class.filter_kit_and_globals(kit_name: "link", props: { "iconRight" => "../../x.svg", "text" => "x" })
+      nav_item = described_class.filter_child_props(kit_name: "nav/item", props: { "iconLeft" => "/tmp/x.svg", "text" => "x" })
+
+      expect(kept).to eq(icon_right: "arrow-right", text: "x")
+      expect(link).to eq(text: "x")
+      expect(nav_item).to eq(text: "x")
+    end
+
+    it "drops path-like icon values inside nested hashes and arrays" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "table",
+        props: {
+          "titleProps" => { "size" => 3, "icon" => "/tmp/x.svg", "items" => [{ "customIcon" => "x.svg", "iconLeft" => "user" }] },
+          "cardProps" => { "padding" => "sm", "icon" => [["../x.svg"]] },
+        }
+      )
+
+      expect(filtered[:title_props]).to eq(size: 3, items: [{ icon_left: "user" }])
+      expect(filtered[:card_props]).to eq(padding: "sm")
+    end
   end
 end
