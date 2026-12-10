@@ -32,6 +32,17 @@ RSpec.describe PagesController, type: :controller do
       expect(assigns(:extra_users).total_entries).to eq(2000)
     end
 
+    it "does not echo unknown query params into prerendered pagination links" do
+      @request.env["PATH_INFO"] = "/kits/pagination/rails"
+      get :application, params: { name: "pagination", platform: "rails", page: 3, sort: "year_asc", junk: "x" * 1000 }, format: :json
+
+      json = JSON.parse(response.body)
+      html = json["examples"].first["rendered"]
+      expect(html).not_to include("junk")
+      expect(html).to include("page=4", "sort=year_asc")
+      expect(json["params"]["junk"]).to be_present
+    end
+
     it "returns guide content for getting started dependencies guide" do
       @request.env["PATH_INFO"] = "/guides/getting_started/dependencies"
       get :application, params: { page: "dependencies" }, format: :json
