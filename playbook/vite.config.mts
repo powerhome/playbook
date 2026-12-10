@@ -19,6 +19,8 @@ const external = [
   'react',
   'react/jsx-runtime',
   'react-dom',
+  // So a future import uses the app's copy instead of bundling Playbook's own server renderer
+  'react-dom/server',
   'react-is',
   'tiptap/react',
   'highcharts',
