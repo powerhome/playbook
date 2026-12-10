@@ -66,11 +66,15 @@
   }
 }
 
-.pb_dropdown_default,
-.pb_dropdown_subtle,
-.pb_dropdown_quickpick,
-.pb_dropdown_default_separators_hidden,
-.pb_dropdown_subtle_separators_hidden {
+// :is() keeps one selector instead of Sass multiplying every nested list by these five
+// (same specificity, since each argument is a single class).
+:is(
+  .pb_dropdown_default,
+  .pb_dropdown_subtle,
+  .pb_dropdown_quickpick,
+  .pb_dropdown_default_separators_hidden,
+  .pb_dropdown_subtle_separators_hidden
+) {
   label:not([class*="pb_radio_kit"]):not([class*="pb_checkbox_kit"]) {
     display: block !important;
   }
@@ -191,12 +195,14 @@
         max-height: 18em;
       }
 
-      .pb_dropdown_option,
-      .pb_dropdown_option_list,
-      .pb_dropdown_option_selected,
-      .pb_dropdown_option_focused,
-      .pb_dropdown_option_list_focused,
-      .pb_dropdown_option_selected_focused {
+      :is(
+        .pb_dropdown_option,
+        .pb_dropdown_option_list,
+        .pb_dropdown_option_selected,
+        .pb_dropdown_option_focused,
+        .pb_dropdown_option_list_focused,
+        .pb_dropdown_option_selected_focused
+      ) {
         padding-left: $space_sm;
         padding-right: $space_sm;
         padding-top: $space_xs;
@@ -476,12 +482,14 @@
         color: $white !important;
       }
 
-      .pb_dropdown_option,
-      .pb_dropdown_option_list,
-      .pb_dropdown_option_selected,
-      .pb_dropdown_option_focused,
-      .pb_dropdown_option_list_focused,
-      .pb_dropdown_option_selected_focused {
+      :is(
+        .pb_dropdown_option,
+        .pb_dropdown_option_list,
+        .pb_dropdown_option_selected,
+        .pb_dropdown_option_focused,
+        .pb_dropdown_option_list_focused,
+        .pb_dropdown_option_selected_focused
+      ) {
         &:hover {
           background-color: $hover_dark;
         }
