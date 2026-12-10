@@ -7,13 +7,13 @@ module Playbook
       base.prop :dark, type: Playbook::Props::Boolean, default: false
     end
 
-    def generate_classname(*name_parts, separator: "_")
+    def generate_classname(*name_parts, separator: "_", include_dark: dark)
       css = +name_parts.compact.join(separator)
       append_classname(css, prop(:classname))
 
       # Spacing props (handles margin, padding, and width sub-props)
       append_classname(css, spacing_props)
-      css << " dark" if dark
+      css << " dark" if include_dark
       append_classname(css, width_props)
       append_classname(css, min_width_props)
       append_classname(css, max_width_props)

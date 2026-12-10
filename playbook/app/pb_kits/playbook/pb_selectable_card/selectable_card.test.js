@@ -183,3 +183,61 @@ test('should pass image inside card content', () => {
 
   expect(dispalyedImg.src).toContain("image=634")
 })
+
+test('should apply global props to the wrapper and keep padding on the label', () => {
+  render(
+    <SelectableCard
+        data={{ testid: 'selectable-card' }}
+        height="xl"
+        marginBottom="sm"
+        padding="lg"
+        text="Global props"
+    />
+  )
+
+  const wrapper = screen.getByTestId('selectable-card')
+  const label = screen.getByText('Global props')
+
+  expect(wrapper).toHaveClass('height_xl', 'mb_sm')
+  expect(wrapper).not.toHaveClass('p_lg')
+  expect(label).toHaveClass('p_lg')
+  expect(label).not.toHaveClass('height_xl', 'mb_sm')
+})
+
+test('should apply inline height to the wrapper', () => {
+  render(
+    <SelectableCard
+        data={{ testid: 'selectable-card' }}
+        height="300px"
+        text="Inline height"
+    />
+  )
+
+  expect(screen.getByTestId('selectable-card')).toHaveStyle({ height: '300px' })
+})
+
+test('should apply the cursor prop to the label as well as the wrapper', () => {
+  render(
+    <SelectableCard
+        cursor="default"
+        data={{ testid: 'selectable-card' }}
+        text="Cursor"
+    />
+  )
+
+  expect(screen.getByTestId('selectable-card')).toHaveClass('cursor_default')
+  expect(screen.getByText('Cursor')).toHaveClass('cursor_default')
+})
+
+test('should apply borderRadius to the wrapper and the label so the visible card changes', () => {
+  render(
+    <SelectableCard
+        borderRadius="lg"
+        data={{ testid: 'selectable-card' }}
+        text="Radius"
+    />
+  )
+
+  expect(screen.getByTestId('selectable-card')).toHaveClass('border_radius_lg')
+  expect(screen.getByText('Radius')).toHaveClass('border_radius_lg')
+})
