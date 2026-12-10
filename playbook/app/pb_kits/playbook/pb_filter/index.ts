@@ -3,10 +3,8 @@
 import PbEnhancedElement from "../pb_enhanced_element";
 import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import flatpickr from "flatpickr";
-import { getAllIcons } from "../utilities/icons/allicons";
+import { angleLeftString, angleRightString } from "../utilities/icons/iconStrings";
 import selectionTypePlugins from "../pb_date_picker/selection_type_plugins";
-
-const { angleLeft, angleRight } = getAllIcons();
 
 const INTERACTIVE_FILTER_SELECTOR = "[data-pb-interactive-filter]";
 
@@ -213,8 +211,8 @@ export default class PbFilter extends PbEnhancedElement {
       plugins: selectionTypePlugins(dataset.pbFilterDateSelectionType),
       minDate: dataset.pbFilterDateMin || undefined,
       maxDate: dataset.pbFilterDateMax || undefined,
-      nextArrow: `<div style="height: 14px;">${angleRight.string}</div>`,
-      prevArrow: `<div style="height: 14px;">${angleLeft.string}</div>`,
+      nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
+      prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
       onChange: (_dates: Date[], dateStr: string, instance) => {
         this.applyChange(dateStr, dateStr);
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
