@@ -413,7 +413,7 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:html]).to match(%r{<li class="pagination-number active"><span>3</span>})
     end
 
-    it "clamps the page count so the mobile menu stays small" do
+    it "clamps the page count and keeps the mobile menu to the desktop pages" do
       result = described_class.new(
         view_context: view_context,
         kit_name: "pagination",
@@ -421,7 +421,7 @@ RSpec.describe Playground::RailsRenderer do
       ).render
 
       expect(result[:html]).to include("of #{described_class::MAX_PAGINATION_PAGES}")
-      expect(result[:html].scan("pagination-dropdown-option").size).to eq(described_class::MAX_PAGINATION_PAGES)
+      expect(result[:html].scan("pagination-dropdown-option").size).to eq(result[:html].scan("pagination-number").size)
     end
 
     it "cannot be nested as a child kit" do

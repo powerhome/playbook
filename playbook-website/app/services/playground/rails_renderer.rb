@@ -14,7 +14,7 @@ module Playground
       "flexItemDisplayFlex" => :display_flex,
     }.freeze
 
-    # The mobile pagination menu renders one link per page.
+    # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
       "progressStepItemStatus" => "status",
