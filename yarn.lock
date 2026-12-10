@@ -3484,12 +3484,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-document@npm:3.0.7":
-  version: 3.0.7
-  resolution: "@tiptap/extension-document@npm:3.0.7"
+"@tiptap/extension-document@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/extension-document@npm:3.35.2"
   peerDependencies:
-    "@tiptap/core": ^3.0.7
-  checksum: 10c0/aa6273a7dd0fd101164f1d611272e771a4ee6a116e2de0c6f9ca6416325a5817571fbe94362c62ec3b9907d524756c1e9a7949c53ad034d760961b9a9e12c60b
+    "@tiptap/core": 3.35.2
+  checksum: 10c0/818d6ca79b6f6dc45bbdabb1b3db3e8fd25fc6440d31e668bf99e57a45d97814d917db838e94a25b1bb75eeebf8f1766bac35d59f98a63b16b8a0e334830e1c1
   languageName: node
   linkType: hard
 
@@ -10129,7 +10129,7 @@ __metadata:
     "@powerhome/playbook-icons-react": "npm:2.12.0"
     "@powerhome/power-fonts": "npm:0.0.1"
     "@tiptap/core": "npm:3.0.7"
-    "@tiptap/extension-document": "npm:3.0.7"
+    "@tiptap/extension-document": "npm:3.35.2"
     "@tiptap/extension-highlight": "npm:3.0.7"
     "@tiptap/extension-horizontal-rule": "npm:3.0.7"
     "@tiptap/extension-link": "npm:3.0.7"
