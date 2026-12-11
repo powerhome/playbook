@@ -17,6 +17,9 @@
       "props": ["type", "onClick"]
     }
   ],
+  "hiddenPropsByPlatform": {
+    "rails": ["inputOptions"]
+  },
   "presets": [
     {
       "name": "Default",

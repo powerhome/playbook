@@ -517,6 +517,65 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "trigger ids" do
+    it "points Popover at its own trigger whatever ids are sent" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "popover",
+        props: { "position" => "top", "triggerElementId" => "main-nav", "tooltipId" => "other" },
+        children: "Popover content"
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-trigger-element-id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-tooltip-id="#{described_class::POPOVER_TOOLTIP_ID}"))
+      expect(html).not_to include("main-nav")
+    end
+
+    it "points Tooltip at its own trigger and labels it for the open method" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "tooltip",
+        props: { "triggerElementSelector" => "a", "triggerElementId" => "main-nav", "useClickToOpen" => true },
+        children: "Tooltip content"
+      ).render[:html]
+
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::TOOLTIP_TRIGGER_ID}"))
+      expect(html).to include(%(id="#{described_class::TOOLTIP_ID}"))
+      expect(html).to include("Click here")
+      expect(html).not_to include("main-nav")
+    end
+
+    it "gives Copy Button an id for its tooltip and leaves out from" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "copy_button",
+        props: { "value" => "Copied text", "from" => "secret" }
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::COPY_BUTTON_ID}"))
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::COPY_BUTTON_ID}"))
+      expect(html).not_to include("data-from")
+    end
+  end
+
+  describe "Draggable children" do
+    it "renders only known tag names" do
+      children = <<~ERB
+        <%= pb_rails("draggable/draggable_container", props: { tag: "ul" }) do %>
+          <%= pb_rails("draggable/draggable_item", props: { drag_id: "1", tag: "img src=x onerror=alert(1)" }) do %>
+            Item
+          <% end %>
+        <% end %>
+      ERB
+      html = described_class.new(view_context: view_context, kit_name: "draggable", children: children).render[:html]
+
+      expect(html).to include("<ul")
+      expect(html).not_to include("onerror")
+      expect(html).to include(%(id="item_1"))
+    end
+  end
+
   describe "Rails playground kits" do
     global_prop_names = JSON.parse(
       Playbook::Engine.root.join("app/pb_kits/playbook/utilities/global-props.schema.json").read
@@ -535,6 +594,8 @@ RSpec.describe Playground::RailsRenderer do
       avatar contact home_address_street multiple_users multiple_users_stacked
       online_status person person_contact user user_badge
       date_picker time_picker multi_level_select filter passphrase
+      circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
+      message overlay popover tooltip
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

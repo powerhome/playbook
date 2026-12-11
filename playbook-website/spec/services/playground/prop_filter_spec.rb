@@ -243,5 +243,53 @@ RSpec.describe Playground::PropFilter do
       expect(kept).to eq(custom_color: "rgba(29, 153, 168, 0.5)", background_position: "center right")
       expect(dropped).to eq({})
     end
+
+    it "drops size values that could end Popover and Tooltip inline styles" do
+      kept = described_class.filter_kit_and_globals(kit_name: "popover", props: { "maxHeight" => "150px", "zIndex" => "3" })
+      dropped = described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "width" => "10px; background: url(x)" })
+
+      expect(kept).to eq(max_height: "150px", z_index: "3")
+      expect(dropped).to eq({})
+    end
+
+    it "keeps only plain ids where kit JS builds an id selector" do
+      kept = described_class.filter_kit_and_globals(kit_name: "popover", props: { "tooltipId" => "tip-1", "triggerElementId" => "trigger_1" })
+      dropped = described_class.filter_kit_and_globals(kit_name: "copy_button", props: { "from" => "a, body" })
+
+      expect(kept).to eq(tooltip_id: "tip-1", trigger_element_id: "trigger_1")
+      expect(dropped).to eq({})
+      expect(described_class.filter_child_props(kit_name: "collapsible/collapsible_content", props: { id: "content-1" })).to eq(id: "content-1")
+      expect(described_class.filter_child_props(kit_name: "collapsible/collapsible_content", props: { id: "x, body" })).to eq({})
+    end
+
+    it "keeps one #id or .class selector for Tooltip and Popover selector props" do
+      ["#trigger", ".trigger-class"].each do |selector|
+        expect(described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "triggerElementSelector" => selector }))
+          .to eq(trigger_element_selector: selector)
+      end
+      %w[body parent #popover-root].each do |target|
+        expect(described_class.filter_kit_and_globals(kit_name: "popover", props: { "appendTo" => target })).to eq(append_to: target)
+      end
+      ["a", "#a, body", "[data-x]", "body > nav"].each do |selector|
+        expect(described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "triggerElementSelector" => selector })).to eq({})
+        expect(described_class.filter_kit_and_globals(kit_name: "popover", props: { "appendTo" => selector })).to eq({})
+      end
+    end
+
+    it "keeps only known tag names on child kits" do
+      expect(described_class.filter_child_props(kit_name: "draggable/draggable_item", props: { tag: "li" })).to eq(tag: "li")
+      ["script", "img src=x onerror=alert(1)", "iframe"].each do |tag|
+        expect(described_class.filter_child_props(kit_name: "draggable/draggable_container", props: { tag: tag })).to eq({})
+      end
+    end
+
+    it "keeps an Overlay layout with one known direction and size" do
+      [{ "bottom" => "full" }, { "x" => "xl" }, { "y" => "50%" }].each do |layout|
+        expect(described_class.filter_kit_and_globals(kit_name: "overlay", props: { "layout" => layout })[:layout]).to be_present
+      end
+      [{ "bottom" => "10%) , url(x" }, { "x" => "xl", "y" => "xl" }, { "middle" => "full" }, "bottom"].each do |layout|
+        expect(described_class.filter_kit_and_globals(kit_name: "overlay", props: { "layout" => layout })).to eq({})
+      end
+    end
   end
 end

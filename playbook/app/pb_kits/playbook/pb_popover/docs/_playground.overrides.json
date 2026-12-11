@@ -52,6 +52,9 @@
     "shouldClosePopover",
     "show"
   ],
+  "hiddenPropsByPlatform": {
+    "rails": ["placement", "triggerElementId", "tooltipId"]
+  },
   "defaults": {
     "closeOnClick": "outside",
     "offset": true,
@@ -62,6 +65,7 @@
       "name": "Behavior",
       "props": [
         "placement",
+        "position",
         "closeOnClick",
         "offset",
         "appendTo"
@@ -73,6 +77,8 @@
         "width",
         "maxHeight",
         "maxWidth",
+        "minWidth",
+        "minHeight",
         "zIndex"
       ]
     }
@@ -161,12 +167,100 @@
         "placement": "bottom"
       },
       "children": "This popover is appended to the trigger parent."
+    },
+    {
+      "name": "Above",
+      "platforms": ["rails"],
+      "props": {
+        "offset": true,
+        "position": "top"
+      },
+      "children": "I'm a popover. I can show content of any size."
+    },
+    {
+      "name": "Below",
+      "platforms": ["rails"],
+      "props": {
+        "offset": true,
+        "position": "bottom"
+      },
+      "children": "Popover below the button"
+    },
+    {
+      "name": "Right side",
+      "platforms": ["rails"],
+      "props": {
+        "offset": true,
+        "position": "right"
+      },
+      "children": "Popover on the right"
+    },
+    {
+      "name": "Close on inside click",
+      "platforms": ["rails"],
+      "props": {
+        "closeOnClick": "inside",
+        "offset": true,
+        "position": "top"
+      },
+      "children": "<%= pb_rails(\"button\", props: { text: \"Learn More\" }) %>"
+    },
+    {
+      "name": "Close on any click",
+      "platforms": ["rails"],
+      "props": {
+        "closeOnClick": "any",
+        "offset": true,
+        "position": "bottom"
+      },
+      "children": "Click anywhere to close me."
+    },
+    {
+      "name": "Scroll and max size",
+      "platforms": ["rails"],
+      "props": {
+        "closeOnClick": "any",
+        "maxHeight": "150px",
+        "maxWidth": "240px",
+        "offset": true,
+        "position": "top"
+      },
+      "children": "<%= pb_rails(\"body\", props: { margin_bottom: \"sm\", text: \"Long popover content can scroll when max_height is set. Keep the width constrained so the popover remains readable near the trigger.\" }) %>\n<%= pb_rails(\"title\", props: { size: 4, text: \"Scrollable content\" }) %>"
+    },
+    {
+      "name": "Raised z-index",
+      "platforms": ["rails"],
+      "props": {
+        "closeOnClick": "outside",
+        "offset": true,
+        "position": "top",
+        "zIndex": "3"
+      },
+      "children": "I have a z-index of 3"
+    },
+    {
+      "name": "Appended to parent",
+      "platforms": ["rails"],
+      "props": {
+        "appendTo": "parent",
+        "closeOnClick": "outside",
+        "offset": true,
+        "position": "bottom"
+      },
+      "children": "This popover is appended to the trigger's parent."
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_trigger": {
+      "when": {},
+      "platforms": ["rails"],
+      "message": "The Rails preview adds a CircleIconButton trigger and sets trigger_element_id and tooltip_id to match it. append_to takes body, parent, or one #id or .class selector.",
+      "type": "info"
+    },
     "reference": {
       "when": {},
+      "platforms": ["react"],
       "message": "The playground wraps Popover with local state, a CircleIconButton reference, and shouldClosePopover so closeOnClick can update the open state.",
       "type": "info"
     },

@@ -264,6 +264,16 @@ Dotted subcomponents map to Rails sub-kits, for example `Table.Row` → `table/t
 
 The preview renders only child kits listed in `ALLOWED_CHILD_KITS` (`playbook-website/app/services/playground/rails_playground_kits.rb`). It reads `props:` hashes as plain literals and never runs them: strings, numbers, booleans, `nil`, arrays, hashes, and `Date.parse("YYYY-MM-DD")`. A Rails-only preset can set ERB children directly when JSX cannot express the structure.
 
+`Playground::PropFilter` checks props that kit JS or markup uses as more than text, on the root kit and on children:
+
+- `id`, `from`, `tooltip_id` and `trigger_element_id` must be plain ids.
+- `trigger_element_selector` must be one `#id` or `.class` selector. `append_to` takes the same, or `body` or `parent`.
+- `tag` must be a known HTML element.
+- Size props such as `width`, `max_height` and `z_index` cannot end their inline CSS declaration.
+- Overlay `layout` must be one known direction and size.
+
+Copy Button, Popover and Tooltip find their trigger by id, so the Rails preview sets those ids itself (`rails_renderer.rb`, matched in `RailsCodeGenerator.ts`). Hide the matching props on the Rails tab with `hiddenPropsByPlatform`.
+
 ## Defaults
 
 Use `defaults` to make controls start with useful values.

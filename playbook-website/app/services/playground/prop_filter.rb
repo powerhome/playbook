@@ -16,6 +16,11 @@ module Playground
   # - Values interpolated into inline CSS (Background custom_color, background_position)
   #   cannot contain characters that end the declaration
   # - Background image_url cannot contain characters that end its quoted CSS url('...')
+  # - Props that kit JS reads as an element id or CSS selector (Copy Button, Popover,
+  #   Tooltip) must be a plain id, or one #id / .class selector, so they cannot match
+  #   other parts of the page
+  # - tag must be a known HTML element (Draggable renders it as the tag name)
+  # - Overlay layout must be one known direction and size (its size is written into inline CSS)
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -47,6 +52,13 @@ module Playground
     CSS_VALUE_PROP_KEYS = %w[
       custom_color
       background_position
+      height
+      width
+      min_height
+      max_height
+      min_width
+      max_width
+      z_index
     ].freeze
 
     SAFE_CSS_VALUE = %r{\A[\w\s#%.,()+\-/]*\z}
@@ -54,6 +66,35 @@ module Playground
     # Background renders image_url inside url('...') without escaping it.
     CSS_URL_PROP_KEYS = %w[image_url].freeze
     CSS_URL_BREAKOUT = /['"\\[:cntrl:]]/
+    # Kit JS builds `#${value}` selectors from these (Copy Button from, Popover and
+    # Tooltip ids), and Copy Button builds one from its id.
+    ELEMENT_ID_PROP_KEYS = %w[
+      id
+      from
+      tooltip_id
+      trigger_element_id
+    ].freeze
+    PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
+
+    # Kit JS passes these to querySelector(All) (Tooltip trigger, Popover append_to).
+    SELECTOR_PROP_KEYS = %w[
+      trigger_element_selector
+      append_to
+    ].freeze
+    SIMPLE_SELECTOR = /\A[#.][A-Za-z][\w-]{0,99}\z/
+    APPEND_TO_KEYWORDS = %w[body parent].freeze
+
+    # Draggable's container and item take any string as their tag name, and Rails
+    # writes tag names unescaped. Every enum `tag` value in the kit schemas is listed.
+    SAFE_TAG_NAMES = %w[
+      a article aside button caption col div footer h1 h2 h3 h4 h5 h6 header img li main
+      nav ol option p section span table tbody td tfoot th thead tr ul
+    ].freeze
+
+    # Overlay writes a percentage size into an inline linear-gradient.
+    OVERLAY_LAYOUT_DIRECTIONS = %w[top bottom left right x y].freeze
+    OVERLAY_LAYOUT_SIZE = /\A(?:full|xxs|xs|sm|md|lg|xl|\d{1,3}%)\z/
+
     # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
     ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
 
@@ -109,6 +150,8 @@ module Playground
         next if unsupported_value?(value)
         next if unsafe_icon_source?(camel_key, value)
         next if unsafe_url_or_css_value?(camel_key, value)
+        next if unsafe_dom_reference?(camel_key, value)
+        next if unsafe_overlay_layout?(camel_key, value)
 
         Playground::PreviewLimits.validate_count_prop!(camel_to_snake(camel_key), value)
 
@@ -172,6 +215,28 @@ module Playground
       return !value.match?(SAFE_CSS_VALUE) if CSS_VALUE_PROP_KEYS.include?(snaked)
 
       false
+    end
+
+    def unsafe_dom_reference?(key, value)
+      snaked = camel_to_snake(key)
+
+      if ELEMENT_ID_PROP_KEYS.include?(snaked)
+        !value.to_s.match?(PLAIN_ELEMENT_ID)
+      elsif SELECTOR_PROP_KEYS.include?(snaked)
+        !(value.to_s.match?(SIMPLE_SELECTOR) || (snaked == "append_to" && APPEND_TO_KEYWORDS.include?(value.to_s)))
+      elsif snaked == "tag"
+        !SAFE_TAG_NAMES.include?(value.to_s)
+      else
+        false
+      end
+    end
+
+    def unsafe_overlay_layout?(key, value)
+      return false unless @kit_name == "overlay" && camel_to_snake(key) == "layout"
+      return true unless value.respond_to?(:to_hash) && value.to_hash.size == 1
+
+      direction, size = value.to_hash.first
+      !(OVERLAY_LAYOUT_DIRECTIONS.include?(direction.to_s) && size.to_s.match?(OVERLAY_LAYOUT_SIZE))
     end
 
     # Browsers ignore whitespace and control characters inside a scheme
