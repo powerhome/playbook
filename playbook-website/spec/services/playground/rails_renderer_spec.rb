@@ -466,6 +466,24 @@ RSpec.describe Playground::RailsRenderer do
       expect(wrapper.css("img")).to be_empty
     end
 
+    it "only passes config keys a single preview needs" do
+      result = render_date_picker(
+        "pickerId" => "playground-date-picker",
+        "selectionType" => "quickpick",
+        "customQuickPickDates" => { "dates" => [{ "label" => "<img src=x onerror=alert(1)>", "value" => 1, "timePeriod" => "days" }] },
+        "positionElement" => "body",
+        "controlsStartId" => "other-picker",
+        "syncEndWith" => "other-picker",
+        "yearRange" => ["<b>1900</b>", 2100]
+      )
+
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      config = JSON.parse(wrapper["data-rails-playground-date-picker"])
+      expect(config.keys).to all(be_in(described_class::DATE_PICKER_CONFIG_KEYS))
+      expect(config).not_to include("customQuickPickDates", "positionElement", "controlsStartId", "syncEndWith")
+      expect(config).to include("selectionType" => "quickpick", "yearRange" => [1900, 2100], "plugins" => false)
+    end
+
     it "skips the flatpickr config when picker_id is not a plain id" do
       result = render_date_picker("pickerId" => %(x"><img src=x onerror=alert(1)>), "label" => "Event date")
 

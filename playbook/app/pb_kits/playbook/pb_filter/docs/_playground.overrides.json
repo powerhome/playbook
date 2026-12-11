@@ -54,6 +54,11 @@
     "editablePlatforms": ["rails"],
     "default": ""
   },
+  "defaultsByPlatform": {
+    "rails": {
+      "filters": [{ "name": "Full Name", "value": "John Wick" }]
+    }
+  },
   "defaults": {
     "background": true,
     "double": false,

@@ -524,6 +524,16 @@
     ],
     "default": ""
   },
+  "defaultsByPlatform": {
+    "rails": {
+      "filters": [
+        {
+          "name": "Full Name",
+          "value": "John Wick"
+        }
+      ]
+    }
+  },
   "hiddenProps": [
     "isCollapsed",
     "onCollapse"

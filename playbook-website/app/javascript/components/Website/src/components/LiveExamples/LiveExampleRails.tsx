@@ -186,10 +186,33 @@ const reinitializeRailsKits = (container: HTMLElement): void => {
   mountComponents(container);
 };
 
-type DatePickerHelper = (config: { pickerId?: unknown }, scrollContainer: string) => void;
+type DatePickerHelper = (config: Record<string, unknown>, scrollContainer: string) => void;
 
 // Same rule as Playground::RailsRenderer::PLAIN_ELEMENT_ID.
 const PLAIN_ELEMENT_ID = /^[A-Za-z][\w-]{0,99}$/;
+
+// Same keys as Playground::RailsRenderer::DATE_PICKER_CONFIG_KEYS. Never pass
+// customQuickPickDates (labels become HTML) or the selector/id options.
+const DATE_PICKER_CONFIG_KEYS = [
+  "allowInput", "closeOnSelect", "defaultDate", "disableDate", "disableRange", "disableWeekdays",
+  "enableTime", "format", "hideIcon", "inline", "maxDate", "minDate", "mode", "pickerId", "plugins",
+  "position", "required", "requiredIndicator", "selectionType", "showTimezone", "staticPosition",
+  "thisRangesEndToday", "yearAscending", "yearRange",
+];
+
+const pickDatePickerConfig = (raw: unknown): Record<string, unknown> | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const source = raw as Record<string, unknown>;
+  const config: Record<string, unknown> = {};
+  DATE_PICKER_CONFIG_KEYS.forEach((key) => {
+    if (key in source) config[key] = source[key];
+  });
+  // The helper writes the year list as HTML, so only two integers get through.
+  const { yearRange } = config;
+  const validYears = Array.isArray(yearRange) && yearRange.length === 2 && yearRange.every(Number.isInteger);
+  if (!validYears || typeof config.pickerId !== "string" || !PLAIN_ELEMENT_ID.test(config.pickerId)) return null;
+  return config;
+};
 
 // Playground previews strip inline scripts, so the Rails Date Picker's own
 // flatpickr setup never runs. The preview endpoint sends the same config as
@@ -204,11 +227,10 @@ const initPlaygroundDatePickers = (container: HTMLElement): void => {
     .querySelectorAll<HTMLElement>("[data-rails-playground-date-picker]")
     .forEach((wrapper) => {
       try {
-        const config = JSON.parse(wrapper.dataset.railsPlaygroundDatePicker ?? "");
         // The helper builds selectors and HTML from pickerId; accept plain ids only.
-        const pickerId = typeof config?.pickerId === "string" && PLAIN_ELEMENT_ID.test(config.pickerId) ? config.pickerId : null;
-        const input = pickerId ? document.getElementById(pickerId) : null;
-        if (!input || !wrapper.contains(input) || "_flatpickr" in input) return;
+        const config = pickDatePickerConfig(JSON.parse(wrapper.dataset.railsPlaygroundDatePicker ?? ""));
+        const input = config ? document.getElementById(config.pickerId as string) : null;
+        if (!config || !input || !wrapper.contains(input) || "_flatpickr" in input) return;
 
         datePickerHelper(config, "");
       } catch {

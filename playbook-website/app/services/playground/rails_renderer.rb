@@ -17,6 +17,17 @@ module Playground
     # Element ids safe to use in CSS selectors and HTML attributes unescaped.
     PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
 
+    # Date picker config keys a single preview needs. Left out on purpose:
+    # customQuickPickDates (labels are written as HTML), positionElement and the
+    # controls/sync ids (CSS selectors that can reach other elements on the page).
+    DATE_PICKER_CONFIG_KEYS = %w[
+      allowInput closeOnSelect defaultDate disableDate disableRange disableWeekdays
+      enableTime format hideIcon inline maxDate minDate mode pickerId plugins position
+      required requiredIndicator selectionType showTimezone staticPosition
+      thisRangesEndToday yearAscending yearRange
+    ].freeze
+    DEFAULT_YEAR_RANGE = [1900, 2100].freeze
+
     # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
@@ -145,10 +156,18 @@ module Playground
       date_picker = Playbook::PbDatePicker::DatePicker.new(merged_props)
       return render_pb_kit("date_picker", merged_props) unless date_picker.picker_id.to_s.match?(PLAIN_ELEMENT_ID)
 
-      config = JSON.parse(date_picker.date_picker_config)
+      config = JSON.parse(date_picker.date_picker_config).slice(*DATE_PICKER_CONFIG_KEYS)
+      config["yearRange"] = integer_year_range(config["yearRange"])
+      config["plugins"] = config["plugins"] == true
 
       @view_context.content_tag(:div, render_pb_kit("date_picker", merged_props),
                                 data: { rails_playground_date_picker: config })
+    end
+
+    # The helper writes the year list as HTML, so it only ever gets two integers.
+    def integer_year_range(range)
+      years = Array(range).map { |year| Integer(year, exception: false) }
+      years.size == 2 && years.all? ? years : DEFAULT_YEAR_RANGE
     end
 
     def wrap_flex_doc_example(html)

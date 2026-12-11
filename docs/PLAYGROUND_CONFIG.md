@@ -205,7 +205,7 @@ Use `children.editable` when the user should be able to edit nested JSX.
 
 Any template that includes `{{children}}` will show the Children editor. If a structure mode does not include `{{children}}`, the editor is hidden for that mode.
 
-To make children editable on only one kit page tab, keep `editable: false` and list the tab in `editablePlatforms`. Filter does this so its Rails presets can send ERB form children while its React tab keeps the structure mode children:
+To make children editable on only one kit page tab, keep `editable: false` and list the tab in `editablePlatforms`. A listed tab shows the editor even when its template has no `{{children}}` slot. Filter does this so its Rails presets can send ERB form children while its React tab keeps the structure mode children:
 
 ```json
 "children": {
@@ -664,6 +664,16 @@ Use `hiddenPropsByPlatform` to hide a prop on only one tab. For example, Image's
 ```json
 "hiddenPropsByPlatform": { "rails": ["onError"] }
 ```
+
+Use `defaultsByPlatform` when one tab needs a different starting value than `defaults`, usually because the prop has a different shape there. It is merged over `defaults` on that tab only. Filter's React `filters` is an object of names to values, while Rails takes an array of `name`/`value` hashes:
+
+```json
+"defaultsByPlatform": {
+  "rails": { "filters": [{ "name": "Full Name", "value": "John Wick" }] }
+}
+```
+
+A structure mode tagged with `platforms` is also skipped as a default on other tabs, so its props (for example Filter's React-only `double`) never reach that tab's code.
 
 ## Gotchas
 
