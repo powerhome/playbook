@@ -83,8 +83,11 @@ export const usePlaygroundState = ({
       presetIndex != null && playgroundConfig?.presets?.[presetIndex]
         ? playgroundConfig.presets[presetIndex]
         : null;
-    return preset?.structureMode ?? fallback;
-  }, [playgroundConfig]);
+    const modeKey = preset?.structureMode ?? fallback;
+    // A mode tagged for another tab (e.g. Filter's React-only default) must not
+    // add its props here, or they end up in this tab's code.
+    return modeFitsPlatform(modeKey) ? modeKey : null;
+  }, [playgroundConfig, modeFitsPlatform]);
 
   const getDataPresetForPreset = useCallback((presetIndex: number | null, fallback: string | null): string | null => {
     const preset =
@@ -573,7 +576,10 @@ export const usePlaygroundState = ({
     const template = currentStructureMode?.template ?? playgroundConfig?.template;
 
     if (playgroundConfig?.children) {
-      if (template && !template.includes("{{children}}")) return false;
+      // A tab listed in editablePlatforms opts in on purpose. Filter's Rails tab has
+      // no structure mode, so its base template (`<Filter{{props}} />`) has no slot.
+      const platformOptIn = Boolean(playgroundConfig.children.editablePlatforms?.includes(platform));
+      if (!platformOptIn && template && !template.includes("{{children}}")) return false;
 
       if (playgroundConfig.children.hideWhenPropSet) {
         const shouldHide = playgroundConfig.children.hideWhenPropSet.some(
@@ -581,10 +587,10 @@ export const usePlaygroundState = ({
         );
         if (shouldHide) return false;
       }
-      return playgroundConfig.children.editable;
+      return playgroundConfig.children.editable || platformOptIn;
     }
     return needsChildren(kitName);
-  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template]);
+  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template, platform]);
 
   // Grouped props
   const groupedProps = useMemo(() => {

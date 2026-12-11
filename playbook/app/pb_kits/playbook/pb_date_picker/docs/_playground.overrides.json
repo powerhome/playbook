@@ -17,6 +17,9 @@
     "syncEndWith",
     "positionElement"
   ],
+  "hiddenPropsByPlatform": {
+    "rails": ["customQuickPickDates"]
+  },
   "groups": [
     {
       "name": "Date Picker Config",
@@ -31,7 +34,7 @@
     },
     {
       "name": "Appearance",
-      "props": ["dark", "hideIcon", "hideLabel", "inLine"]
+      "props": ["dark", "hideIcon", "hideLabel", "inLine", "inline"]
     },
     {
       "name": "Quick pick",
@@ -92,6 +95,16 @@
       }
     },
     {
+      "name": "Inline icon",
+      "platforms": ["rails"],
+      "props": {
+        "name": "inline_date",
+        "pickerId": "playground-date-inline",
+        "label": "Inline",
+        "inline": true
+      }
+    },
+    {
       "name": "Quick pick",
       "props": {
         "name": "quickpick_range",
@@ -104,6 +117,7 @@
     },
     {
       "name": "Quick pick with Custom Dates",
+      "platforms": ["react"],
       "props": {
         "name": "quickpick_range",
         "pickerId": "playground-quickpick",
@@ -217,6 +231,7 @@
     },
     "customQuickPickDates": {
       "presetName": "Quick pick with Custom Dates",
+      "platforms": ["react"],
       "message": "Custom quick pick dates are used to override the default quick pick dates. It must be an object with a dates array.",
       "type": "info"
     }

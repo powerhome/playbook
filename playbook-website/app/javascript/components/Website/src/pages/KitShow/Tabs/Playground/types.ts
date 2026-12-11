@@ -108,6 +108,8 @@ export interface PlaygroundChildrenPropInjection {
 
 export interface PlaygroundChildrenConfig {
   editable: boolean;
+  /** Kit page tabs where children are editable (and sent) even when `editable` is false. */
+  editablePlatforms?: ("react" | "rails")[];
   default: string;
   marker?: string;
   hideWhenPropSet?: string[];
@@ -223,6 +225,8 @@ export interface PlaygroundConfig {
   hiddenProps?: string[];
   /** Like `hiddenProps`, but only on one playground tab (e.g. `{ "rails": ["onError"] }`). */
   hiddenPropsByPlatform?: Partial<Record<"react" | "rails", string[]>>;
+  /** Merged over `defaults` on one playground tab (e.g. a Rails array where React takes an object). */
+  defaultsByPlatform?: Partial<Record<"react" | "rails", Record<string, unknown>>>;
   /** Rails tab: show generated ERB in the default state instead of the first docs example's source. */
   generatedRailsDefault?: boolean;
   externalImports?: string[];

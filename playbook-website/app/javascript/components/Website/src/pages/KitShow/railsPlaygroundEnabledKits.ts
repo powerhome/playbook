@@ -70,4 +70,9 @@ export const RAILS_PLAYGROUND_POC_KITS = [
   "person_contact",
   "user",
   "user_badge",
+  "date_picker",
+  "time_picker",
+  "multi_level_select",
+  "filter",
+  "passphrase",
 ] as const;
