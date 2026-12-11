@@ -13,16 +13,16 @@
     "test:rails-playground-children": "node --experimental-strip-types --test scripts/rails-playground-children.test.mjs"
   },
   "dependencies": {
-    "@mapbox/mapbox-gl-draw": "^1.4.1",
+    "@mapbox/mapbox-gl-draw": "1.4.1",
     "@powerhome/playbook-icons": "2.12.0",
     "@powerhome/playbook-icons-react": "2.12.0",
     "@powerhome/power-fonts": "0.0.1",
-    "highcharts": "^11.4.8",
-    "highcharts-react-official": "^3.2.1",
+    "highcharts": "11.4.9",
+    "highcharts-react-official": "3.2.1",
     "maplibre-gl": "6.4.1",
     "playbook-ui": "workspace:*",
-    "react-hook-form": "^7.28.1",
-    "react-syntax-highlighter": "^16.1.2"
+    "react-hook-form": "7.54.2",
+    "react-syntax-highlighter": "16.1.2"
   },
   "devDependencies": {
     "@tiptap/core": "3.0.7",
@@ -39,19 +39,19 @@
     "babel-jest": "30.5.2",
     "eslint": "10.16.0",
     "jest": "30.5.2",
-    "postcss-flexbugs-fixes": "^5.0.2",
-    "postcss-import": "^14.1.0",
-    "postcss-preset-env": "^7.0.1",
-    "prosemirror-markdown": "^1.13.1",
+    "postcss-flexbugs-fixes": "5.0.2",
+    "postcss-import": "14.1.0",
+    "postcss-preset-env": "7.8.3",
+    "prosemirror-markdown": "1.13.2",
     "prosemirror-model": "1.25.12",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-live": "^4.1.8",
+    "react-live": "4.1.8",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^6.30.4",
-    "sass": "^1.77.6",
+    "react-router-dom": "6.30.6",
+    "sass": "1.77.6",
     "vite": "8.3.8",
-    "vite-plugin-ruby": "^5.2.6",
-    "zxcvbn": "^4.4.2"
+    "vite-plugin-ruby": "5.2.6",
+    "zxcvbn": "4.4.2"
   }
 }
