@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "../utilities/test-utils";
+import { render, screen, fireEvent, settleAsyncUpdates, waitFor } from "../utilities/test-utils";
 import { Button, PbReactPopover } from "playbook-ui";
 import {
   resolveDialogFloatingPortalHost,
@@ -231,28 +231,31 @@ const PopoverTestAppendToSelector = () => {
 };
 
 
-  test("renders Popover", () => {
+  test("renders Popover", async () => {
     render(<PopoverTest data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Click Anywhere");
     expect(kit).toBeInTheDocument();
   });
 
-  test("renders Popover with z index", () => {
+  test("renders Popover with z index", async () => {
     render(<PopoverTestZIndex data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const label = screen.getByText("Click Anywhere");
     const kit = label.closest(".pb_popover_body");
     expect(kit).not.toBeNull();
     expect(kit).toHaveClass("pb_popover_body", "z_index_3");
   });
 
-  test("renders Popover with max height and max width", () => {
+  test("renders Popover with max height and max width", async () => {
     render(<PopoverTestHeight data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const label = screen.getByText("Click Anywhere");
     const body = label.closest(".pb_popover_body");
     const scrollRegion = label.closest(".pb_popover_scroll_region");
@@ -266,41 +269,45 @@ const PopoverTestAppendToSelector = () => {
     render(<PopoverTestClicktoClose data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Click Anywhere");
     expect(kit).toBeInTheDocument();
     fireEvent.click(document.body);
 
-    expect(kit).not.toBeInTheDocument;
+    await waitFor(() => expect(kit).not.toBeInTheDocument());
   });
 
   test("closes Popover on click inside", async () => {
     render(<PopoverTestClicktoClose2 data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Click Inside");
     expect(kit).toBeInTheDocument();
     fireEvent.click(kit);
 
-    expect(kit).not.toBeInTheDocument;
+    await waitFor(() => expect(kit).not.toBeInTheDocument());
   });
 
   test("closes Popover on click outside", async () => {
     render(<PopoverTestClicktoClose3 data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Click Outside");
     expect(kit).toBeInTheDocument();
     fireEvent.click(kit);
     expect(kit).toBeInTheDocument();
     fireEvent.click(btn);
 
-    expect(kit).not.toBeInTheDocument;
+    await waitFor(() => expect(kit).not.toBeInTheDocument());
   });
 
-  test("renders Popover with appendTo parent", () => {
+  test("renders Popover with appendTo parent", async () => {
     render(<PopoverTestAppendToParent data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Appended to parent");
     expect(kit).toBeInTheDocument();
     
@@ -309,10 +316,11 @@ const PopoverTestAppendToSelector = () => {
     expect(parentContainer).toContainElement(kit);
   });
 
-  test("renders Popover with appendTo CSS selector", () => {
+  test("renders Popover with appendTo CSS selector", async () => {
     render(<PopoverTestAppendToSelector data={{ testid: testId}}/>)
     const btn = screen.getByText(/click me/i)
     fireEvent.click(btn);
+    await settleAsyncUpdates()
     const kit = screen.getByText("Appended to custom container");
     expect(kit).toBeInTheDocument();
     

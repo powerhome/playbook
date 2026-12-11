@@ -1,7 +1,7 @@
 /* This file provides the base for tests */
 
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 
 // Accessbility
 import { axe, toHaveNoViolations } from 'jest-axe'
@@ -25,6 +25,10 @@ const customRender = (ui, options) =>
 
 export * from '@testing-library/react'
 export { customRender as render }
+
+// Lets updates that land after an interaction (Popper positioning a popover, for example)
+// finish inside act. React 18 fails tests on updates outside act; React 17 didn't check.
+export const settleAsyncUpdates = () => act(async () => {})
 
 export const SCREEN_SIZES = ["xs", "sm", "md", "lg", "xl"]
 

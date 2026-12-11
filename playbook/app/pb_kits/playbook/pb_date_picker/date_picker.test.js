@@ -8,10 +8,13 @@ import DateTime from "../pb_kit/dateTime.ts"
 import { getTimezoneText } from './plugins/timeSelect'
 
 // Freeze Date while letting Flatpickr updates and waitFor polling run normally.
-jest.useFakeTimers({
-  doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
-});
-jest.setSystemTime(new Date('01/01/2020'));
+const freezeDate = (date) => {
+  jest.useFakeTimers({
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
+  });
+  jest.setSystemTime(date);
+}
+freezeDate(new Date('01/01/2020'));
 const DEFAULT_DATE = new Date()
 
 const formatDate = (date) => {
@@ -384,6 +387,13 @@ describe('DatePicker Kit', () => {
   })
 
   test('shows DatePicker QuickPick ranges ending today', async () => {
+    // On January 1 "This year" ending today is one day, which shows as a single date. Use a
+    // mid-year date. The older Testing Library's waitFor also unfreezes Jest's clock (React 17),
+    // so freeze it again here and compute the expected range before waiting.
+    freezeDate(new Date('06/15/2020'))
+    const today = new Date()
+    const expected = formatDate(DateTime.getYearStartDate(today)) + " to " + formatDate(today)
+
     const testId = 'datepicker-quick-pick-ends-today'
     render(
       <DatePicker
@@ -418,9 +428,13 @@ describe('DatePicker Kit', () => {
       }),
     )
 
-    await waitFor(() => {
-      expect(input).toHaveValue(formatDate(DateTime.getYearStartDate(new Date())) + " to " + formatDate(new Date()))
-    })
+    try {
+      await waitFor(() => {
+        expect(input).toHaveValue(expected)
+      })
+    } finally {
+      freezeDate(DEFAULT_DATE)
+    }
   })
 
 
