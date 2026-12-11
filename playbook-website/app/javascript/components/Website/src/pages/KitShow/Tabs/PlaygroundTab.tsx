@@ -15,6 +15,7 @@ import {
   KitSchema,
   GlobalPropsSchema,
   PlaygroundConfig,
+  resolvePlaygroundConfigForPlatform,
 } from "./Playground";
 
 interface Example {
@@ -37,8 +38,12 @@ export const PlaygroundTab: React.FC<PlaygroundTabProps> = ({
   globalPropsSchema,
   kitName,
   defaultExample,
-  playgroundConfig,
+  playgroundConfig: sharedPlaygroundConfig,
 }) => {
+  const playgroundConfig = useMemo(
+    () => resolvePlaygroundConfigForPlatform(sharedPlaygroundConfig, "react"),
+    [sharedPlaygroundConfig]
+  );
   const {
     propValues,
     displayPropValues,

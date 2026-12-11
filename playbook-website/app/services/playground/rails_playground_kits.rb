@@ -74,6 +74,11 @@ module Playground
       person_contact
       user
       user_badge
+      date_picker
+      time_picker
+      multi_level_select
+      filter
+      passphrase
     ].freeze
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze

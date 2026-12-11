@@ -7,6 +7,16 @@ import {
 
 type SchemaPlatform = "react" | "rails";
 
+/** The config one tab sees: `defaultsByPlatform[platform]` merged over `defaults`. */
+export const resolvePlaygroundConfigForPlatform = (
+  playgroundConfig: PlaygroundConfig | null | undefined,
+  platform: SchemaPlatform
+): PlaygroundConfig | null | undefined => {
+  const platformDefaults = playgroundConfig?.defaultsByPlatform?.[platform];
+  if (!platformDefaults) return playgroundConfig;
+  return { ...playgroundConfig, defaults: { ...playgroundConfig.defaults, ...platformDefaults } };
+};
+
 function isPlatformSplit(
   value: unknown
 ): value is { react?: unknown; rails?: unknown } {

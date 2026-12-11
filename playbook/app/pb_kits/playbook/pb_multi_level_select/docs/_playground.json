@@ -81,6 +81,50 @@
       }
     },
     {
+      "name": "Multi select",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "standard",
+      "props": {
+        "variant": "multi",
+        "label": "Departments",
+        "placeholder": "Search teams...",
+        "inputDisplay": "pills"
+      }
+    },
+    {
+      "name": "Single choice",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "standard",
+      "props": {
+        "variant": "single",
+        "label": "Pick one team",
+        "placeholder": "Choose...",
+        "selectedIds": [
+          "talent1"
+        ]
+      }
+    },
+    {
+      "name": "Preselected teams",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "standard",
+      "props": {
+        "variant": "multi",
+        "label": "Preselected teams",
+        "selectedIds": [
+          "talent1",
+          "initiative1",
+          "customer1"
+        ]
+      }
+    },
+    {
       "name": "Single Select",
       "structureMode": "standard",
       "props": {
@@ -279,6 +323,9 @@
     },
     "multi": {
       "presetName": "Multi",
+      "platforms": [
+        "react"
+      ],
       "message": "Multi uses checkboxes and returns the selected nodes through onSelect. inputDisplay=\"pills\" shows selected items as pills in the input.",
       "type": "info"
     },
@@ -297,9 +344,44 @@
       "message": "selectedIds checks matching treeData node ids on load. In multi mode, multiple ids can be passed.",
       "type": "info"
     },
+    "multi_select": {
+      "presetName": "Multi select",
+      "platforms": [
+        "rails"
+      ],
+      "message": "Multi select uses checkboxes. The selected ids are submitted with the form, and input_display: \"pills\" shows selected items as pills in the input.",
+      "type": "info"
+    },
+    "single_choice": {
+      "presetName": "Single choice",
+      "platforms": [
+        "rails"
+      ],
+      "message": "Single choice uses radios and should receive at most one selected_ids value because only one node can be selected.",
+      "type": "info"
+    },
+    "preselected_teams": {
+      "presetName": "Preselected teams",
+      "platforms": [
+        "rails"
+      ],
+      "message": "selected_ids checks matching tree_data node ids on load. In multi mode, multiple ids can be passed.",
+      "type": "info"
+    },
     "input_display_none": {
       "presetName": "Input Display None",
+      "platforms": [
+        "react"
+      ],
       "message": "inputDisplay=\"none\" keeps selected pills out of the input while preserving filtering and selection behavior.",
+      "type": "info"
+    },
+    "input_display_none_rails": {
+      "presetName": "Input Display None",
+      "platforms": [
+        "rails"
+      ],
+      "message": "input_display: \"none\" keeps selected pills out of the input while preserving filtering and selection behavior.",
       "type": "info"
     },
     "return_all_selected": {
@@ -309,7 +391,18 @@
     },
     "hide_checked_children": {
       "presetName": "Hide Checked Children",
+      "platforms": [
+        "react"
+      ],
       "message": "showCheckedChildren={false} keeps checked child rows hidden under selected parents, which is useful for compact trees.",
+      "type": "info"
+    },
+    "hide_checked_children_rails": {
+      "presetName": "Hide Checked Children",
+      "platforms": [
+        "rails"
+      ],
+      "message": "show_checked_children: false keeps checked child rows hidden under selected parents, which is useful for compact trees.",
       "type": "info"
     },
     "with_option_children": {
@@ -337,6 +430,9 @@
       },
       "with_children": {
         "label": "With Options Children",
+        "platforms": [
+          "react"
+        ],
         "template": "<MultiLevelSelect\n  id=\"multi-level-select-with-children-playground\"\n  treeData={treeData}{{props}}\n>\n  <MultiLevelSelect.Options>\n    {(item) => (\n      <Badge\n          marginLeft=\"sm\"\n          text={item.status || 'available'}\n          variant={item.status === 'active' ? 'success' : 'warning'}\n      />\n    )}\n  </MultiLevelSelect.Options>\n</MultiLevelSelect>"
       }
     }
