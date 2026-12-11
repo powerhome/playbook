@@ -5,6 +5,11 @@ require "rails_helper"
 RSpec.describe PlaygroundController, type: :controller do
   describe "POST #preview gate" do
     around do |example|
+      # Routes draw lazily on first use when eager_load is off (local runs).
+      # Draw them while the flag is on, so the "off" example reaches the
+      # controller's 404. reload_routes! would not mark them loaded, and the
+      # first request would draw them again with the flag off.
+      Rails.application.reload_routes_unless_loaded
       previous = Rails.application.config.x.rails_playground_enabled
       example.run
     ensure
