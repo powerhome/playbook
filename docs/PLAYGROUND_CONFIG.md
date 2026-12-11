@@ -269,6 +269,7 @@ The preview renders only child kits listed in `ALLOWED_CHILD_KITS` (`playbook-we
 - `id`, `from`, `tooltip_id` and `trigger_element_id` must be plain ids.
 - `trigger_element_selector` must be one `#id` or `.class` selector. `append_to` takes the same, or `body` or `parent`.
 - `tag` must be a known HTML element.
+- The selector and `tag` checks also apply inside hash and array props. Nested ids are left alone, because there they are data (such as tree `id: "1"`), not element references.
 - Size props such as `width`, `max_height` and `z_index` cannot end their inline CSS declaration.
 - Overlay `layout` must be one known direction and size.
 

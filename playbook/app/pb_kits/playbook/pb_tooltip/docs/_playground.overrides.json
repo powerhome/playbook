@@ -4,6 +4,9 @@
     "default": "Hover me",
     "hideWhenPropSet": []
   },
+  "defaultsByPlatform": {
+    "rails": { "position": "top" }
+  },
   "customProps": {
     "position": {
       "type": "enum",

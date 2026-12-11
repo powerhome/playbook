@@ -217,11 +217,13 @@ module Playground
       false
     end
 
-    def unsafe_dom_reference?(key, value)
+    # Nested ids (tree data, options) are data, not element references, so
+    # deep_convert passes check_ids: false. Selectors and tags are always checked.
+    def unsafe_dom_reference?(key, value, check_ids: true)
       snaked = camel_to_snake(key)
 
       if ELEMENT_ID_PROP_KEYS.include?(snaked)
-        !value.to_s.match?(PLAIN_ELEMENT_ID)
+        check_ids && !value.to_s.match?(PLAIN_ELEMENT_ID)
       elsif SELECTOR_PROP_KEYS.include?(snaked)
         !(value.to_s.match?(SIMPLE_SELECTOR) || (snaked == "append_to" && APPEND_TO_KEYWORDS.include?(value.to_s)))
       elsif snaked == "tag"
@@ -336,6 +338,7 @@ module Playground
           value.to_hash.each_with_object({}) do |(key, nested), converted|
             name = key.to_s
             next if blocked_prop_name?(name) || unsafe_url_or_css_value?(name, nested)
+            next if unsafe_dom_reference?(name, nested, check_ids: false)
 
             snaked = camel_to_snake(name)
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)

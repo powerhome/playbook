@@ -276,6 +276,13 @@ RSpec.describe Playground::PropFilter do
       end
     end
 
+    it "checks selector and tag keys nested in hash props, but keeps nested data ids" do
+      tree = [{ "id" => "1", "label" => "Team", "appendTo" => "body > nav", "triggerElementSelector" => "#ok", "tag" => "script" }]
+      filtered = described_class.filter_kit_and_globals(kit_name: "multi_level_select", props: { "treeData" => tree })
+
+      expect(filtered[:tree_data]).to eq([{ id: "1", label: "Team", trigger_element_selector: "#ok" }])
+    end
+
     it "keeps only known tag names on child kits" do
       expect(described_class.filter_child_props(kit_name: "draggable/draggable_item", props: { tag: "li" })).to eq(tag: "li")
       ["script", "img src=x onerror=alert(1)", "iframe"].each do |tag|
