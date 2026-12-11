@@ -12,12 +12,12 @@ yarn add playbook-ui
 
 #### Match React peer dependencies
 
-Playbook requires React 17 peers. Install versions that satisfy:
+Playbook supports React 17 and React 18. Install versions that satisfy:
 
 ```json
-"react": "^17.0.2",
-"react-dom": "^17.0.2",
-"react-is": "^17.0.2"
+"react": "^17.0.2 || ^18.0.0",
+"react-dom": "^17.0.2 || ^18.0.0",
+"react-is": "^17.0.2 || ^18.0.0"
 ```
 
 #### Import CSS

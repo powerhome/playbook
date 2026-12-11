@@ -14,7 +14,7 @@ Playbook UI's React library needs the following packages installed in your proje
 "react-is"
 ```
 
-Match your project's versions with Playbook's peer dependency ranges (currently React 17).
+Match your project's versions with Playbook's peer dependency ranges (currently React 17 or 18).
 
 ## Playbook UI Dependencies | Rails
 
