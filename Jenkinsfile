@@ -27,6 +27,10 @@ app.build(
       shell "docker compose run --workdir /home/app/src/playbook web bin/test-rails-compatibility"
     }
 
+    stage('React 18 Compatibility') {
+      shell "docker compose run --workdir /home/app/src/playbook web bin/test-react-compatibility"
+    }
+
     stage('Website Test') {
       shell "docker compose run --workdir /home/app/src/playbook-website web bin/test"
     }

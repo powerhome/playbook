@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '../utilities/test-utils'
+import { render, screen, fireEvent } from '../utilities/test-utils'
 
 import Nav from './_nav'
 import NavItem from './_item'
@@ -207,7 +207,7 @@ test('should prevent onClick when disabled', () => {
         />
     )
     const kit = screen.getByTestId('disabled-click-item')
-    kit.click()
+    fireEvent.click(kit)
     expect(handleClick).not.toHaveBeenCalled()
 })
 
@@ -310,7 +310,7 @@ test('collapsible NavItem invokes onClick once per click', () => {
         </NavItem>
     )
 
-    screen.getByText('Albums').click()
+    fireEvent.click(screen.getByText('Albums'))
 
     expect(handleClick).toHaveBeenCalledTimes(1)
 })

@@ -61,9 +61,10 @@
     "@tiptap/pm": "3.0.7",
     "@tiptap/react": "3.0.7",
     "@tiptap/starter-kit": "3.0.7",
-    "@types/react": "17.0.54",
+    "@types/react": "18.3.32",
     "glob@npm:^10.4.1": "14.0.8",
     "glob@npm:^13.0.6": "14.0.8",
+    "minimatch@npm:^10.2.2": "11.0.12",
     "prosemirror-model": "1.25.12",
     "prosemirror-state": "1.4.4",
     "prosemirror-view": "1.42.6"

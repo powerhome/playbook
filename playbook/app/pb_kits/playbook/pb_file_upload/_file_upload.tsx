@@ -44,7 +44,9 @@ const FileUpload = (props: FileUploadProps): React.ReactElement => {
     onFilesRejected = noop,
   } = props
 
-  const onDrop = useCallback((files) => {
+  // onFilesAccepted's prop type says File, but react-dropzone passes File[].
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const onDrop = useCallback((files: any) => {
     onFilesAccepted(files)
   }, [onFilesAccepted])
 
