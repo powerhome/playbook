@@ -8,6 +8,8 @@ module Playground
   # - html_options / data / aria / style are never forwarded, at any nesting
   #   level (e.g. Table title_props: { html_options: ... })
   # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
+  # - Chart options (RailsPlaygroundKits::VERBATIM_KEY_PROPS) keep their keys as
+  #   written and drop events, formatters, useHTML, credits and prototype keys
   # - Code-like playground values are dropped
   # - ISO date strings for schema `Date` props become Date / DateTime objects
   # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
@@ -26,6 +28,9 @@ module Playground
       on_error
       onError
     ].freeze
+
+    # Dropped from chart options (VERBATIM_KEY_PROPS), with any *formatter key.
+    BLOCKED_CHART_OPTION_KEYS = %w[__proto__ constructor prototype credits events useHTML].freeze
 
     ICON_SOURCE_KEYS = %w[
       icon
@@ -113,7 +118,9 @@ module Playground
         Playground::PreviewLimits.validate_count_prop!(camel_to_snake(camel_key), value)
 
         converted =
-          if date_prop?(definition)
+          if Playground::RailsPlaygroundKits.verbatim_key_prop?(@kit_name, camel_to_snake(camel_key))
+            verbatim_convert(value)
+          elsif date_prop?(definition)
             convert_iso_date(value)
           elsif split_number_prop?(definition)
             convert_numeric_string(value)
@@ -282,6 +289,34 @@ module Playground
       else
         value
       end
+    end
+
+    # Chart options reach Highcharts as JSON with their keys as written. data
+    # and style are real Highcharts keys here (series data, title style), and
+    # nothing in the hash becomes an HTML attribute. The kit drops unsafe URLs,
+    # credits and prototype keys; the preview also drops the keys the kit's
+    # sanitize_options drops (events, formatters, useHTML), so typed options add
+    # no handlers; format strings still pass through Highcharts' own HTML filter.
+    def verbatim_convert(value)
+      case value
+      when Hash
+        return nil if playground_code_expression?(value)
+
+        value.to_hash.each_with_object({}) do |(key, nested), converted|
+          name = key.to_s
+          next if blocked_chart_option_key?(name)
+
+          converted[name] = verbatim_convert(nested)
+        end
+      when Array
+        value.map { |item| verbatim_convert(item) }
+      when String, Numeric, true, false, nil
+        value
+      end
+    end
+
+    def blocked_chart_option_key?(name)
+      BLOCKED_CHART_OPTION_KEYS.include?(name) || name.downcase.end_with?("formatter")
     end
 
     def kit_prop_definitions

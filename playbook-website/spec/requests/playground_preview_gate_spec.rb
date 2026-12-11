@@ -71,6 +71,14 @@ RSpec.describe "Rails playground preview gate", type: :request do
       expect(document.css("script")).to be_empty
     end
 
+    it "keeps null chart data points that Rails params would drop" do
+      options = { "series" => [{ "name" => "Development", "data" => [nil, nil, 7988] }] }
+      post "/kits/pb_line_graph/rails/playground/preview", params: { props: { options: options } }, as: :json
+
+      mount_point = Nokogiri::HTML.fragment(response.parsed_body.fetch("html")).at_css("[data-pb-react-component]")
+      expect(JSON.parse(mount_point["data-pb-react-props"])["options"]).to eq(options)
+    end
+
     it "rejects oversized preview requests with a JSON error" do
       post "/kits/button/rails/playground/preview",
            params: { props: { text: "x" * (Playground::PreviewLimits::MAX_REQUEST_BYTES + 1) } },

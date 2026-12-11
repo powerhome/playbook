@@ -244,4 +244,43 @@ RSpec.describe Playground::PropFilter do
       expect(dropped).to eq({})
     end
   end
+
+  describe "chart options" do
+    def chart_options(options, kit_name: "pb_bar_graph")
+      described_class.filter_kit_and_globals(kit_name: kit_name, props: { "options" => options })[:options]
+    end
+
+    it "keeps Highcharts keys as written, including data and style" do
+      options = {
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "plotOptions" => { "column" => { "stacking" => "normal" } },
+        "title" => { "text" => "Sales", "style" => { "fontSize" => "16px" } },
+        "series" => [{ "name" => "Installation", "data" => [1475, nil, 3000] }],
+      }
+
+      expect(chart_options(options)).to eq(options)
+      expect(chart_options({ "pane" => { "startAngle" => 0 } }, kit_name: "pb_gauge_chart")).to eq("pane" => { "startAngle" => 0 })
+    end
+
+    it "drops events, formatters, useHTML, credits, and prototype keys at any depth" do
+      options = {
+        "credits" => { "enabled" => true },
+        "chart" => { "events" => { "load" => "x" }, "height" => 300 },
+        "tooltip" => { "useHTML" => true, "pointFormatter" => "x", "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => { "formatter" => "x" }, "__proto__" => { "x" => 1 } }],
+      }
+
+      expect(chart_options(options)).to eq(
+        "chart" => { "height" => 300 },
+        "tooltip" => { "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => {} }]
+      )
+    end
+
+    it "still snake_cases nested keys for props that are not chart options" do
+      filtered = described_class.filter_kit_and_globals(kit_name: "table", props: { "titleProps" => { "fontSize" => "x" } })
+
+      expect(filtered[:title_props]).to eq(font_size: "x")
+    end
+  end
 end

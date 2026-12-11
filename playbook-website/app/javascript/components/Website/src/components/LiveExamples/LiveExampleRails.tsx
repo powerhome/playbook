@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import { Card } from "playbook-ui";
 import PbKitRegistry from "kits/pb_kit_registry";
 import { mountComponents } from "../../../../../utilities/mountComponent";
+import ComponentRegistry from "../../../../../utilities/componentRegistry";
 import { useDarkMode } from "../../contexts/DarkModeContext";
 
 type LiveExampleRailsProps = {
@@ -339,6 +340,9 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
       // before the React tree drops this live example.
       destroyFlatpickrInstances(container);
       removePortaledPopovers(container, portaledTooltipIds);
+      // React-rendered Rails kits (charts) mount their own roots; unmount them
+      // so each preview update does not leave a Highcharts instance behind.
+      ComponentRegistry.unmountWithin(container);
       container.removeEventListener('click', preventHashNavigation);
     };
   }, [html, executeScripts]);
