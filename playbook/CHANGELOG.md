@@ -1,3 +1,63 @@
+# Awesome Release Title Here!
+
+##### December 11, 2026
+
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
+
+Your feature description goes here.
+
+[18.5.1](https://github.com/powerhome/playbook/tree/18.5.1) full list of changes:
+
+**Enhancement:**
+
+- Dropdown: **Hide Placeholder With Selection(s) from Multi-select Autocomplete** [\#7051](https://github.com/powerhome/playbook/pull/7051) ([kangaree](https://github.com/kangaree))
+- Rich Text Editor: **Remove the Legacy Trix Editor** [\#7012](https://github.com/powerhome/playbook/pull/7012) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Docs: **Limit Request Params Passed to Prerendered Rails Examples** [\#7070](https://github.com/powerhome/playbook/pull/7070) ([nidaqg](https://github.com/nidaqg))
+- Icons: **Remove React-dom/server from Allicons** [\#7063](https://github.com/powerhome/playbook/pull/7063) ([nidaqg](https://github.com/nidaqg))
+- Pagination: **List Only Nearby Pages In Long Rails Mobile Dropdowns** [\#7054](https://github.com/powerhome/playbook/pull/7054) ([osxi](https://github.com/osxi))
+- Website: **Cap Count Props In Rails Playground Preview** [\#7043](https://github.com/powerhome/playbook/pull/7043) ([nidaqg](https://github.com/nidaqg))
+- Ci: **Link the Docs Site to the Local Kit So Rc Builds Install** [\#7041](https://github.com/powerhome/playbook/pull/7041) ([nidaqg](https://github.com/nidaqg))
+- Collapsible: **Fix Inconsistent Close Animation** [\#7023](https://github.com/powerhome/playbook/pull/7023) ([kangaree](https://github.com/kangaree))
+- Selectable Card: **Fix Global Props Applied Label Instead Of Wrapper** [\#7011](https://github.com/powerhome/playbook/pull/7011) ([nickamantia](https://github.com/nickamantia))
+- Dropdown: **Revert-revert Dropdown Quickpick and Datepicker Synchronization Issues** [\#7000](https://github.com/powerhome/playbook/pull/7000) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Documentation:**
+
+- Playground: **Add Rails Playground for 5 Picker, Input, Filter Kits** [\#7079](https://github.com/powerhome/playbook/pull/7079) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Changelog for Rc 18.6.0-rc.2 [\#7072](https://github.com/powerhome/playbook/pull/7072) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Changelog for Rc 18.6.0-rc.1 [\#7059](https://github.com/powerhome/playbook/pull/7059) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Split React and Rails Prop Enum Values [\#7022](https://github.com/powerhome/playbook/pull/7022) ([kangaree](https://github.com/kangaree))
+
+**Improvement:**
+
+- Css: **Halve Playbook.css by Collapsing Repeated Selector Lists With :is()** [\#7053](https://github.com/powerhome/playbook/pull/7053) ([nidaqg](https://github.com/nidaqg))
+
+**Dependencies:**
+
+- Deps: **Upgrade Jest and Remediate the Glob Vulnerability** [\#7081](https://github.com/powerhome/playbook/pull/7081) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Bump Postcss-selector-parser from 6.1.0 to 6.1.6** [\#7080](https://github.com/powerhome/playbook/pull/7080) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Update Node-gyp to Resolve Tar Security Alerts** [\#7062](https://github.com/powerhome/playbook/pull/7062) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Upgrades Playbook Icons** [\#7058](https://github.com/powerhome/playbook/pull/7058) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Typeahead: **Mark As Deprecated** [\#7052](https://github.com/powerhome/playbook/pull/7052) ([kangaree](https://github.com/kangaree))
+- Deps: **Bump Websocket-driver from 0.9.1 to 0.9.2 In /playbook-website** [\#7050](https://github.com/powerhome/playbook/pull/7050) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Websocket-driver from 0.9.1 to 0.9.2 In /playbook** [\#7049](https://github.com/powerhome/playbook/pull/7049) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Dependencies: **Upgrade Typescript to 4.9.5 and Eslint from V7 to V10 With Flat Config** [\#7048](https://github.com/powerhome/playbook/pull/7048) ([nidaqg](https://github.com/nidaqg))
+- Upgrade Yarn to 4.19.0 [\#7039](https://github.com/powerhome/playbook/pull/7039) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Rc_changelog.md Image** [\#7034](https://github.com/powerhome/playbook/pull/7034) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Bump Ws from 8.22.1 to 8.23.1** [\#7033](https://github.com/powerhome/playbook/pull/7033) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Rack from 3.2.8 to 3.2.9 In /playbook-website** [\#7031](https://github.com/powerhome/playbook/pull/7031) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Deps: **Bump Msgpack from 1.8.2 to 1.8.7 In /playbook-website** [\#7030](https://github.com/powerhome/playbook/pull/7030) ([dependabot[bot]](https://github.com/dependabot[bot]))
+- Playground: **Remove Playground Share Links** [\#7025](https://github.com/powerhome/playbook/pull/7025) ([nidaqg](https://github.com/nidaqg))
+- Website: **Update Changelog and Generator With New Image** [\#7024](https://github.com/powerhome/playbook/pull/7024) ([nidaqg](https://github.com/nidaqg))
+- Dep: **Upgrade Vite from 7.3.7 to 8.3.8** [\#7021](https://github.com/powerhome/playbook/pull/7021) ([nidaqg](https://github.com/nidaqg))
+- Release: **Version Bump 18.5.0** [\#7001](https://github.com/powerhome/playbook/pull/7001) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.5.0...18.5.1)
+
+
 # 🪲 Bugs Out, Thugs Out 🔪
 
 ##### December 02, 2026
