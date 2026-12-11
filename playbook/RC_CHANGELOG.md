@@ -1,3 +1,35 @@
+# ✨ 18.6.0.pre.rc.2
+
+##### December 10, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.6.0-rc.2](https://github.com/powerhome/playbook/tree/18.6.0-rc.2) full list of changes:
+
+**Bug Fixes:**
+
+- Docs: **Limit Request Params Passed to Prerendered Rails Examples** [\#7070](https://github.com/powerhome/playbook/pull/7070) ([nidaqg](https://github.com/nidaqg))
+- Icons: **Remove React-dom/server from Allicons** [\#7063](https://github.com/powerhome/playbook/pull/7063) ([nidaqg](https://github.com/nidaqg))
+- Pagination: **List Only Nearby Pages In Long Rails Mobile Dropdowns** [\#7054](https://github.com/powerhome/playbook/pull/7054) ([osxi](https://github.com/osxi))
+- Selectable Card: **Fix Global Props Applied Label Instead Of Wrapper** [\#7011](https://github.com/powerhome/playbook/pull/7011) ([nickamantia](https://github.com/nickamantia))
+
+**Documentation:**
+
+- Changelog for Rc 18.6.0-rc.1 [\#7059](https://github.com/powerhome/playbook/pull/7059) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Improvement:**
+
+- Css: **Halve Playbook.css by Collapsing Repeated Selector Lists With :is()** [\#7053](https://github.com/powerhome/playbook/pull/7053) ([nidaqg](https://github.com/nidaqg))
+
+**Dependencies:**
+
+- Deps: **Update Node-gyp to Resolve Tar Security Alerts** [\#7062](https://github.com/powerhome/playbook/pull/7062) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Upgrades Playbook Icons** [\#7058](https://github.com/powerhome/playbook/pull/7058) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Dependencies: **Upgrade Typescript to 4.9.5 and Eslint from V7 to V10 With Flat Config** [\#7048](https://github.com/powerhome/playbook/pull/7048) ([nidaqg](https://github.com/nidaqg))
+- Dep: **Upgrade Vite from 7.3.7 to 8.3.8** [\#7021](https://github.com/powerhome/playbook/pull/7021) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.6.0-rc.1...18.6.0-rc.2)
+
 # ✨ 18.6.0.pre.rc.1
 
 ##### December 08, 2026
