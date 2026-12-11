@@ -1,0 +1,1 @@
+The same dual-thumb slider applied to dates, paired with two date inputs. Moving a thumb updates the inputs, and typing a date moves the thumb. Values are clamped so the start date never passes the end date.
