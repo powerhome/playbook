@@ -49,13 +49,24 @@ class PlaygroundController < ApplicationController
 private
 
   def preview_params
-    body = request.request_parameters
+    body = request_body
     {
       props: body.fetch("props", {}),
       global_props: body.fetch("global_props", {}),
       children: body["children"],
       structure_mode: body["structure_mode"],
     }
+  end
+
+  # Rails params drop nil from arrays (deep_munge), but chart data uses null
+  # for gaps: [null, null, 7988] must not shift to [7988]. Read the JSON body
+  # as sent, so the preview matches the nil values in the copied ERB.
+  def request_body
+    return request.request_parameters unless request.media_type == "application/json"
+    return {} if request.raw_post.blank?
+
+    parsed = JSON.parse(request.raw_post)
+    parsed.is_a?(Hash) ? parsed : {}
   end
 
   def reject_oversized_request!

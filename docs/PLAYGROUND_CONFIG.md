@@ -264,6 +264,15 @@ Dotted subcomponents map to Rails sub-kits, for example `Table.Row` → `table/t
 
 The preview renders only child kits listed in `ALLOWED_CHILD_KITS` (`playbook-website/app/services/playground/rails_playground_kits.rb`). It reads `props:` hashes as plain literals and never runs them: strings, numbers, booleans, `nil`, arrays, hashes, and `Date.parse("YYYY-MM-DD")`. A Rails-only preset can set ERB children directly when JSX cannot express the structure.
 
+### Hash props passed to a JavaScript library
+
+The Rails tab snake_cases nested hash keys (`fontSize` → `font_size`) and drops nested `data` / `style` keys. Chart `options` go to Highcharts as JSON, so they need `xAxis`, `plotOptions`, and `series[].data` as written. List such props in `VERBATIM_KEY_PROPS`, kept in two places that must match:
+
+- `playbook-website/.../Tabs/Playground/RailsCodeGenerator.ts` (copied ERB)
+- `playbook-website/app/services/playground/rails_playground_kits.rb` (preview)
+
+Both drop `events`, `useHTML`, `credits`, prototype keys, and any key ending in `formatter` from these hashes, so the preview and copied ERB match.
+
 ## Defaults
 
 Use `defaults` to make controls start with useful values.

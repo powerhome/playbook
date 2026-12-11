@@ -50,11 +50,31 @@ function shouldSkipEmitWhenMatchesSchemaDefault(
   return true;
 }
 
+// Props whose hashes go to a JavaScript library as written (Highcharts
+// options), so copied ERB keeps keys like xAxis and plotOptions.
+// Same map as Playground::RailsPlaygroundKits::VERBATIM_KEY_PROPS.
+const VERBATIM_KEY_PROPS: Record<string, string[]> = {
+  pb_bar_graph: ["options"],
+  pb_circle_chart: ["options"],
+  pb_gauge_chart: ["options"],
+  pb_line_graph: ["options"],
+};
+
+const isVerbatimKeyProp = (kitName: string | undefined, name: string): boolean =>
+  Boolean(kitName && VERBATIM_KEY_PROPS[kitName]?.includes(name));
+
+// Keep in sync with BLOCKED_CHART_OPTION_KEYS in Playground::PropFilter: the
+// preview drops these, so copied ERB leaves them out too.
+const BLOCKED_CHART_OPTION_KEYS = ["__proto__", "constructor", "prototype", "credits", "events", "useHTML"];
+
+const isBlockedChartOptionKey = (key: string): boolean =>
+  BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");
+
 function formatRubyHashKey(key: string): string {
-  return /^[a-z_][a-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
 }
 
-function formatRubyValue(value: unknown, depth = 0): string {
+function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
   const rawExpression = getRawJsExpression(value);
   if (rawExpression) {
     return `/* unsupported: ${rawExpression} */ nil`;
@@ -69,14 +89,19 @@ function formatRubyValue(value: unknown, depth = 0): string {
     return rubyString(value);
   }
   if (Array.isArray(value)) {
-    return `[${value.map((item) => formatRubyValue(item, depth + 1)).join(", ")}]`;
+    return `[${value.map((item) => formatRubyValue(item, depth + 1, keepKeys)).join(", ")}]`;
   }
   if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>);
+    const entries = Object.entries(value as Record<string, unknown>).filter(
+      ([key]) => !keepKeys || !isBlockedChartOptionKey(key)
+    );
     if (entries.length === 0) return "{}";
     const indent = "  ".repeat(depth + 1);
     const inner = entries
-      .map(([key, nested]) => `${indent}${formatRubyHashKey(formatRailsPropName(key))}: ${formatRubyValue(nested, depth + 1)}`)
+      .map(([key, nested]) => {
+        const rubyKey = formatRubyHashKey(keepKeys ? key : formatRailsPropName(key));
+        return `${indent}${rubyKey}: ${formatRubyValue(nested, depth + 1, keepKeys)}`;
+      })
       .join(",\n");
     return `{\n${inner}\n${"  ".repeat(depth)}}`;
   }
@@ -116,10 +141,16 @@ const NUMERIC_STRING_PATTERN = /^-?\d+(\.\d+)?$/;
 const formatRailsPropValue = (
   name: string,
   value: unknown,
-  definition: PropDefinition
+  definition: PropDefinition,
+  kitName?: string
 ): string | null => {
   if (value === undefined || value === null || value === "") {
     return null;
+  }
+
+  // Depth 2 lines the (often long) chart hash up under `props: {`.
+  if (isVerbatimKeyProp(kitName, name) && typeof value === "object") {
+    return `${formatRailsPropName(name)}: ${formatRubyValue(value, 2, true)}`;
   }
 
   const propType = String(definition.type ?? "any").toLowerCase();
@@ -252,7 +283,8 @@ interface GenerateRailsCodeOptions {
 /** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
 export const formatRailsPropEntries = (
   propValues: Record<string, PropValue>,
-  propDefinitions: Record<string, PropDefinition>
+  propDefinitions: Record<string, PropDefinition>,
+  kitName?: string
 ): string[] => {
   const entries: string[] = [];
 
@@ -275,7 +307,7 @@ export const formatRailsPropEntries = (
       return;
     }
 
-    const formatted = formatRailsPropValue(name, propValue.value, definition);
+    const formatted = formatRailsPropValue(name, propValue.value, definition, kitName);
     if (formatted) {
       entries.push(formatted);
     }
@@ -331,7 +363,7 @@ export const generateRailsCode = ({
     return generatePaginationCode(propValues, propDefinitions);
   }
 
-  const enabledProps = formatRailsPropEntries(propValues, propDefinitions).map(
+  const enabledProps = formatRailsPropEntries(propValues, propDefinitions, kitName).map(
     (entry) => `    ${entry}`
   );
 
