@@ -2,5 +2,5 @@
 
 module Playbook
   PREVIOUS_VERSION = "18.4.0"
-  VERSION = "18.5.0" # x-release-please-version
+  VERSION = "18.5.1" # x-release-please-version
 end
