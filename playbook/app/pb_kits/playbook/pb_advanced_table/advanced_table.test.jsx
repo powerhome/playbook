@@ -2,7 +2,7 @@ import React, {useState} from "react"
 import { fireEvent, render, screen, waitFor } from "../utilities/test-utils"
 
 import { AdvancedTable } from "playbook-ui/advanced-table"
-import { Pill, colors } from "playbook-ui"
+import { Pill } from "playbook-ui"
 import { buildGroupSeparatorInsets } from "./Utilities/RowUtils"
 
 global.ResizeObserver = class {
@@ -720,7 +720,7 @@ test("pinnedRows prop renders top pinned rows at top", () => {
   
   const firstPinnedRow = pinnedRows[0]
   expect(firstPinnedRow).toHaveStyle("position: sticky")
-  expect(firstPinnedRow).toHaveStyle("background-color: white")
+  expect(firstPinnedRow).toHaveStyle("background-color: rgb(255, 255, 255)")
 })
 
 test("pinnedRows prop renders bottom pinned rows at bottom", () => {
@@ -745,7 +745,7 @@ test("pinnedRows prop renders bottom pinned rows at bottom", () => {
   
   const lastPinnedRow = pinnedRows[0]
   expect(lastPinnedRow).toHaveStyle("position: sticky")
-  expect(lastPinnedRow).toHaveStyle("background-color: white")
+  expect(lastPinnedRow).toHaveStyle("background-color: rgb(255, 255, 255)")
 })
 
 test("columnStyling.headerAlignment aligns header as expected", () => {
@@ -992,7 +992,7 @@ test("columnStyling.fontColor sets cell font color", () => {
     {
       accessor: "newEnrollments",
       label: "New Enrollments",
-      columnStyling: { fontColor: colors.category_1 },
+      columnStyling: { fontColor: "rgb(65, 45, 180)" },
     },
     {
       accessor: "scheduledMeetings",
@@ -1009,7 +1009,7 @@ test("columnStyling.fontColor sets cell font color", () => {
   );
 
   const firstEnrollmentCell = screen.getAllByText("20")[0].closest("td");
-  expect(firstEnrollmentCell).toHaveStyle({ color: colors.category_1 });
+  expect(firstEnrollmentCell).toHaveStyle({ color: "rgb(65, 45, 180)" });
 });
 
 test("columnStyling.fontColor works with background color", () => {
@@ -1024,7 +1024,7 @@ test("columnStyling.fontColor works with background color", () => {
       label: "New Enrollments",
       columnStyling: { 
         cellBackgroundColor: (row) => row.newEnrollments > 20 ? "success_secondary" : "warning_secondary",
-        fontColor: colors.white 
+        fontColor: "rgb(255, 255, 255)"
       },
     },
     {
@@ -1042,7 +1042,7 @@ test("columnStyling.fontColor works with background color", () => {
   );
 
   const firstEnrollmentCell = screen.getAllByText("20")[0].closest("td");
-  expect(firstEnrollmentCell).toHaveStyle({ color: colors.white });
+  expect(firstEnrollmentCell).toHaveStyle({ color: "rgb(255, 255, 255)" });
 });
 
 test("renders virtualized table rows and header", () => {
@@ -1068,8 +1068,8 @@ test("rowStyling prop works as expected", () => {
   const rowStyling = [
   {
     rowId: "1",
-    backgroundColor: colors.white,
-    fontColor: colors.black,
+    backgroundColor: "rgb(255, 255, 255)",
+    fontColor: "rgb(0, 0, 0)",
     fontWeight: "bold",
   },
   {
@@ -1090,7 +1090,7 @@ test("rowStyling prop works as expected", () => {
   const kit = screen.getByTestId(testId)
   const tableBody = kit.querySelector('tbody')
   const row1 = tableBody.querySelector('tr:nth-child(1)') 
-  expect(row1).toHaveStyle({backgroundColor: colors.white, color: colors.black})
+  expect(row1).toHaveStyle({backgroundColor: "rgb(255, 255, 255)", color: "rgb(0, 0, 0)"})
   expect(row1).toHaveStyle({fontWeight: "700"})
   const row2 = tableBody.querySelector('tr:nth-child(2)')
   expect(row2).toHaveStyle({fontWeight: "400"})
@@ -1195,7 +1195,7 @@ test("columnStyling.backgroundColor works as excpected", () => {
       accessor: "newEnrollments",
       label: "New Enrollments",
       columnStyling: { 
-        cellBackgroundColor: colors.error_subtle,
+        cellBackgroundColor: "rgb(250, 225, 230)",
       },
     },
     {
@@ -1213,7 +1213,7 @@ test("columnStyling.backgroundColor works as excpected", () => {
   );
 
   const firstEnrollmentCell = screen.getAllByText("20")[0].closest("td");
-  expect(firstEnrollmentCell).toHaveStyle({ backgroundColor: colors.error_subtle });
+  expect(firstEnrollmentCell).toHaveStyle({ backgroundColor: "rgb(250, 225, 230)" });
 });
 
 test("columnStyling.cellBackgroundColor works as expected with function", () => {
@@ -1227,8 +1227,8 @@ test("columnStyling.cellBackgroundColor works as expected with function", () => 
       accessor: "newEnrollments",
       label: "New Enrollments",
       columnStyling:{
-        cellBackgroundColor: (row) => row.original.newEnrollments > 15 ? colors.success_subtle : colors.error_subtle,
-        fontColor: (row) => row.original.newEnrollments > 15 ? colors.success : colors.error,
+        cellBackgroundColor: (row) => row.original.newEnrollments > 15 ? "rgb(225, 245, 230)" : "rgb(250, 225, 230)",
+        fontColor: (row) => row.original.newEnrollments > 15 ? "rgb(25, 110, 60)" : "rgb(180, 40, 55)",
       },    
     },
     {
@@ -1246,7 +1246,7 @@ test("columnStyling.cellBackgroundColor works as expected with function", () => 
   );
 
   const firstEnrollmentCell = screen.getAllByText("20")[0].closest("td");
-  expect(firstEnrollmentCell).toHaveStyle({ backgroundColor: colors.success_subtle, color: colors.success });
+  expect(firstEnrollmentCell).toHaveStyle({ backgroundColor: "rgb(225, 245, 230)", color: "rgb(25, 110, 60)" });
 }); 
 
 test("columnStyling.headerBackgroundColor works as excpected", () => {
@@ -1260,7 +1260,7 @@ test("columnStyling.headerBackgroundColor works as excpected", () => {
       accessor: "newEnrollments",
       label: "New Enrollments",
       columnStyling: { 
-        headerBackgroundColor: colors.error_subtle,
+        headerBackgroundColor: "rgb(250, 225, 230)",
       },
     },
     {
@@ -1278,7 +1278,7 @@ test("columnStyling.headerBackgroundColor works as excpected", () => {
   );
 
   const firstEnrollmentHeader = screen.getAllByText("New Enrollments")[0].closest("th");
-  expect(firstEnrollmentHeader).toHaveStyle({ backgroundColor: colors.error_subtle });
+  expect(firstEnrollmentHeader).toHaveStyle({ backgroundColor: "rgb(250, 225, 230)" });
 });
 
 test("columnStyling.headerFontColor works as excpected", () => {
@@ -1292,7 +1292,7 @@ test("columnStyling.headerFontColor works as excpected", () => {
       accessor: "newEnrollments",
       label: "New Enrollments",
       columnStyling: { 
-        headerFontColor: colors.white,
+        headerFontColor: "rgb(255, 255, 255)",
       },
     },
     {
@@ -1310,7 +1310,7 @@ test("columnStyling.headerFontColor works as excpected", () => {
   );
 
   const firstEnrollmentHeader = screen.getAllByText("New Enrollments")[0].closest("th");
-  expect(firstEnrollmentHeader).toHaveStyle({ color: colors.white });
+  expect(firstEnrollmentHeader).toHaveStyle({ color: "rgb(255, 255, 255)" });
 });
 
 test("cascadeCollapse=false (default) preserves existing behavior when parent is re-expanded", () => {
