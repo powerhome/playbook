@@ -1,5 +1,7 @@
 {
+  "generatedRailsDefault": true,
   "children": {
+    "editable": true,
     "default": "Expandable content goes here. This section is hidden when collapsed."
   },
   "structureModes": {
@@ -7,15 +9,23 @@
     "modes": {
       "subcomponents": {
         "label": "With Subcomponents",
+        "platforms": ["react"],
         "template": "<Collapsible{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Expandable content goes here."
       },
       "with_hook": {
         "label": "With useCollapsible Hook",
+        "platforms": ["react"],
         "template": "<Collapsible collapsed={collapsed}{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Content controlled by the useCollapsible hook.",
         "imports": ["useCollapsible"],
         "wrapper": "const CollapsibleExample = () => {\n  const [collapsed, toggle] = useCollapsible(true)\n\n  return (\n    <>\n      <Button onClick={toggle} marginBottom=\"sm\">\n        {collapsed ? 'Expand' : 'Collapse'}\n      </Button>\n      {{component}}\n    </>\n  )\n}\n\n<CollapsibleExample />"
+      },
+      "rails_subcomponents": {
+        "label": "Main and Content",
+        "platforms": ["rails"],
+        "template": "<Collapsible{{props}}>\n  {{children}}\n</Collapsible>",
+        "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  Expandable content goes here. This section is hidden when collapsed.\n<% end %>"
       }
     }
   },
@@ -40,6 +50,7 @@
   "presets": [
     {
       "name": "Default",
+      "platforms": ["react"],
       "props": {},
       "children": "Expandable content goes here."
     },
@@ -52,10 +63,51 @@
       "name": "Custom icon",
       "props": { "icon": "plus", "iconColor": "link" },
       "children": "Custom icon and color."
+    },
+    {
+      "name": "Main and content",
+      "platforms": ["rails"],
+      "structureMode": "rails_subcomponents",
+      "props": {},
+      "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  Expandable content goes here. This section is hidden when collapsed.\n<% end %>"
+    },
+    {
+      "name": "Expanded on load",
+      "platforms": ["rails"],
+      "structureMode": "rails_subcomponents",
+      "props": {},
+      "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { collapsed: false, padding: \"md\" }) do %>\n  This content is visible on first render.\n<% end %>"
+    },
+    {
+      "name": "Custom icons",
+      "platforms": ["rails"],
+      "structureMode": "rails_subcomponents",
+      "props": {},
+      "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { icon: [\"plus\", \"minus\"], padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  The main section uses plus and minus icons.\n<% end %>"
+    },
+    {
+      "name": "Icon color and size",
+      "platforms": ["rails"],
+      "structureMode": "rails_subcomponents",
+      "props": {},
+      "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { color: \"link\", size: \"lg\", padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  The main section icon uses the link color at lg size.\n<% end %>"
+    },
+    {
+      "name": "No icon",
+      "platforms": ["rails"],
+      "structureMode": "rails_subcomponents",
+      "props": {},
+      "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { icon: \"none\", padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  The main section has no icon.\n<% end %>"
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_subcomponents": {
+      "when": {},
+      "platforms": ["rails"],
+      "message": "On Rails, set icon, color and size on collapsible_main, and collapsed on collapsible_content.",
+      "type": "info"
+    },
     "expanded_state": {
       "when": { "collapsed": false },
       "message": "Set collapsed to false to render as open on first render. Use useCollapsible hook or state to control this for complex UI.",

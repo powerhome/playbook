@@ -100,16 +100,33 @@
     },
     {
       "name": "Mentions",
+      "platforms": ["react"],
       "props": {
         "avatarName": "Keith Craig",
         "label": "Keith Craig",
         "timestamp": "2 days ago"
       },
       "children": "<Message.Mention variant=\"user\">@all</Message.Mention>{' please welcome '}<Message.Mention variant=\"self\">@Lucille Sanchez</Message.Mention>{' to the team this week!'}"
+    },
+    {
+      "name": "User and self mentions",
+      "platforms": ["rails"],
+      "props": {
+        "avatarName": "Keith Craig",
+        "label": "Keith Craig",
+        "timestamp": "2 days ago"
+      },
+      "children": "<%= pb_rails(\"message/message_mention\", props: { variant: \"user\" }) do %>\n  @all\n<% end %>\nplease welcome\n<%= pb_rails(\"message/message_mention\", props: { variant: \"self\" }) do %>\n  @Lucille Sanchez\n<% end %>\nto the team this week!"
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_mentions": {
+      "presetName": "User and self mentions",
+      "platforms": ["rails"],
+      "message": "Mentions are message/message_mention children with user and self variants. Leave message empty so the children show.",
+      "type": "info"
+    },
     "default": {
       "presetName": "Default",
       "message": "Default renders an avatar, label, message body, and relative timestamp.",

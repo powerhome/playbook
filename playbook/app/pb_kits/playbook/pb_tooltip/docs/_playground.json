@@ -26,9 +26,12 @@
       "name": "Behavior",
       "props": [
         "placement",
+        "triggerMethod",
         "useClickToOpen",
         "interaction",
-        "delay"
+        "delay",
+        "delayOpen",
+        "delayClose"
       ]
     },
     {
@@ -36,7 +39,8 @@
       "props": [
         "showTooltip",
         "forceOpenTooltip",
-        "position"
+        "position",
+        "dark"
       ]
     },
     {
@@ -86,10 +90,108 @@
         "text": "Forced open for demos"
       },
       "children": "Always visible"
+    },
+    {
+      "name": "Top position",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "position": "top"
+      },
+      "children": "Whoa. I'm a tooltip."
+    },
+    {
+      "name": "Bottom position",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "position": "bottom"
+      },
+      "children": "Whoa. I'm a tooltip."
+    },
+    {
+      "name": "Right position",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "position": "right"
+      },
+      "children": "Whoa. I'm a tooltip."
+    },
+    {
+      "name": "Click, closes after 1 second",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "position": "top",
+        "triggerMethod": "click"
+      },
+      "children": "Closes on its own after 1 second."
+    },
+    {
+      "name": "Click to toggle",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "position": "top",
+        "useClickToOpen": true
+      },
+      "children": "Stays open until you click the trigger again."
+    },
+    {
+      "name": "Interactive content",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "interaction": true,
+        "position": "right"
+      },
+      "children": "Move the pointer onto me and I stay open."
+    },
+    {
+      "name": "Max width",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "maxWidth": "200px",
+        "position": "bottom"
+      },
+      "children": "This tooltip wraps its text once it reaches 200px wide."
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_trigger": {
+      "when": {},
+      "platforms": [
+        "rails"
+      ],
+      "message": "The Rails preview adds a button trigger and sets trigger_element_selector and tooltip_id to match it.",
+      "type": "info"
+    },
+    "rails_click_auto_close": {
+      "presetName": "Click, closes after 1 second",
+      "platforms": [
+        "rails"
+      ],
+      "message": "trigger_method: \"click\" shows the tooltip on click and hides it after 1 second, which suits feedback like \"Copied!\".",
+      "type": "info"
+    },
+    "rails_click_toggle": {
+      "presetName": "Click to toggle",
+      "platforms": [
+        "rails"
+      ],
+      "message": "use_click_to_open: true opens the tooltip on click and keeps it open until the trigger is clicked again.",
+      "type": "info"
+    },
     "top": {
       "presetName": "Top",
       "message": "Top uses the default hover behavior with the tooltip above the trigger.",
@@ -110,5 +212,39 @@
       "message": "Forced Open keeps the tooltip visible, which is useful for demos and visual checks.",
       "type": "info"
     }
+  },
+  "defaultsByPlatform": {
+    "rails": {
+      "position": "top"
+    }
+  },
+  "customProps": {
+    "position": {
+      "type": "enum",
+      "platforms": [
+        "rails"
+      ],
+      "values": [
+        "top",
+        "top-start",
+        "top-end",
+        "bottom",
+        "bottom-start",
+        "bottom-end",
+        "left",
+        "left-start",
+        "left-end",
+        "right",
+        "right-start",
+        "right-end"
+      ]
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "triggerElementSelector",
+      "triggerElementId",
+      "tooltipId"
+    ]
   }
 }

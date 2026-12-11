@@ -15,6 +15,7 @@
       "name": "Tooltip",
       "props": [
         "tooltipPlacement",
+        "tooltipPosition",
         "tooltipText"
       ]
     },
@@ -45,6 +46,9 @@
       "name": "Button variant",
       "structureMode": "with_textarea",
       "props": {
+        "text": "Copy Text",
+        "tooltipText": "Text copied!",
+        "value": "Boo from Ghost Crew!",
         "variant": "button"
       }
     },
@@ -65,12 +69,36 @@
       "name": "With Hook",
       "props": {},
       "structureMode": "use_pbcopy_hook"
+    },
+    {
+      "name": "Tooltip on the right",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "text": "Copy text",
+        "tooltipPosition": "right",
+        "tooltipText": "Text copied!",
+        "value": "Boo from Ghost Crew!",
+        "variant": "button"
+      }
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_preview": {
+      "when": {},
+      "platforms": [
+        "rails"
+      ],
+      "message": "The Rails tooltip finds the copy button by its id, so the preview and copied ERB always set one. A textarea is added below to paste into.",
+      "type": "info"
+    },
     "default_preset_info": {
       "presetName": "Default",
+      "platforms": [
+        "react"
+      ],
       "message": "Use CopyButton + paste area for the kit. Switch structure to usePBCopy hook for the docs example (Body + Tooltip + Textarea, copy via from: hookbody).",
       "type": "info"
     },
@@ -99,6 +127,9 @@
       },
       "copy_from_body": {
         "label": "Copy from element (from)",
+        "platforms": [
+          "react"
+        ],
         "template": "<Flex flexDirection=\"column\" gap=\"sm\"><Body id=\"body\">Copy this body text!</Body><CopyButton{{props}} /><Textarea marginTop=\"sm\" placeholder=\"Paste copied text here\" rows={3} /></Flex>",
         "children": "",
         "imports": [
@@ -109,6 +140,9 @@
       },
       "use_pbcopy_hook": {
         "label": "usePBCopy hook",
+        "platforms": [
+          "react"
+        ],
         "template": "<></>",
         "children": "",
         "imports": [
@@ -120,5 +154,10 @@
         "wrapper": "const CopyButtonHook = ({...props}) => {\n  // This is how you can use the copy button hook to copy text to the clipboard\n  // eslint-disable-next-line no-unused-vars\n  const [copied, copyToClipboard] = usePBCopy({ from: 'hookbody' })\n  // I added a tooltip so it looks better in the ui\n  const [showTooltip, setShowTooltip] = useState(false)\n\n  const handleCopy = () => {\n    copyToClipboard()\n    setShowTooltip(true)\n    setTimeout(() => setShowTooltip(false), 1500)\n  }\n\n  useEffect(() => {\n    const el = document.getElementById('hookbody')\n    if (!el) return\n\n    el.addEventListener('click', handleCopy)\n    return () => {\n      el.removeEventListener('click', handleCopy)\n    }\n  }, [copyToClipboard])\n\n  return (\n    <div>\n      <Tooltip\n          delay={{ close: 1000 }}\n          forceOpenTooltip={showTooltip}\n          placement=\"top\"\n          showTooltip={false}\n          text=\"Copied!\"\n      >\n        <Body\n            cursor=\"pointer\"\n            id=\"hookbody\"\n            text=\"I'm a custom copy hook! Click this body to copy this text!\"\n        />\n      </Tooltip>\n\n      <Textarea\n          placeholder=\"Paste here\"\n      />\n    </div>\n  )\n}"
       }
     }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "from"
+    ]
   }
 }
