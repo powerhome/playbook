@@ -137,7 +137,7 @@ test("should trigger callback", () => {
       />
   );
 
-  expect(handleOnValidate).toBeCalledWith(true)
+  expect(handleOnValidate).toHaveBeenCalledWith(true)
 });
 
 test("should format phone number as '555-555-5555' with formatAsYouType and 'us' country", () => {

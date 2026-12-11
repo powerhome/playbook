@@ -1,8 +1,8 @@
 import { defineConfig, esmExternalRequirePlugin } from 'vite'
 import { resolve } from 'path';
+import { readdir, readFile } from 'node:fs/promises'
 import RubyPlugin from 'vite-plugin-ruby'
 import react from '@vitejs/plugin-react'
-import copy from 'rollup-plugin-copy'
 import consolidate from './app/javascript/rollup/consolidate-plugin.js';
 import cssUrl from './app/javascript/rollup/css-url-plugin.js';
 import preloadHelper from './app/javascript/rollup/preload-helper-plugin.js';
@@ -130,15 +130,22 @@ export default defineConfig({
   plugins: [
     react(),
     RubyPlugin(),
-    copy({
-      targets: [
-        {
-          src: resolve(rootDir, 'app/pb_kits/playbook/tokens/*.scss'),
-          dest: 'dist/tokens',
-          rename: (name, extension) => `${name.replace('_', '')}.${extension}`,
-        },
-      ]
-    }),
+    {
+      name: 'copy-scss-tokens',
+      async generateBundle() {
+        const tokenDir = resolve(rootDir, 'app/pb_kits/playbook/tokens')
+        const entries = await readdir(tokenDir, { withFileTypes: true })
+        for (const entry of entries) {
+          if (!entry.isFile() || !entry.name.endsWith('.scss')) continue
+
+          this.emitFile({
+            type: 'asset',
+            fileName: `tokens/${entry.name.slice(0, -5).replace('_', '')}.scss`,
+            source: await readFile(resolve(tokenDir, entry.name)),
+          })
+        }
+      },
+    },
     consolidate({
       groups: [
         {

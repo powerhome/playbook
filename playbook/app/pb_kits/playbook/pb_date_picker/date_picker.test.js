@@ -22,10 +22,6 @@ const formatDate = (date) => {
   return `${month}/${day}/${year}`
 }
 
-Date.prototype.formatDate = function () {
-  return formatDate(this)
-}
-
 describe('DatePicker Kit', () => {
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => { });
@@ -383,7 +379,7 @@ describe('DatePicker Kit', () => {
     )
 
     await waitFor(() => {
-      expect(input).toHaveValue(DateTime.getYearStartDate(new Date()).formatDate() + " to " + DateTime.getYearEndDate(new Date()).formatDate())
+      expect(input).toHaveValue(formatDate(DateTime.getYearStartDate(new Date())) + " to " + formatDate(DateTime.getYearEndDate(new Date())))
     })
   })
 
@@ -423,7 +419,7 @@ describe('DatePicker Kit', () => {
     )
 
     await waitFor(() => {
-      expect(input).toHaveValue(DateTime.getYearStartDate(new Date()).formatDate() + " to " + new Date().formatDate())
+      expect(input).toHaveValue(formatDate(DateTime.getYearStartDate(new Date())) + " to " + formatDate(new Date()))
     })
   })
 
@@ -619,9 +615,9 @@ describe('DatePicker Kit', () => {
   
     await waitFor(() => {
       expect(input).toHaveValue(
-        DateTime.getPreviousMonthStartDate(new Date()).formatDate() +
+        formatDate(DateTime.getPreviousMonthStartDate(new Date())) +
         " to " +
-        DateTime.getPreviousMonthEndDate(new Date()).formatDate()
+        formatDate(DateTime.getPreviousMonthEndDate(new Date()))
       )
     })
   })
