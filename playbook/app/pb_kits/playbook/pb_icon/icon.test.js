@@ -165,4 +165,43 @@ describe("Icon Kit", () => {
         expect(kit).toHaveClass("color_primary")
     })
 
+    describe("non-element objects", () => {
+        const forgedElement = () => JSON.parse(
+            '{"type":"img","props":{"id":"injected","src":"x","dangerouslySetInnerHTML":null,"data-testid":"injected"}}'
+        )
+
+        test("ignores a plain object passed as icon", () => {
+            const { container } = render(<Icon icon={forgedElement()} />)
+
+            expect(screen.queryByTestId("injected")).toBeNull()
+            expect(container.querySelector("img")).toBeNull()
+            expect(container).toBeEmptyDOMElement()
+        })
+
+        test("ignores a plain object passed as customIcon", () => {
+            const { container } = render(
+                <Icon
+                    customIcon={forgedElement()}
+                    data={{ testid: testId }}
+                    icon="user"
+                />
+            )
+
+            expect(screen.queryByTestId("injected")).toBeNull()
+            expect(container.querySelector("img")).toBeNull()
+            expect(screen.getByTestId(testId)).toHaveClass("pb_custom_icon svg-inline--fa")
+        })
+
+        test("still clones a genuine React element", () => {
+            render(
+                <Icon
+                    customIcon={<svg data-testid="real-svg" />}
+                    data={{ testid: testId }}
+                />
+            )
+
+            expect(screen.getByTestId(testId)).toHaveClass("pb_custom_icon")
+        })
+    })
+
 })

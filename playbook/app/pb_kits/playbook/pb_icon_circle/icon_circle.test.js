@@ -95,4 +95,17 @@ describe("IconCircle Kit", () => {
         })
       })
 
+    test("does not render a plain object passed as icon", () => {
+        const forged = JSON.parse('{"type":"img","props":{"data-testid":"injected","src":"x"}}')
+        render(
+            <IconCircle
+                data={{ testid: testId }}
+                icon={forged}
+            />
+        )
+
+        expect(screen.queryByTestId("injected")).toBeNull()
+        expect(screen.getByTestId(testId).querySelector("img")).toBeNull()
+    })
+
 })
