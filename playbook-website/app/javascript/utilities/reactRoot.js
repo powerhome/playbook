@@ -1,7 +1,8 @@
 // Mounts and unmounts React trees for the component registry on React 17 and 18.
 // React 18 (createRoot is on react-dom): one root per element, created with createRoot.
 // React 17, or window.PB_REACT_LEGACY_ROOT === true: ReactDOM.render, as before.
-// An app can pass its own createRoot (from react-dom/client) with configure; React 19 needs this.
+// An app can pass its own createRoot (from react-dom/client) with configure.
+// It only applies to elements mounted after the call; mounted elements keep their roots.
 // Sister file exists in playbook-ui. Any changes here should be reflected there.
 
 // Not react-dom/client: it doesn't exist in React 17, so apps on 17 would fail to build

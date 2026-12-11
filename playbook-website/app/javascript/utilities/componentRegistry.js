@@ -27,7 +27,8 @@ class ComponentRegistry {
     return this.components.get(name)
   }
 
-  // Options: createRoot, an app's own createRoot from react-dom/client (needed on React 19)
+  // Options: createRoot, an app's own createRoot from react-dom/client.
+  // Only affects kits mounted after this call.
   configure(options) {
     configureReactRoot(options)
   }
