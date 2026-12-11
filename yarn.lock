@@ -3884,35 +3884,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/starter-kit@npm:3.0.7":
-  version: 3.0.7
-  resolution: "@tiptap/starter-kit@npm:3.0.7"
+"@tiptap/starter-kit@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/starter-kit@npm:3.35.2"
   dependencies:
-    "@tiptap/core": "npm:^3.0.7"
-    "@tiptap/extension-blockquote": "npm:^3.0.7"
-    "@tiptap/extension-bold": "npm:^3.0.7"
-    "@tiptap/extension-bullet-list": "npm:^3.0.7"
-    "@tiptap/extension-code": "npm:^3.0.7"
-    "@tiptap/extension-code-block": "npm:^3.0.7"
-    "@tiptap/extension-document": "npm:^3.0.7"
-    "@tiptap/extension-dropcursor": "npm:^3.0.7"
-    "@tiptap/extension-gapcursor": "npm:^3.0.7"
-    "@tiptap/extension-hard-break": "npm:^3.0.7"
-    "@tiptap/extension-heading": "npm:^3.0.7"
-    "@tiptap/extension-horizontal-rule": "npm:^3.0.7"
-    "@tiptap/extension-italic": "npm:^3.0.7"
-    "@tiptap/extension-link": "npm:^3.0.7"
-    "@tiptap/extension-list": "npm:^3.0.7"
-    "@tiptap/extension-list-item": "npm:^3.0.7"
-    "@tiptap/extension-list-keymap": "npm:^3.0.7"
-    "@tiptap/extension-ordered-list": "npm:^3.0.7"
-    "@tiptap/extension-paragraph": "npm:^3.0.7"
-    "@tiptap/extension-strike": "npm:^3.0.7"
-    "@tiptap/extension-text": "npm:^3.0.7"
-    "@tiptap/extension-underline": "npm:^3.0.7"
-    "@tiptap/extensions": "npm:^3.0.7"
-    "@tiptap/pm": "npm:^3.0.7"
-  checksum: 10c0/ccd0737840cf80d7aa00d210058539e122625aad6769c4b9d26dbec02e70ede7146f451af017e39ab85076b3247082dc1f95a06d766fdbb65116919c1772709d
+    "@tiptap/core": "npm:3.35.2"
+    "@tiptap/extension-blockquote": "npm:3.35.2"
+    "@tiptap/extension-bold": "npm:3.35.2"
+    "@tiptap/extension-bullet-list": "npm:3.35.2"
+    "@tiptap/extension-code": "npm:3.35.2"
+    "@tiptap/extension-code-block": "npm:3.35.2"
+    "@tiptap/extension-document": "npm:3.35.2"
+    "@tiptap/extension-dropcursor": "npm:3.35.2"
+    "@tiptap/extension-gapcursor": "npm:3.35.2"
+    "@tiptap/extension-hard-break": "npm:3.35.2"
+    "@tiptap/extension-heading": "npm:3.35.2"
+    "@tiptap/extension-horizontal-rule": "npm:3.35.2"
+    "@tiptap/extension-italic": "npm:3.35.2"
+    "@tiptap/extension-link": "npm:3.35.2"
+    "@tiptap/extension-list": "npm:3.35.2"
+    "@tiptap/extension-list-item": "npm:3.35.2"
+    "@tiptap/extension-list-keymap": "npm:3.35.2"
+    "@tiptap/extension-ordered-list": "npm:3.35.2"
+    "@tiptap/extension-paragraph": "npm:3.35.2"
+    "@tiptap/extension-strike": "npm:3.35.2"
+    "@tiptap/extension-text": "npm:3.35.2"
+    "@tiptap/extension-underline": "npm:3.35.2"
+    "@tiptap/extensions": "npm:3.35.2"
+    "@tiptap/pm": "npm:3.35.2"
+  checksum: 10c0/ff9720fc4e89683a2ece8da984b98f01f4d9c852d7f0786cff7cc78193abf4170da0aedbf5c5f45732940e2ec45b6d2691616fea72dce8ffc020b6cd5602735e
   languageName: node
   linkType: hard
 
@@ -10659,7 +10659,7 @@ __metadata:
     "@tiptap/extension-text-align": "npm:3.0.7"
     "@tiptap/extension-underline": "npm:3.0.7"
     "@tiptap/pm": "npm:3.0.7"
-    "@tiptap/starter-kit": "npm:3.0.7"
+    "@tiptap/starter-kit": "npm:3.35.2"
     "@types/flatpickr": "npm:3.1.2"
     "@types/jest": "npm:29.5.14"
     "@types/react": "npm:17.0.54"
@@ -10727,7 +10727,7 @@ __metadata:
     "@tiptap/extension-text": "npm:3.0.7"
     "@tiptap/pm": "npm:3.0.7"
     "@tiptap/react": "npm:3.0.7"
-    "@tiptap/starter-kit": "npm:3.0.7"
+    "@tiptap/starter-kit": "npm:3.35.2"
     axe-core: "npm:4.10.2"
     eslint: "npm:10.16.0"
     highcharts: "npm:^11.4.8"

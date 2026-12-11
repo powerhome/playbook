@@ -34,7 +34,7 @@
     "@tiptap/extension-text": "3.0.7",
     "@tiptap/pm": "3.0.7",
     "@tiptap/react": "3.0.7",
-    "@tiptap/starter-kit": "3.0.7",
+    "@tiptap/starter-kit": "3.35.2",
     "axe-core": "4.10.2",
     "eslint": "10.16.0",
     "jest": "29.7.0",
