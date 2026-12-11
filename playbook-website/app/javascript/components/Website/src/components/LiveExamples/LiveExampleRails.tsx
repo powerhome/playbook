@@ -186,6 +186,37 @@ const reinitializeRailsKits = (container: HTMLElement): void => {
   mountComponents(container);
 };
 
+type DatePickerHelper = (config: { pickerId?: unknown }, scrollContainer: string) => void;
+
+// Same rule as Playground::RailsRenderer::PLAIN_ELEMENT_ID.
+const PLAIN_ELEMENT_ID = /^[A-Za-z][\w-]{0,99}$/;
+
+// Playground previews strip inline scripts, so the Rails Date Picker's own
+// flatpickr setup never runs. The preview endpoint sends the same config as
+// JSON data; start it with the global helper. The helper looks the input up by
+// pickerId across the document, so only start it when that resolves to the
+// input inside this preview (never to another element on the docs page).
+const initPlaygroundDatePickers = (container: HTMLElement): void => {
+  const datePickerHelper = (window as Window & { datePickerHelper?: DatePickerHelper }).datePickerHelper;
+  if (typeof datePickerHelper !== "function") return;
+
+  container
+    .querySelectorAll<HTMLElement>("[data-rails-playground-date-picker]")
+    .forEach((wrapper) => {
+      try {
+        const config = JSON.parse(wrapper.dataset.railsPlaygroundDatePicker ?? "");
+        // The helper builds selectors and HTML from pickerId; accept plain ids only.
+        const pickerId = typeof config?.pickerId === "string" && PLAIN_ELEMENT_ID.test(config.pickerId) ? config.pickerId : null;
+        const input = pickerId ? document.getElementById(pickerId) : null;
+        if (!input || !wrapper.contains(input) || "_flatpickr" in input) return;
+
+        datePickerHelper(config, "");
+      } catch {
+        // Leave the plain input when the config cannot start flatpickr.
+      }
+    });
+};
+
 const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
   html,
   executeScripts = true,
@@ -262,6 +293,7 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     const initFrame = requestAnimationFrame(() => {
       const needsDeferredFollowUp = executeInlineScripts(container, scriptsToExecute);
       reinitializeRailsKits(container);
+      if (!executeScripts) initPlaygroundDatePickers(container);
 
       if (!needsDeferredFollowUp) return;
 

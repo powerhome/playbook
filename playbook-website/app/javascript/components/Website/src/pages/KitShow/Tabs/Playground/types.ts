@@ -108,6 +108,8 @@ export interface PlaygroundChildrenPropInjection {
 
 export interface PlaygroundChildrenConfig {
   editable: boolean;
+  /** Kit page tabs where children are editable (and sent) even when `editable` is false. */
+  editablePlatforms?: ("react" | "rails")[];
   default: string;
   marker?: string;
   hideWhenPropSet?: string[];

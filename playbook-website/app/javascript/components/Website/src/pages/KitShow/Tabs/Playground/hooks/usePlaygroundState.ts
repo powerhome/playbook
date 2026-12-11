@@ -581,10 +581,11 @@ export const usePlaygroundState = ({
         );
         if (shouldHide) return false;
       }
-      return playgroundConfig.children.editable;
+      return playgroundConfig.children.editable ||
+        Boolean(playgroundConfig.children.editablePlatforms?.includes(platform));
     }
     return needsChildren(kitName);
-  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template]);
+  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template, platform]);
 
   // Grouped props
   const groupedProps = useMemo(() => {

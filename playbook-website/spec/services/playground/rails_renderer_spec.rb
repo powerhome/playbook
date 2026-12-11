@@ -443,6 +443,39 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "date picker" do
+    def render_date_picker(props)
+      described_class.new(view_context: view_context, kit_name: "date_picker", props: props).render
+    end
+
+    it "passes the kit's flatpickr config as JSON data for the playground to start" do
+      result = render_date_picker("pickerId" => "playground-date-picker", "label" => "Event date", "selectionType" => "month")
+
+      expect(result[:error]).to be_nil
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      config = JSON.parse(wrapper["data-rails-playground-date-picker"])
+      expect(config).to include("pickerId" => "playground-date-picker", "selectionType" => "month")
+      expect(wrapper.at_css("input#playground-date-picker")).to be_present
+    end
+
+    it "keeps typed values inside the escaped data attribute" do
+      result = render_date_picker("pickerId" => "playground-date-picker", "placeholder" => %("><img src=x onerror=alert(1)>))
+
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      expect(wrapper.attributes.keys).to eq(["data-rails-playground-date-picker"])
+      expect(wrapper.css("img")).to be_empty
+    end
+
+    it "skips the flatpickr config when picker_id is not a plain id" do
+      result = render_date_picker("pickerId" => %(x"><img src=x onerror=alert(1)>), "label" => "Event date")
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-rails-playground-date-picker]")).to be_nil
+      expect(fragment.css("img")).to be_empty
+    end
+  end
+
   describe "date props" do
     it "parses ISO strings for Props::Date kits" do
       result = described_class.new(
@@ -483,6 +516,7 @@ RSpec.describe Playground::RailsRenderer do
       timestamp weekday_stacked
       avatar contact home_address_street multiple_users multiple_users_stacked
       online_status person person_contact user user_badge
+      date_picker time_picker multi_level_select filter passphrase
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

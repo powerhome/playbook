@@ -205,6 +205,16 @@ Use `children.editable` when the user should be able to edit nested JSX.
 
 Any template that includes `{{children}}` will show the Children editor. If a structure mode does not include `{{children}}`, the editor is hidden for that mode.
 
+To make children editable on only one kit page tab, keep `editable: false` and list the tab in `editablePlatforms`. Filter does this so its Rails presets can send ERB form children while its React tab keeps the structure mode children:
+
+```json
+"children": {
+  "editable": false,
+  "editablePlatforms": ["rails"],
+  "default": ""
+}
+```
+
 This is useful for kits where child rows/items matter, such as `Nav`, `Flex`, `List`, `Overlay`, and subcomponent examples.
 
 ### Injecting props into every child (`propInjection`)

@@ -14,6 +14,9 @@ module Playground
       "flexItemDisplayFlex" => :display_flex,
     }.freeze
 
+    # Element ids safe to use in CSS selectors and HTML attributes unescaped.
+    PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
+
     # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
@@ -78,6 +81,7 @@ module Playground
       when "pagination" then render_pagination_preview(merged_props)
       when "empty_state" then render_centered_flex_preview(merged_props)
       when "progress_step" then render_progress_step_preview(merged_props)
+      when "date_picker" then render_date_picker_preview(merged_props)
       else render_pb_kit(@kit_name, merged_props, block_content(merged_props))
       end
     end
@@ -130,6 +134,21 @@ module Playground
         props[prop_name] = value if value.present?
       end
       Playground::PropFilter.filter_child_props(kit_name: "progress_step/progress_step_item", props: item_props)
+    end
+
+    # Rails Date Picker starts flatpickr from an inline script, which playground
+    # previews strip. Pass the kit's own config as JSON data instead (escaped by
+    # content_tag); LiveExampleRails hands it to window.datePickerHelper.
+    # The helper builds HTML and CSS selectors from picker_id, so only plain ids
+    # get a calendar; anything else renders the input alone.
+    def render_date_picker_preview(merged_props)
+      date_picker = Playbook::PbDatePicker::DatePicker.new(merged_props)
+      return render_pb_kit("date_picker", merged_props) unless date_picker.picker_id.to_s.match?(PLAIN_ELEMENT_ID)
+
+      config = JSON.parse(date_picker.date_picker_config)
+
+      @view_context.content_tag(:div, render_pb_kit("date_picker", merged_props),
+                                data: { rails_playground_date_picker: config })
     end
 
     def wrap_flex_doc_example(html)
