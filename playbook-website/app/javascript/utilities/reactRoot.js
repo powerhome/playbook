@@ -40,6 +40,8 @@ export function mount(el, element) {
   if (!root) {
     const createRoot = resolveCreateRoot()
     if (!createRoot) {
+      // React 17 fallback
+      // eslint-disable-next-line react/no-deprecated
       ReactDOM.render(element, el)
       return
     }
@@ -64,5 +66,7 @@ export function unmount(el) {
     return
   }
 
+  // React 17 fallback
+  // eslint-disable-next-line react/no-deprecated
   if (typeof ReactDOM.unmountComponentAtNode === 'function') ReactDOM.unmountComponentAtNode(el)
 }

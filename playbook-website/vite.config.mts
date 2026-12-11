@@ -46,6 +46,17 @@ const config = {
     RubyPlugin(),
   ],
   resolve: {
+    // Kits are imported from ../playbook, which resolves packages from the repo root, where the
+    // playbook package keeps React 17 and copies built for it. Resolve these from the website
+    // instead, so the site and its kits share one React 18 and one copy of each React library.
+    dedupe: [
+      'react',
+      'react-dom',
+      '@powerhome/playbook-icons-react',
+      '@tiptap/react',
+      'highcharts-react-official',
+      'react-hook-form',
+    ],
     alias: {
       'fonts': resolve(rootDir, 'app/javascript/fonts'),
       'site_styles': resolve(rootDir, 'app/javascript/site_styles'),
