@@ -1,0 +1,139 @@
+<%# ------------------------------------------------------------------ %>
+<%# Mock data — in a real app these come from your models.              %>
+<%# Territories belong to a region for a window of time (an effective-  %>
+<%# dated assignment table) rather than having a single fixed region.   %>
+<%# ------------------------------------------------------------------ %>
+<% regions = [
+     { id: "southeast", label: "Southeast Region" },
+     { id: "midAtlantic", label: "Mid-Atlantic Region" },
+     { id: "northeast", label: "Northeast Region" },
+   ]
+
+   territories = { "atlanta" => "Atlanta", "charlotte" => "Charlotte", "tampa" => "Tampa",
+                   "richmond" => "Richmond", "baltimore" => "Baltimore", "boston" => "Boston" }
+
+   # end_date nil means "still assigned"
+   assignments = [
+     { territory_id: "atlanta", region_id: "southeast", from: Date.new(2020, 1, 1), to: Date.new(2026, 12, 31) },
+     { territory_id: "atlanta", region_id: "midAtlantic", from: Date.new(2027, 1, 1), to: nil },
+     { territory_id: "charlotte", region_id: "southeast", from: Date.new(2020, 1, 1), to: nil },
+     { territory_id: "tampa", region_id: "southeast", from: Date.new(2020, 1, 1), to: nil },
+     { territory_id: "richmond", region_id: "midAtlantic", from: Date.new(2020, 1, 1), to: nil },
+     { territory_id: "baltimore", region_id: "midAtlantic", from: Date.new(2020, 1, 1), to: nil },
+     { territory_id: "boston", region_id: "northeast", from: Date.new(2020, 1, 1), to: nil },
+   ]
+
+   date_ranges = {
+     "dec2026" => { text: "Dec 1, 2026 – Dec 31, 2026", from: Date.new(2026, 12, 1), to: Date.new(2026, 12, 31) },
+     "span" => { text: "Dec 1, 2026 – Jan 30, 2027", from: Date.new(2026, 12, 1), to: Date.new(2027, 1, 30) },
+     "jan2027" => { text: "Jan 1, 2027 – Jan 30, 2027", from: Date.new(2027, 1, 1), to: Date.new(2027, 1, 30) },
+   }
+%>
+
+<%# Read the submitted filter (normally done in your controller) %>
+<% range_key = date_ranges.key?(params[:mls_date_range]) ? params[:mls_date_range] : "span" %>
+<% range = date_ranges[range_key] %>
+<% submitted_ids = Array(params[:mls_regions]) %>
+<% fmt = ->(date) { date.strftime("%b %-d, %Y") } %>
+
+<%# Build the tree for the selected date range. Each child is a membership %>
+<%# (territory + region + window) with a composite id, so a territory that  %>
+<%# changes regions inside the range appears under BOTH regions.            %>
+<% tree_data = regions.filter_map do |region|
+     children = assignments
+                .select { |a| a[:region_id] == region[:id] && a[:from] <= range[:to] && (a[:to].nil? || a[:to] >= range[:from]) }
+                .map do |a|
+                  from = [a[:from], range[:from]].max
+                  to = [a[:to], range[:to]].compact.min
+                  name = territories[a[:territory_id]]
+                  label = from != range[:from] || to != range[:to] ? "#{name} (#{fmt.call(from)} – #{fmt.call(to)})" : name
+                  { id: "#{region[:id]}:#{a[:territory_id]}", value: "#{region[:id]}:#{a[:territory_id]}", label:,
+                    territory_id: a[:territory_id], from:, to: }
+                end
+     { id: region[:id], value: region[:id], label: region[:label], expanded: true, children: } if children.any?
+   end
+%>
+
+<%# Carry the submitted selection over to this tree:                        %>
+<%#   - ids that still exist are kept (a region picks up its new territories) %>
+<%#   - a territory that moved regions is re-pointed at its node in this tree %>
+<%#   - a region that doesn't exist in this range is dropped                  %>
+<% node_ids = tree_data.flat_map { |region| [region[:id], *region[:children].map { |child| child[:id] }] } %>
+<% selected_region_ids = submitted_ids & tree_data.map { |region| region[:id] } %>
+<% selected_ids = submitted_ids.filter_map do |id|
+     next id if node_ids.include?(id)
+
+     territory_id = id.split(":")[1]
+     tree_data.reject { |region| selected_region_ids.include?(region[:id]) }
+              .flat_map { |region| region[:children] }
+              .find { |child| child[:territory_id] == territory_id }&.dig(:id)
+   end.uniq
+%>
+
+<%# Turn the selection into territory + date windows for the query:        %>
+<%#   - Region selected -> each territory, only while it belonged to it    %>
+<%#   - Territory selected on its own -> that territory for the WHOLE range %>
+<% filters = tree_data.flat_map do |region|
+     if selected_ids.include?(region[:id])
+       region[:children].map { |child| { territory_id: child[:territory_id], from: child[:from], to: child[:to], reason: region[:label] } }
+     else
+       region[:children].select { |child| selected_ids.include?(child[:id]) }
+                        .map { |child| { territory_id: child[:territory_id], from: range[:from], to: range[:to], reason: "Territory selected" } }
+     end
+   end
+   all_dates = filters.select { |f| f[:reason] == "Territory selected" }.map { |f| f[:territory_id] }
+   filters = filters.reject { |f| all_dates.include?(f[:territory_id]) && f[:reason] != "Territory selected" }
+                    .uniq { |f| [f[:territory_id], f[:from]] }
+%>
+
+<div id="mls-effective-dated">
+  <form action="#mls-effective-dated" id="mls-effective-dated-form" method="get">
+    <%= pb_rails("select", props: {
+      id: "mls-effective-dated-range",
+      label: "Date Range",
+      margin_bottom: "sm",
+      name: "mls_date_range",
+      options: date_ranges.map { |key, r| { value: key, value_text: r[:text], selected: key == range_key } },
+    }) %>
+    <%= pb_rails("multi_level_select", props: {
+      id: "multi-level-select-effective-dated-rails",
+      label: "Regions & Territories",
+      name: "mls_regions",
+      selected_ids:,
+      tree_data:,
+    }) %>
+    <%= pb_rails("button", props: { text: "Apply", type: "submit", margin_top: "sm" }) %>
+  </form>
+
+  <%= pb_rails("caption", props: { margin_y: "sm", text: "Filters sent to the query" }) %>
+  <%= pb_rails("table", props: { size: "sm" }) do %>
+    <thead>
+      <tr>
+        <th>Territory</th>
+        <th>Include from</th>
+        <th>Include to</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if filters.empty? %>
+        <tr><td colspan="4">Nothing selected</td></tr>
+      <% else %>
+        <% filters.each do |f| %>
+          <tr>
+            <td><%= territories[f[:territory_id]] %></td>
+            <td><%= fmt.call(f[:from]) %></td>
+            <td><%= fmt.call(f[:to]) %></td>
+            <td><%= f[:reason] %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  <% end %>
+</div>
+
+<script>
+  // Changing the date range rebuilds the tree on the server, so submit right away
+  document.querySelector('#mls-effective-dated-form select[name="mls_date_range"]')
+    .addEventListener("change", (event) => event.target.form.requestSubmit())
+</script>
