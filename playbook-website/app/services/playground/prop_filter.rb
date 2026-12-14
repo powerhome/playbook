@@ -369,7 +369,9 @@ module Playground
     def filter_input_options(value)
       return nil unless value.is_a?(Hash)
 
-      value.to_hash.slice(*INPUT_OPTION_KEYS).select { |key, option| safe_input_option?(key, option) }.transform_keys(&:to_sym)
+      # ERB children parse to symbol keys; request params arrive with string keys.
+      value.to_hash.transform_keys(&:to_s).slice(*INPUT_OPTION_KEYS)
+           .select { |key, option| safe_input_option?(key, option) }.transform_keys(&:to_sym)
     end
 
     # id gets the same check as kit ids (Rich Text Editor JS looks up its hidden input by it).

@@ -523,6 +523,21 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "input_options on child kits" do
+    it "keeps allowed attributes from ERB children, which parse to symbol keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("text_input", props: { input_options: { name: "email", onfocus: "alert(1)" } }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input")
+      expect(input["name"]).to eq("email")
+      expect(input.attributes.keys).not_to include("onfocus")
+    end
+  end
+
   describe "rich text editor" do
     def render_rich_text_editor(props)
       described_class.new(view_context: view_context, kit_name: "rich_text_editor", props: props).render

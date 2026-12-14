@@ -136,13 +136,30 @@ const filterInputOptions = (value: unknown): Record<string, unknown> | null => {
   return Object.keys(options).length > 0 ? options : null;
 };
 
+// PropFilter also filters input_options inside other hash props.
+const filterNestedInputOptions = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(filterNestedInputOptions);
+  if (typeof value !== "object" || value === null) return value;
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, nested]) => {
+      if (formatRailsPropName(key) !== "input_options") return [[key, filterNestedInputOptions(nested)]];
+
+      const options = filterInputOptions(nested);
+      return options ? [[key, options]] : [];
+    }),
+  );
+};
+
 // Leaves out what the preview drops, so copied ERB matches it.
 const previewPropValues = (
   kitName: string,
   propValues: Record<string, PropValue>,
 ): Record<string, PropValue> => {
   const { value, inputOptions } = propValues;
-  const emitted = { ...propValues };
+  const emitted = Object.fromEntries(
+    Object.entries(propValues).map(([name, prop]) => [name, { ...prop, value: filterNestedInputOptions(prop.value) }]),
+  );
 
   if (value?.enabled && kitName === "rich_text_editor" && (typeof value.value !== "string" || RICH_TEXT_MARKUP.test(value.value))) {
     emitted.value = { ...value, enabled: false };
