@@ -59,11 +59,11 @@
     }
 
     &:not(.no-hover) {
-      tbody, .pb_table_tbody {
-        tr, .pb_table_tr {
+      :is(tbody, .pb_table_tbody) {
+        :is(tr, .pb_table_tr) {
           @media (hover: hover) {
             &:hover {
-              td, .pb_table_td {
+              :is(td, .pb_table_td) {
                 border-color: $contrast_border_hover_color !important;
                 border-top-color: transparent !important;
 

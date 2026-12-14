@@ -4,8 +4,8 @@
   &.table-sm,
   &.table-md,
   &.table-lg {
-    thead, .pb_table_thead {
-      tr, .pb_table_tr {
+    :is(thead, .pb_table_thead) {
+      :is(tr, .pb_table_tr) {
         th:not(:has(
           [class*="pb_body_kit"],
           [class*="pb_detail_kit"],
@@ -19,7 +19,7 @@
           @include caption;
         }
 
-        th, .pb_table_th {
+        :is(th, .pb_table_th) {
           border-bottom: 1px solid var(--table-border-color, #{$border_light});
         }
       }

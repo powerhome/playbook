@@ -6,13 +6,13 @@
   @each $name, $value in $cell-pad-list {
     &.#{$name} {
       width: 100%;
-      thead, .pb_table_thead {
+      :is(thead, .pb_table_thead) {
         display: table-header-group;
 
-        tr, .pb_table_tr {
+        :is(tr, .pb_table_tr) {
           display: table-row;
 
-          th, .pb_table_th {
+          :is(th, .pb_table_th) {
             display: table-cell;
             padding: $cell-pad-md $cell-gutter;
 
@@ -25,13 +25,13 @@
           }
         }
       }
-      tbody, .pb_table_tbody {
+      :is(tbody, .pb_table_tbody) {
         display: table-row-group;
 
-        tr, .pb_table_tr {
+        :is(tr, .pb_table_tr) {
           display: table-row;
 
-          td, .pb_table_td {
+          :is(td, .pb_table_td) {
             display: table-cell;
             border-color: var(--table-border-color, #{$border_light});
             border-style: solid;

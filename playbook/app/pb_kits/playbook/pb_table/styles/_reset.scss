@@ -6,9 +6,9 @@
     background-color: unset;
     background: unset;
 
-    thead, .pb_table_thead {
-      tr, .pb_table_tr {
-        th, .pb_table_th {
+    :is(thead, .pb_table_thead) {
+      :is(tr, .pb_table_tr) {
+        :is(th, .pb_table_th) {
           text-align: left;
         }
       }

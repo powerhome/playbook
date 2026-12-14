@@ -1,0 +1,152 @@
+@import "../../tokens/border_radius";
+@import "../../tokens/positioning";
+@import "../../pb_caption/caption_mixin";
+
+// One definition for the sm, md and lg collapse breakpoints.
+// $scope is the table selector, so the sm breakpoint can exclude responsive-scroll tables.
+@mixin pb-table-collapse($max-width, $size, $scope: "[class^=pb_table]") {
+  @media only screen and (max-width: $max-width) {
+    #{$scope} {
+      &:is(.table-sm, .table-md, .table-lg).table-collapse-#{$size} {
+        width: 100%;
+        background: none !important;
+
+        :is(thead, .pb_table_thead) {
+          :is(tr, .pb_table_tr) {
+            left: $offscreen;
+            position: absolute;
+            top: $offscreen;
+
+            :is(th, .pb_table_th) {
+              display: block;
+              visibility: visible;
+            }
+          }
+        }
+        :is(tbody, .pb_table_tbody) {
+          :is(tr, .pb_table_tr) {
+            :is(td, .pb_table_td) {
+              display: block;
+              visibility: visible;
+              border-left-width: 1px !important;
+              border-right-width: 1px !important;
+              border-bottom-width: 0 !important;
+              border-color: var(--table-border-color, #{$border_light}) !important;
+              min-height: 2.2em;
+              position: relative;
+              text-align:left;
+              white-space: normal;
+              &:before {
+                content: attr(data-title);
+                @include caption;
+                width: 100% !important;
+                white-space: nowrap !important;
+                text-overflow: ellipsis !important;
+                position: relative !important;
+                top: 0 !important;
+                left: 0 !important;
+                height: 100% !important;
+                padding-left: 0 !important;
+                display: block !important;
+              }
+
+              &:first-child {
+                margin-top: $space_md !important;
+                border-top-width: 1px !important;
+                border-top-color: var(--table-border-color, #{$border_light}) !important;
+                border-radius: $border_rad_light $border_rad_light 0 0;
+              }
+
+              &:last-child {
+                border-radius: 0 0 $border_rad_light $border_rad_light;
+                border-bottom-width: 1px !important;
+              }
+            }
+
+            &:first-child {
+              :is(td, .pb_table_td) {
+                &:first-child {
+                  margin-top: $space-xs !important;
+                }
+              }
+            }
+          }
+        }
+        &.table-card {
+          background: none !important;
+
+          &.dark {
+            :is(tbody, .pb_table_tbody) {
+              :is(tr, .pb_table_tr) {
+                :is(td, .pb_table_td) {
+                  background: $bg_dark_card !important;
+                  border-color: $border_dark !important;
+                  &:before {
+                    color: $text_dk_light !important;
+                  }
+                  &:after {
+                    height: 0;
+                    background-color: transparent;
+                  }
+    
+                  &:first-child {
+                    border-radius: $border_rad_light $border_rad_light 0 0 !important;
+                  }
+                  &:last-child {
+                    border-radius: 0 0 $border_rad_light $border_rad_light !important;
+                  }
+                }
+              }
+            }
+          }
+
+          :is(tbody, .pb_table_tbody) {
+            :is(tr, .pb_table_tr) {
+              :is(td, .pb_table_td) {
+                background: $white !important;
+                border-left-width: 1px !important;
+                border-right-width: 1px !important;
+                border-top-width: 1px !important;
+                &:after {
+                  height: 0;
+                  background-color: transparent;
+                }
+
+                &:first-child {
+                  border-radius: $border_rad_light $border_rad_light 0 0 !important;
+                }
+                &:last-child {
+                  border-radius: 0 0 $border_rad_light $border_rad_light !important;
+                }
+              }
+            }
+          }
+        }
+        @media (hover:hover) {
+          &:hover {
+            :is(tbody, .pb_table_tbody) {
+              :is(tr, .pb_table_tr) {
+                box-shadow: 0 0 0 $white !important;
+              }
+            }
+          }
+        }
+        // reset the first and last to normalize
+        @each $name, $value in $cell-pad-list {
+          &.#{$name} {
+            :is(tbody, .pb_table_tbody) {
+              :is(tr, .pb_table_tr) {
+                :is(td, .pb_table_td) {
+                  &:first-child,
+                  &:last-child {
+                    padding: $value $cell-gutter !important;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
