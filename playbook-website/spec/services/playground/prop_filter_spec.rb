@@ -340,10 +340,10 @@ RSpec.describe Playground::PropFilter do
       expect(chart_options({ "pane" => { "startAngle" => 0 } }, kit_name: "pb_gauge_chart")).to eq("pane" => { "startAngle" => 0 })
     end
 
-    it "drops events, formatters, useHTML, credits, and prototype keys at any depth" do
+    it "drops events, formatters, useHTML, renderTo, credits, and prototype keys at any depth" do
       options = {
         "credits" => { "enabled" => true },
-        "chart" => { "events" => { "load" => "x" }, "height" => 300 },
+        "chart" => { "events" => { "load" => "x" }, "renderTo" => "main-nav", "height" => 300 },
         "tooltip" => { "useHTML" => true, "pointFormatter" => "x", "valueSuffix" => " units" },
         "series" => [{ "data" => [1], "dataLabels" => { "formatter" => "x" }, "__proto__" => { "x" => 1 } }],
       }

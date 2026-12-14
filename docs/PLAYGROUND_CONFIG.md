@@ -282,7 +282,7 @@ The Rails tab snake_cases nested hash keys (`fontSize` → `font_size`) and drop
 - `playbook-website/.../Tabs/Playground/RailsCodeGenerator.ts` (copied ERB)
 - `playbook-website/app/services/playground/rails_playground_kits.rb` (preview)
 
-Both drop `events`, `useHTML`, `credits`, prototype keys, and any key ending in `formatter` from these hashes, so the preview and copied ERB match.
+Both drop `events`, `useHTML`, `renderTo`, `credits`, prototype keys, and any key ending in `formatter` from these hashes, so the preview and copied ERB match.
 
 ## Defaults
 

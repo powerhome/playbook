@@ -65,7 +65,7 @@ const isVerbatimKeyProp = (kitName: string | undefined, name: string): boolean =
 
 // Keep in sync with BLOCKED_CHART_OPTION_KEYS in Playground::PropFilter: the
 // preview drops these, so copied ERB leaves them out too.
-const BLOCKED_CHART_OPTION_KEYS = ["__proto__", "constructor", "prototype", "credits", "events", "useHTML"];
+const BLOCKED_CHART_OPTION_KEYS = ["__proto__", "constructor", "prototype", "credits", "events", "renderTo", "useHTML"];
 
 const isBlockedChartOptionKey = (key: string): boolean =>
   BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");

@@ -9,7 +9,7 @@ module Playground
   #   level (e.g. Table title_props: { html_options: ... })
   # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
   # - Chart options (RailsPlaygroundKits::VERBATIM_KEY_PROPS) keep their keys as
-  #   written and drop events, formatters, useHTML, credits and prototype keys
+  #   written and drop events, formatters, useHTML, renderTo, credits and prototype keys
   # - Code-like playground values are dropped
   # - ISO date strings for schema `Date` props become Date / DateTime objects
   # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
@@ -36,7 +36,7 @@ module Playground
     ].freeze
 
     # Dropped from chart options (VERBATIM_KEY_PROPS), with any *formatter key.
-    BLOCKED_CHART_OPTION_KEYS = %w[__proto__ constructor prototype credits events useHTML].freeze
+    BLOCKED_CHART_OPTION_KEYS = %w[__proto__ constructor prototype credits events renderTo useHTML].freeze
     # Same placeholder as IGNORED_KEY in the chart kit's highchartsOptions.ts.
     IGNORED_CHART_KEY = "pbIgnored"
 
@@ -363,6 +363,8 @@ module Playground
     # credits and prototype keys; the preview also drops the keys the kit's
     # sanitize_options drops (events, formatters, useHTML), so typed options add
     # no handlers; format strings still pass through Highcharts' own HTML filter.
+    # renderTo is dropped too: the kit passes its own container, but the chart
+    # must never be pointed at another element on the page.
     def verbatim_convert(value)
       case value
       when Hash
