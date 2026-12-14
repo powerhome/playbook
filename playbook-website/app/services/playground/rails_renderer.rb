@@ -55,10 +55,12 @@ module Playground
     end
 
     def render
-      validate_payload_limits!
-      validate_kit!
+      Playground::PreviewLimits.with_element_budget do
+        validate_payload_limits!
+        validate_kit!
 
-      { html: render_kit(build_merged_props), error: nil }
+        { html: render_kit(build_merged_props), error: nil }
+      end
     rescue Playground::PreviewLimits::LimitExceeded => e
       log_render_error(e)
       { html: nil, error: Playground::PreviewLimits::CLIENT_LIMIT_ERROR }
