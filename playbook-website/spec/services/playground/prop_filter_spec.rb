@@ -277,6 +277,22 @@ RSpec.describe Playground::PropFilter do
       )
     end
 
+    it "drops a series keys list that maps data onto a blocked option" do
+      options = {
+        "series" => [
+          { "keys" => %w[y dataLabels.useHTML], "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ],
+      }
+
+      expect(chart_options(options)).to eq(
+        "series" => [
+          { "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ]
+      )
+    end
+
     it "still snake_cases nested keys for props that are not chart options" do
       filtered = described_class.filter_kit_and_globals(kit_name: "table", props: { "titleProps" => { "fontSize" => "x" } })
 

@@ -304,7 +304,7 @@ module Playground
 
         value.to_hash.each_with_object({}) do |(key, nested), converted|
           name = key.to_s
-          next if blocked_chart_option_key?(name)
+          next if blocked_chart_option_key?(name) || blocked_chart_keys_list?(name, nested)
 
           converted[name] = verbatim_convert(nested)
         end
@@ -317,6 +317,13 @@ module Playground
 
     def blocked_chart_option_key?(name)
       BLOCKED_CHART_OPTION_KEYS.include?(name) || name.downcase.end_with?("formatter")
+    end
+
+    # Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
+    # point options, so drop a keys list that names a blocked option.
+    def blocked_chart_keys_list?(name, value)
+      name == "keys" && value.is_a?(Array) &&
+        value.any? { |entry| entry.to_s.split(".").any? { |part| blocked_chart_option_key?(part) } }
     end
 
     def kit_prop_definitions

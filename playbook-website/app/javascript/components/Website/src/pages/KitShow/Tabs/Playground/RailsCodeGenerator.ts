@@ -70,6 +70,12 @@ const BLOCKED_CHART_OPTION_KEYS = ["__proto__", "constructor", "prototype", "cre
 const isBlockedChartOptionKey = (key: string): boolean =>
   BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");
 
+// Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
+// point options, so drop a keys list that names a blocked option.
+const isBlockedChartKeysList = (key: string, value: unknown): boolean =>
+  key === "keys" && Array.isArray(value) &&
+  value.some((entry) => String(entry).split(".").some(isBlockedChartOptionKey));
+
 function formatRubyHashKey(key: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
 }
@@ -93,7 +99,7 @@ function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
   }
   if (typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>).filter(
-      ([key]) => !keepKeys || !isBlockedChartOptionKey(key)
+      ([key, nested]) => !keepKeys || !(isBlockedChartOptionKey(key) || isBlockedChartKeysList(key, nested))
     );
     if (entries.length === 0) return "{}";
     const indent = "  ".repeat(depth + 1);
