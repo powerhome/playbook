@@ -55,8 +55,9 @@ const ALLOWED_ATTRIBUTES: { [tag: string]: string[] } = {
   span: ['class', 'data-id', 'data-label', 'data-type'],
 }
 
-// Class tokens Tiptap writes into stored HTML on div/span. Any other token could pull in a
-// global Playbook class (overlays, position, z-index) and is dropped.
+// Class tokens kept on div/span. Tiptap's own extensions write none; `mention` is the class its
+// docs configure on Mention. Any other token could pull in a global Playbook class (overlays,
+// position, z-index) and is dropped.
 const ALLOWED_CLASSES = new Set(['mention'])
 
 const TEXT_ALIGN = /(?:^|;)\s*text-align\s*:\s*(center|justify|left|right)\s*(?:;|$)/i
