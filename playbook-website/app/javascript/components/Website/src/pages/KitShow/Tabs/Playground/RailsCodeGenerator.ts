@@ -79,7 +79,7 @@ const neutralizeChartKeys = (keys: unknown[]): string[] =>
   );
 
 function formatRubyHashKey(key: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : rubyString(key);
 }
 
 function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
@@ -334,7 +334,7 @@ function formatProgressStepItemPropsFromPanel(
   return Object.entries(PROGRESS_STEP_ITEM_PANEL_PROPS).flatMap(([panelName, railsName]) => {
     const propValue = propValues[panelName];
     return propValue?.enabled && propValue.value
-      ? [`    ${railsName}: ${JSON.stringify(String(propValue.value))}`]
+      ? [`    ${railsName}: ${rubyString(String(propValue.value))}`]
       : [];
   });
 }
