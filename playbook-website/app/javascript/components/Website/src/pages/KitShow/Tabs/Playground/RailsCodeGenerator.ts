@@ -320,6 +320,13 @@ const generatePaginationCode = (
   ].join("\n");
 };
 
+// Keep in sync with the trigger ids in rails_renderer.rb.
+const COPY_BUTTON_ID = "rails-playground-copy-button";
+const POPOVER_TRIGGER_ID = "rails-playground-popover-trigger";
+const POPOVER_TOOLTIP_ID = "rails-playground-popover";
+const TOOLTIP_TRIGGER_ID = "rails-playground-tooltip-trigger";
+const TOOLTIP_ID = "rails-playground-tooltip";
+
 export const generateRailsCode = ({
   kitName,
   propValues,
@@ -529,6 +536,57 @@ export const generateRailsCode = ({
     }
 
     return [dialogTrigger, "", `<%= pb_rails("dialog", ${propsBlock}) %>`].join("\n");
+  }
+
+  const propsWithout = (names: string[]) =>
+    enabledProps.filter((line) => !names.some((name) => line.trimStart().startsWith(`${name}:`)));
+
+  const kitWithChildren = (lines: string[]) => {
+    const block = buildPropsBlock(lines);
+    if (jsxBody) {
+      return buildPbRailsBlock(kitName, block, [`  <%= pb_rails("body", props: ${formatBodyProps(jsxBody)}) %>`]);
+    }
+    if (hasPlainChildren) {
+      return buildPbRailsBlock(kitName, block, childrenToBlockLines((children ?? "").trim(), "  "));
+    }
+    return block ? `<%= pb_rails("${kitName}", ${block}) %>` : `<%= pb_rails("${kitName}") %>`;
+  };
+
+  if (kitName === "copy_button") {
+    const copyProps = [`    id: ${JSON.stringify(COPY_BUTTON_ID)}`, ...propsWithout(["from", "id"])];
+    return [
+      `<%= pb_rails("copy_button", ${buildPropsBlock(copyProps)}) %>`,
+      `<%= pb_rails("textarea", props: { margin_top: "xs", placeholder: "Paste the copied text here" }) %>`,
+    ].join("\n");
+  }
+
+  if (kitName === "popover") {
+    const popover = kitWithChildren([
+      ...propsWithout(["trigger_element_id", "tooltip_id"]),
+      `    trigger_element_id: ${JSON.stringify(POPOVER_TRIGGER_ID)}`,
+      `    tooltip_id: ${JSON.stringify(POPOVER_TOOLTIP_ID)}`,
+    ]);
+    return [
+      `<%= pb_rails("flex", props: { justify: "center" }) do %>`,
+      `  <%= pb_rails("circle_icon_button", props: { icon: "info", variant: "secondary", id: ${JSON.stringify(POPOVER_TRIGGER_ID)} }) %>`,
+      ...popover.split("\n").map((line) => `  ${line}`),
+      "<% end %>",
+    ].join("\n");
+  }
+
+  if (kitName === "tooltip") {
+    const opensOnClick =
+      (propValues.useClickToOpen?.enabled && propValues.useClickToOpen.value === true) ||
+      (propValues.triggerMethod?.enabled && propValues.triggerMethod.value === "click");
+    const triggerText = opensOnClick ? "Click here" : "Hover here";
+    return [
+      `<%= pb_rails("button", props: { text: ${JSON.stringify(triggerText)}, variant: "secondary", id: ${JSON.stringify(TOOLTIP_TRIGGER_ID)} }) %>`,
+      kitWithChildren([
+        ...propsWithout(["trigger_element_selector", "trigger_element_id", "tooltip_id"]),
+        `    trigger_element_selector: ${JSON.stringify(`#${TOOLTIP_TRIGGER_ID}`)}`,
+        `    tooltip_id: ${JSON.stringify(TOOLTIP_ID)}`,
+      ]),
+    ].join("\n");
   }
 
   if (jsxBody) {

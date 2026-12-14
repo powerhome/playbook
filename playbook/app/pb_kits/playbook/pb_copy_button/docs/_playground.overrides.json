@@ -10,12 +10,14 @@
       },
       "copy_from_body": {
         "label": "Copy from element (from)",
+        "platforms": ["react"],
         "template": "<Flex flexDirection=\"column\" gap=\"sm\"><Body id=\"body\">Copy this body text!</Body><CopyButton{{props}} /><Textarea marginTop=\"sm\" placeholder=\"Paste copied text here\" rows={3} /></Flex>",
         "children": "",
         "imports": ["Flex", "Body", "Textarea"]
       },
       "use_pbcopy_hook": {
         "label": "usePBCopy hook",
+        "platforms": ["react"],
         "template": "<></>",
         "children": "",
         "imports": ["usePBCopy", "Tooltip", "Body", "Textarea"],
@@ -27,10 +29,13 @@
     "tooltipText": "Copied!",
     "value": "Boo from Ghost Crew!"
   },
+  "hiddenPropsByPlatform": {
+    "rails": ["from"]
+  },
   "groups": [
     {
       "name": "Tooltip",
-      "props": ["tooltipPlacement", "tooltipText"]
+      "props": ["tooltipPlacement", "tooltipPosition", "tooltipText"]
     },
     {
       "name": "Copy configs",
@@ -53,6 +58,9 @@
       "name": "Button variant",
       "structureMode": "with_textarea",
       "props": {
+        "text": "Copy Text",
+        "tooltipText": "Text copied!",
+        "value": "Boo from Ghost Crew!",
         "variant": "button"
       }
     },
@@ -73,12 +81,30 @@
       "name": "With Hook",
       "props": {},
       "structureMode": "use_pbcopy_hook"
+    },
+    {
+      "name": "Tooltip on the right",
+      "platforms": ["rails"],
+      "props": {
+        "text": "Copy text",
+        "tooltipPosition": "right",
+        "tooltipText": "Text copied!",
+        "value": "Boo from Ghost Crew!",
+        "variant": "button"
+      }
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_preview": {
+      "when": {},
+      "platforms": ["rails"],
+      "message": "The Rails tooltip finds the copy button by its id, so the preview and copied ERB always set one. A textarea is added below to paste into.",
+      "type": "info"
+    },
     "default_preset_info": {
       "presetName": "Default",
+      "platforms": ["react"],
       "message": "Use CopyButton + paste area for the kit. Switch structure to usePBCopy hook for the docs example (Body + Tooltip + Textarea, copy via from: hookbody).",
       "type": "info"
     },

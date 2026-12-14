@@ -8,6 +8,7 @@
       },
       "fullscreen": {
         "label": "Fullscreen",
+        "platforms": ["react"],
         "template": "<>\n  <Button\n      onClick={() => setOpen(true)}\n      text=\"Open Fullscreen Overlay\"\n      variant=\"secondary\"\n  />\n  {open && (\n    <Overlay{{props}}>\n      {{children}}\n    </Overlay>\n  )}\n</>",
         "wrapper": "const FullscreenOverlayExample = () => {\n  const [open, setOpen] = useState(true)\n  const handleClose = () => setOpen(false)\n\n  return {{component}}\n}\n\n<FullscreenOverlayExample />",
         "externalImports": [
@@ -21,10 +22,12 @@
     "default": "<Card padding=\"md\">\n  <Body text=\"Overlay content\" />\n</Card>"
   },
   "hiddenProps": [
-    "dynamic",
     "position",
     "size"
   ],
+  "hiddenPropsByPlatform": {
+    "react": ["dynamic"]
+  },
   "defaults": {
     "color": "card_light",
     "gradient": true,
@@ -49,7 +52,8 @@
       "props": [
         "layout",
         "fullScreen",
-        "scrollBarNone"
+        "scrollBarNone",
+        "dynamic"
       ]
     }
   ],
@@ -66,6 +70,7 @@
     },
     {
       "name": "Black Gradient",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "color": "black",
@@ -78,6 +83,7 @@
     },
     {
       "name": "No Gradient",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "color": "black",
@@ -91,6 +97,7 @@
     },
     {
       "name": "Horizontal",
+      "platforms": ["react"],
       "props": {
         "color": "card_light",
         "layout": {
@@ -101,6 +108,7 @@
     },
     {
       "name": "Full Screen",
+      "platforms": ["react"],
       "structureMode": "fullscreen",
       "props": {
         "color": "bg_dark",
@@ -112,6 +120,7 @@
     },
     {
       "name": "Hide Scrollbar",
+      "platforms": ["react"],
       "props": {
         "color": "card_light",
         "layout": {
@@ -120,6 +129,53 @@
         "scrollBarNone": true
       },
       "children": "<Flex columnGap=\"lg\" orientation=\"row\" overflowX=\"auto\">\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 1'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 2'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 3'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 4'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 5'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 6'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 7'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 8'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 9'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 10'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 11'}</Card></FlexItem>\n  <FlexItem fixedSize=\"160px\"><Card>{'Card 12'}</Card></FlexItem>\n</Flex>"
+    },
+    {
+      "name": "Horizontal scroll",
+      "platforms": ["rails"],
+      "props": {
+        "color": "card_light",
+        "layout": {"x": "xl"}
+      },
+      "children": "<%= pb_rails(\"flex\", props: { column_gap: \"lg\", orientation: \"row\", overflow_x: \"auto\" }) do %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 1\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 2\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 3\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 4\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 5\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 6\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 7\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 8\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Dynamic horizontal",
+      "platforms": ["rails"],
+      "props": {
+        "color": "card_light",
+        "dynamic": true,
+        "layout": {"x": "xl"}
+      },
+      "children": "<%= pb_rails(\"flex\", props: { column_gap: \"lg\", orientation: \"row\", overflow_x: \"auto\" }) do %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 1\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 2\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 3\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 4\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 5\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 6\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 7\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 8\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Hidden scrollbar",
+      "platforms": ["rails"],
+      "props": {
+        "color": "card_light",
+        "layout": {"x": "xl"},
+        "scrollBarNone": true
+      },
+      "children": "<%= pb_rails(\"flex\", props: { column_gap: \"lg\", orientation: \"row\", overflow_x: \"auto\" }) do %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 1\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 2\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 3\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 4\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 5\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 6\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 7\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"flex/flex_item\", props: { fixed_size: \"160px\" }) do %>\n    <%= pb_rails(\"card\") do %>\n      Card 8\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Vertical scroll",
+      "platforms": ["rails"],
+      "props": {
+        "color": "card_light",
+        "layout": {"y": "xl"}
+      },
+      "children": "<%= pb_rails(\"flex\", props: { orientation: \"column\", height: \"200px\", overflow_y: \"auto\", row_gap: \"sm\" }) do %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 1\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 2\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 3\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 4\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 5\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 6\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 7\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 8\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Half height fade",
+      "platforms": ["rails"],
+      "props": {
+        "color": "bg_light",
+        "layout": {"bottom": "50%"}
+      },
+      "children": "<%= pb_rails(\"flex\", props: { orientation: \"column\", row_gap: \"sm\" }) do %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 1\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 2\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 3\n  <% end %>\n  <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n    Row 4\n  <% end %>\n<% end %>"
     }
   ],
   "conditionals": {
@@ -130,6 +186,12 @@
     }
   },
   "hints": {
+    "rails_percentage": {
+      "presetName": "Half height fade",
+      "platforms": ["rails"],
+      "message": "A percentage size draws the fade with an inline gradient instead of a size token.",
+      "type": "info"
+    },
     "layout": {
       "when": {},
       "message": "layout controls overlay direction and size. Use keys like bottom, top, x, or y with token values like full, xl, or percentages.",
