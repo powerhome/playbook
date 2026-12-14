@@ -105,6 +105,19 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
     end
 
+    it "rejects a filter preview whose array props exceed the element limit" do
+      oversized = Array.new(Playground::PreviewLimits::MAX_COLLECTION_ELEMENTS + 1) { |i| { "name" => "f#{i}", "value" => "v" } }
+
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "filter",
+        props: { "filters" => oversized, "sortMenu" => [{ "item" => "Name", "link" => "?q=name", "active" => true }] }
+      ).render
+
+      expect(result[:html]).to be_nil
+      expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
+    end
+
     it "drops unknown props and html_options instead of forwarding them to the kit" do
       result = described_class.new(
         view_context: view_context,

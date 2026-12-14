@@ -81,6 +81,7 @@ module Playground
 
     # Nested JSX/ERB children send one props hash that may include global props.
     def filter_child_props(props)
+      Playground::PreviewLimits.validate_element_count!(props)
       merged = filter_against(props, kit_prop_definitions)
       if kit_uses_global_props?
         filter_against(props, global_prop_definitions).each do |key, value|
