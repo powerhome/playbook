@@ -281,12 +281,14 @@ RSpec.describe Playground::PropFilter do
       options = {
         "series" => [
           { "keys" => %w[y dataLabels.useHTML], "data" => [[1, true]] },
+          { "keys" => ["y", ["useHTML"]], "data" => [[1, true]] },
           { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
         ],
       }
 
       expect(chart_options(options)).to eq(
         "series" => [
+          { "data" => [[1, true]] },
           { "data" => [[1, true]] },
           { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
         ]

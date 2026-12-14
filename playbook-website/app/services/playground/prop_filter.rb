@@ -320,10 +320,11 @@ module Playground
     end
 
     # Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
-    # point options, so drop a keys list that names a blocked option.
+    # point options, so drop a keys list that names a blocked option. Entries
+    # must be plain strings; anything else could hide the name from this check.
     def blocked_chart_keys_list?(name, value)
       name == "keys" && value.is_a?(Array) &&
-        value.any? { |entry| entry.to_s.split(".").any? { |part| blocked_chart_option_key?(part) } }
+        value.any? { |entry| !entry.is_a?(String) || entry.split(".").any? { |part| blocked_chart_option_key?(part) } }
     end
 
     def kit_prop_definitions

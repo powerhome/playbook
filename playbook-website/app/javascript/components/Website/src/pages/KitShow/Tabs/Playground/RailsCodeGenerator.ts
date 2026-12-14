@@ -71,10 +71,11 @@ const isBlockedChartOptionKey = (key: string): boolean =>
   BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");
 
 // Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
-// point options, so drop a keys list that names a blocked option.
+// point options, so drop a keys list that names a blocked option. Entries
+// must be plain strings, the same rule as the preview.
 const isBlockedChartKeysList = (key: string, value: unknown): boolean =>
   key === "keys" && Array.isArray(value) &&
-  value.some((entry) => String(entry).split(".").some(isBlockedChartOptionKey));
+  value.some((entry) => typeof entry !== "string" || entry.split(".").some(isBlockedChartOptionKey));
 
 function formatRubyHashKey(key: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
