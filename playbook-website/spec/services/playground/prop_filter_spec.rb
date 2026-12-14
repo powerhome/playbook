@@ -322,16 +322,37 @@ RSpec.describe Playground::PropFilter do
       expect(filtered[:card_props]).to eq(padding: "sm")
     end
 
-    it "keeps only string id and name in Rich Text Editor input_options" do
-      filtered = described_class.filter_kit_and_globals(
+    it "drops a Rich Text Editor value with markup under any key spelling, including for child kits" do
+      root = described_class.filter_kit_and_globals(
         kit_name: "rich_text_editor",
-        props: { "inputOptions" => { "id" => "notes", "name" => "notes", "onfocus" => "alert(1)", "required" => true } }
+        props: { "Value" => "<b>x</b>", "label" => "Notes" }
       )
+      child = described_class.filter_child_props(kit_name: "rich_text_editor", props: { "value" => "<img src=x>" })
 
-      expect(filtered).to eq(input_options: { id: "notes", name: "notes" })
+      expect(root).to eq(label: "Notes")
+      expect(child).not_to have_key(:value)
     end
 
-    it "drops a Rich Text Editor input_options id that is not a plain element id" do
+    it "keeps only plain form attributes in input_options" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "checkbox",
+        props: {
+          "inputOptions" => {
+            "name" => "terms",
+            "value" => "accepted",
+            "required" => true,
+            "onfocus" => "alert(1)",
+            "autofocus" => true,
+            "formaction" => "https://example.com",
+            "title" => { "nested" => true },
+          },
+        }
+      )
+
+      expect(filtered).to eq(input_options: { name: "terms", value: "accepted", required: true })
+    end
+
+    it "drops an input_options id that is not a plain element id" do
       filtered = described_class.filter_kit_and_globals(
         kit_name: "rich_text_editor",
         props: { "inputOptions" => { "id" => "notes\"] *", "name" => "notes" } }
@@ -340,18 +361,15 @@ RSpec.describe Playground::PropFilter do
       expect(filtered).to eq(input_options: { name: "notes" })
     end
 
-    it "drops input_options for other kits and inside nested hashes" do
-      file_upload = described_class.filter_kit_and_globals(
-        kit_name: "file_upload",
-        props: { "inputOptions" => { "name" => "documents[]", "onfocus" => "alert(1)" } }
-      )
+    it "filters input_options nested in other hash props, and drops non-hash input_options" do
       nested = described_class.filter_kit_and_globals(
         kit_name: "multi_level_select",
-        props: { "treeData" => [{ "id" => "1", "inputOptions" => { "name" => "team" } }] }
+        props: { "treeData" => [{ "id" => "1", "inputOptions" => { "name" => "team", "onclick" => "x" } }] }
       )
+      non_hash = described_class.filter_kit_and_globals(kit_name: "text_input", props: { "inputOptions" => "onfocus=alert(1)" })
 
-      expect(file_upload).to eq({})
-      expect(nested[:tree_data]).to eq([{ id: "1" }])
+      expect(nested[:tree_data]).to eq([{ id: "1", input_options: { name: "team" } }])
+      expect(non_hash).to eq({})
     end
   end
 end

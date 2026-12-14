@@ -688,7 +688,7 @@ A structure mode tagged with `platforms` is also skipped as a default on other t
 
 The standalone Playground page renders React only, so it also hides `hiddenPropsByPlatform.react`.
 
-The Rails preview limits two props that reach raw markup. Kits write `input_options` onto their `<input>` as attributes, so `Playground::PropFilter` passes it only to Rich Text Editor, and only as string `id` and `name`. Rich Text Editor loads `value` into the editor as HTML, so the preview takes it as plain text only and leaves out values with `<` or `>`. `RailsCodeGenerator.ts` applies both rules, so copied ERB matches the preview.
+The Rails preview limits two props that reach raw markup. Kits write `input_options` onto their `<input>` as attributes, so `Playground::PropFilter` keeps only plain form attributes (`name`, `value`, `required`, `accept` and similar) with plain values, and drops the rest, such as `on*` handlers. An `id` must be a plain element id. Rich Text Editor loads `value` into the editor as HTML, so the preview takes it as plain text only and leaves out values with `<` or `>`. `RailsCodeGenerator.ts` applies both rules, so copied ERB matches the preview.
 
 ## Gotchas
 

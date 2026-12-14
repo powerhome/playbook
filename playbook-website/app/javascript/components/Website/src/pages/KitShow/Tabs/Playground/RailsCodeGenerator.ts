@@ -113,21 +113,46 @@ const isValidIsoParts = (match: RegExpMatchArray): boolean => {
 // Keep in sync with NUMERIC_STRING in Playground::PropFilter.
 const NUMERIC_STRING_PATTERN = /^-?\d+(\.\d+)?$/;
 
-// Keep in sync with INPUT_OPTION_KEYS in Playground::PropFilter: the preview
-// keeps only string id and name from Rich Text Editor's input_options.
-const filterInputOptions = (value: unknown): Record<string, string> | null => {
+// Keep in sync with Playground::PropFilter (RICH_TEXT_MARKUP, INPUT_OPTION_KEYS,
+// PLAIN_ELEMENT_ID): Rich Text Editor's value is plain text only, and input_options
+// keeps only plain form attributes with plain values (id must be a plain element id).
+const RICH_TEXT_MARKUP = /[<>]/;
+const PLAIN_ELEMENT_ID = /^[A-Za-z][\w-]{0,99}$/;
+const INPUT_OPTION_KEYS = new Set([
+  "accept", "autocomplete", "checked", "classname", "disabled", "id", "max", "maxlength", "min",
+  "minlength", "multiple", "name", "pattern", "placeholder", "readonly", "required", "step", "title", "value",
+]);
+
+const safeInputOption = ([key, option]: [string, unknown]): boolean =>
+  INPUT_OPTION_KEYS.has(key) &&
+  (key === "id"
+    ? typeof option === "string" && PLAIN_ELEMENT_ID.test(option)
+    : ["string", "number", "boolean"].includes(typeof option));
+
+const filterInputOptions = (value: unknown): Record<string, unknown> | null => {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
 
-  return Object.fromEntries(
-    Object.entries(value).filter(
-      ([key, option]) => (key === "id" || key === "name") && typeof option === "string",
-    ),
-  );
+  const options = Object.fromEntries(Object.entries(value).filter(safeInputOption));
+  return Object.keys(options).length > 0 ? options : null;
 };
 
-// Keep in sync with RICH_TEXT_MARKUP in Playground::RailsRenderer: the preview
-// takes Rich Text Editor value as plain text only.
-const RICH_TEXT_MARKUP = /[<>]/;
+// Leaves out what the preview drops, so copied ERB matches it.
+const previewPropValues = (
+  kitName: string,
+  propValues: Record<string, PropValue>,
+): Record<string, PropValue> => {
+  const { value, inputOptions } = propValues;
+  const emitted = { ...propValues };
+
+  if (value?.enabled && kitName === "rich_text_editor" && (typeof value.value !== "string" || RICH_TEXT_MARKUP.test(value.value))) {
+    emitted.value = { ...value, enabled: false };
+  }
+  if (inputOptions?.enabled) {
+    const options = filterInputOptions(inputOptions.value);
+    emitted.inputOptions = options ? { ...inputOptions, value: options } : { ...inputOptions, enabled: false };
+  }
+  return emitted;
+};
 
 const formatRailsPropValue = (
   name: string,
@@ -142,11 +167,6 @@ const formatRailsPropValue = (
   const rawExpression = getRawJsExpression(value);
   if (rawExpression) {
     return `${formatRailsPropName(name)}: /* unsupported: ${rawExpression} */ nil`;
-  }
-
-  if (formatRailsPropName(name) === "input_options") {
-    const options = filterInputOptions(value);
-    return options ? `input_options: ${formatRubyValue(options)}` : null;
   }
 
   if (Array.isArray(value)) {
@@ -359,16 +379,7 @@ export const generateRailsCode = ({
     return generatePaginationCode(propValues, propDefinitions);
   }
 
-  const richTextValue = propValues.value?.value;
-  const omitRichTextValue =
-    kitName === "rich_text_editor" &&
-    propValues.value?.enabled &&
-    (typeof richTextValue !== "string" || RICH_TEXT_MARKUP.test(richTextValue));
-  const emittedPropValues = omitRichTextValue
-    ? { ...propValues, value: { ...propValues.value, enabled: false } }
-    : propValues;
-
-  const enabledProps = formatRailsPropEntries(emittedPropValues, propDefinitions).map(
+  const enabledProps = formatRailsPropEntries(previewPropValues(kitName, propValues), propDefinitions).map(
     (entry) => `    ${entry}`
   );
 

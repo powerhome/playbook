@@ -508,17 +508,18 @@ RSpec.describe Playground::RailsRenderer do
   end
 
   describe "file upload" do
-    it "keeps input_options off the file input" do
+    it "writes only allowed input_options onto the file input" do
       result = described_class.new(
         view_context: view_context,
         kit_name: "file_upload",
-        props: { "inputOptions" => { "name" => "documents[]", "onfocus" => "alert(1)" } }
+        props: { "inputOptions" => { "multiple" => true, "name" => "documents[]", "onfocus" => "alert(1)", "autofocus" => true } }
       ).render
 
       expect(result[:error]).to be_nil
       input = Nokogiri::HTML.fragment(result[:html]).at_css("input[type=file]")
-      expect(input.attributes.keys).not_to include("onfocus")
-      expect(input["name"]).not_to eq("documents[]")
+      expect(input["name"]).to eq("documents[]")
+      expect(input["multiple"]).to be_present
+      expect(input.attributes.keys).not_to include("onfocus", "autofocus")
     end
   end
 
@@ -542,6 +543,19 @@ RSpec.describe Playground::RailsRenderer do
       fragment = Nokogiri::HTML.fragment(result[:html])
       expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
       expect(fragment.css("img")).to be_empty
+      expect(result[:html]).not_to include("onerror")
+    end
+
+    it "leaves out values with markup when the editor is a child kit" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("rich_text_editor", props: { value: "<img src=x onerror=alert(1)>" }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
       expect(result[:html]).not_to include("onerror")
     end
   end

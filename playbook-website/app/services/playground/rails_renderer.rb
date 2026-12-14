@@ -28,10 +28,6 @@ module Playground
     ].freeze
     DEFAULT_YEAR_RANGE = [1900, 2100].freeze
 
-    # Rich Text Editor loads value into TipTap as HTML. The preview only takes plain
-    # text; RailsCodeGenerator.ts omits the same values (keep RICH_TEXT_MARKUP in sync).
-    RICH_TEXT_MARKUP = /[<>]/
-
     # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
@@ -377,15 +373,6 @@ module Playground
       )
 
       ensure_required_kit_props(merged)
-      drop_rich_text_markup(merged)
-    end
-
-    def drop_rich_text_markup(merged)
-      return merged unless @kit_name == "rich_text_editor" && merged.key?(:value)
-
-      value = merged[:value]
-      merged.delete(:value) unless value.is_a?(String) && !value.match?(RICH_TEXT_MARKUP)
-      merged
     end
 
     def ensure_required_kit_props(merged)
