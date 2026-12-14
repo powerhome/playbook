@@ -105,6 +105,19 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
     end
 
+    it "rejects a filter preview whose array props exceed the element limit" do
+      oversized = Array.new(Playground::PreviewLimits::MAX_COLLECTION_ELEMENTS + 1) { |i| { "name" => "f#{i}", "value" => "v" } }
+
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "filter",
+        props: { "filters" => oversized, "sortMenu" => [{ "item" => "Name", "link" => "?q=name", "active" => true }] }
+      ).render
+
+      expect(result[:html]).to be_nil
+      expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
+    end
+
     it "drops unknown props and html_options instead of forwarding them to the kit" do
       result = described_class.new(
         view_context: view_context,
@@ -494,6 +507,74 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "file upload" do
+    it "writes only allowed input_options onto the file input" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "file_upload",
+        props: { "inputOptions" => { "multiple" => true, "name" => "documents[]", "onfocus" => "alert(1)", "autofocus" => true } }
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input[type=file]")
+      expect(input["name"]).to eq("documents[]")
+      expect(input["multiple"]).to be_present
+      expect(input.attributes.keys).not_to include("onfocus", "autofocus")
+    end
+  end
+
+  describe "input_options on child kits" do
+    it "keeps allowed attributes from ERB children, which parse to symbol keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("text_input", props: { input_options: { name: "email", onfocus: "alert(1)" } }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input")
+      expect(input["name"]).to eq("email")
+      expect(input.attributes.keys).not_to include("onfocus")
+    end
+  end
+
+  describe "rich text editor" do
+    def render_rich_text_editor(props)
+      described_class.new(view_context: view_context, kit_name: "rich_text_editor", props: props).render
+    end
+
+    it "loads plain text values into the editor" do
+      result = render_rich_text_editor("label" => "Notes", "value" => "Tom & Jerry")
+
+      expect(result[:error]).to be_nil
+      editor = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-rte-tiptap]")
+      expect(editor["data-initial-html"]).to eq("<p>Tom & Jerry</p>")
+    end
+
+    it "leaves out values with markup" do
+      result = render_rich_text_editor("label" => "Notes", "value" => %(Hi <img src=x onerror=alert(1)>))
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(fragment.css("img")).to be_empty
+      expect(result[:html]).not_to include("onerror")
+    end
+
+    it "leaves out values with markup when the editor is a child kit" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("rich_text_editor", props: { value: "<img src=x onerror=alert(1)>" }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(result[:html]).not_to include("onerror")
+    end
+  end
+
   describe "date props" do
     it "parses ISO strings for Props::Date kits" do
       result = described_class.new(
@@ -624,6 +705,7 @@ RSpec.describe Playground::RailsRenderer do
       date_picker time_picker multi_level_select filter passphrase
       circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
       message overlay popover tooltip
+      file_upload rich_text_editor
       pb_bar_graph pb_circle_chart pb_gauge_chart pb_line_graph
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do

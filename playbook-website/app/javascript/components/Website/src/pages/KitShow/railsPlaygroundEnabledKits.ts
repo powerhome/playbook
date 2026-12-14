@@ -84,6 +84,8 @@ export const RAILS_PLAYGROUND_POC_KITS = [
   "overlay",
   "popover",
   "tooltip",
+  "file_upload",
+  "rich_text_editor",
   "pb_bar_graph",
   "pb_circle_chart",
   "pb_gauge_chart",

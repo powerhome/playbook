@@ -24,6 +24,9 @@ module Playground
   #   other parts of the page
   # - tag must be a known HTML element (Draggable renders it as the tag name)
   # - Overlay layout must be one known direction and size (its size is written into inline CSS)
+  # - input_options keeps only plain form attributes with plain values, because kits
+  #   write it onto their <input> as attributes (no on* handlers, formaction, src, …)
+  # - Rich Text Editor value must be plain text (the editor loads it as HTML)
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -99,6 +102,14 @@ module Playground
     OVERLAY_LAYOUT_DIRECTIONS = %w[top bottom left right x y].freeze
     OVERLAY_LAYOUT_SIZE = /\A(?:full|xxs|xs|sm|md|lg|xl|\d{1,3}%)\z/
 
+    # Keep in sync with INPUT_OPTION_KEYS in RailsCodeGenerator.ts.
+    INPUT_OPTION_KEYS = %w[
+      accept autocomplete checked classname disabled id max maxlength min minlength
+      multiple name pattern placeholder readonly required step title value
+    ].freeze
+    # Rich Text Editor loads value into TipTap as HTML, so the preview only takes plain text.
+    RICH_TEXT_MARKUP = /[<>]/
+
     # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
     ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
 
@@ -129,6 +140,7 @@ module Playground
 
     # Nested JSX/ERB children send one props hash that may include global props.
     def filter_child_props(props)
+      Playground::PreviewLimits.validate_element_count!(props)
       merged = filter_against(props, kit_prop_definitions)
       if kit_uses_global_props?
         filter_against(props, global_prop_definitions).each do |key, value|
@@ -156,6 +168,7 @@ module Playground
         next if unsafe_url_or_css_value?(camel_key, value)
         next if unsafe_dom_reference?(camel_key, value)
         next if unsafe_overlay_layout?(camel_key, value)
+        next if unsafe_rich_text_value?(camel_key, value)
 
         Playground::PreviewLimits.validate_count_prop!(camel_to_snake(camel_key), value)
 
@@ -167,7 +180,7 @@ module Playground
           elsif split_number_prop?(definition)
             convert_numeric_string(value)
           else
-            deep_convert(value)
+            camel_to_snake(camel_key) == "input_options" ? filter_input_options(value) : deep_convert(value)
           end
         next if converted.nil?
 
@@ -342,12 +355,13 @@ module Playground
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
             name = key.to_s
+            snaked = camel_to_snake(name)
             next if blocked_prop_name?(name) || unsafe_icon_source?(name, nested) || unsafe_url_or_css_value?(name, nested)
             next if unsafe_dom_reference?(name, nested, check_ids: false)
+            next if snaked == "input_options" && !nested.is_a?(Hash)
 
-            snaked = camel_to_snake(name)
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)
-            converted[snaked.to_sym] = deep_convert(nested)
+            converted[snaked.to_sym] = snaked == "input_options" ? filter_input_options(nested) : deep_convert(nested)
           end
         end
       when Array
@@ -396,6 +410,25 @@ module Playground
         safe = entry.is_a?(String) && entry.split(".").none? { |part| blocked_chart_option_key?(part) }
         safe ? entry : IGNORED_CHART_KEY
       end
+    end
+
+    def unsafe_rich_text_value?(key, value)
+      @kit_name == "rich_text_editor" && camel_to_snake(key) == "value" && (!value.is_a?(String) || value.match?(RICH_TEXT_MARKUP))
+    end
+
+    def filter_input_options(value)
+      return nil unless value.is_a?(Hash)
+
+      # ERB children parse to symbol keys; request params arrive with string keys.
+      value.to_hash.transform_keys(&:to_s).slice(*INPUT_OPTION_KEYS)
+           .select { |key, option| safe_input_option?(key, option) }.transform_keys(&:to_sym)
+    end
+
+    # id gets the same check as kit ids (Rich Text Editor JS looks up its hidden input by it).
+    def safe_input_option?(key, option)
+      return option.is_a?(String) && option.match?(PLAIN_ELEMENT_ID) if key == "id"
+
+      option.is_a?(String) || option.is_a?(Numeric) || option == true || option == false
     end
 
     def kit_prop_definitions
