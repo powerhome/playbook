@@ -31,6 +31,8 @@ module Playground
 
     # Dropped from chart options (VERBATIM_KEY_PROPS), with any *formatter key.
     BLOCKED_CHART_OPTION_KEYS = %w[__proto__ constructor prototype credits events useHTML].freeze
+    # Same placeholder as IGNORED_KEY in the chart kit's highchartsOptions.ts.
+    IGNORED_CHART_KEY = "pbIgnored"
 
     ICON_SOURCE_KEYS = %w[
       icon
@@ -304,9 +306,9 @@ module Playground
 
         value.to_hash.each_with_object({}) do |(key, nested), converted|
           name = key.to_s
-          next if blocked_chart_option_key?(name) || blocked_chart_keys_list?(name, nested)
+          next if blocked_chart_option_key?(name)
 
-          converted[name] = verbatim_convert(nested)
+          converted[name] = name == "keys" && nested.is_a?(Array) ? neutralize_chart_keys(nested) : verbatim_convert(nested)
         end
       when Array
         value.map { |item| verbatim_convert(item) }
@@ -320,11 +322,14 @@ module Playground
     end
 
     # Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
-    # point options, so drop a keys list that names a blocked option. Entries
-    # must be plain strings; anything else could hide the name from this check.
-    def blocked_chart_keys_list?(name, value)
-      name == "keys" && value.is_a?(Array) &&
-        value.any? { |entry| !entry.is_a?(String) || entry.split(".").any? { |part| blocked_chart_option_key?(part) } }
+    # point options. Rename an entry that names a blocked option, or is not a
+    # plain string, to IGNORED_CHART_KEY (as the chart kit does) so the other
+    # tuple positions stay aligned.
+    def neutralize_chart_keys(keys)
+      keys.map do |entry|
+        safe = entry.is_a?(String) && entry.split(".").none? { |part| blocked_chart_option_key?(part) }
+        safe ? entry : IGNORED_CHART_KEY
+      end
     end
 
     def kit_prop_definitions

@@ -71,11 +71,12 @@ const isBlockedChartOptionKey = (key: string): boolean =>
   BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");
 
 // Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
-// point options, so drop a keys list that names a blocked option. Entries
-// must be plain strings, the same rule as the preview.
-const isBlockedChartKeysList = (key: string, value: unknown): boolean =>
-  key === "keys" && Array.isArray(value) &&
-  value.some((entry) => typeof entry !== "string" || entry.split(".").some(isBlockedChartOptionKey));
+// point options. Same rule as neutralize_chart_keys in Playground::PropFilter:
+// rename unsafe or non-string entries in place so tuple positions stay aligned.
+const neutralizeChartKeys = (keys: unknown[]): string[] =>
+  keys.map((entry) =>
+    typeof entry === "string" && !entry.split(".").some(isBlockedChartOptionKey) ? entry : "pbIgnored"
+  );
 
 function formatRubyHashKey(key: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
@@ -100,14 +101,15 @@ function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
   }
   if (typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>).filter(
-      ([key, nested]) => !keepKeys || !(isBlockedChartOptionKey(key) || isBlockedChartKeysList(key, nested))
+      ([key]) => !keepKeys || !isBlockedChartOptionKey(key)
     );
     if (entries.length === 0) return "{}";
     const indent = "  ".repeat(depth + 1);
     const inner = entries
       .map(([key, nested]) => {
         const rubyKey = formatRubyHashKey(keepKeys ? key : formatRailsPropName(key));
-        return `${indent}${rubyKey}: ${formatRubyValue(nested, depth + 1, keepKeys)}`;
+        const value = keepKeys && key === "keys" && Array.isArray(nested) ? neutralizeChartKeys(nested) : nested;
+        return `${indent}${rubyKey}: ${formatRubyValue(value, depth + 1, keepKeys)}`;
       })
       .join(",\n");
     return `{\n${inner}\n${"  ".repeat(depth)}}`;

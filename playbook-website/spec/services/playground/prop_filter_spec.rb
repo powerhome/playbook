@@ -277,7 +277,7 @@ RSpec.describe Playground::PropFilter do
       )
     end
 
-    it "drops a series keys list that maps data onto a blocked option" do
+    it "renames series keys entries that map data onto a blocked option" do
       options = {
         "series" => [
           { "keys" => %w[y dataLabels.useHTML], "data" => [[1, true]] },
@@ -288,8 +288,8 @@ RSpec.describe Playground::PropFilter do
 
       expect(chart_options(options)).to eq(
         "series" => [
-          { "data" => [[1, true]] },
-          { "data" => [[1, true]] },
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
           { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
         ]
       )
