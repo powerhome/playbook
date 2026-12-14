@@ -136,12 +136,14 @@ test("does not keep _top or _parent as written", () => {
   });
 });
 
-test("drops a _self target", () => {
+test("drops a _self or empty target so the link stays in the same tab", () => {
   const { container } = render(
-    <RichTextContent html={'<a href="https://example.com" target="_self">Self</a>'} />
+    <RichTextContent html={'<a href="https://example.com" target="_self">Self</a><a href="https://example.com" target="">Empty</a><a href="https://example.com" target>Bare</a><a href="https://example.com" target="  ">Spaces</a>'} />
   );
 
-  expect(container.querySelector("a").hasAttribute("target")).toBe(false);
+  container.querySelectorAll("a").forEach((link) => {
+    expect(link.hasAttribute("target")).toBe(false);
+  });
 });
 
 test("forces noopener noreferrer when a link opens a new window", () => {

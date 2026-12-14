@@ -132,10 +132,11 @@ const attributesFor = (element: Element): { [name: string]: string } => {
     attributes[name] = value
   })
 
-  // Any target other than _self can open a new browsing context with window.opener set.
-  if (tag === 'a' && attributes.target?.trim().toLowerCase() === '_self') {
+  // Any target other than _self (or empty) can open a new browsing context with window.opener set.
+  const target = attributes.target?.trim().toLowerCase()
+  if (tag === 'a' && (target === '' || target === '_self')) {
     delete attributes.target
-  } else if (tag === 'a' && attributes.target != null) {
+  } else if (tag === 'a' && target != null) {
     attributes.target = '_blank'
     const rel = new Set(
       (attributes.rel || '')
