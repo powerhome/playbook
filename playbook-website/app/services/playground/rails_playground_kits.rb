@@ -79,6 +79,15 @@ module Playground
       multi_level_select
       filter
       passphrase
+      circle_icon_button
+      collapsible
+      copy_button
+      draggable
+      fixed_confirmation_toast
+      message
+      overlay
+      popover
+      tooltip
     ].freeze
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze
@@ -112,6 +121,11 @@ module Playground
         table/table_row
         timeline/item
         progress_step/progress_step_item
+        collapsible/collapsible_main
+        collapsible/collapsible_content
+        draggable/draggable_container
+        draggable/draggable_item
+        message/message_mention
       ]
     ).freeze
 

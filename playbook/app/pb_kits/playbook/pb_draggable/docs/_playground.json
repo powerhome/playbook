@@ -22,6 +22,13 @@
   },
   "groups": [
     {
+      "name": "Drop zone",
+      "props": [
+        "dropZoneType",
+        "dropZoneColor"
+      ]
+    },
+    {
       "name": "Provider",
       "props": [
         "dropZone",
@@ -136,10 +143,83 @@
           "direction": "vertical"
         }
       }
+    },
+    {
+      "name": "Task list",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {},
+      "children": "<%= pb_rails(\"draggable/draggable_container\") do %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Shadow zone",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {
+        "dropZoneType": "shadow"
+      },
+      "children": "<%= pb_rails(\"draggable/draggable_container\") do %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Outline zone",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {
+        "dropZoneColor": "primary",
+        "dropZoneType": "outline"
+      },
+      "children": "<%= pb_rails(\"draggable/draggable_container\") do %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Line vertical",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {
+        "dropZoneColor": "primary",
+        "dropZoneType": "line"
+      },
+      "children": "<%= pb_rails(\"draggable/draggable_container\", props: { drop_zone_direction: \"vertical\" }) do %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\", drop_zone_line_color: \"primary\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\", drop_zone_line_color: \"primary\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\", drop_zone_line_color: \"primary\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Line horizontal",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {
+        "dropZoneColor": "primary",
+        "dropZoneType": "line"
+      },
+      "children": "<%= pb_rails(\"draggable/draggable_container\", props: { drop_zone_direction: \"horizontal\" }) do %>\n  <%= pb_rails(\"flex\", props: { align_items: \"stretch\", gap: \"sm\", height: \"56px\" }) do %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\", drop_zone_line_color: \"primary\" }) do %>\n      <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Scope\" }) %>\n      <% end %>\n    <% end %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\", drop_zone_line_color: \"primary\" }) do %>\n      <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Design\" }) %>\n      <% end %>\n    <% end %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\", drop_zone_line_color: \"primary\" }) do %>\n      <%= pb_rails(\"card\", props: { padding: \"sm\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Ship\" }) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>"
+    },
+    {
+      "name": "Two containers",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_container",
+      "props": {},
+      "children": "<%= pb_rails(\"flex\", props: { align: \"start\", gap: \"sm\" }) do %>\n  <%= pb_rails(\"draggable/draggable_container\", props: { container: \"To Do\", padding: \"sm\", width: \"xs\" }) do %>\n    <%= pb_rails(\"caption\", props: { text: \"To Do\", margin_bottom: \"xs\" }) %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"4\", container: \"To Do\" }) do %>\n      <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n      <% end %>\n    <% end %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"5\", container: \"To Do\" }) do %>\n      <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n      <% end %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_container\", props: { container: \"Done\", padding: \"sm\", width: \"xs\" }) do %>\n    <%= pb_rails(\"caption\", props: { text: \"Done\", margin_bottom: \"xs\" }) %>\n    <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"6\", container: \"Done\" }) do %>\n      <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n        <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n      <% end %>\n    <% end %>\n  <% end %>\n<% end %>"
     }
   ],
   "conditionals": {},
   "hints": {
+    "rails_container": {
+      "when": {},
+      "platforms": [
+        "rails"
+      ],
+      "message": "On Rails, wrap draggable_item children in a draggable_container. Give each item a unique drag_id, and set container on items and containers when there is more than one container.",
+      "type": "info"
+    },
     "single_list": {
       "presetName": "Single List",
       "message": "Single List wraps Draggable.Container and Draggable.Item children in DraggableProvider with initialItems and onReorder.",
@@ -186,6 +266,9 @@
     "modes": {
       "single_container": {
         "label": "Single Container",
+        "platforms": [
+          "react"
+        ],
         "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}{{Provider.props}}\n>\n  <Draggable{{props}}>\n    <Draggable.Container\n        container=\"tasks\"{{Container.props}}\n    >\n      <Flex\n          gap=\"xs\"\n          orientation=\"column\"\n      >\n        {items.map(({ id, text }) => (\n          <Draggable.Item\n              container=\"tasks\"\n              dragId={id}\n              key={id}{{Item.props}}\n          >\n            <Card padding=\"xs\">\n              <Body text={text} />\n            </Card>\n          </Draggable.Item>\n        ))}\n      </Flex>\n    </Draggable.Container>\n  </Draggable>\n</DraggableProvider>",
         "children": "",
         "props": {
@@ -199,6 +282,9 @@
       },
       "single_container_horizontal": {
         "label": "Single Container Horizontal",
+        "platforms": [
+          "react"
+        ],
         "template": "<Flex>\n  <DraggableProvider\n      initialItems={initialItems}\n      onReorder={setItems}{{Provider.props}}\n  >\n    <Draggable.Container{{Container.props}}>\n      <Flex\n          alignItems=\"stretch\"\n          flexDirection=\"row\"\n          height=\"110px\"\n      >\n        {items.map(({ id, url }) => (\n          <Draggable.Item\n              dragId={id}\n              key={id}\n              marginRight=\"sm\"{{Item.props}}\n          >\n            <Image\n                alt={id}\n                size=\"md\"\n                url={url}\n            />\n          </Draggable.Item>\n        ))}\n      </Flex>\n    </Draggable.Container>\n  </DraggableProvider>\n</Flex>",
         "children": "",
         "props": {
@@ -217,6 +303,9 @@
       },
       "multiple_containers": {
         "label": "Multiple Containers",
+        "platforms": [
+          "react"
+        ],
         "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}{{Provider.props}}\n>\n  <Draggable{{props}}>\n    <Flex\n        align=\"start\"\n        gap=\"sm\"\n        wrap\n    >\n      {containers.map((container) => (\n        <Draggable.Container\n            container={container}\n            key={container}\n            minWidth=\"220px\"{{Container.props}}\n        >\n          <Card padding=\"sm\">\n            <Title\n                marginBottom=\"xs\"\n                size={4}\n                text={container}\n            />\n            <Flex\n                gap=\"xs\"\n                orientation=\"column\"\n            >\n              {items\n                .filter((item) => item.container === container)\n                .map(({ id, text }) => (\n                  <Draggable.Item\n                      container={container}\n                      dragId={id}\n                      key={id}{{Item.props}}\n                  >\n                    <Card padding=\"xs\">\n                      <Body text={text} />\n                    </Card>\n                  </Draggable.Item>\n                ))}\n            </Flex>\n          </Card>\n        </Draggable.Container>\n      ))}\n    </Flex>\n  </Draggable>\n</DraggableProvider>",
         "children": "",
         "props": {
@@ -227,11 +316,20 @@
           }
         },
         "wrapper": "const containers = ['To Do', 'In Progress', 'Done']\nconst initialItems = [\n  { id: 'task-1', container: 'To Do', text: 'Confirm scope' },\n  { id: 'task-2', container: 'To Do', text: 'Design states' },\n  { id: 'task-3', container: 'In Progress', text: 'Ship playground' },\n  { id: 'task-4', container: 'Done', text: 'Write docs' },\n]\n\nconst DraggablePlaygroundExample = () => {\n  const [items, setItems] = useState(initialItems)\n\n  return {{component}}\n}\n\n<DraggablePlaygroundExample />"
+      },
+      "rails_container": {
+        "label": "Container and items",
+        "platforms": [
+          "rails"
+        ],
+        "template": "<Draggable{{props}}>\n  {{children}}\n</Draggable>",
+        "children": "<%= pb_rails(\"draggable/draggable_container\") do %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"1\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Confirm scope\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"2\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Design states\" }) %>\n    <% end %>\n  <% end %>\n  <%= pb_rails(\"draggable/draggable_item\", props: { drag_id: \"3\" }) do %>\n    <%= pb_rails(\"card\", props: { margin_bottom: \"xs\", padding: \"xs\" }) do %>\n      <%= pb_rails(\"body\", props: { text: \"Ship playground\" }) %>\n    <% end %>\n  <% end %>\n<% end %>"
       }
     }
   },
+  "generatedRailsDefault": true,
   "children": {
-    "editable": false,
+    "editable": true,
     "default": ""
   },
   "customProps": {
@@ -286,6 +384,18 @@
         "react"
       ]
     }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "initialItems",
+      "dropZone",
+      "providerId",
+      "enableCrossContainerPreview",
+      "tag",
+      "onDragStart",
+      "onDragEnd",
+      "onDrop"
+    ]
   },
   "propSyncOnEnable": {
     "enableCrossContainerPreview": {
