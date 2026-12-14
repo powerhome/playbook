@@ -84,4 +84,6 @@ export const RAILS_PLAYGROUND_POC_KITS = [
   "overlay",
   "popover",
   "tooltip",
+  "file_upload",
+  "rich_text_editor",
 ] as const;

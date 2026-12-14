@@ -3,6 +3,12 @@
     "accept": {},
     "dark": false
   },
+  "defaultsByPlatform": {
+    "rails": { "accept": "" }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": ["files", "inputOptions", "placeholder"]
+  },
   "hiddenProps": [
     "fileRejections",
     "getInputProps",
@@ -13,12 +19,20 @@
   ],
   "groups": [
     {
+      "name": "Content",
+      "props": ["label"]
+    },
+    {
       "name": "Guidance",
       "props": ["customMessage", "accept", "acceptedFilesDescription", "maxSize"]
     },
     {
       "name": "State",
       "props": ["error", "dark"]
+    },
+    {
+      "name": "Layout",
+      "props": ["fullWidth"]
     }
   ],
   "presets": [
@@ -28,6 +42,7 @@
     },
     {
       "name": "Accepted Types",
+      "platforms": ["react"],
       "props": {
         "accept": {
           "image/svg+xml": [".svg", ".xml"]
@@ -64,6 +79,28 @@
       "props": {
         "error": "Please upload a valid file"
       }
+    },
+    {
+      "name": "PDF and Excel only",
+      "platforms": ["rails"],
+      "props": {
+        "accept": ".pdf,.xlsx",
+        "customMessage": "Choose a file. The accepted file types are Adobe (.pdf) and Microsoft (.xlsx)"
+      }
+    },
+    {
+      "name": "Custom label",
+      "platforms": ["rails"],
+      "props": {
+        "label": "Choose a document"
+      }
+    },
+    {
+      "name": "Full width",
+      "platforms": ["rails"],
+      "props": {
+        "fullWidth": true
+      }
     }
   ],
   "conditionals": {
@@ -82,7 +119,19 @@
     },
     "custom_message_info": {
       "presetName": "Custom Message",
+      "platforms": ["react"],
       "message": "customMessage replaces the built-in guidance, including accepted types and max file size text.",
+      "type": "info"
+    },
+    "rails_custom_message_info": {
+      "presetName": "Custom Message",
+      "platforms": ["rails"],
+      "message": "custom_message shows below the button. Use it to list accepted types or a size limit.",
+      "type": "info"
+    },
+    "rails_accept_info": {
+      "presetName": "PDF and Excel only",
+      "message": "On Rails, accept is a comma-separated string of extensions or MIME types, for example \".pdf,.xlsx\".",
       "type": "info"
     },
     "max_size_info": {

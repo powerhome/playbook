@@ -86,7 +86,11 @@ const getEditableProps = (kit?: PlaygroundKit) => {
   const propDefinitions = getAllPropDefinitions(kit);
   if (Object.keys(propDefinitions).length === 0) return [];
 
-  const hidden = new Set(kit.playground_config?.hiddenProps ?? []);
+  // This page renders React only.
+  const hidden = new Set([
+    ...(kit.playground_config?.hiddenProps ?? []),
+    ...(kit.playground_config?.hiddenPropsByPlatform?.react ?? []),
+  ]);
   const propOrder = new Map<string, number>();
   kit.playground_config?.groups?.forEach((group) => {
     group.props.forEach((name) => {

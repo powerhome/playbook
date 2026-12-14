@@ -36,6 +36,7 @@ export type PlaygroundKit = {
       props: string[];
     }>;
     hiddenProps?: string[];
+    hiddenPropsByPlatform?: Partial<Record<"react" | "rails", string[]>>;
     conditionals?: Record<
       string,
       {

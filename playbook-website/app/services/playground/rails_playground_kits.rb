@@ -88,6 +88,8 @@ module Playground
       overlay
       popover
       tooltip
+      file_upload
+      rich_text_editor
     ].freeze
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze
