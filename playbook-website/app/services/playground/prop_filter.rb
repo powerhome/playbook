@@ -22,6 +22,8 @@ module Playground
   #   other parts of the page
   # - tag must be a known HTML element (Draggable renders it as the tag name)
   # - Overlay layout must be one known direction and size (its size is written into inline CSS)
+  # - input_options only reaches Rich Text Editor, as string id and name (kits write it
+  #   onto their <input> as attributes, so anything else could add on* handlers)
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -92,6 +94,9 @@ module Playground
     OVERLAY_LAYOUT_DIRECTIONS = %w[top bottom left right x y].freeze
     OVERLAY_LAYOUT_SIZE = /\A(?:full|xxs|xs|sm|md|lg|xl|\d{1,3}%)\z/
 
+    # Keep in sync with filterInputOptions in RailsCodeGenerator.ts.
+    INPUT_OPTION_KEYS = %w[id name].freeze
+
     # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
     ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
 
@@ -159,7 +164,7 @@ module Playground
           elsif split_number_prop?(definition)
             convert_numeric_string(value)
           else
-            deep_convert(value)
+            camel_to_snake(camel_key) == "input_options" ? filter_input_options(value) : deep_convert(value)
           end
         next if converted.nil?
 
@@ -334,10 +339,11 @@ module Playground
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
             name = key.to_s
+            snaked = camel_to_snake(name)
             next if blocked_prop_name?(name) || unsafe_icon_source?(name, nested) || unsafe_url_or_css_value?(name, nested)
             next if unsafe_dom_reference?(name, nested, check_ids: false)
+            next if snaked == "input_options"
 
-            snaked = camel_to_snake(name)
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)
             converted[snaked.to_sym] = deep_convert(nested)
           end
@@ -347,6 +353,15 @@ module Playground
       else
         value
       end
+    end
+
+    def filter_input_options(value)
+      return nil unless @kit_name == "rich_text_editor" && value.is_a?(Hash)
+
+      # The editor JS looks up its hidden input by this id, so it gets the same check as kit ids.
+      value.to_hash.slice(*INPUT_OPTION_KEYS)
+           .select { |key, option| option.is_a?(String) && (key != "id" || option.match?(PLAIN_ELEMENT_ID)) }
+           .transform_keys(&:to_sym)
     end
 
     def kit_prop_definitions

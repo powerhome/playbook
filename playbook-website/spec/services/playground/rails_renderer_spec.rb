@@ -507,6 +507,45 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "file upload" do
+    it "keeps input_options off the file input" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "file_upload",
+        props: { "inputOptions" => { "name" => "documents[]", "onfocus" => "alert(1)" } }
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input[type=file]")
+      expect(input.attributes.keys).not_to include("onfocus")
+      expect(input["name"]).not_to eq("documents[]")
+    end
+  end
+
+  describe "rich text editor" do
+    def render_rich_text_editor(props)
+      described_class.new(view_context: view_context, kit_name: "rich_text_editor", props: props).render
+    end
+
+    it "loads plain text values into the editor" do
+      result = render_rich_text_editor("label" => "Notes", "value" => "Tom & Jerry")
+
+      expect(result[:error]).to be_nil
+      editor = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-rte-tiptap]")
+      expect(editor["data-initial-html"]).to eq("<p>Tom & Jerry</p>")
+    end
+
+    it "leaves out values with markup" do
+      result = render_rich_text_editor("label" => "Notes", "value" => %(Hi <img src=x onerror=alert(1)>))
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(fragment.css("img")).to be_empty
+      expect(result[:html]).not_to include("onerror")
+    end
+  end
+
   describe "date props" do
     it "parses ISO strings for Props::Date kits" do
       result = described_class.new(
@@ -609,6 +648,7 @@ RSpec.describe Playground::RailsRenderer do
       date_picker time_picker multi_level_select filter passphrase
       circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
       message overlay popover tooltip
+      file_upload rich_text_editor
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

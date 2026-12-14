@@ -321,5 +321,37 @@ RSpec.describe Playground::PropFilter do
       expect(filtered[:title_props]).to eq(size: 3, items: [{ icon_left: "user" }])
       expect(filtered[:card_props]).to eq(padding: "sm")
     end
+
+    it "keeps only string id and name in Rich Text Editor input_options" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "inputOptions" => { "id" => "notes", "name" => "notes", "onfocus" => "alert(1)", "required" => true } }
+      )
+
+      expect(filtered).to eq(input_options: { id: "notes", name: "notes" })
+    end
+
+    it "drops a Rich Text Editor input_options id that is not a plain element id" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "inputOptions" => { "id" => "notes\"] *", "name" => "notes" } }
+      )
+
+      expect(filtered).to eq(input_options: { name: "notes" })
+    end
+
+    it "drops input_options for other kits and inside nested hashes" do
+      file_upload = described_class.filter_kit_and_globals(
+        kit_name: "file_upload",
+        props: { "inputOptions" => { "name" => "documents[]", "onfocus" => "alert(1)" } }
+      )
+      nested = described_class.filter_kit_and_globals(
+        kit_name: "multi_level_select",
+        props: { "treeData" => [{ "id" => "1", "inputOptions" => { "name" => "team" } }] }
+      )
+
+      expect(file_upload).to eq({})
+      expect(nested[:tree_data]).to eq([{ id: "1" }])
+    end
   end
 end

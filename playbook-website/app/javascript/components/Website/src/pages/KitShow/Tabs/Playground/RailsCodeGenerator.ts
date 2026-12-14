@@ -113,6 +113,22 @@ const isValidIsoParts = (match: RegExpMatchArray): boolean => {
 // Keep in sync with NUMERIC_STRING in Playground::PropFilter.
 const NUMERIC_STRING_PATTERN = /^-?\d+(\.\d+)?$/;
 
+// Keep in sync with INPUT_OPTION_KEYS in Playground::PropFilter: the preview
+// keeps only string id and name from Rich Text Editor's input_options.
+const filterInputOptions = (value: unknown): Record<string, string> | null => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([key, option]) => (key === "id" || key === "name") && typeof option === "string",
+    ),
+  );
+};
+
+// Keep in sync with RICH_TEXT_MARKUP in Playground::RailsRenderer: the preview
+// takes Rich Text Editor value as plain text only.
+const RICH_TEXT_MARKUP = /[<>]/;
+
 const formatRailsPropValue = (
   name: string,
   value: unknown,
@@ -126,6 +142,11 @@ const formatRailsPropValue = (
   const rawExpression = getRawJsExpression(value);
   if (rawExpression) {
     return `${formatRailsPropName(name)}: /* unsupported: ${rawExpression} */ nil`;
+  }
+
+  if (formatRailsPropName(name) === "input_options") {
+    const options = filterInputOptions(value);
+    return options ? `input_options: ${formatRubyValue(options)}` : null;
   }
 
   if (Array.isArray(value)) {
@@ -338,7 +359,16 @@ export const generateRailsCode = ({
     return generatePaginationCode(propValues, propDefinitions);
   }
 
-  const enabledProps = formatRailsPropEntries(propValues, propDefinitions).map(
+  const richTextValue = propValues.value?.value;
+  const omitRichTextValue =
+    kitName === "rich_text_editor" &&
+    propValues.value?.enabled &&
+    (typeof richTextValue !== "string" || RICH_TEXT_MARKUP.test(richTextValue));
+  const emittedPropValues = omitRichTextValue
+    ? { ...propValues, value: { ...propValues.value, enabled: false } }
+    : propValues;
+
+  const enabledProps = formatRailsPropEntries(emittedPropValues, propDefinitions).map(
     (entry) => `    ${entry}`
   );
 

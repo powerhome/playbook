@@ -19,7 +19,8 @@
     {
       "name": "Content",
       "props": [
-        "label"
+        "label",
+        "value"
       ]
     },
     {
@@ -27,6 +28,8 @@
       "props": [
         "advancedEditorToolbar",
         "simple",
+        "extensions",
+        "markdownSupport",
         "focus",
         "sticky"
       ]
@@ -43,6 +46,12 @@
       "name": "State",
       "props": [
         "requiredIndicator"
+      ]
+    },
+    {
+      "name": "Input",
+      "props": [
+        "inputOptions"
       ]
     }
   ],
@@ -97,16 +106,81 @@
         "label": "Sticky editor",
         "sticky": true
       }
+    },
+    {
+      "name": "Full toolbar",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Add your text here. You can format your text, add links, quotes, and bullets.",
+        "label": "Description"
+      }
+    },
+    {
+      "name": "Simple toolbar",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Use Bold and Italic from the toolbar.",
+        "label": "Notes",
+        "simple": true
+      }
+    },
+    {
+      "name": "Extra extensions",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Build your corporate event page.",
+        "label": "Event page",
+        "extensions": [
+          "underline",
+          "text_align",
+          "horizontal_rule",
+          "image"
+        ]
+      }
+    },
+    {
+      "name": "Markdown support",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Paste Markdown here to preserve its formatting.",
+        "label": "Markdown-enabled description",
+        "markdownSupport": true
+      }
+    },
+    {
+      "name": "Large height",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Add your text here. You can format your text, add links, quotes, and bullets.",
+        "label": "Tall editor",
+        "inputHeight": "lg",
+        "inputMinHeight": "md"
+      }
+    },
+    {
+      "name": "Required field",
+      "platforms": [
+        "rails"
+      ],
+      "props": {
+        "value": "Add your text here. You can format your text, add links, quotes, and bullets.",
+        "label": "Description",
+        "requiredIndicator": true
+      }
     }
   ],
   "conditionals": {
     "advancedEditorToolbar": {
-      "structureMode": "advanced"
-    },
-    "inputHeight": {
-      "structureMode": "advanced"
-    },
-    "inputMinHeight": {
       "structureMode": "advanced"
     },
     "sticky": {
@@ -117,6 +191,21 @@
     "advanced": {
       "presetName": "Default",
       "message": "The Advanced structure wraps RichTextEditor with TipTap useEditor and EditorContent.",
+      "type": "info"
+    },
+    "rails_value": {
+      "presetName": "Full toolbar",
+      "message": "The playground previews value as plain text and leaves out text with < or >. In app code, value also takes HTML, such as <p>Hello</p>.",
+      "type": "info"
+    },
+    "rails_extensions": {
+      "presetName": "Extra extensions",
+      "message": "Rails takes only these extension names: underline, text_align, horizontal_rule and image. They appear in the toolbar's More formatting menu.",
+      "type": "info"
+    },
+    "rails_markdown": {
+      "presetName": "Markdown support",
+      "message": "Paste Markdown, such as **bold** or - list item, into the editor to see it converted.",
       "type": "info"
     },
     "focus": {
@@ -143,6 +232,9 @@
     "modes": {
       "advanced": {
         "label": "Advanced",
+        "platforms": [
+          "react"
+        ],
         "template": "<RichTextEditor\n  advancedEditor={editor}{{props}}\n>\n  <EditorContent editor={editor} />\n</RichTextEditor>",
         "children": "",
         "wrapper": "const RichTextEditorPlayground = () => {\n  const editor = useEditor({\n    extensions: [StarterKit.configure({ trailingNode: false })],\n    content: 'Add your text here. You can format your text, add links, quotes, and bullets.',\n  })\n\n  if (!editor) return null\n\n  return {{component}}\n}\n\n<RichTextEditorPlayground />",
@@ -153,22 +245,28 @@
       }
     }
   },
+  "defaultsByPlatform": {
+    "rails": {
+      "inputHeight": null,
+      "inputMinHeight": null
+    }
+  },
+  "generatedRailsDefault": true,
   "hiddenProps": [
-    "advancedEditor",
-    "extensions",
-    "inputOptions",
-    "markdownSupport",
-    "value",
-    "placeholder"
+    "advancedEditor"
   ],
+  "hiddenPropsByPlatform": {
+    "react": [
+      "extensions",
+      "inputOptions",
+      "markdownSupport"
+    ],
+    "rails": [
+      "placeholder"
+    ]
+  },
   "propSyncOnEnable": {
     "advancedEditorToolbar": {
-      "structureMode": "advanced"
-    },
-    "inputHeight": {
-      "structureMode": "advanced"
-    },
-    "inputMinHeight": {
       "structureMode": "advanced"
     },
     "sticky": {
