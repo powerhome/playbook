@@ -132,12 +132,13 @@ const attributesFor = (element: Element): { [name: string]: string } => {
     attributes[name] = value
   })
 
-  // Any target other than _self (or empty) can open a new browsing context with window.opener set.
-  const target = attributes.target?.trim().toLowerCase()
-  if (tag === 'a' && (target === '' || target === '_self')) {
-    delete attributes.target
-  } else if (tag === 'a' && target != null) {
-    attributes.target = '_blank'
+  if (tag === 'a') {
+    // Any target other than _self (or empty) can open a new browsing context with window.opener set.
+    // Same-tab targets stay explicit so a page <base target> can't reopen them elsewhere, and every
+    // link gets noopener in case it inherits a <base target>.
+    const target = attributes.target?.trim().toLowerCase()
+    const opensNewContext = target != null && target !== '' && target !== '_self'
+    if (target != null) attributes.target = opensNewContext ? '_blank' : '_self'
     const rel = new Set(
       (attributes.rel || '')
         .toLowerCase()
@@ -145,7 +146,7 @@ const attributesFor = (element: Element): { [name: string]: string } => {
         .filter((token) => token && token !== 'opener')
     )
     rel.add('noopener')
-    rel.add('noreferrer')
+    if (opensNewContext) rel.add('noreferrer')
     attributes.rel = Array.from(rel).join(' ')
   }
 

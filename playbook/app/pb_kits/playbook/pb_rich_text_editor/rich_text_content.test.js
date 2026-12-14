@@ -136,14 +136,27 @@ test("does not keep _top or _parent as written", () => {
   });
 });
 
-test("drops a _self or empty target so the link stays in the same tab", () => {
+test("keeps a _self or empty target explicit so a base target can't override it", () => {
   const { container } = render(
-    <RichTextContent html={'<a href="https://example.com" target="_self">Self</a><a href="https://example.com" target="">Empty</a><a href="https://example.com" target>Bare</a><a href="https://example.com" target="  ">Spaces</a>'} />
+    <RichTextContent html={'<a href="https://example.com" target="_SELF" rel="opener">Self</a><a href="https://example.com" target="">Empty</a><a href="https://example.com" target>Bare</a><a href="https://example.com" target="  ">Spaces</a>'} />
   );
 
   container.querySelectorAll("a").forEach((link) => {
-    expect(link.hasAttribute("target")).toBe(false);
+    const rel = link.getAttribute("rel").split(/\s+/);
+    expect(link.getAttribute("target")).toBe("_self");
+    expect(rel).toContain("noopener");
+    expect(rel).not.toContain("opener");
   });
+});
+
+test("strips opener from a link with no target", () => {
+  const { container } = render(
+    <RichTextContent html={'<a href="https://example.com" rel="opener nofollow">Plain</a>'} />
+  );
+
+  const link = container.querySelector("a");
+  expect(link.hasAttribute("target")).toBe(false);
+  expect(link.getAttribute("rel").split(/\s+/)).toEqual(["nofollow", "noopener"]);
 });
 
 test("forces noopener noreferrer when a link opens a new window", () => {
