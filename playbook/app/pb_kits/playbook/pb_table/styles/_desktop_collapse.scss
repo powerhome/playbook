@@ -1,4 +1,4 @@
 @import "../../tokens/screen_sizes";
 @import "collapse_mixin";
 
-@include pb-table-collapse($screen-xl-min, lg);
+@include pb-table-collapse($screen-xl-min, table-collapse-lg);

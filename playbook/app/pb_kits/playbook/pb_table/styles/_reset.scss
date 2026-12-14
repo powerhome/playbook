@@ -1,7 +1,5 @@
 [class^=pb_table] {
-  &.table-sm,
-  &.table-md,
-  &.table-lg {
+  &:is(.table-sm, .table-md, .table-lg) {
     border-collapse: collapse;
     background-color: unset;
     background: unset;

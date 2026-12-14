@@ -8,22 +8,16 @@
 }
 
 [class^="pb_table"] {
-  &.table-sm,
-  &.table-md,
-  &.table-lg {
+  &:is(.table-sm, .table-md, .table-lg) {
     &.table-card {
-      tbody,
-      .pb_table_tbody {
-        tr,
-        .pb_table_tr {
+      :is(tbody, .pb_table_tbody) {
+        :is(tr, .pb_table_tr) {
           &.collapsible_table_row {
-            td,
-            .pb_table_td {
+            :is(td, .pb_table_td) {
               border-bottom-color: transparent;
             }
             &:hover {
-              td,
-              .pb_table_td {
+              :is(td, .pb_table_td) {
                 border-bottom-color: darken($border_light, 10%);
               }
             }

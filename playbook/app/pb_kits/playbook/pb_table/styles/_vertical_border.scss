@@ -1,6 +1,6 @@
 [class^=pb_table] {
   &.vertical-border {
-    td, th, .pb_table_td, .pb_table_th {
+    :is(td, th, .pb_table_td, .pb_table_th) {
       border-right: 1px solid var(--table-border-color, #{$border_light}) !important;
     }
 
@@ -99,7 +99,7 @@
 
     // Dark mode support for advanced tables
     .pb_advanced_table.dark & {
-      td, th, .pb_table_td, .pb_table_th {
+      :is(td, th, .pb_table_td, .pb_table_th) {
         border-right: 1px solid $border_dark !important;
       }
 

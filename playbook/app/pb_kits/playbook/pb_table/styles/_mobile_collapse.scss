@@ -1,4 +1,4 @@
 @import "../../tokens/screen_sizes";
 @import "collapse_mixin";
 
-@include pb-table-collapse($screen-xs-max, sm, "[class^=pb_table]:not(.table-responsive-scroll)");
+@include pb-table-collapse($screen-xs-max, table-collapse-sm, "[class^=pb_table]:not(.table-responsive-scroll)");

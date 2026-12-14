@@ -2,12 +2,13 @@
 @import "../../tokens/positioning";
 @import "../../pb_caption/caption_mixin";
 
-// One definition for the sm, md and lg collapse breakpoints.
-// $scope is the table selector, so the sm breakpoint can exclude responsive-scroll tables.
-@mixin pb-table-collapse($max-width, $size, $scope: "[class^=pb_table]") {
+// One definition for the responsive-collapse and sm, md, lg collapse breakpoints.
+// $collapse-class turns collapsing on. $scope is the table selector, so the sm breakpoint
+// can exclude responsive-scroll tables. $card-colors adds the white and dark card cell backgrounds.
+@mixin pb-table-collapse($max-width, $collapse-class, $scope: "[class^=pb_table]", $card-colors: true) {
   @media only screen and (max-width: $max-width) {
     #{$scope} {
-      &:is(.table-sm, .table-md, .table-lg).table-collapse-#{$size} {
+      &:is(.table-sm, .table-md, .table-lg).#{$collapse-class} {
         width: 100%;
         background: none !important;
 
@@ -75,25 +76,27 @@
         &.table-card {
           background: none !important;
 
-          &.dark {
-            :is(tbody, .pb_table_tbody) {
-              :is(tr, .pb_table_tr) {
-                :is(td, .pb_table_td) {
-                  background: $bg_dark_card !important;
-                  border-color: $border_dark !important;
-                  &:before {
-                    color: $text_dk_light !important;
-                  }
-                  &:after {
-                    height: 0;
-                    background-color: transparent;
-                  }
+          @if $card-colors {
+            &.dark {
+              :is(tbody, .pb_table_tbody) {
+                :is(tr, .pb_table_tr) {
+                  :is(td, .pb_table_td) {
+                    background: $bg_dark_card !important;
+                    border-color: $border_dark !important;
+                    &:before {
+                      color: $text_dk_light !important;
+                    }
+                    &:after {
+                      height: 0;
+                      background-color: transparent;
+                    }
     
-                  &:first-child {
-                    border-radius: $border_rad_light $border_rad_light 0 0 !important;
-                  }
-                  &:last-child {
-                    border-radius: 0 0 $border_rad_light $border_rad_light !important;
+                    &:first-child {
+                      border-radius: $border_rad_light $border_rad_light 0 0 !important;
+                    }
+                    &:last-child {
+                      border-radius: 0 0 $border_rad_light $border_rad_light !important;
+                    }
                   }
                 }
               }
@@ -103,7 +106,9 @@
           :is(tbody, .pb_table_tbody) {
             :is(tr, .pb_table_tr) {
               :is(td, .pb_table_td) {
-                background: $white !important;
+                @if $card-colors {
+                  background: $white !important;
+                }
                 border-left-width: 1px !important;
                 border-right-width: 1px !important;
                 border-top-width: 1px !important;
