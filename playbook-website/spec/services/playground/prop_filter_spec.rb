@@ -321,5 +321,112 @@ RSpec.describe Playground::PropFilter do
       expect(filtered[:title_props]).to eq(size: 3, items: [{ icon_left: "user" }])
       expect(filtered[:card_props]).to eq(padding: "sm")
     end
+
+    it "drops a Rich Text Editor value with markup under any key spelling, including for child kits" do
+      root = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "Value" => "<b>x</b>", "label" => "Notes" }
+      )
+      child = described_class.filter_child_props(kit_name: "rich_text_editor", props: { "value" => "<img src=x>" })
+
+      expect(root).to eq(label: "Notes")
+      expect(child).not_to have_key(:value)
+    end
+
+    it "keeps only plain form attributes in input_options" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "checkbox",
+        props: {
+          "inputOptions" => {
+            "name" => "terms",
+            "value" => "accepted",
+            "required" => true,
+            "onfocus" => "alert(1)",
+            "autofocus" => true,
+            "formaction" => "https://example.com",
+            "title" => { "nested" => true },
+          },
+        }
+      )
+
+      expect(filtered).to eq(input_options: { name: "terms", value: "accepted", required: true })
+    end
+
+    it "drops an input_options id that is not a plain element id" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "inputOptions" => { "id" => "notes\"] *", "name" => "notes" } }
+      )
+
+      expect(filtered).to eq(input_options: { name: "notes" })
+    end
+
+    it "filters input_options nested in other hash props, and drops non-hash input_options" do
+      nested = described_class.filter_kit_and_globals(
+        kit_name: "multi_level_select",
+        props: { "treeData" => [{ "id" => "1", "inputOptions" => { "name" => "team", "onclick" => "x" } }] }
+      )
+      non_hash = described_class.filter_kit_and_globals(kit_name: "text_input", props: { "inputOptions" => "onfocus=alert(1)" })
+
+      expect(nested[:tree_data]).to eq([{ id: "1", input_options: { name: "team" } }])
+      expect(non_hash).to eq({})
+    end
+  end
+
+  describe "chart options" do
+    def chart_options(options, kit_name: "pb_bar_graph")
+      described_class.filter_kit_and_globals(kit_name: kit_name, props: { "options" => options })[:options]
+    end
+
+    it "keeps Highcharts keys as written, including data and style" do
+      options = {
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "plotOptions" => { "column" => { "stacking" => "normal" } },
+        "title" => { "text" => "Sales", "style" => { "fontSize" => "16px" } },
+        "series" => [{ "name" => "Installation", "data" => [1475, nil, 3000] }],
+      }
+
+      expect(chart_options(options)).to eq(options)
+      expect(chart_options({ "pane" => { "startAngle" => 0 } }, kit_name: "pb_gauge_chart")).to eq("pane" => { "startAngle" => 0 })
+    end
+
+    it "drops events, formatters, useHTML, renderTo, credits, and prototype keys at any depth" do
+      options = {
+        "credits" => { "enabled" => true },
+        "chart" => { "events" => { "load" => "x" }, "renderTo" => "main-nav", "height" => 300 },
+        "tooltip" => { "useHTML" => true, "pointFormatter" => "x", "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => { "formatter" => "x" }, "__proto__" => { "x" => 1 } }],
+      }
+
+      expect(chart_options(options)).to eq(
+        "chart" => { "height" => 300 },
+        "tooltip" => { "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => {} }]
+      )
+    end
+
+    it "renames series keys entries that map data onto a blocked option" do
+      options = {
+        "series" => [
+          { "keys" => %w[y dataLabels.useHTML], "data" => [[1, true]] },
+          { "keys" => ["y", ["useHTML"]], "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ],
+      }
+
+      expect(chart_options(options)).to eq(
+        "series" => [
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ]
+      )
+    end
+
+    it "still snake_cases nested keys for props that are not chart options" do
+      filtered = described_class.filter_kit_and_globals(kit_name: "table", props: { "titleProps" => { "fontSize" => "x" } })
+
+      expect(filtered[:title_props]).to eq(font_size: "x")
+    end
   end
 end

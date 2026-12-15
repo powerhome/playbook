@@ -275,6 +275,15 @@ The preview renders only child kits listed in `ALLOWED_CHILD_KITS` (`playbook-we
 
 Copy Button, Popover and Tooltip find their trigger by id, so the Rails preview sets those ids itself (`rails_renderer.rb`, matched in `RailsCodeGenerator.ts`). Hide the matching props on the Rails tab with `hiddenPropsByPlatform`.
 
+### Hash props passed to a JavaScript library
+
+The Rails tab snake_cases nested hash keys (`fontSize` → `font_size`) and drops nested `data` / `style` keys. Chart `options` go to Highcharts as JSON, so they need `xAxis`, `plotOptions`, and `series[].data` as written. List such props in `VERBATIM_KEY_PROPS`, kept in two places that must match:
+
+- `playbook-website/.../Tabs/Playground/RailsCodeGenerator.ts` (copied ERB)
+- `playbook-website/app/services/playground/rails_playground_kits.rb` (preview)
+
+Both drop `events`, `useHTML`, `renderTo`, `credits`, prototype keys, and any key ending in `formatter` from these hashes, so the preview and copied ERB match.
+
 ## Defaults
 
 Use `defaults` to make controls start with useful values.
@@ -685,6 +694,10 @@ Use `defaultsByPlatform` when one tab needs a different starting value than `def
 ```
 
 A structure mode tagged with `platforms` is also skipped as a default on other tabs, so its props (for example Filter's React-only `double`) never reach that tab's code.
+
+The standalone Playground page renders React only, so it also hides `hiddenPropsByPlatform.react`.
+
+The Rails preview limits two props that reach raw markup. Kits write `input_options` onto their `<input>` as attributes, so `Playground::PropFilter` keeps only plain form attributes (`name`, `value`, `required`, `accept` and similar) with plain values, and drops the rest, such as `on*` handlers. An `id` must be a plain element id. Rich Text Editor loads `value` into the editor as HTML, so the preview takes it as plain text only and leaves out values with `<` or `>`. `RailsCodeGenerator.ts` applies both rules, so copied ERB matches the preview.
 
 ## Gotchas
 
