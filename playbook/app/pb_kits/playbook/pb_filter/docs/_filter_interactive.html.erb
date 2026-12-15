@@ -153,7 +153,8 @@
 
     <%= form.actions do |action| %>
       <%= action.submit props: { text: "Apply" } %>
-      <%= action.button props: { type: "reset", text: "Clear", variant: "secondary" } %>
+      <%# A native reset restores the submitted values, so link back to the defaults %>
+      <%= action.button props: { text: "Clear", variant: "secondary", link: "#{request.path}#filter_interactive" } %>
     <% end %>
   <% end %>
 <% end %>

@@ -133,4 +133,14 @@ RSpec.describe PagesController, type: :controller do
       end
     end
   end
+
+  describe "#rewrite_prerendered_example_urls" do
+    it "strips .json from example links and keeps query strings and anchors" do
+      html = '<a href="/kits/x/rails.json?page=2">2</a><a href="/kits/filter/rails.json#filter_interactive">Clear</a>'
+
+      expect(controller.send(:rewrite_prerendered_example_urls, html)).to eq(
+        '<a href="/kits/x/rails?page=2">2</a><a href="/kits/filter/rails#filter_interactive">Clear</a>'
+      )
+    end
+  end
 end

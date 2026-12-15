@@ -11,4 +11,6 @@ To pair a quickpick with Start and End Date Pickers, link them as in the Dropdow
 
 Chip edits update the linked control inside the filter popover. Click **Apply** to submit, then pass the submitted values back into `filters` so chips re-render with the latest labels.
 
+Because the form renders the submitted values, a `type: "reset"` button would restore those, not the original defaults. This example's **Clear** links to the page without the filter params instead.
+
 Optional `auto_submit: true` on a chip entry submits the form immediately when a chip value is picked.
