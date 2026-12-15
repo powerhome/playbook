@@ -136,6 +136,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const formSubmittedRef = useRef<boolean>(false);
   const validateErrorsRef = useRef<(utilsFailed?: boolean) => void>(() => undefined)
   const validateRef = useRef<() => string | true | Promise<string | true>>(() => true)
+  const initialValueRef = useRef(value)
   const [inputValue, setInputValue] = useState(value)
   const [error, setError] = useState(props.error || "")
   const [dropDownIsOpen, setDropDownIsOpen] = useState(false)
@@ -177,15 +178,6 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         wrapperRef.current.removeAttribute('data-pb-phone-validation-error')
       }
     }
-    
-    // Set custom validity on the input element to prevent form submission
-    if (inputRef.current) {
-      if (hasError && error) {
-        inputRef.current.setCustomValidity(error)
-      } else {
-        inputRef.current.setCustomValidity('')
-      }
-    }
   }
 
   // Determine which error to display
@@ -205,11 +197,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     updateValidationState(hasError)
   }, [error, onValidate])
 
-  // Block native form submission while a value waits for the lazily loaded utils
+  // Custom validity blocks native form submission: the error, or a pending message while a
+  // value waits for the lazily loaded utils. Set it only here so other re-renders can't clear it.
   useEffect(() => {
-    if (!inputRef.current || error) return
-    inputRef.current.setCustomValidity(utilsPending ? UTILS_PENDING_MESSAGE : '')
-  }, [utilsPending, error])
+    inputRef.current?.setCustomValidity(error || (utilsPending ? UTILS_PENDING_MESSAGE : ''))
+  }, [error, utilsPending])
 
   const unformatNumber = (formattedNumber: any) => {
     return formattedNumber.replace(/\D/g, "")
@@ -350,7 +342,9 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       // These checks don't need the utils
       if (validateOnlyNumbers(itiRef.current)) return
       if (utilsFailed) {
-        if (!validateRepeatCountryCode(itiRef.current)) setError('')
+        if (validateRepeatCountryCode(itiRef.current)) return
+        // The number can't be fully checked: keep an error passed in for the value it came with
+        setError(props.error && inputValue === initialValueRef.current ? props.error : '')
         return
       }
 
@@ -411,6 +405,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       clearField() {
         setInputValue("")
         setError("")
+        setUtilsPending(false)
         setHasTyped(false)
         hasBlurredRef.current = false
         setHasBlurred(false)

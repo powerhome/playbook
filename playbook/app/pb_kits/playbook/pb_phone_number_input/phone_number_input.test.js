@@ -434,6 +434,52 @@ describe("before the phone number utils load", () => {
     })
   })
 
+  test("keeps native submit blocked across re-renders while the utils load", () => {
+    holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55" } })
+    fireEvent.blur(input)
+    fireEvent.change(input, { target: { value: "555" } })
+
+    expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+  })
+
+  test("keeps the error prop for its value if the utils fail to load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          error="Already taken"
+          id={testId}
+          initialCountry="us"
+          value="5555555555"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.blur(input)
+    await finishLoadingUtils.fail()
+
+    await waitFor(() => {
+      expect(input.validationMessage).toBe("Already taken")
+    })
+
+    fireEvent.change(input, { target: { value: "5555555556" } })
+    fireEvent.blur(input)
+
+    await waitFor(() => {
+      expect(input.validationMessage).toBe("")
+    })
+  })
+
   test("shows the numbers-only error without waiting for the utils", () => {
     holdUtilsLoading()
 
@@ -886,6 +932,62 @@ describe("PbPhoneNumberInput enhanced element", () => {
         expect(element.querySelector(".pb_body_kit_negative")).toBeNull()
       })
       expect(input.validationMessage).toBe("")
+    })
+
+    test("re-runs every check on the latest value if the utils fail to load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { element, input } = mountKit()
+
+      input.value = "55"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      input.value = "55a"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      await finishLoadingUtils.fail()
+
+      expect(element.querySelector(".pb_body_kit_negative").textContent).toBe(
+        "Invalid United States phone number (enter numbers only)"
+      )
+      expect(input.validationMessage).toBe("Invalid United States phone number (enter numbers only)")
+    })
+
+    test("shows the required error if the field was cleared before the utils fail to load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { element, input } = mountKit({ required: true }, "required")
+
+      input.value = "55"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      input.value = ""
+      input.dispatchEvent(new Event("input"))
+
+      await finishLoadingUtils.fail()
+
+      expect(element.querySelector(".pb_body_kit_negative").textContent).toBe("Missing phone number")
+    })
+
+    test("keeps a server error for its value if the utils fail to load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { input } = mountKit({ error: "Already taken" }, 'value="5555555555"')
+
+      input.dispatchEvent(new Event("blur"))
+      await finishLoadingUtils.fail()
+
+      await waitFor(() => {
+        expect(input.validationMessage).toBe("Already taken")
+      })
+
+      input.value = "5555555556"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      await waitFor(() => {
+        expect(input.validationMessage).toBe("")
+      })
     })
 
     test("does not validate after disconnecting while the utils load", async () => {

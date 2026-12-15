@@ -92,6 +92,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   private applyingValue = false
   private skipProgrammaticSync = false
   private valuePatched = false
+  private serverError = ""
+  private serverErrorValue = ""
   private removeStrictModeGuard: (() => void) | null = null
   private handleInvalidBound = (event: Event) => this.handleInvalid(event)
 
@@ -105,6 +107,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     if (this.error) this.formSubmitted = true
     if (!this.input) return
+
+    this.serverError = this.error
+    this.serverErrorValue = this.inputValue()
 
     this.initIntlTelInput()
     this.watchProgrammaticValueChanges()
@@ -362,7 +367,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     return this.input?.value || ""
   }
 
-  private validateErrors() {
+  private validateErrors(utilsFailed = false) {
     if (!this.hasStartedValidating) this.hasStartedValidating = true
 
     const value = this.inputValue()
@@ -376,7 +381,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     if (!this.iti) return
 
     if (!utilsLoaded()) {
-      this.validateWhenUtilsLoad()
+      this.validateWithoutUtils(utilsFailed)
       return
     }
 
@@ -390,9 +395,16 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     this.setError("")
   }
 
-  private validateWhenUtilsLoad() {
-    // This check doesn't need the utils
+  private validateWithoutUtils(utilsFailed: boolean) {
+    // These checks don't need the utils
     if (this.validateOnlyNumbers()) return
+    if (utilsFailed) {
+      if (this.validateRepeatCountryCode()) return
+      // The number can't be fully checked: keep a server error for the value it was rendered with
+      const keepServerError = this.serverError && this.inputValue() === this.serverErrorValue
+      this.setError(keepServerError ? this.serverError : "")
+      return
+    }
 
     // Block native form submission until the utils-based checks run
     const iti = this.iti
@@ -401,12 +413,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     whenUtilsReady(iti).then((ready) => {
       if (this.iti !== iti) return
       this.updateValidationState(this.error.length > 0)
-
-      if (ready) {
-        this.validateErrors()
-      } else if (!this.validateRepeatCountryCode()) {
-        this.setError("")
-      }
+      // Re-run every check against the latest value
+      this.validateErrors(!ready)
     })
   }
 
