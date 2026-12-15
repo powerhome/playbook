@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useRef, useState, useImperativeHandle } from 'react'
 import classnames from 'classnames'
 
-import intlTelInput from 'intl-tel-input/build/js/intlTelInputWithUtils.js'
+import intlTelInput from 'intl-tel-input'
 
 import { buildAriaProps, buildCss, buildDataProps, buildHtmlProps } from '../utilities/props'
 import { globalProps } from '../utilities/globalProps'
@@ -9,6 +9,13 @@ import { globalProps } from '../utilities/globalProps'
 import TextInput from '../pb_text_input/_text_input'
 import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
+import {
+  guardStrictModeUntilUtilsLoad,
+  loadPhoneNumberUtils,
+  loadUtilsModule,
+  utilsLoaded,
+  whenUtilsReady,
+} from './phoneNumberUtils'
 
 declare global {
   interface Window {
@@ -125,6 +132,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hasBlurredRef = useRef<boolean>(false);
   const formSubmittedRef = useRef<boolean>(false);
+  const validateErrorsRef = useRef<() => void>(() => undefined)
   const [inputValue, setInputValue] = useState(value)
   const [error, setError] = useState(props.error || "")
   const [dropDownIsOpen, setDropDownIsOpen] = useState(false)
@@ -328,6 +336,14 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
      // Use refs here since state updates are async and we need current values
      if (!hasBlurredRef.current && !formSubmittedRef.current) return
 
+    // The checks below need the lazily loaded utils; re-run with the latest state once they arrive
+    if (itiRef.current && !utilsLoaded()) {
+      whenUtilsReady(itiRef.current).then((ready) => {
+        if (ready) validateErrorsRef.current()
+      })
+      return
+    }
+
     // Run validation checks
     if (itiRef.current) isValid(itiRef.current.isValidNumber())
     if (validateOnlyNumbers(itiRef.current)) return
@@ -337,6 +353,8 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     if (validateMissingAreaCode(itiRef.current)) return
     if (validateRepeatCountryCode(itiRef.current)) return
   }
+
+  validateErrorsRef.current = validateErrors
 
   // Add listener for form validation to track when validation should be shown
   useEffect(() => {
@@ -368,7 +386,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     Read: https://react.dev/reference/react/useImperativeHandle
   */
   useImperativeHandle(ref, () => {
-    return {
+    const handle = {
       clearField() {
         setInputValue("")
         setError("")
@@ -387,7 +405,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         return inputRef.current
       },
       // Expose validation method for React Hook Form
-      validate() {
+      validate(): string | true | Promise<string | true> {
         // Run validation and return error message or true
         const isEmpty = !inputValue || inputValue.trim() === ''
 
@@ -431,6 +449,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
           return errorMessage
         }
 
+        // isValidNumber needs the lazily loaded utils; validate again once they arrive
+        if (!utilsLoaded()) {
+          return whenUtilsReady(itiRef.current).then((ready) => (ready ? handle.validate() : true))
+        }
+
         // Check if valid number
         if (!itiRef.current.isValidNumber()) {
           const countryName = itiRef.current.getSelectedCountryData().name
@@ -461,6 +484,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         return true
       }
     }
+    return handle
   })
 
   const getCurrentSelectedData = (itiInit: any, inputValue: string) => {
@@ -493,7 +517,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     // Don't call isValid callback on change - only on blur or form submission
     // This prevents triggering validation while typing
     // Use refs to get current values in case this is called from event listener
-    if (hasBlurredRef.current || formSubmittedRef.current) {
+    if ((hasBlurredRef.current || formSubmittedRef.current) && utilsLoaded()) {
       isValid(itiRef.current.isValidNumber())
     }
 
@@ -512,11 +536,15 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         "af";
 
   useEffect(() => {
+    const removeStrictModeGuard = strictMode && inputRef.current
+      ? guardStrictModeUntilUtilsLoad(inputRef.current, { plusOpensCountrySearch: countrySearch && !disabled })
+      : undefined
+    loadPhoneNumberUtils()
+
     const telInputInit = intlTelInput(inputRef.current, {
       separateDialCode: true,
       countryOrder: preferredCountries,
       allowDropdown: !disabled,
-      autoInsertDialCode: false,
       autoPlaceholder: showPlaceholderRef.current ? "polite" : "off",
       initialCountry: initialCountry || fallbackCountry,
       onlyCountries,
@@ -529,6 +557,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         phone: `${name}_full`,
         country: `${name}_country_code`,
       }) : null,
+      loadUtilsOnInit: loadUtilsModule,
     })
 
     itiRef.current = telInputInit;
@@ -579,12 +608,14 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
           
           // Don't call isValid callback on change - only on blur or form submission
           // Use refs to check current blur state in the event listener (closure issue)
-          if (hasBlurredRef.current || formSubmittedRef.current) {
+          if ((hasBlurredRef.current || formSubmittedRef.current) && utilsLoaded()) {
             isValid(telInputInit.isValidNumber())
           }
         })
       }
     }
+
+    return removeStrictModeGuard
   }, [])
   let textInputProps: {[key: string]: any} = {
     className: dropDownIsOpen ? 'dropdown_open' : '',
