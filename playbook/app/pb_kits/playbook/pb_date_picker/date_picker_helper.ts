@@ -4,6 +4,7 @@ import { BaseOptions } from 'flatpickr/dist/types/options'
 import selectionTypePlugins from './selection_type_plugins'
 import timeSelectPlugin from './plugins/timeSelect'
 import quickPickPlugin from './plugins/quickPick'
+import { applyPendingQuickPickDate } from '../pb_dropdown/utilities/quickpickDateSync'
 import { angleDownString, angleLeftString, angleRightString } from '../utilities/icons/iconStrings';
 import {
   announceFloatingKitOpen,
@@ -612,6 +613,9 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
     }
   }
 
+  // Read before flatpickr overwrites the input with defaultDate
+  const preInitValue = existingInput instanceof HTMLInputElement ? existingInput.value : ''
+
   flatpickr(`#${pickerId}`, {
     allowInput,
     closeOnSelect,
@@ -818,6 +822,9 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   }
 
   setupYearMonthDropdowns(picker)
+
+  // A linked Rails quickpick may have set this picker's date before it initialized (e.g. inside a closed popover)
+  applyPendingQuickPickDate(picker.input, preInitValue)
 
   // === Automatic Sync Logic for 3 input range pattern===
 

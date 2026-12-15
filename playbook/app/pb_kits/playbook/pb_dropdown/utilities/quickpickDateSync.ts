@@ -135,3 +135,49 @@ export const setQuickPickDateOnPicker = (
 
   picker.setDate(value, true)
 }
+
+type QuickPickDateInput = HTMLInputElement & {
+  _flatpickr?: FlatpickrLike & { clear: () => void },
+  _pbPendingQuickPickDate?: { value: string, bound: QuickPickDateBound },
+}
+
+/**
+ * Sync a QuickPick date to a linked DatePicker input by id. An empty value clears it.
+ * If the DatePicker hasn't initialized yet (e.g. deferred inside a closed popover),
+ * the value is written to the input so it submits, and kept as pending so
+ * applyPendingQuickPickDate can apply it once the DatePicker initializes.
+ */
+export const syncQuickPickDateTarget = (
+  targetId: string | undefined,
+  value: string | null | undefined,
+  bound: QuickPickDateBound,
+): void => {
+  if (!targetId) return
+  const input = document.getElementById(targetId) as QuickPickDateInput | null
+  if (!input) return
+
+  const picker = input._flatpickr
+  if (picker) {
+    if (value) setQuickPickDateOnPicker(picker, value, bound)
+    else picker.clear()
+    return
+  }
+
+  input.value = value || ""
+  input._pbPendingQuickPickDate = { value: input.value, bound }
+  // Initialized pickers fire change via flatpickr; do the same so listeners (e.g. filter chips) stay in sync
+  input.dispatchEvent(new Event("change", { bubbles: true }))
+}
+
+// Apply a value stored by syncQuickPickDateTarget, unless something else changed the input since.
+export const applyPendingQuickPickDate = (input: HTMLElement | null, preInitValue: string): void => {
+  const target = input as QuickPickDateInput | null
+  const pending = target?._pbPendingQuickPickDate
+  if (!target || !pending) return
+  delete target._pbPendingQuickPickDate
+
+  const picker = target._flatpickr
+  if (!picker || pending.value !== preInitValue) return
+  if (pending.value) setQuickPickDateOnPicker(picker, pending.value, pending.bound)
+  else picker.clear()
+}

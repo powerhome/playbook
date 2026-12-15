@@ -121,7 +121,15 @@
           return false
         }
 
-        window.datePickerHelper(<%= object.date_picker_config %>, "<%= object.scroll_container %>")
+        const config = <%= object.date_picker_config %>
+        // Init is deferred until the popover opens; keep values written to the input meanwhile
+        // (e.g. interactive filter chips) instead of resetting them to default_date.
+        // A linked quickpick's pending value is applied by datePickerHelper with its own date format.
+        const pendingQuickPick = input._pbPendingQuickPickDate
+        if (popoverTooltip && input.value && pendingQuickPick?.value !== input.value) {
+          config.defaultDate = input.value
+        }
+        window.datePickerHelper(config, "<%= object.scroll_container %>")
         initQuickPickChangeListener(input)
         disconnectPopoverWatch(input)
 

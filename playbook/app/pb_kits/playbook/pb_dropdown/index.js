@@ -3,7 +3,7 @@ import { PbDropdownKeyboard } from "./keyboard_accessibility";
 import { setArrowVisibility, toggleVisibility } from "../utilities/domHelpers";
 import { subscribeFloatingKitReposition, positionDropdownPortalToWrapper } from "../utilities/floatingPortalHosts";
 import { getCreationOption, matchesOptionExactly } from "./utilities/optionCreation";
-import { setQuickPickDateOnPicker } from "./utilities/quickpickDateSync";
+import { syncQuickPickDateTarget } from "./utilities/quickpickDateSync";
 import { bindPillReorder } from "./utilities/pillReorder";
 
 const DROPDOWN_SELECTOR = "[data-pb-dropdown]";
@@ -1396,14 +1396,8 @@ export default class PbDropdown extends PbEnhancedElement {
         if (endDateInput) endDateInput.value = optionData.formatted_end_date;
       }
       const syncDatePickers = () => {
-        if (controlsStartId) {
-          const startPicker = document.querySelector(`#${CSS.escape(controlsStartId)}`)?._flatpickr;
-          setQuickPickDateOnPicker(startPicker, optionData.formatted_start_date, "start");
-        }
-        if (controlsEndId) {
-          const endPicker = document.querySelector(`#${CSS.escape(controlsEndId)}`)?._flatpickr;
-          setQuickPickDateOnPicker(endPicker, optionData.formatted_end_date, "end");
-        }
+        syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
+        syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
       };
       syncDatePickers();
       setTimeout(syncDatePickers, 100);
@@ -1527,31 +1521,8 @@ export default class PbDropdown extends PbEnhancedElement {
           }
 
           // Sync with DatePickers if controlsStartId/controlsEndId are present
-          if (controlsStartId) {
-            const startPicker = document.querySelector(
-              `#${controlsStartId}`,
-            )?._flatpickr;
-            if (startPicker) {
-              setQuickPickDateOnPicker(
-                startPicker,
-                optionData.formatted_start_date,
-                "start",
-              );
-            }
-          }
-
-          if (controlsEndId) {
-            const endPicker = document.querySelector(
-              `#${controlsEndId}`,
-            )?._flatpickr;
-            if (endPicker) {
-              setQuickPickDateOnPicker(
-                endPicker,
-                optionData.formatted_end_date,
-                "end",
-              );
-            }
-          }
+          syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
+          syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
         } else if (startDateId || endDateId) {
           // Clear date inputs when option doesn't have date fields (e.g., blank selection)
           if (startDateId) {
@@ -1565,23 +1536,8 @@ export default class PbDropdown extends PbEnhancedElement {
           }
 
           // Clear DatePickers as well
-          if (controlsStartId) {
-            const startPicker = document.querySelector(
-              `#${controlsStartId}`,
-            )?._flatpickr;
-            if (startPicker) {
-              startPicker.clear();
-            }
-          }
-
-          if (controlsEndId) {
-            const endPicker = document.querySelector(
-              `#${controlsEndId}`,
-            )?._flatpickr;
-            if (endPicker) {
-              endPicker.clear();
-            }
-          }
+          syncQuickPickDateTarget(controlsStartId, "", "start");
+          syncQuickPickDateTarget(controlsEndId, "", "end");
         }
       }
       if (customDisplayElement) {
@@ -1873,31 +1829,8 @@ export default class PbDropdown extends PbEnhancedElement {
 
         // Sync with DatePickers - retry with delays to ensure DatePickers are initialized
         const syncDatePickers = () => {
-          if (controlsStartId) {
-            const startPicker = document.querySelector(
-              `#${controlsStartId}`,
-            )?._flatpickr;
-            if (startPicker) {
-              setQuickPickDateOnPicker(
-                startPicker,
-                optionData.formatted_start_date,
-                "start",
-              );
-            }
-          }
-
-          if (controlsEndId) {
-            const endPicker = document.querySelector(
-              `#${controlsEndId}`,
-            )?._flatpickr;
-            if (endPicker) {
-              setQuickPickDateOnPicker(
-                endPicker,
-                optionData.formatted_end_date,
-                "end",
-              );
-            }
-          }
+          syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
+          syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
         };
 
         // Try immediately
@@ -2248,21 +2181,8 @@ export default class PbDropdown extends PbEnhancedElement {
     }
 
     // Clear linked DatePickers if controlsStartId/controlsEndId are present
-    if (controlsStartId) {
-      const startPicker = document.querySelector(
-        `#${controlsStartId}`,
-      )?._flatpickr;
-      if (startPicker) {
-        startPicker.clear();
-      }
-    }
-
-    if (controlsEndId) {
-      const endPicker = document.querySelector(`#${controlsEndId}`)?._flatpickr;
-      if (endPicker) {
-        endPicker.clear();
-      }
-    }
+    syncQuickPickDateTarget(controlsStartId, "", "start");
+    syncQuickPickDateTarget(controlsEndId, "", "end");
 
     this.resetDropdownValue({ preserveOptions });
     this.updatePills();
