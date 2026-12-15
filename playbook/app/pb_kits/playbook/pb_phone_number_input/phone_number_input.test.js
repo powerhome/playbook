@@ -434,6 +434,29 @@ describe("before the phone number utils load", () => {
     })
   })
 
+  test("blocks native submit during the blur, before React effects run", () => {
+    holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "55" } })
+
+    // Runs after React's onBlur handler but before act() flushes effects, like a submit
+    // that the browser checks right after the blur
+    let messageDuringBlur
+    const readMessage = () => { messageDuringBlur = input.validationMessage }
+    document.body.addEventListener("focusout", readMessage)
+    fireEvent.blur(input)
+    document.body.removeEventListener("focusout", readMessage)
+
+    expect(messageDuringBlur).toBe(UTILS_PENDING_MESSAGE)
+  })
+
   test("keeps native submit blocked across re-renders while the utils load", () => {
     holdUtilsLoading()
 

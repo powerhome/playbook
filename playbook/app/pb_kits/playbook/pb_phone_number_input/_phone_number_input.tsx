@@ -358,6 +358,9 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       const check = ++pendingCheckRef.current
       const resets = resetCountRef.current
       setUtilsPending(true)
+      // Block native submit now: the effect that syncs custom validity runs after paint, which can
+      // be after a submit that follows this blur. The effect keeps it in sync from then on.
+      inputRef.current?.setCustomValidity(error || UTILS_PENDING_MESSAGE)
       whenUtilsReady(itiRef.current).then((ready) => {
         // Skip if replaced, cancelled by clearField or unmounted
         if (pendingCheckRef.current !== check || resetCountRef.current !== resets) return
