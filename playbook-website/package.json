@@ -21,7 +21,7 @@
     "highcharts-react-official": "^3.2.1",
     "maplibre-gl": "6.4.1",
     "playbook-ui": "workspace:*",
-    "react-hook-form": "^7.28.1",
+    "react-hook-form": "^7.93.0",
     "react-syntax-highlighter": "^16.1.2"
   },
   "devDependencies": {

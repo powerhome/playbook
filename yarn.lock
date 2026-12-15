@@ -10592,7 +10592,7 @@ __metadata:
     prosemirror-model: "npm:1.25.12"
     react: "npm:^17.0.2"
     react-dom: "npm:^17.0.2"
-    react-hook-form: "npm:^7.28.1"
+    react-hook-form: "npm:^7.93.0"
     react-live: "npm:^4.1.8"
     react-markdown: "npm:^10.1.0"
     react-router-dom: "npm:^6.30.4"
@@ -11424,12 +11424,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:^7.28.1":
-  version: 7.54.2
-  resolution: "react-hook-form@npm:7.54.2"
+"react-hook-form@npm:^7.93.0":
+  version: 7.93.0
+  resolution: "react-hook-form@npm:7.93.0"
   peerDependencies:
+    "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
-  checksum: 10c0/6eebead2900e3d369a989e7a20429f390dc75b3897142aa3107f1f6dabb9ae64fed201ea98cdcd8676e40466c97748aeb0c0d83264f5bd3a84dbc0b8e4863415
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/488309377a88221a75395db38ee5068118323f45cd174aa2fe1d3bc298df150c5de7f5b565e3a91ac4992b17efc4d7d2ef1d38d134f0c0f55ca80a1fbde6b070
   languageName: node
   linkType: hard
 
