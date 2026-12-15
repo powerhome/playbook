@@ -26,6 +26,9 @@
   current_start     = example_params[:start_date].presence || "05/01/2026"
   current_month     = example_params[:report_month].presence || "May 2026"
   status_default    = status_options.find { |o| o[:value] == current_status }
+  # Quickpick default_value matches an option label, so look up the label for the submitted id
+  date_range_label  = Playbook::PbDropdown::QuickpickHelper.get_quickpick_options
+                        .find { |o| o[:id] == current_date_range }&.dig(:label)
 %>
 
 <%=
@@ -87,16 +90,15 @@
   <%= pb_rails("form", props: { form_system_options: { scope: :example, method: :get } }) do |form| %>
     <%= pb_rails("select", props: {
       label: "Territory",
-      name: "territory",
-      options: territory_options.map { |o| { value: o[:value], text: o[:label] } },
-      value: current_territory,
+      name: "example[territory]",
+      options: territory_options.map { |o| { value: o[:value], text: o[:label], selected: o[:value] == current_territory } },
       input_options: { id: "filter-interactive-territory" }
     }) %>
 
     <%= pb_rails("dropdown", props: {
       id: "filter-interactive-status",
       label: "Status",
-      name: "status",
+      name: "example[status]",
       options: status_options,
       default_value: status_default,
       margin_bottom: "sm",
@@ -105,21 +107,22 @@
     <%= pb_rails("dropdown", props: {
       id: "filter-interactive-date-range",
       label: "Date range",
-      name: "date_range",
+      name: "example[date_range]",
       variant: "quickpick",
+      default_value: date_range_label,
       margin_bottom: "sm",
     }) %>
 
     <%= pb_rails("date_picker", props: {
       label: "Start date",
-      name: "start_date",
+      name: "example[start_date]",
       picker_id: "filter-interactive-start",
       default_date: current_start,
     }) %>
 
     <%= pb_rails("date_picker", props: {
       label: "Report month",
-      name: "report_month",
+      name: "example[report_month]",
       picker_id: "filter-interactive-report-month",
       default_date: current_month,
       selection_type: "month",
