@@ -27,7 +27,9 @@ export default class PbFilter extends PbEnhancedElement {
   _tooltip: HTMLElement | null = null;
   _bodyClickHandler: ((e: MouseEvent) => void) | null = null;
   _optionClickHandler: ((e: MouseEvent) => void) | null = null;
+  _targetSyncHandler: ((e: Event) => void) | null = null;
   _isOpen = false;
+  _isApplying = false;
 
   _type: string | undefined;
   _popoverId: string | undefined;
@@ -55,6 +57,8 @@ export default class PbFilter extends PbEnhancedElement {
       this.bindOptionClicks();
     }
 
+    this.bindTargetSync();
+
     const tooltip = this.tooltip;
     if (tooltip && tooltip.parentElement !== document.body) {
       document.body.appendChild(tooltip);
@@ -80,6 +84,12 @@ export default class PbFilter extends PbEnhancedElement {
     if (this._optionClickHandler) {
       document.removeEventListener("click", this._optionClickHandler);
       this._optionClickHandler = null;
+    }
+
+    if (this._targetSyncHandler) {
+      document.removeEventListener("pb:dropdown:selected", this._targetSyncHandler);
+      document.removeEventListener("change", this._targetSyncHandler);
+      this._targetSyncHandler = null;
     }
 
     if (this._tooltip && this._tooltip.parentElement === document.body) {
@@ -221,7 +231,72 @@ export default class PbFilter extends PbEnhancedElement {
     });
   }
 
-  applyChange(value: string, label: string) {
+  // Keep the chip in sync with its target_input when it changes some other way
+  // (a linked quickpick, another chip, or the form inside the filter popover).
+  bindTargetSync() {
+    if (this._targetSyncHandler || !this._targetInputId) return;
+    const targetId = this._targetInputId;
+
+    this._targetSyncHandler = (event: Event) => {
+      if (this._isApplying) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      if (this._type === "dropdown") {
+        const dropdownRoot = this.resolveDropdownRoot(target);
+        if (!dropdownRoot || event.target !== dropdownRoot) return;
+        const option = (event as CustomEvent).detail;
+        if (option) {
+          this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
+        } else {
+          this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "");
+        }
+        return;
+      }
+
+      if (event.target !== target) return;
+      const value = (target as HTMLInputElement).value;
+      this.syncFromTarget(value, this.optionLabelFor(value) ?? value);
+    };
+
+    const eventName = this._type === "dropdown" ? "pb:dropdown:selected" : "change";
+    document.addEventListener(eventName, this._targetSyncHandler);
+  }
+
+  syncFromTarget(value: string, label: string) {
+    if (value === (this.element.dataset.pbFilterValue || "") && label === this.displayText) return;
+    this.updateChipDisplay(value, label);
+    this._picker?.setDate(value, false);
+  }
+
+  get displayText(): string {
+    return this.element.querySelector("[data-pb-filter-value-display]")?.textContent ?? "";
+  }
+
+  optionLabelFor(value: string): string | undefined {
+    const option = Array.from(
+      this.tooltip?.querySelectorAll<HTMLElement>("[data-pb-filter-option-value]") ?? []
+    ).find((el) => el.dataset.pbFilterOptionValue === value);
+    return option?.dataset.pbFilterOptionLabel;
+  }
+
+  hasLinkedDates(dropdownRoot: HTMLElement): boolean {
+    const { controlsStartId, controlsEndId } = dropdownRoot.dataset;
+    return [controlsStartId, controlsEndId].some(
+      (id) => id && (document.getElementById(id) as HTMLInputElement | null)?.value
+    );
+  }
+
+  // A date picked from a chip makes the range custom, as picking it in the form does.
+  clearLinkedQuickpick(dateInputId: string) {
+    const id = CSS.escape(dateInputId);
+    const quickpick = document.querySelector(
+      `[data-pb-dropdown][data-controls-start-id="${id}"], [data-pb-dropdown][data-controls-end-id="${id}"]`
+    ) as (HTMLElement & { _pbDropdownInstance?: { clearSelected: () => void } }) | null;
+    quickpick?._pbDropdownInstance?.clearSelected();
+  }
+
+  updateChipDisplay(value: string, label: string) {
     const display = this.element.querySelector(
       "[data-pb-filter-value-display]"
     ) as HTMLElement | null;
@@ -229,6 +304,10 @@ export default class PbFilter extends PbEnhancedElement {
 
     this.element.dataset.pbFilterValue = value;
     this.updateChipOptionActiveStates(value);
+  }
+
+  applyChange(value: string, label: string) {
+    this.updateChipDisplay(value, label);
 
     if (!this._targetInputId) return;
 
@@ -247,21 +326,28 @@ export default class PbFilter extends PbEnhancedElement {
         ? this.resolveDropdownRoot(target) || target
         : target;
 
-    if (this.syncDropdownTarget(syncTarget, value)) {
-      if (this._autoSubmit) this.maybeAutoSubmit(target);
-      return;
+    this._isApplying = true;
+    try {
+      if (this.syncDropdownTarget(syncTarget, value)) {
+        if (this._autoSubmit) this.maybeAutoSubmit(target);
+        return;
+      }
+
+      const input = target as HTMLInputElement | HTMLSelectElement;
+      input.value = value;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+
+      const fpHost = input as HTMLInputElement & { _flatpickr?: any };
+      if (fpHost._flatpickr?.setDate) {
+        fpHost._flatpickr.setDate(value, false);
+      }
+
+      if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);
+
+      if (this._autoSubmit) this.maybeAutoSubmit(input);
+    } finally {
+      this._isApplying = false;
     }
-
-    const input = target as HTMLInputElement | HTMLSelectElement;
-    input.value = value;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-
-    const fpHost = input as HTMLInputElement & { _flatpickr?: any };
-    if (fpHost._flatpickr?.setDate) {
-      fpHost._flatpickr.setDate(value, false);
-    }
-
-    if (this._autoSubmit) this.maybeAutoSubmit(input);
   }
 
   updateChipOptionActiveStates(value: string) {

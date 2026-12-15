@@ -83,3 +83,103 @@ describe("PbFilter interactive date-picker chips (Rails)", () => {
     expect(isOpen()).toBe(true);
   });
 });
+
+// Date Range (quickpick dropdown) + Start Date chips targeting the same form, as in _filter_interactive.html.erb.
+const renderLinkedChips = () => {
+  const container = document.createElement("div");
+  container.innerHTML = `
+    <button type="button" id="range-chip"
+            data-pb-interactive-filter="true"
+            data-pb-filter-type="dropdown"
+            data-pb-filter-popover-id="range-chip-popover"
+            data-pb-filter-target="linked-quickpick"
+            data-pb-filter-value="This Week">
+      <span data-pb-filter-value-display>This Week</span>
+    </button>
+    <div class="pb_popover_tooltip hide" id="range-chip-popover">
+      <ul>
+        <li data-pb-filter-option-value="This Week" data-pb-filter-option-label="This Week">This Week</li>
+        <li data-pb-filter-option-value="Last Month" data-pb-filter-option-label="Last Month">Last Month</li>
+      </ul>
+    </div>
+    <button type="button" id="start-chip"
+            data-pb-interactive-filter="true"
+            data-pb-filter-type="date-picker"
+            data-pb-filter-popover-id="start-chip-popover"
+            data-pb-filter-target="linked-start"
+            data-pb-filter-value="05/04/2026">
+      <span data-pb-filter-value-display>05/04/2026</span>
+    </button>
+    <div class="pb_popover_tooltip hide" id="start-chip-popover">
+      <div data-pb-filter-date-mount></div>
+    </div>
+    <form>
+      <div data-pb-dropdown id="linked-quickpick" data-pb-dropdown-variant="quickpick"
+           data-controls-start-id="linked-start"></div>
+      <input id="linked-start" name="start_date" />
+    </form>
+  `;
+  document.body.appendChild(container);
+  return container;
+};
+
+const display = (id) =>
+  document.querySelector(`#${id} [data-pb-filter-value-display]`).textContent;
+
+describe("PbFilter interactive chips stay in sync with their target inputs (Rails)", () => {
+  let container;
+
+  beforeAll(() => PbFilter.start());
+  afterAll(() => PbFilter.stop());
+
+  afterEach(async () => {
+    container?.remove();
+    ["range-chip-popover", "start-chip-popover"].forEach((id) =>
+      document.getElementById(id)?.remove()
+    );
+    await flush();
+  });
+
+  test("a date-picker chip follows changes to its target input", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "04/01/2026";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(display("start-chip")).toBe("04/01/2026");
+    expect(document.getElementById("start-chip").dataset.pbFilterValue).toBe("04/01/2026");
+  });
+
+  test("a dropdown chip follows the dropdown's selection, showing Custom when cleared to custom dates", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const quickpick = document.getElementById("linked-quickpick");
+    quickpick.dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: { id: "Last Month", label: "Last Month" }, bubbles: true })
+    );
+    expect(display("range-chip")).toBe("Last Month");
+    expect(document.querySelector("[data-pb-filter-option-value='Last Month']").classList.contains("active")).toBe(true);
+
+    document.getElementById("linked-start").value = "04/01/2026";
+    quickpick.dispatchEvent(new CustomEvent("pb:dropdown:selected", { detail: null, bubbles: true }));
+    expect(display("range-chip")).toBe("Custom");
+    expect(document.getElementById("range-chip").dataset.pbFilterValue).toBe("");
+  });
+
+  test("picking a date from a date-picker chip clears the linked quickpick", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const clearSelected = jest.fn();
+    document.getElementById("linked-quickpick")._pbDropdownInstance = { clearSelected };
+
+    document.getElementById("start-chip").click();
+    document.querySelector('#start-chip-popover .flatpickr-day[aria-label="May 13, 2026"]').click();
+
+    expect(document.getElementById("linked-start").value).toBe("05/13/2026");
+    expect(clearSelected).toHaveBeenCalled();
+  });
+});
