@@ -121,16 +121,7 @@
           return false
         }
 
-        const config = <%= object.date_picker_config %>
-        // Init is deferred until the popover opens. Start with dates an interactive filter chip
-        // picked meanwhile, unless the input changed since. A linked quickpick's pending date is
-        // applied by datePickerHelper.
-        const pendingDates = input._pbPendingDates
-        delete input._pbPendingDates
-        if (pendingDates && pendingDates.value === input.value) {
-          config.defaultDate = pendingDates.dates.length === 1 ? pendingDates.dates[0] : pendingDates.dates
-        }
-        window.datePickerHelper(config, "<%= object.scroll_container %>")
+        window.datePickerHelper(<%= object.date_picker_config %>, "<%= object.scroll_container %>")
         initQuickPickChangeListener(input)
         disconnectPopoverWatch(input)
 

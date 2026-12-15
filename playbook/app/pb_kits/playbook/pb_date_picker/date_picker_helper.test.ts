@@ -33,3 +33,68 @@ describe('datePickerHelper with a pending linked quickpick date', () => {
     expect(input.value).toBe('06/10/2026')
   })
 })
+
+describe('datePickerHelper with pending interactive filter chip dates', () => {
+  type ChipInput = HTMLInputElement & {
+    _pbPendingDates?: { value: string, dates: Date[] },
+    _flatpickr?: { selectedDates: Date[] },
+  }
+  let input: ChipInput
+
+  const config = {
+    pickerId: 'chip-start',
+    defaultDate: '01/01/2026',
+    format: 'm/d/Y',
+    yearRange: [2020, 2030],
+    plugins: [],
+    mode: 'single',
+  } as Parameters<typeof datePickerHelper>[0]
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    document.body.innerHTML =
+      '<form><div class="pb_date_picker_kit"><input id="chip-start" value="05/13/2026" /></div></form>'
+    input = document.getElementById('chip-start') as ChipInput
+    // Set by the chip while the picker was uninitialized, e.g. inside a closed filter popover
+    input._pbPendingDates = { value: '05/13/2026', dates: [new Date(2026, 4, 13)] }
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    document.body.innerHTML = ''
+  })
+
+  test('starts with the chip date instead of defaultDate', () => {
+    datePickerHelper(config, '')
+    jest.runAllTimers()
+
+    expect(input.value).toBe('05/13/2026')
+    expect(input._pbPendingDates).toBeUndefined()
+  })
+
+  test('keeps the chip date over an out-of-range default', () => {
+    datePickerHelper({ ...config, minDate: '05/01/2026' }, '')
+    jest.runAllTimers()
+
+    expect(input.value).toBe('05/13/2026')
+    expect(input._flatpickr.selectedDates).toEqual([new Date(2026, 4, 13)])
+  })
+
+  test('ignores chip dates when the input changed since', () => {
+    input.value = '05/20/2026'
+    datePickerHelper(config, '')
+    jest.runAllTimers()
+
+    expect(input.value).toBe('01/01/2026')
+  })
+
+  test('a form reset restores defaultDate, not the chip date', () => {
+    datePickerHelper(config, '')
+    jest.runAllTimers()
+
+    input.form.reset()
+    jest.runAllTimers()
+
+    expect(input.value).toBe('01/01/2026')
+  })
+})

@@ -19,6 +19,17 @@ import {
   subscribeFloatingKitReposition,
 } from '../utilities/floatingPortalHosts'
 
+type PendingChipDatesInput = HTMLElement & { _pbPendingDates?: { value: string, dates: Date[] } }
+
+// Set by a Rails interactive filter chip on a picker that hasn't initialized (e.g. inside a closed popover)
+const takePendingChipDates = (input: HTMLElement | null, preInitValue: string): Date[] | null => {
+  const target = input as PendingChipDatesInput | null
+  const pending = target?._pbPendingDates
+  if (!pending) return null
+  delete target._pbPendingDates
+  return pending.value === preInitValue ? pending.dates : null
+}
+
 const getPositionElement = (element: string | Element) => {
   return (typeof element === 'string') ? document.querySelectorAll(element)[0] : element
 }
@@ -510,11 +521,13 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   const defaultDateValue: any = defaultDateGetter()
   // Read before flatpickr overwrites the input with defaultDate
   const preInitValue = existingInput instanceof HTMLInputElement ? existingInput.value : ''
-  // A pending linked-quickpick date replaces defaultDate, so don't keep or restore an out-of-range default
-  const pendingQuickPickReplacesDefault = hasPendingQuickPickDate(existingInput, preInitValue)
+  // Dates a Rails interactive filter chip picked before this picker initialized, unless the input changed since
+  const pendingChipDates = takePendingChipDates(existingInput, preInitValue)
+  // A pending quickpick or chip date replaces defaultDate, so don't keep or restore an out-of-range default
+  const pendingReplacesDefault = Boolean(pendingChipDates) || hasPendingQuickPickDate(existingInput, preInitValue)
   // Only check for and out-of-range if user actually provided minDate/maxDate constraints
-  const isBeforeMin = !pendingQuickPickReplacesDefault && minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
-  const isAfterMax = !pendingQuickPickReplacesDefault && maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
+  const isBeforeMin = !pendingReplacesDefault && minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
+  const isAfterMax = !pendingReplacesDefault && maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
   
   // Store these values for use in onClose handler
   const hasOutOfRangeDefault = (isBeforeMin || isAfterMax) && defaultDateValue
@@ -826,6 +839,8 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
 
   // A linked Rails quickpick may have set this picker's date before it initialized (e.g. inside a closed popover)
   applyPendingQuickPickDate(picker.input, preInitValue)
+  // Applied after init, so a form reset still restores defaultDate
+  if (pendingChipDates) picker.setDate(pendingChipDates, false)
 
   // === Automatic Sync Logic for 3 input range pattern===
 
