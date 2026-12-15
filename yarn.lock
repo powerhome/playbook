@@ -3880,12 +3880,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-image@npm:3.0.7":
-  version: 3.0.7
-  resolution: "@tiptap/extension-image@npm:3.0.7"
+"@tiptap/extension-image@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/extension-image@npm:3.35.2"
   peerDependencies:
-    "@tiptap/core": ^3.0.7
-  checksum: 10c0/dc5d7be5f3d2fe87d2ae76340562b0ab1b059d47ea517ae863f507f2070fde455f55c2e6ed61ebbcef971721a1e55a6a7fd914ce8cbd0f429805e25f53921769
+    "@tiptap/core": 3.35.2
+  checksum: 10c0/6279507deed5db36d3f69e87bd6c195a3a782317315f8332d44dd67ea9b25091b38b9af224a145e2aeb766aa35d1078ba5efde66fe21fc32ba16e75bdc679574
   languageName: node
   linkType: hard
 
@@ -10505,7 +10505,7 @@ __metadata:
     "@testing-library/jest-dom": "npm:6.7.0"
     "@testing-library/react": "npm:11.2.7"
     "@tiptap/core": "npm:3.0.7"
-    "@tiptap/extension-image": "npm:3.0.7"
+    "@tiptap/extension-image": "npm:3.35.2"
     "@tiptap/extension-text-align": "npm:3.0.7"
     "@tiptap/extension-underline": "npm:3.0.7"
     "@tiptap/pm": "npm:3.0.7"
