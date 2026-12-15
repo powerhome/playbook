@@ -546,6 +546,59 @@ describe("before the phone number utils load", () => {
     await expect(result).resolves.toBe("Missing phone number")
   })
 
+  test("clearField() cancels a validate() waiting for the utils", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const ref = React.createRef()
+
+    render(
+      <PhoneNumberInput
+          data={{ testid: testId }}
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+          required
+          value="55"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    const result = ref.current.validate()
+    act(() => { ref.current.clearField() })
+
+    await finishLoadingUtils()
+
+    await expect(result).resolves.toBe(true)
+    expect(input.validity.customError).toBe(false)
+    expect(screen.getByTestId(testId)).not.toHaveAttribute("data-pb-phone-validation-error")
+  })
+
+  test("validate() clears a fixed error if the utils fail to load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const ref = React.createRef()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55a" } })
+    fireEvent.blur(input)
+    expect(input.validationMessage).toBe("Invalid United States phone number (enter numbers only)")
+
+    fireEvent.change(input, { target: { value: "5555555555" } })
+    const result = ref.current.validate()
+
+    await finishLoadingUtils.fail()
+
+    await expect(result).resolves.toBe(true)
+    expect(screen.queryByText(/Invalid United States phone number/)).toBeNull()
+    expect(input.validationMessage).toBe("")
+  })
+
   test("shows the numbers-only error without waiting for the utils", () => {
     holdUtilsLoading()
 

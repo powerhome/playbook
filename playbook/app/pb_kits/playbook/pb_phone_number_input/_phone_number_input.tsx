@@ -136,8 +136,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const formSubmittedRef = useRef<boolean>(false);
   const validateErrorsRef = useRef<(utilsFailed?: boolean) => void>(() => undefined)
   const validateRef = useRef<(utilsFailed?: boolean) => string | true | Promise<string | true>>(() => true)
-  // Id of the one validation waiting for the utils; bump it to cancel that validation
+  // Id of the latest blur or submit validation waiting for the utils; a newer one replaces it
   const pendingCheckRef = useRef(0)
+  // Bumped by clearField() and unmount; any validation still waiting for the utils is then skipped
+  const resetCountRef = useRef(0)
   const initialValueRef = useRef(value)
   const [inputValue, setInputValue] = useState(value)
   const [error, setError] = useState(props.error || "")
@@ -354,10 +356,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       // The rest need the lazily loaded utils; re-run with the latest state once they arrive
       // Replaces any earlier waiting validation
       const check = ++pendingCheckRef.current
+      const resets = resetCountRef.current
       setUtilsPending(true)
       whenUtilsReady(itiRef.current).then((ready) => {
         // Skip if replaced, cancelled by clearField or unmounted
-        if (pendingCheckRef.current !== check) return
+        if (pendingCheckRef.current !== check || resetCountRef.current !== resets) return
         setUtilsPending(false)
         validateErrorsRef.current(!ready)
       })
@@ -454,9 +457,17 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       // isValidNumber needs the lazily loaded utils; validate the latest value once they arrive,
       // or only what doesn't need them if they fail to load
       if (!utilsLoaded()) {
-        if (utilsFailed) return true
-        const iti = itiRef.current
-        return whenUtilsReady(iti).then((ready) => (itiRef.current === iti ? validateRef.current(!ready) : true))
+        if (utilsFailed) {
+          // The number can't be fully checked: clear stale client errors, keeping an error passed in
+          // for the value it came with
+          setError(props.error && inputValue === initialValueRef.current ? props.error : '')
+          return true
+        }
+        // Resolves true if clearField() or unmount happens first
+        const resets = resetCountRef.current
+        return whenUtilsReady(itiRef.current).then((ready) => (
+          resetCountRef.current === resets ? validateRef.current(!ready) : true
+        ))
       }
 
       // Check if valid number
@@ -493,7 +504,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       clearField() {
         setInputValue("")
         setError("")
-        pendingCheckRef.current += 1
+        resetCountRef.current += 1
         setUtilsPending(false)
         setHasTyped(false)
         hasBlurredRef.current = false
@@ -649,7 +660,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     return () => {
       removeStrictModeGuard?.()
-      pendingCheckRef.current += 1
+      resetCountRef.current += 1
       itiRef.current = null
     }
   }, [])
