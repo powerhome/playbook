@@ -2,7 +2,7 @@
   &.striped {
     @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
       #{$tbody} {
-        tr:nth-child(odd):not(.pb_background_kit), .pb_table_tr:nth-child(odd):not(.pb_background_kit) {
+        #{$tr}:nth-child(odd):not(.pb_background_kit) {
           background-color: $bg_light;
         }
       }
@@ -13,7 +13,7 @@
     &.striped {
       @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
         #{$tbody} {
-          tr:nth-child(odd):not(.pb_background_kit), .pb_table_tr:nth-child(odd):not(.pb_background_kit) {
+          #{$tr}:nth-child(odd):not(.pb_background_kit) {
             background-color: $bg_dark;
           }
         }
