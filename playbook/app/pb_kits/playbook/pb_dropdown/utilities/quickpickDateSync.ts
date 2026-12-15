@@ -169,6 +169,12 @@ export const syncQuickPickDateTarget = (
   input.dispatchEvent(new Event("change", { bubbles: true }))
 }
 
+// Whether a value stored by syncQuickPickDateTarget is still current (nothing else changed the input since).
+export const hasPendingQuickPickDate = (input: HTMLElement | null, preInitValue: string): boolean => {
+  const pending = (input as QuickPickDateInput | null)?._pbPendingQuickPickDate
+  return Boolean(pending) && pending.value === preInitValue
+}
+
 // Apply a value stored by syncQuickPickDateTarget, unless something else changed the input since.
 export const applyPendingQuickPickDate = (input: HTMLElement | null, preInitValue: string): void => {
   const target = input as QuickPickDateInput | null

@@ -4,7 +4,7 @@ import { BaseOptions } from 'flatpickr/dist/types/options'
 import selectionTypePlugins from './selection_type_plugins'
 import timeSelectPlugin from './plugins/timeSelect'
 import quickPickPlugin from './plugins/quickPick'
-import { applyPendingQuickPickDate } from '../pb_dropdown/utilities/quickpickDateSync'
+import { applyPendingQuickPickDate, hasPendingQuickPickDate } from '../pb_dropdown/utilities/quickpickDateSync'
 import { angleDownString, angleLeftString, angleRightString } from '../utilities/icons/iconStrings';
 import {
   announceFloatingKitOpen,
@@ -508,9 +508,13 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   }
 
   const defaultDateValue: any = defaultDateGetter()
+  // Read before flatpickr overwrites the input with defaultDate
+  const preInitValue = existingInput instanceof HTMLInputElement ? existingInput.value : ''
+  // A pending linked-quickpick date replaces defaultDate, so don't keep or restore an out-of-range default
+  const pendingQuickPickReplacesDefault = hasPendingQuickPickDate(existingInput, preInitValue)
   // Only check for and out-of-range if user actually provided minDate/maxDate constraints
-  const isBeforeMin = minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
-  const isAfterMax = maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
+  const isBeforeMin = !pendingQuickPickReplacesDefault && minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
+  const isAfterMax = !pendingQuickPickReplacesDefault && maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
   
   // Store these values for use in onClose handler
   const hasOutOfRangeDefault = (isBeforeMin || isAfterMax) && defaultDateValue
@@ -612,9 +616,6 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
       calEl.id = `cal-${pickerId}`
     }
   }
-
-  // Read before flatpickr overwrites the input with defaultDate
-  const preInitValue = existingInput instanceof HTMLInputElement ? existingInput.value : ''
 
   flatpickr(`#${pickerId}`, {
     allowInput,
