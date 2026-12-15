@@ -3,8 +3,10 @@ import intlTelInput from 'intl-tel-input'
 import PbEnhancedElement from '../pb_enhanced_element'
 import {
   guardStrictModeUntilUtilsLoad,
+  ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
   loadUtilsModule,
+  UTILS_PENDING_MESSAGE,
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
@@ -191,6 +193,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
       loadUtilsOnInit: loadUtilsModule,
     })
 
+    ignoreUtilsLoadFailure(this.iti)
     if (!utilsLoaded()) this.syncWhenUtilsLoad(this.iti)
   }
 
@@ -372,12 +375,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     if (!this.hasBlurred && !this.formSubmitted) return
     if (!this.iti) return
 
-    // The checks below need the lazily loaded utils; re-run once they arrive
     if (!utilsLoaded()) {
-      const iti = this.iti
-      whenUtilsReady(iti).then((ready) => {
-        if (ready && this.iti === iti) this.validateErrors()
-      })
+      this.validateWhenUtilsLoad()
       return
     }
 
@@ -389,6 +388,26 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     if (this.validateRepeatCountryCode()) return
 
     this.setError("")
+  }
+
+  private validateWhenUtilsLoad() {
+    // This check doesn't need the utils
+    if (this.validateOnlyNumbers()) return
+
+    // Block native form submission until the utils-based checks run
+    const iti = this.iti
+    this.input.setCustomValidity(this.error || UTILS_PENDING_MESSAGE)
+
+    whenUtilsReady(iti).then((ready) => {
+      if (this.iti !== iti) return
+      this.updateValidationState(this.error.length > 0)
+
+      if (ready) {
+        this.validateErrors()
+      } else if (!this.validateRepeatCountryCode()) {
+        this.setError("")
+      }
+    })
   }
 
   private requiredFieldMessage() {

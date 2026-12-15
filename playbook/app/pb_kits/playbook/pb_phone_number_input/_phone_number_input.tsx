@@ -11,8 +11,10 @@ import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
 import {
   guardStrictModeUntilUtilsLoad,
+  ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
   loadUtilsModule,
+  UTILS_PENDING_MESSAGE,
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
@@ -132,7 +134,8 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hasBlurredRef = useRef<boolean>(false);
   const formSubmittedRef = useRef<boolean>(false);
-  const validateErrorsRef = useRef<() => void>(() => undefined)
+  const validateErrorsRef = useRef<(utilsFailed?: boolean) => void>(() => undefined)
+  const validateRef = useRef<() => string | true | Promise<string | true>>(() => true)
   const [inputValue, setInputValue] = useState(value)
   const [error, setError] = useState(props.error || "")
   const [dropDownIsOpen, setDropDownIsOpen] = useState(false)
@@ -141,6 +144,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const [hasBlurred, setHasBlurred] = useState(false)
   const [formSubmitted, setFormSubmitted] = useState(false)
   const [hasStartedValidating, setHasStartedValidating] = useState(false)
+  const [utilsPending, setUtilsPending] = useState(false)
   
   // Keep refs in sync with state for use in event listeners
   useEffect(() => {
@@ -200,6 +204,12 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     // Update validation state whenever error changes
     updateValidationState(hasError)
   }, [error, onValidate])
+
+  // Block native form submission while a value waits for the lazily loaded utils
+  useEffect(() => {
+    if (!inputRef.current || error) return
+    inputRef.current.setCustomValidity(utilsPending ? UTILS_PENDING_MESSAGE : '')
+  }, [utilsPending, error])
 
   const unformatNumber = (formattedNumber: any) => {
     return formattedNumber.replace(/\D/g, "")
@@ -316,7 +326,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     return false
   }
 
-  const validateErrors = () => {
+  const validateErrors = (utilsFailed = false) => {
     // Signal validation has started, so prop errors won't override internal validation
     if (!hasStartedValidating) {
       setHasStartedValidating(true)
@@ -336,10 +346,21 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
      // Use refs here since state updates are async and we need current values
      if (!hasBlurredRef.current && !formSubmittedRef.current) return
 
-    // The checks below need the lazily loaded utils; re-run with the latest state once they arrive
     if (itiRef.current && !utilsLoaded()) {
-      whenUtilsReady(itiRef.current).then((ready) => {
-        if (ready) validateErrorsRef.current()
+      // These checks don't need the utils
+      if (validateOnlyNumbers(itiRef.current)) return
+      if (utilsFailed) {
+        if (!validateRepeatCountryCode(itiRef.current)) setError('')
+        return
+      }
+
+      // The rest need the lazily loaded utils; re-run with the latest state once they arrive
+      const iti = itiRef.current
+      setUtilsPending(true)
+      whenUtilsReady(iti).then((ready) => {
+        if (itiRef.current !== iti) return
+        setUtilsPending(false)
+        validateErrorsRef.current(!ready)
       })
       return
     }
@@ -449,9 +470,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
           return errorMessage
         }
 
-        // isValidNumber needs the lazily loaded utils; validate again once they arrive
+        // isValidNumber needs the lazily loaded utils; validate the latest value once they arrive
         if (!utilsLoaded()) {
-          return whenUtilsReady(itiRef.current).then((ready) => (ready ? handle.validate() : true))
+          const iti = itiRef.current
+          return whenUtilsReady(iti).then((ready) => (ready && itiRef.current === iti ? validateRef.current() : true))
         }
 
         // Check if valid number
@@ -484,6 +506,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         return true
       }
     }
+    validateRef.current = handle.validate
     return handle
   })
 
@@ -561,6 +584,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     })
 
     itiRef.current = telInputInit;
+    ignoreUtilsLoadFailure(telInputInit)
 
     if (inputRef.current) {
       inputRef.current.addEventListener("countrychange", (evt: Event) => {
@@ -615,7 +639,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       }
     }
 
-    return removeStrictModeGuard
+    return () => {
+      removeStrictModeGuard?.()
+      itiRef.current = null
+    }
   }, [])
   let textInputProps: {[key: string]: any} = {
     className: dropDownIsOpen ? 'dropdown_open' : '',

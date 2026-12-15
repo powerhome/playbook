@@ -8,10 +8,20 @@ export const loadUtilsModule = () => import('intl-tel-input/utils')
 
 export const utilsLoaded = (): boolean => Boolean(intlTelInput.utils)
 
+// Set as the input's custom validity while a blurred or submitted value waits for the utils,
+// so a native form submit can't go through before the number has been checked.
+export const UTILS_PENDING_MESSAGE = 'Validating phone number. Please try again.'
+
 // intl-tel-input waits for window "load" before fetching the utils passed in
 // loadUtilsOnInit. Start the request as soon as an input initializes instead.
 export const loadPhoneNumberUtils = (): Promise<unknown> | null =>
   intlTelInput.loadUtils(loadUtilsModule)?.catch((): false => false) ?? null
+
+// intl-tel-input rejects every instance's promise if the utils fail to load. Handle it so
+// inputs nobody has validated yet don't raise unhandled rejections.
+export const ignoreUtilsLoadFailure = (iti: ItiWithPromise): void => {
+  iti?.promise?.catch((): undefined => undefined)
+}
 
 // Resolves true once the utils are available to this instance, false if they failed to load.
 export const whenUtilsReady = (iti: ItiWithPromise): Promise<boolean> => {

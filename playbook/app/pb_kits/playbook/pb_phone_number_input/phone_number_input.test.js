@@ -3,7 +3,7 @@ import { render, screen, act, within, waitFor, fireEvent } from "../utilities/te
 import intlTelInput from "intl-tel-input";
 import PhoneNumberInput from "./_phone_number_input";
 import PbPhoneNumberInput from "./index";
-import { loadPhoneNumberUtils } from "./phoneNumberUtils";
+import { loadPhoneNumberUtils, UTILS_PENDING_MESSAGE } from "./phoneNumberUtils";
 
 jest.mock("intl-tel-input", () => {
   const actual = jest.requireActual("intl-tel-input")
@@ -41,20 +41,30 @@ beforeAll(async () => {
   loadedUtils = intlTelInput.utils
 })
 
-// Puts intl-tel-input back in its "utils still downloading" state. Call the returned function to finish loading.
+// Puts intl-tel-input back in its "utils still downloading" state. Call the returned function to
+// finish loading, or its .fail() to simulate the chunk failing to load.
 const holdUtilsLoading = () => {
   const loadUtils = intlTelInput.loadUtils
   let resolveUtils
-  const pendingUtils = new Promise((resolve) => { resolveUtils = resolve })
+  let rejectUtils
+  const pendingUtils = new Promise((resolve, reject) => {
+    resolveUtils = resolve
+    rejectUtils = reject
+  })
 
   intlTelInput.utils = undefined
   intlTelInput.startedLoadingUtilsScript = false
   jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(() => pendingUtils))
 
-  return () => act(async () => {
+  const finish = () => act(async () => {
     resolveUtils({ default: loadedUtils })
     await pendingUtils
   })
+  finish.fail = () => act(async () => {
+    rejectUtils(new Error("chunk failed"))
+    await pendingUtils.catch(() => undefined)
+  })
+  return finish
 }
 
 const restoreLoadedUtils = () => {
@@ -380,6 +390,118 @@ describe("before the phone number utils load", () => {
     await expect(result).resolves.toBe("Invalid United States phone number (too short)")
   })
 
+  test("validate() checks the latest value when the utils load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const ref = React.createRef()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+          value="55"
+      />
+    )
+
+    const result = ref.current.validate()
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } })
+
+    await finishLoadingUtils()
+
+    await expect(result).resolves.toBe(true)
+  })
+
+  test("blocks native submit until the utils load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55" } })
+    fireEvent.blur(input)
+
+    expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+
+    await finishLoadingUtils()
+
+    await waitFor(() => {
+      expect(input.validationMessage).toBe("Invalid United States phone number (too short)")
+    })
+  })
+
+  test("shows the numbers-only error without waiting for the utils", () => {
+    holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55a" } })
+    fireEvent.blur(input)
+
+    expect(screen.getByText("Invalid United States phone number (enter numbers only)")).toBeInTheDocument()
+  })
+
+  test("runs the repeat country code check and unblocks submit if the utils fail to load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "1555" } })
+    fireEvent.blur(input)
+
+    await finishLoadingUtils.fail()
+
+    await waitFor(() => {
+      expect(screen.getByText("Invalid United States phone number (repeat country code)")).toBeInTheDocument()
+    })
+
+    fireEvent.change(input, { target: { value: "5555555555" } })
+    fireEvent.blur(input)
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Invalid United States phone number/)).toBeNull()
+    })
+    expect(input.validationMessage).toBe("")
+  })
+
+  test("does not validate after unmounting while the utils load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const isValid = jest.fn()
+
+    const { unmount } = render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          isValid={isValid}
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55" } })
+    fireEvent.blur(input)
+    unmount()
+
+    await finishLoadingUtils()
+
+    expect(isValid).not.toHaveBeenCalled()
+  })
+
   test("strictMode allows only digits while the utils load", async () => {
     const finishLoadingUtils = holdUtilsLoading()
 
@@ -696,7 +818,9 @@ describe("PbPhoneNumberInput enhanced element", () => {
       input.dispatchEvent(new Event("blur"))
 
       expect(element.querySelector(".pb_body_kit_negative")).toBeNull()
-      expect(input.validity.customError).toBe(false)
+      expect(element).not.toHaveAttribute("data-pb-phone-validation-error")
+      // Native submit is blocked until the number has been checked
+      expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
 
       await finishLoadingUtils()
 
@@ -706,6 +830,77 @@ describe("PbPhoneNumberInput enhanced element", () => {
         )
       })
       expect(element).toHaveAttribute("data-pb-phone-validation-error", "true")
+      expect(input.validationMessage).toBe("Invalid United States phone number (too short)")
+    })
+
+    test("unblocks native submit when a valid number is checked", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { input } = mountKit()
+
+      input.value = "5555555555"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+      expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+
+      await finishLoadingUtils()
+
+      await waitFor(() => {
+        expect(input.validationMessage).toBe("")
+      })
+    })
+
+    test("shows the numbers-only error without waiting for the utils", () => {
+      holdUtilsLoading()
+      const { element, input } = mountKit()
+
+      input.value = "55a"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      expect(element.querySelector(".pb_body_kit_negative").textContent).toBe(
+        "Invalid United States phone number (enter numbers only)"
+      )
+    })
+
+    test("runs the repeat country code check and unblocks submit if the utils fail to load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { element, input } = mountKit()
+
+      input.value = "1555"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      await finishLoadingUtils.fail()
+
+      await waitFor(() => {
+        expect(element.querySelector(".pb_body_kit_negative").textContent).toBe(
+          "Invalid United States phone number (repeat country code)"
+        )
+      })
+
+      input.value = "5555555555"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      await waitFor(() => {
+        expect(element.querySelector(".pb_body_kit_negative")).toBeNull()
+      })
+      expect(input.validationMessage).toBe("")
+    })
+
+    test("does not validate after disconnecting while the utils load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { element, input, kit } = mountKit({ required: true }, "required")
+
+      input.value = "55"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+      kit.disconnect()
+
+      await finishLoadingUtils()
+
+      expect(element.querySelector(".pb_body_kit_negative")).toBeNull()
+      expect(element).not.toHaveAttribute("data-pb-phone-validation-error")
     })
 
     test("formats a value entered before the utils load without clearing a server error", async () => {
