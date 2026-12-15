@@ -94,6 +94,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   private valuePatched = false
   private serverError = ""
   private serverErrorValue = ""
+  // Id of the one validation waiting for the utils; bump it to cancel that validation
+  private pendingCheck = 0
   private removeStrictModeGuard: (() => void) | null = null
   private handleInvalidBound = (event: Event) => this.handleInvalid(event)
 
@@ -264,6 +266,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private syncProgrammaticValueChange() {
+    // The app set or reset the value, so drop any validation still waiting for the utils
+    this.pendingCheck += 1
+
     if (!this.inputValue().trim()) {
       this.skipProgrammaticSync = false
       this.applyItiNumber("")
@@ -408,10 +413,12 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     // Block native form submission until the utils-based checks run
     const iti = this.iti
+    const check = ++this.pendingCheck
     this.input.setCustomValidity(this.error || UTILS_PENDING_MESSAGE)
 
     whenUtilsReady(iti).then((ready) => {
-      if (this.iti !== iti) return
+      // Skip if replaced by a later validation, cancelled by a programmatic value change, or disconnected
+      if (this.pendingCheck !== check || this.iti !== iti) return
       this.updateValidationState(this.error.length > 0)
       // Re-run every check against the latest value
       this.validateErrors(!ready)

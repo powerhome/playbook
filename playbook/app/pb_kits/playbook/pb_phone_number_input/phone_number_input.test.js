@@ -480,6 +480,72 @@ describe("before the phone number utils load", () => {
     })
   })
 
+  test("does not block native submit on an emptied field while the utils load", () => {
+    holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55" } })
+    fireEvent.blur(input)
+    expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+
+    fireEvent.change(input, { target: { value: "" } })
+    expect(input.validationMessage).toBe("")
+  })
+
+  test("clearField() cancels a validation waiting for the utils", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const ref = React.createRef()
+
+    render(
+      <PhoneNumberInput
+          data={{ testid: testId }}
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+          required
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "55" } })
+    fireEvent.blur(input)
+    act(() => { ref.current.clearField() })
+
+    await finishLoadingUtils()
+
+    expect(input.validity.customError).toBe(false)
+    expect(screen.getByTestId(testId)).not.toHaveAttribute("data-pb-phone-validation-error")
+  })
+
+  test("validate() checks the latest value if the utils fail to load", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const ref = React.createRef()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+          required
+          value="55"
+      />
+    )
+
+    const result = ref.current.validate()
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } })
+
+    await finishLoadingUtils.fail()
+
+    await expect(result).resolves.toBe("Missing phone number")
+  })
+
   test("shows the numbers-only error without waiting for the utils", () => {
     holdUtilsLoading()
 
@@ -954,7 +1020,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
       expect(input.validationMessage).toBe("Invalid United States phone number (enter numbers only)")
     })
 
-    test("shows the required error if the field was cleared before the utils fail to load", async () => {
+    test("shows the required error if the user cleared the field before the utils fail to load", async () => {
       const finishLoadingUtils = holdUtilsLoading()
       const { element, input } = mountKit({ required: true }, "required")
 
@@ -962,7 +1028,8 @@ describe("PbPhoneNumberInput enhanced element", () => {
       input.dispatchEvent(new Event("input"))
       input.dispatchEvent(new Event("blur"))
 
-      input.value = ""
+      // Like a user deleting the text: bypass the kit's programmatic value setter
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "")
       input.dispatchEvent(new Event("input"))
 
       await finishLoadingUtils.fail()
@@ -988,6 +1055,42 @@ describe("PbPhoneNumberInput enhanced element", () => {
       await waitFor(() => {
         expect(input.validationMessage).toBe("")
       })
+    })
+
+    test("settles validation on inputs created after a failed load", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      mountKit()
+      await finishLoadingUtils.fail()
+
+      // A later input, e.g. in a modal or after a Turbo navigation, retries the load
+      expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
+      const { input } = mountKit()
+
+      input.value = "5555555555"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      // The retry fails too here; the input must not stay blocked
+      await waitFor(() => {
+        expect(input.validationMessage).toBe("")
+      })
+    })
+
+    test("a programmatic reset cancels a validation waiting for the utils", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { element, input } = mountKit({ required: true }, "required")
+
+      input.value = "55"
+      input.dispatchEvent(new Event("input"))
+      input.dispatchEvent(new Event("blur"))
+
+      input.value = ""
+
+      await finishLoadingUtils()
+
+      expect(element.querySelector(".pb_body_kit_negative")).toBeNull()
+      expect(element).not.toHaveAttribute("data-pb-phone-validation-error")
+      expect(input.validity.customError).toBe(false)
     })
 
     test("does not validate after disconnecting while the utils load", async () => {

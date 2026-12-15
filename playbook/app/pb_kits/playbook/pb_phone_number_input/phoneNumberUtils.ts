@@ -14,8 +14,13 @@ export const UTILS_PENDING_MESSAGE = 'Validating phone number. Please try again.
 
 // intl-tel-input waits for window "load" before fetching the utils passed in
 // loadUtilsOnInit. Start the request as soon as an input initializes instead.
+// intl-tel-input never clears its "started" flag after a failed load, which would leave inputs
+// created later waiting forever. Clear it so the next input retries the load.
 export const loadPhoneNumberUtils = (): Promise<unknown> | null =>
-  intlTelInput.loadUtils(loadUtilsModule)?.catch((): false => false) ?? null
+  intlTelInput.loadUtils(loadUtilsModule)?.catch((): false => {
+    intlTelInput.startedLoadingUtilsScript = false
+    return false
+  }) ?? null
 
 // intl-tel-input rejects every instance's promise if the utils fail to load. Handle it so
 // inputs nobody has validated yet don't raise unhandled rejections.
