@@ -152,6 +152,42 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
     expect(document.getElementById("start-chip").dataset.pbFilterValue).toBe("04/01/2026");
   });
 
+  test("a date-picker chip's open calendar clears when its target input is cleared", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    document.getElementById("start-chip").click();
+    const picker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(picker.selectedDates).toHaveLength(1);
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(display("start-chip")).toBe("—");
+    expect(picker.selectedDates).toHaveLength(0);
+  });
+
+  test("chips follow their target inputs after a form reset", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.setAttribute("value", "05/04/2026");
+    startInput.value = "04/01/2026";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(display("start-chip")).toBe("04/01/2026");
+
+    document.getElementById("linked-quickpick")._pbDropdownInstance = { selectedOptionJson: null };
+    container.querySelector("form").reset();
+    await flush();
+    await flush();
+
+    expect(display("start-chip")).toBe("05/04/2026");
+    // The quickpick was cleared by the reset while the Start date is set, so the range is custom
+    expect(display("range-chip")).toBe("Custom");
+  });
+
   test("a dropdown chip follows the dropdown's selection, showing Custom when cleared to custom dates", async () => {
     container = renderLinkedChips();
     await flush();

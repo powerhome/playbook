@@ -28,6 +28,7 @@ export default class PbFilter extends PbEnhancedElement {
   _bodyClickHandler: ((e: MouseEvent) => void) | null = null;
   _optionClickHandler: ((e: MouseEvent) => void) | null = null;
   _targetSyncHandler: ((e: Event) => void) | null = null;
+  _formResetHandler: ((e: Event) => void) | null = null;
   _isOpen = false;
   _isApplying = false;
 
@@ -90,6 +91,11 @@ export default class PbFilter extends PbEnhancedElement {
       document.removeEventListener("pb:dropdown:selected", this._targetSyncHandler);
       document.removeEventListener("change", this._targetSyncHandler);
       this._targetSyncHandler = null;
+    }
+
+    if (this._formResetHandler) {
+      document.removeEventListener("reset", this._formResetHandler);
+      this._formResetHandler = null;
     }
 
     if (this._tooltip && this._tooltip.parentElement === document.body) {
@@ -245,25 +251,54 @@ export default class PbFilter extends PbEnhancedElement {
       if (this._type === "dropdown") {
         const dropdownRoot = this.resolveDropdownRoot(target);
         if (!dropdownRoot || event.target !== dropdownRoot) return;
-        const option = (event as CustomEvent).detail;
-        if (option) {
-          this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
-        } else {
-          // A blank quickpick selection clears its linked dates after this event, so check them once it's done
-          queueMicrotask(() =>
-            this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "")
-          );
-        }
+        this.syncFromDropdownOption(dropdownRoot, (event as CustomEvent).detail);
         return;
       }
 
       if (event.target !== target) return;
-      const value = (target as HTMLInputElement).value;
-      this.syncFromTarget(value, this.optionLabelFor(value) ?? value);
+      this.syncFromTargetState();
     };
 
     const eventName = this._type === "dropdown" ? "pb:dropdown:selected" : "change";
     document.addEventListener(eventName, this._targetSyncHandler);
+
+    // Form reset restores controls without change or pb:dropdown:selected events
+    this._formResetHandler = (event: Event) => {
+      const form = document.getElementById(targetId)?.closest("form");
+      if (!form || event.target !== form) return;
+      // Wait for the native reset, then for kit reset handlers that also defer (e.g. Date Picker restoring default_date)
+      setTimeout(() => setTimeout(() => this.syncFromTargetState(), 0), 0);
+    };
+    document.addEventListener("reset", this._formResetHandler);
+  }
+
+  syncFromTargetState() {
+    const target = this._targetInputId && document.getElementById(this._targetInputId);
+    if (!target) return;
+
+    if (this._type === "dropdown") {
+      const dropdownRoot = this.resolveDropdownRoot(target) as
+        | (HTMLElement & { _pbDropdownInstance?: { selectedOptionJson?: string | null } })
+        | null;
+      if (!dropdownRoot) return;
+      const json = dropdownRoot._pbDropdownInstance?.selectedOptionJson;
+      this.syncFromDropdownOption(dropdownRoot, json ? JSON.parse(json) : null);
+      return;
+    }
+
+    const value = (target as HTMLInputElement).value;
+    this.syncFromTarget(value, this.optionLabelFor(value) ?? value);
+  }
+
+  syncFromDropdownOption(dropdownRoot: HTMLElement, option: { id?: unknown, value?: unknown, label?: string } | null) {
+    if (option) {
+      this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
+      return;
+    }
+    // A blank quickpick selection clears its linked dates after its selected event, so check them once it's done
+    queueMicrotask(() =>
+      this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "")
+    );
   }
 
   syncFromTarget(value: string, label: string) {
