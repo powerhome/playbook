@@ -249,7 +249,10 @@ export default class PbFilter extends PbEnhancedElement {
         if (option) {
           this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
         } else {
-          this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "");
+          // A blank quickpick selection clears its linked dates after this event, so check them once it's done
+          queueMicrotask(() =>
+            this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "")
+          );
         }
         return;
       }

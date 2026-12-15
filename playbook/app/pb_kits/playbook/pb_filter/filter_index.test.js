@@ -165,8 +165,25 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
 
     document.getElementById("linked-start").value = "04/01/2026";
     quickpick.dispatchEvent(new CustomEvent("pb:dropdown:selected", { detail: null, bubbles: true }));
+    await flush();
     expect(display("range-chip")).toBe("Custom");
     expect(document.getElementById("range-chip").dataset.pbFilterValue).toBe("");
+  });
+
+  test("a blank quickpick selection shows an empty range once its linked dates are cleared", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "04/01/2026";
+    // Mirrors the dropdown: the selected event fires before the linked dates are cleared
+    document.getElementById("linked-quickpick").dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: null, bubbles: true })
+    );
+    startInput.value = "";
+    await flush();
+
+    expect(display("range-chip")).toBe("—");
   });
 
   test("picking a date from a date-picker chip clears the linked quickpick", async () => {

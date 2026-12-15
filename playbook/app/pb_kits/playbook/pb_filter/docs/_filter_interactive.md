@@ -7,7 +7,7 @@ Each entry needs a `target_input` that points to the form control it updates. Fo
 
 For date ranges, use `type: 'dropdown'` with `variant: 'quickpick'`. The Filter kit generates the same quickpick options as Dropdown, so no `options` are needed. Values are quickpick ids, such as `quickpick-this-week`.
 
-To pair a quickpick with Start and End Date Pickers, link them as in the Dropdown kit: `controls_start_id` / `controls_end_id` on the quickpick Dropdown, and `sync_start_with` / `sync_end_with` on the Date Pickers. Give each its own chip. Picking a quickpick updates the Start and End date chips. Picking a date from a Start or End date chip clears the quickpick, and its chip shows **Custom**. When the quickpick is blank, show `Custom` as its filter value.
+To pair a quickpick with Start and End Date Pickers, link them as in the Dropdown kit: `controls_start_id` / `controls_end_id` on the quickpick Dropdown, and `sync_start_with` / `sync_end_with` on the Date Pickers. Give each its own chip. Picking a quickpick updates the Start and End date chips. Picking a date from a Start or End date chip clears the quickpick, and its chip shows **Custom**. When the quickpick is blank but Start or End dates are set, show `Custom` as its filter value.
 
 Chip edits update the linked control inside the filter popover. Click **Apply** to submit, then pass the submitted values back into `filters` so chips re-render with the latest labels.
 

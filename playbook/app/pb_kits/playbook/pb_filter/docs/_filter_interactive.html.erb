@@ -30,6 +30,8 @@
                         .find { |o| o[:id] == current_date_range }
   current_start     = example_params[:start_date].presence || date_range_option&.dig(:formatted_start_date)
   current_end       = example_params[:end_date].presence || date_range_option&.dig(:formatted_end_date)
+  # A blank quickpick with Start/End dates is a custom range; with no dates it's empty
+  date_range_value  = current_date_range.presence || (current_start || current_end ? "Custom" : "")
 %>
 
 <%=
@@ -42,7 +44,7 @@
     filters: [
       { name: "Territory",  value: current_territory },
       { name: "Status",     value: current_status },
-      { name: "Date range", value: current_date_range.presence || "Custom" },
+      { name: "Date range", value: date_range_value },
       { name: "Start date", value: current_start },
       { name: "End date",   value: current_end },
       { name: "Report month", value: current_month },
