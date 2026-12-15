@@ -223,8 +223,8 @@ export default class PbFilter extends PbEnhancedElement {
       maxDate: dataset.pbFilterDateMax || undefined,
       nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
       prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
-      onChange: (_dates: Date[], dateStr: string, instance) => {
-        this.applyChange(dateStr, dateStr);
+      onChange: (dates: Date[], dateStr: string, instance) => {
+        this.applyChange(dateStr, dateStr, dates);
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
         if (instance.config.mode === "single") this.hide();
       },
@@ -306,7 +306,7 @@ export default class PbFilter extends PbEnhancedElement {
     this.updateChipOptionActiveStates(value);
   }
 
-  applyChange(value: string, label: string) {
+  applyChange(value: string, label: string, dates?: Date[]) {
     this.updateChipDisplay(value, label);
 
     if (!this._targetInputId) return;
@@ -337,9 +337,13 @@ export default class PbFilter extends PbEnhancedElement {
       input.value = value;
       input.dispatchEvent(new Event("change", { bubbles: true }));
 
-      const fpHost = input as HTMLInputElement & { _flatpickr?: any };
+      const fpHost = input as HTMLInputElement & { _flatpickr?: any, _pbPendingDates?: { value: string, dates: Date[] } };
       if (fpHost._flatpickr?.setDate) {
         fpHost._flatpickr.setDate(value, false);
+      } else if (dates) {
+        // The date picker hasn't initialized yet (deferred inside the filter popover). Keep the
+        // parsed dates so it starts with them; the chip's format may differ from the picker's.
+        fpHost._pbPendingDates = { value, dates };
       }
 
       if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);

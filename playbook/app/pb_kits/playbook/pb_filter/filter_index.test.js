@@ -181,5 +181,10 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
 
     expect(document.getElementById("linked-start").value).toBe("05/13/2026");
     expect(clearSelected).toHaveBeenCalled();
+    // linked-start has no flatpickr yet, so the chip keeps the parsed date for its init
+    expect(document.getElementById("linked-start")._pbPendingDates).toEqual({
+      value: "05/13/2026",
+      dates: [new Date(2026, 4, 13)],
+    });
   });
 });

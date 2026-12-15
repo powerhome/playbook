@@ -1395,13 +1395,9 @@ export default class PbDropdown extends PbEnhancedElement {
         const endDateInput = document.getElementById(endDateId);
         if (endDateInput) endDateInput.value = optionData.formatted_end_date;
       }
-      const syncDatePickers = () => {
-        syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
-        syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
-      };
-      syncDatePickers();
-      setTimeout(syncDatePickers, 100);
-      setTimeout(syncDatePickers, 300);
+      // Pickers that haven't initialized yet apply the date as pending on init
+      syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
+      syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
     }
 
     this.updateClearButton();
@@ -1827,18 +1823,9 @@ export default class PbDropdown extends PbEnhancedElement {
           if (endDateInput) endDateInput.value = optionData.formatted_end_date;
         }
 
-        // Sync with DatePickers - retry with delays to ensure DatePickers are initialized
-        const syncDatePickers = () => {
-          syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
-          syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
-        };
-
-        // Try immediately
-        syncDatePickers();
-
-        // Retry after short delay in case DatePickers aren't ready yet
-        setTimeout(syncDatePickers, 100);
-        setTimeout(syncDatePickers, 300);
+        // Sync with DatePickers; ones that haven't initialized yet apply the date as pending on init
+        syncQuickPickDateTarget(controlsStartId, optionData.formatted_start_date, "start");
+        syncQuickPickDateTarget(controlsEndId, optionData.formatted_end_date, "end");
       }
     }
   }
