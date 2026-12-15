@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import { Card } from "playbook-ui";
 import PbKitRegistry from "kits/pb_kit_registry";
 import { mountComponents } from "../../../../../utilities/mountComponent";
+import ComponentRegistry from "../../../../../utilities/componentRegistry";
 import { useDarkMode } from "../../contexts/DarkModeContext";
 
 type LiveExampleRailsProps = {
@@ -299,6 +300,12 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     removePortaledPopovers(container, portaledTooltipIds);
     closeOpenDialogs(container);
 
+    // React-rendered Rails kits (charts) mount their own roots. Keep the mount
+    // points now: React swaps the HTML before this effect's cleanup runs.
+    const reactMountPoints = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-pb-react-component]"),
+    );
+
     // Playground previews never navigate: their links point at user-typed URLs
     // (or the preview endpoint, for Pagination) and leaving the page drops the playground.
     const anchorSelector = executeScripts ? 'a[href="#"]' : "a[href]";
@@ -339,6 +346,9 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
       // before the React tree drops this live example.
       destroyFlatpickrInstances(container);
       removePortaledPopovers(container, portaledTooltipIds);
+      // Unmount by element, since the mount points may already be detached.
+      // Otherwise each preview update leaves a Highcharts instance behind.
+      reactMountPoints.forEach((mountPoint) => ComponentRegistry.unmountWithin(mountPoint));
       container.removeEventListener('click', preventHashNavigation);
     };
   }, [html, executeScripts]);

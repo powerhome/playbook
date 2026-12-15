@@ -86,4 +86,8 @@ export const RAILS_PLAYGROUND_POC_KITS = [
   "tooltip",
   "file_upload",
   "rich_text_editor",
+  "pb_bar_graph",
+  "pb_circle_chart",
+  "pb_gauge_chart",
+  "pb_line_graph",
 ] as const;

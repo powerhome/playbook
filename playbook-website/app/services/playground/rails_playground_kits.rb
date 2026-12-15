@@ -90,7 +90,21 @@ module Playground
       tooltip
       file_upload
       rich_text_editor
+      pb_bar_graph
+      pb_circle_chart
+      pb_gauge_chart
+      pb_line_graph
     ].freeze
+
+    # Props whose hashes go to a JavaScript library as written (Highcharts
+    # options), so their keys stay as written: xAxis, plotOptions, series data.
+    # Same map as VERBATIM_KEY_PROPS in RailsCodeGenerator.ts.
+    VERBATIM_KEY_PROPS = {
+      "pb_bar_graph" => %w[options],
+      "pb_circle_chart" => %w[options],
+      "pb_gauge_chart" => %w[options],
+      "pb_line_graph" => %w[options],
+    }.freeze
 
     MOCK_DATA_KITS = %w[advanced_table full_screen].freeze
 
@@ -130,6 +144,10 @@ module Playground
         message/message_mention
       ]
     ).freeze
+
+    def self.verbatim_key_prop?(kit_name, prop_name)
+      VERBATIM_KEY_PROPS.fetch(kit_name.to_s, []).include?(prop_name.to_s)
+    end
 
     def self.allowed_child_kit?(kit_name)
       ALLOWED_CHILD_KITS.include?(kit_name.to_s)

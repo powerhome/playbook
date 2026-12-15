@@ -598,6 +598,34 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "chart kits" do
+    it "renders a React mount point whose options keep Highcharts keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "pb_bar_graph",
+        props: {
+          "options" => {
+            "xAxis" => { "categories" => %w[Jan Feb] },
+            "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+            "tooltip" => { "useHTML" => true },
+          },
+        },
+        global_props: { "marginBottom" => "md" }
+      ).render
+
+      mount_point = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-react-component='PbBarGraph']")
+      react_props = JSON.parse(mount_point["data-pb-react-props"])
+
+      expect(result[:error]).to be_nil
+      expect(react_props["options"]).to eq(
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+        "tooltip" => {}
+      )
+      expect(react_props["className"]).to include("mb_md")
+    end
+  end
+
   describe "trigger ids" do
     it "points Popover at its own trigger whatever ids are sent" do
       html = described_class.new(
@@ -678,6 +706,7 @@ RSpec.describe Playground::RailsRenderer do
       circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
       message overlay popover tooltip
       file_upload rich_text_editor
+      pb_bar_graph pb_circle_chart pb_gauge_chart pb_line_graph
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)
