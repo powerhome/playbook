@@ -1,0 +1,8 @@
+// Writes the content once for plain table markup and once for the kit's classes
+// (also used by div tables), so neither chain mixes elements and classes and each
+// keeps its own specificity. Avoids :is(td, .pb_table_td), which would give plain
+// elements class-level specificity.
+@mixin pb-table-markup {
+  @content("thead", "tbody", "tr", "th", "td");
+  @content(".pb_table_thead", ".pb_table_tbody", ".pb_table_tr", ".pb_table_th", ".pb_table_td");
+}

@@ -1,9 +1,11 @@
 [class^=pb_table] {
   &:is(.table-sm, .table-md, .table-lg) {
-    :is(tbody, .pb_table_tbody) {
-      :is(tr, .pb_table_tr) {
-        :is(td, .pb_table_td) {
-          font-size: $default-font-size;
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      #{$tbody} {
+        #{$tr} {
+          #{$td} {
+            font-size: $default-font-size;
+          }
         }
       }
     }

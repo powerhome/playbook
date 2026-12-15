@@ -9,12 +9,14 @@ $pb_table_row_kit_side_highlight_classes: ();
 }
 
 [class^=pb_table] {
-  :is(tbody, .pb_table_tbody) {
-    [class^=pb_table_row_kit]:is(#{$pb_table_row_kit_side_highlight_classes}) {
-      :is(td, .pb_table_td) {
-        &:first-child {
-          box-shadow: inset 4px 0 0 0 var(--pb-table-side-highlight-color);
-          border-top: 0px;
+  @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+    #{$tbody} {
+      [class^=pb_table_row_kit]:is(#{$pb_table_row_kit_side_highlight_classes}) {
+        #{$td} {
+          &:first-child {
+            box-shadow: inset 4px 0 0 0 var(--pb-table-side-highlight-color);
+            border-top: 0px;
+          }
         }
       }
     }

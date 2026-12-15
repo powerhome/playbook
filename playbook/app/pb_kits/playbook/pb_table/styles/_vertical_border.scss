@@ -1,7 +1,9 @@
 [class^=pb_table] {
   &.vertical-border {
-    :is(td, th, .pb_table_td, .pb_table_th) {
-      border-right: 1px solid var(--table-border-color, #{$border_light}) !important;
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      :is(#{$td}, #{$th}) {
+        border-right: 1px solid var(--table-border-color, #{$border_light}) !important;
+      }
     }
 
     thead tr:not(:first-child) th {
@@ -99,8 +101,10 @@
 
     // Dark mode support for advanced tables
     .pb_advanced_table.dark & {
-      :is(td, th, .pb_table_td, .pb_table_th) {
-        border-right: 1px solid $border_dark !important;
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        :is(#{$td}, #{$th}) {
+          border-right: 1px solid $border_dark !important;
+        }
       }
 
       thead tr th {

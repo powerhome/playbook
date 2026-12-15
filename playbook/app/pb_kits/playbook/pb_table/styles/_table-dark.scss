@@ -5,32 +5,36 @@ $table-dark-card-bg: $card_dark;
 [class^=pb_table] {
   &:is(.table-sm, .table-md, .table-lg) {
     &.table-dark {
-      :is(thead, .pb_table_thead) {
-        :is(tr, .pb_table_tr) {
-          border-color: $border_dark !important;
-
-          :is(th, .pb_table_th) {
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        #{$thead} {
+          #{$tr} {
             border-color: $border_dark !important;
-            color: $text_dk_light;
+
+            #{$th} {
+              border-color: $border_dark !important;
+              color: $text_dk_light;
+            }
           }
         }
       }
-      :is(tbody, .pb_table_tbody) {
-        :is(tr, .pb_table_tr) {
-          border-color: $border_dark;
-          transition: none !important;
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        #{$tbody} {
+          #{$tr} {
+            border-color: $border_dark;
+            transition: none !important;
 
-          :is(td, .pb_table_td) {
-            border-color: $border_dark !important;
-            color: $white;
+            #{$td} {
+              border-color: $border_dark !important;
+              color: $white;
 
-            &:before {
-              color: $text_lt_light !important;
+              &:before {
+                color: $text_lt_light !important;
+              }
             }
-          }
-          &:first-child {
-            :is(td, .pb_table_td) {
-              border-top-width: 0 !important;
+            &:first-child {
+              #{$td} {
+                border-top-width: 0 !important;
+              }
             }
           }
         }
@@ -50,26 +54,30 @@ $table-dark-card-bg: $card_dark;
         &.table-dark {
           background: none !important;
 
-          :is(tbody, .pb_table_tbody) {
-            :is(tr, .pb_table_tr) {
-              :is(td, .pb_table_td) {
-                background: $table-dark-card-bg !important;
+          @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+            #{$tbody} {
+              #{$tr} {
+                #{$td} {
+                  background: $table-dark-card-bg !important;
+                }
               }
             }
           }
         }
       }
       &.table-dark {
-        :is(tbody, .pb_table_tbody) {
-          :is(tr, .pb_table_tr) {
-            :is(td, .pb_table_td) {
-              &:first-child {
-                border-top-color: $border_dark !important;
+        @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+          #{$tbody} {
+            #{$tr} {
+              #{$td} {
+                &:first-child {
+                  border-top-color: $border_dark !important;
+                }
               }
-            }
-            &:first-child {
-              :is(td, .pb_table_td) {
-                border-top-width: 1px !important;
+              &:first-child {
+                #{$td} {
+                  border-top-width: 1px !important;
+                }
               }
             }
           }

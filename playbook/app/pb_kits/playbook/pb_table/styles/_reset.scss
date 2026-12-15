@@ -4,10 +4,12 @@
     background-color: unset;
     background: unset;
 
-    :is(thead, .pb_table_thead) {
-      :is(tr, .pb_table_tr) {
-        :is(th, .pb_table_th) {
-          text-align: left;
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      #{$thead} {
+        #{$tr} {
+          #{$th} {
+            text-align: left;
+          }
         }
       }
     }

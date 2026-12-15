@@ -10,15 +10,17 @@
 [class^="pb_table"] {
   &:is(.table-sm, .table-md, .table-lg) {
     &.table-card {
-      :is(tbody, .pb_table_tbody) {
-        :is(tr, .pb_table_tr) {
-          &.collapsible_table_row {
-            :is(td, .pb_table_td) {
-              border-bottom-color: transparent;
-            }
-            &:hover {
-              :is(td, .pb_table_td) {
-                border-bottom-color: darken($border_light, 10%);
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        #{$tbody} {
+          #{$tr} {
+            &.collapsible_table_row {
+              #{$td} {
+                border-bottom-color: transparent;
+              }
+              &:hover {
+                #{$td} {
+                  border-bottom-color: darken($border_light, 10%);
+                }
               }
             }
           }
