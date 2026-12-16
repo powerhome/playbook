@@ -1,4 +1,5 @@
 import PbFilter from "./index";
+import datePickerHelper from "../pb_date_picker/date_picker_helper";
 
 const CHIP_ID = "pb-interactive-filter-test-week";
 const POPOVER_ID = `${CHIP_ID}-popover`;
@@ -81,5 +82,222 @@ describe("PbFilter interactive date-picker chips (Rails)", () => {
     clickDay("May 13, 2026");
 
     expect(isOpen()).toBe(true);
+  });
+});
+
+// Date Range (quickpick dropdown) + Start Date chips targeting the same form, as in _filter_interactive.html.erb.
+const renderLinkedChips = () => {
+  const container = document.createElement("div");
+  container.innerHTML = `
+    <button type="button" id="range-chip"
+            data-pb-interactive-filter="true"
+            data-pb-filter-type="dropdown"
+            data-pb-filter-popover-id="range-chip-popover"
+            data-pb-filter-target="linked-quickpick"
+            data-pb-filter-value="This Week">
+      <span data-pb-filter-value-display>This Week</span>
+    </button>
+    <div class="pb_popover_tooltip hide" id="range-chip-popover">
+      <ul>
+        <li data-pb-filter-option-value="This Week" data-pb-filter-option-label="This Week">This Week</li>
+        <li data-pb-filter-option-value="Last Month" data-pb-filter-option-label="Last Month">Last Month</li>
+      </ul>
+    </div>
+    <button type="button" id="start-chip"
+            data-pb-interactive-filter="true"
+            data-pb-filter-type="date-picker"
+            data-pb-filter-popover-id="start-chip-popover"
+            data-pb-filter-target="linked-start"
+            data-pb-filter-value="05/04/2026">
+      <span data-pb-filter-value-display>05/04/2026</span>
+    </button>
+    <div class="pb_popover_tooltip hide" id="start-chip-popover">
+      <div data-pb-filter-date-mount></div>
+    </div>
+    <form>
+      <div data-pb-dropdown id="linked-quickpick" data-pb-dropdown-variant="quickpick"
+           data-controls-start-id="linked-start"></div>
+      <input id="linked-start" name="start_date" />
+    </form>
+  `;
+  document.body.appendChild(container);
+  return container;
+};
+
+const display = (id) =>
+  document.querySelector(`#${id} [data-pb-filter-value-display]`).textContent;
+
+describe("PbFilter interactive chips stay in sync with their target inputs (Rails)", () => {
+  let container;
+
+  beforeAll(() => PbFilter.start());
+  afterAll(() => PbFilter.stop());
+
+  afterEach(async () => {
+    container?.remove();
+    ["range-chip-popover", "start-chip-popover"].forEach((id) =>
+      document.getElementById(id)?.remove()
+    );
+    await flush();
+  });
+
+  test("a date-picker chip follows changes to its target input", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "04/01/2026";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(display("start-chip")).toBe("04/01/2026");
+    expect(document.getElementById("start-chip").dataset.pbFilterValue).toBe("04/01/2026");
+  });
+
+  test("a date-picker chip's open calendar clears when its target input is cleared", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    document.getElementById("start-chip").click();
+    const picker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(picker.selectedDates).toHaveLength(1);
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(display("start-chip")).toBe("—");
+    expect(picker.selectedDates).toHaveLength(0);
+  });
+
+  test("chips follow their target inputs after a form reset", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.setAttribute("value", "05/04/2026");
+    startInput.value = "04/01/2026";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(display("start-chip")).toBe("04/01/2026");
+
+    document.getElementById("linked-quickpick")._pbDropdownInstance = { selectedOptionJson: null };
+    container.querySelector("form").reset();
+    await flush();
+    await flush();
+
+    expect(display("start-chip")).toBe("05/04/2026");
+    // The quickpick was cleared by the reset while the Start date is set, so the range is custom
+    expect(display("range-chip")).toBe("Custom");
+  });
+
+  test("a dropdown chip follows the dropdown's selection, showing Custom when cleared to custom dates", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const quickpick = document.getElementById("linked-quickpick");
+    quickpick.dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: { id: "Last Month", label: "Last Month" }, bubbles: true })
+    );
+    expect(display("range-chip")).toBe("Last Month");
+    expect(document.querySelector("[data-pb-filter-option-value='Last Month']").classList.contains("active")).toBe(true);
+
+    document.getElementById("linked-start").value = "04/01/2026";
+    quickpick.dispatchEvent(new CustomEvent("pb:dropdown:selected", { detail: null, bubbles: true }));
+    await flush();
+    expect(display("range-chip")).toBe("Custom");
+    expect(document.getElementById("range-chip").dataset.pbFilterValue).toBe("");
+  });
+
+  test("a reset without default_date clears the chip calendar, not just its label", async () => {
+    container = renderLinkedChips();
+    const startInput = document.getElementById("linked-start");
+    const kit = document.createElement("div");
+    kit.className = "pb_date_picker_kit";
+    startInput.replaceWith(kit);
+    kit.appendChild(startInput);
+    // A real form Date Picker with no default_date
+    datePickerHelper({ pickerId: "linked-start", format: "m/d/Y", yearRange: [2020, 2030], plugins: [], mode: "single" }, "");
+    await flush();
+
+    startInput._flatpickr.setDate("05/13/2026", true);
+    document.getElementById("start-chip").click();
+    const chipPicker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(chipPicker.selectedDates).toEqual([new Date(2026, 4, 13)]);
+
+    container.querySelector("form").reset();
+    // The Date Picker's reset handler, then the chip's (which waits two ticks)
+    await flush();
+    await flush();
+    await flush();
+
+    expect(startInput._flatpickr.selectedDates).toEqual([]);
+    expect(display("start-chip")).toBe("—");
+    expect(chipPicker.selectedDates).toEqual([]);
+  });
+
+  test("a dropdown chip ignores multi-select selections", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    document.getElementById("linked-quickpick").dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: [{ id: "a", label: "A" }], bubbles: true })
+    );
+    await flush();
+
+    expect(display("range-chip")).toBe("This Week");
+  });
+
+  test("a date-picker chip reads and writes dates in its target Date Picker's format", async () => {
+    container = renderLinkedChips();
+    // The target Date Picker uses a different format than the chip calendar (m/d/Y)
+    container.querySelector("form").dataset.pbDateFormat = "Y-m-d";
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "2026-04-01";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(display("start-chip")).toBe("2026-04-01");
+
+    document.getElementById("start-chip").click();
+    const picker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(picker.selectedDates).toEqual([new Date(2026, 3, 1)]);
+
+    document.querySelector('#start-chip-popover .flatpickr-day[aria-label="April 13, 2026"]').click();
+    expect(startInput.value).toBe("2026-04-13");
+    expect(startInput._pbPendingDates).toEqual({ value: "2026-04-13", dates: [new Date(2026, 3, 13)] });
+  });
+
+  test("a blank quickpick selection shows an empty range once its linked dates are cleared", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "04/01/2026";
+    // Mirrors the dropdown: the selected event fires before the linked dates are cleared
+    document.getElementById("linked-quickpick").dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: null, bubbles: true })
+    );
+    startInput.value = "";
+    await flush();
+
+    expect(display("range-chip")).toBe("—");
+  });
+
+  test("picking a date from a date-picker chip clears the linked quickpick", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    const clearSelected = jest.fn();
+    document.getElementById("linked-quickpick")._pbDropdownInstance = { clearSelected };
+
+    document.getElementById("start-chip").click();
+    document.querySelector('#start-chip-popover .flatpickr-day[aria-label="May 13, 2026"]').click();
+
+    expect(document.getElementById("linked-start").value).toBe("05/13/2026");
+    expect(clearSelected).toHaveBeenCalled();
+    // linked-start has no flatpickr yet, so the chip keeps the parsed date for its init
+    expect(document.getElementById("linked-start")._pbPendingDates).toEqual({
+      value: "05/13/2026",
+      dates: [new Date(2026, 4, 13)],
+    });
   });
 });
