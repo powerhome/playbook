@@ -658,6 +658,32 @@ describe("before the phone number utils load", () => {
     expect(container.querySelector("input[name='phone_full']").value).toBe("+442079460018")
   })
 
+  test("keeps the submit block until an invalid number's error is set", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+
+    render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+      />
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "555" } })
+    fireEvent.blur(input)
+
+    const setCustomValidity = input.setCustomValidity.bind(input)
+    const messages = []
+    input.setCustomValidity = (message) => {
+      messages.push(message)
+      setCustomValidity(message)
+    }
+    await finishLoadingUtils()
+
+    expect(messages).not.toContain("")
+    expect(input.validationMessage).toMatch(/Invalid United States phone number/)
+  })
+
   test("checks the latest value after the utils load when it was edited after submit", async () => {
     const finishLoadingUtils = holdUtilsLoading()
 

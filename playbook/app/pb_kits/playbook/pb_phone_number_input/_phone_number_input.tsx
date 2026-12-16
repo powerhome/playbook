@@ -369,8 +369,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       whenUtilsReady(itiRef.current).then((ready) => {
         // Skip if replaced, cancelled by clearField or unmounted
         if (pendingCheckRef.current !== check || resetCountRef.current !== resets) return
-        setUtilsPending(false)
+        // Validate first: on React 17 these updates aren't batched, and clearing the pending state
+        // first would lift the submit block before the result is committed
         validateErrorsRef.current(!ready, true)
+        setUtilsPending(false)
       })
       return
     }
