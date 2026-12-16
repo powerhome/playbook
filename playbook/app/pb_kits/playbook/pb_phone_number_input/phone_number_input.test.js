@@ -3,7 +3,12 @@ import { render, screen, act, within, waitFor, fireEvent } from "../utilities/te
 import intlTelInput from "intl-tel-input";
 import PhoneNumberInput from "./_phone_number_input";
 import PbPhoneNumberInput from "./index";
-import { loadPhoneNumberUtils, UTILS_PENDING_MESSAGE } from "./phoneNumberUtils";
+import {
+  loadPhoneNumberUtils,
+  loadUtilsModule,
+  resetFlagOnLoadFailure,
+  UTILS_PENDING_MESSAGE,
+} from "./phoneNumberUtils";
 
 jest.mock("intl-tel-input", () => {
   const actual = jest.requireActual("intl-tel-input")
@@ -54,7 +59,8 @@ const holdUtilsLoading = () => {
 
   intlTelInput.utils = undefined
   intlTelInput.startedLoadingUtilsScript = false
-  jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(() => pendingUtils))
+  // Same flag-reset wrapper as the real loader, around a download the test controls
+  jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(resetFlagOnLoadFailure(() => pendingUtils)))
 
   const finish = () => act(async () => {
     resolveUtils({ default: loadedUtils })
@@ -622,6 +628,79 @@ describe("before the phone number utils load", () => {
     expect(input.validationMessage).toBe("")
   })
 
+  test("fills the hidden full number on submit before the utils load", () => {
+    holdUtilsLoading()
+
+    const { container } = render(
+      <form>
+        <PhoneNumberInput
+            hiddenInputs
+            id={testId}
+            initialCountry="us"
+            name="phone"
+        />
+      </form>
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "5555555555" } })
+    fireEvent.submit(container.querySelector("form"))
+
+    expect(container.querySelector("input[name='phone_full']").value).toBe("+15555555555")
+  })
+
+  test("validate() settles when the kit unmounts while the utils load", async () => {
+    holdUtilsLoading()
+    const ref = React.createRef()
+
+    const { unmount } = render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          ref={ref}
+          value="55"
+      />
+    )
+
+    const result = ref.current.validate()
+    unmount()
+
+    await expect(result).resolves.toBe(true)
+  })
+
+  test("destroys intl-tel-input and its listeners on unmount", () => {
+    const onChange = jest.fn()
+    const { unmount } = render(
+      <PhoneNumberInput
+          id={testId}
+          initialCountry="us"
+          onChange={onChange}
+      />
+    )
+    const input = screen.getByRole("textbox")
+    const iti = intlTelInput.mock.results[intlTelInput.mock.results.length - 1].value
+
+    unmount()
+
+    expect(iti.destroy).toHaveBeenCalled()
+    expect(input.closest(".iti")).toBeNull()
+    input.dispatchEvent(new Event("countrychange"))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  test("sets up a single intl-tel-input instance under React StrictMode", () => {
+    const { container } = render(
+      <React.StrictMode>
+        <PhoneNumberInput
+            id={testId}
+            initialCountry="us"
+        />
+      </React.StrictMode>
+    )
+
+    expect(container.querySelectorAll(".iti")).toHaveLength(1)
+  })
+
   test("shows the numbers-only error without waiting for the utils", () => {
     holdUtilsLoading()
 
@@ -1150,6 +1229,47 @@ describe("PbPhoneNumberInput enhanced element", () => {
       await waitFor(() => {
         expect(input.validationMessage).toBe("")
       })
+    })
+
+    test("settles validation after intl-tel-input's own retry also fails", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      mountKit()
+      await finishLoadingUtils.fail()
+
+      // intl-tel-input retries at window "load" with the loader passed in loadUtilsOnInit
+      expect(intlTelInput.mock.calls[0][1].loadUtilsOnInit).toBe(loadUtilsModule)
+      intlTelInput.loadUtils.mockRestore()
+      const retry = intlTelInput.loadUtils(resetFlagOnLoadFailure(() => Promise.reject(new Error("offline"))))
+      await act(async () => { await retry.catch(() => undefined) })
+
+      expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
+    })
+
+    test("fills the hidden full number on submit before the utils load", () => {
+      holdUtilsLoading()
+      document.body.innerHTML = ""
+      const form = document.createElement("form")
+      document.body.appendChild(form)
+      form.innerHTML = `
+        <div class="pb_phone_number_input"
+             data-pb-phone-number-input="true"
+             data-pb-phone-number-input-config='${JSON.stringify({ ...defaultConfig, hiddenInputs: true, name: "phone" })}'>
+          <div class="pb_text_input_kit">
+            <div class="text_input_wrapper" data-pb-validation-container="true">
+              <input class="text_input" type="tel" id="phone" name="phone" />
+            </div>
+          </div>
+        </div>
+      `
+      const kit = new PbPhoneNumberInput(form.querySelector("[data-pb-phone-number-input]"))
+      kit.connect()
+      const input = form.querySelector("input[type='tel']")
+
+      input.value = "(555) 555-5555"
+      form.dispatchEvent(new Event("submit"))
+
+      expect(form.querySelector("input[name='phone_full']").value).toBe("+15555555555")
+      expect(form.querySelector("input[name='phone_country_code']").value).toBe("us")
     })
 
     test("a programmatic reset cancels a validation waiting for the utils", async () => {

@@ -10,6 +10,7 @@ import TextInput from '../pb_text_input/_text_input'
 import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
 import {
+  fillNumberUntilUtilsLoad,
   guardStrictModeUntilUtilsLoad,
   ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
@@ -140,6 +141,8 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const pendingCheckRef = useRef(0)
   // Bumped by clearField() and unmount; any validation still waiting for the utils is then skipped
   const resetCountRef = useRef(0)
+  // Resolves on unmount, so a validate() waiting on a destroyed instance still settles
+  const unmountedRef = useRef<Promise<false>>(new Promise(() => undefined))
   const initialValueRef = useRef(value)
   const [inputValue, setInputValue] = useState(value)
   const [error, setError] = useState(props.error || "")
@@ -468,7 +471,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         }
         // Resolves true if clearField() or unmount happens first
         const resets = resetCountRef.current
-        return whenUtilsReady(itiRef.current).then((ready) => (
+        return Promise.race([whenUtilsReady(itiRef.current), unmountedRef.current]).then((ready) => (
           resetCountRef.current === resets ? validateRef.current(!ready) : true
         ))
       }
@@ -607,9 +610,20 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     itiRef.current = telInputInit;
     ignoreUtilsLoadFailure(telInputInit)
+    if (hiddenInputs && inputRef.current && !utilsLoaded()) fillNumberUntilUtilsLoad(telInputInit, inputRef.current)
+
+    let markUnmounted: () => void = () => undefined
+    unmountedRef.current = new Promise((resolve) => { markUnmounted = () => resolve(false) })
+
+    // Track the kit's own listeners so cleanup can remove them
+    const listeners: [string, EventListener][] = []
+    const listen = (type: string, handler: EventListener) => {
+      inputRef.current?.addEventListener(type, handler)
+      listeners.push([type, handler])
+    }
 
     if (inputRef.current) {
-      inputRef.current.addEventListener("countrychange", (evt: Event) => {
+      listen("countrychange", (evt: Event) => {
         const phoneNumberData = getCurrentSelectedData(telInputInit, (evt.target as HTMLInputElement).value)
         setSelectedData(phoneNumberData)
         onChange(phoneNumberData)
@@ -632,12 +646,12 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         }
       })
 
-      inputRef.current.addEventListener("open:countrydropdown", () => setDropDownIsOpen(true))
-      inputRef.current.addEventListener("close:countrydropdown", () => setDropDownIsOpen(false))
+      listen("open:countrydropdown", () => setDropDownIsOpen(true))
+      listen("close:countrydropdown", () => setDropDownIsOpen(false))
 
     // Handle formatAsYouType with input event
     if (formatAsYouType) {
-      inputRef.current.addEventListener("input", (evt: Event) => {
+      listen("input", (evt: Event) => {
           const target = evt.target as HTMLInputElement
           const formattedValue = target.value
 
@@ -661,9 +675,15 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       }
     }
 
+    // Tear down fully so a remount (React 18 StrictMode, hot reload) starts clean instead of adding a
+    // second intl-tel-input instance to the same input
+    const input = inputRef.current
     return () => {
       removeStrictModeGuard?.()
+      listeners.forEach(([type, handler]) => input?.removeEventListener(type, handler))
       resetCountRef.current += 1
+      markUnmounted()
+      telInputInit.destroy()
       itiRef.current = null
     }
   }, [])

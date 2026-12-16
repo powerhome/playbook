@@ -2,6 +2,7 @@ import intlTelInput from 'intl-tel-input'
 
 import PbEnhancedElement from '../pb_enhanced_element'
 import {
+  fillNumberUntilUtilsLoad,
   guardStrictModeUntilUtilsLoad,
   ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
@@ -43,6 +44,7 @@ type PhoneNumberInputConfig = {
 
 type IntlTelInputInstance = {
   destroy?: () => void,
+  getNumber?: (format?: number) => string,
   getSelectedCountryData: () => { dialCode?: string, iso2?: string, name?: string },
   getValidationError: () => number,
   handleUtils?: () => void,
@@ -201,7 +203,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     })
 
     ignoreUtilsLoadFailure(this.iti)
-    if (!utilsLoaded()) this.syncWhenUtilsLoad(this.iti)
+    if (!utilsLoaded()) {
+      this.syncWhenUtilsLoad(this.iti)
+      if (this.config.hiddenInputs) fillNumberUntilUtilsLoad(this.iti, this.input)
+    }
   }
 
   // When the utils arrive, intl-tel-input reformats the current value. That write is
