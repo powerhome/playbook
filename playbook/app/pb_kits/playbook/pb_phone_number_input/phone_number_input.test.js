@@ -658,6 +658,32 @@ describe("before the phone number utils load", () => {
     expect(container.querySelector("input[name='phone_full']").value).toBe("+442079460018")
   })
 
+  test("checks the latest value after the utils load when it was edited after submit", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+
+    const { container } = render(
+      <form onSubmit={(event) => event.preventDefault()}>
+        <PhoneNumberInput
+            hiddenInputs
+            id={testId}
+            initialCountry="us"
+            name="phone"
+        />
+      </form>
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "5555555555" } })
+    fireEvent.submit(container.querySelector("form"))
+    fireEvent.change(input, { target: { value: "555" } })
+    await finishLoadingUtils()
+
+    // The field stays invalid, so the next submit is blocked and shows the error
+    expect(input.validationMessage).toMatch(/Invalid United States phone number/)
+    act(() => { input.reportValidity() })
+    expect(screen.getByText(/Invalid United States phone number/)).toBeInTheDocument()
+  })
+
   test("does not block a hidden-input submit with an empty field", () => {
     holdUtilsLoading()
     const onSubmit = jest.fn((event) => event.preventDefault())
@@ -1308,6 +1334,22 @@ describe("PbPhoneNumberInput enhanced element", () => {
       expect(submit()).toBe(true)
       expect(form.querySelector("input[name='phone_full']").value).toBe("+442079460018")
       expect(form.querySelector("input[name='phone_country_code']").value).toBe("gb")
+    })
+
+    test("checks the latest value after the utils load when it was edited after submit", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { input, submit } = mountInForm()
+      const type = (value) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value)
+        input.dispatchEvent(new Event("input", { bubbles: true }))
+      }
+
+      type("5555555555")
+      submit()
+      type("555")
+      await finishLoadingUtils()
+
+      expect(input.validationMessage).toMatch(/Invalid United States phone number/)
     })
 
     test("retries a failed load when a hidden-input submit is blocked", async () => {

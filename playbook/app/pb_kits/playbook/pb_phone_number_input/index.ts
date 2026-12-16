@@ -382,7 +382,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     return this.input?.value || ""
   }
 
-  private validateErrors(utilsFailed = false) {
+  // afterWait: the check put off until the utils loaded. It runs even if the field was edited since,
+  // because the submit or blur that started it still needs the latest value checked.
+  private validateErrors(utilsFailed = false, afterWait = false) {
     if (!this.hasStartedValidating) this.hasStartedValidating = true
 
     const value = this.inputValue()
@@ -392,7 +394,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
       return
     }
 
-    if (!this.hasBlurred && !this.formSubmitted) return
+    if (!afterWait && !this.hasBlurred && !this.formSubmitted) return
     if (!this.iti) return
 
     if (!utilsLoaded()) {
@@ -431,7 +433,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
       if (this.pendingCheck !== check || this.iti !== iti) return
       this.updateValidationState(this.error.length > 0)
       // Re-run every check against the latest value
-      this.validateErrors(!ready)
+      this.validateErrors(!ready, true)
     })
   }
 

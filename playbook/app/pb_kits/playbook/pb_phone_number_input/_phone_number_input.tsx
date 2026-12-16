@@ -135,7 +135,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hasBlurredRef = useRef<boolean>(false);
   const formSubmittedRef = useRef<boolean>(false);
-  const validateErrorsRef = useRef<(utilsFailed?: boolean) => void>(() => undefined)
+  const validateErrorsRef = useRef<(utilsFailed?: boolean, afterWait?: boolean) => void>(() => undefined)
   const validateRef = useRef<(utilsFailed?: boolean) => string | true | Promise<string | true>>(() => true)
   // Id of the latest blur or submit validation waiting for the utils; a newer one replaces it
   const pendingCheckRef = useRef(0)
@@ -326,7 +326,9 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     return false
   }
 
-  const validateErrors = (utilsFailed = false) => {
+  // afterWait: the check put off until the utils loaded. It runs even if the field was edited since,
+  // because the submit or blur that started it still needs the latest value checked.
+  const validateErrors = (utilsFailed = false, afterWait = false) => {
     // Signal validation has started, so prop errors won't override internal validation
     if (!hasStartedValidating) {
       setHasStartedValidating(true)
@@ -344,7 +346,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
      // Only validate if field has been blurred or form has been submitted
      // Use refs here since state updates are async and we need current values
-     if (!hasBlurredRef.current && !formSubmittedRef.current) return
+     if (!afterWait && !hasBlurredRef.current && !formSubmittedRef.current) return
 
     if (itiRef.current && !utilsLoaded()) {
       // These checks don't need the utils
@@ -368,7 +370,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         // Skip if replaced, cancelled by clearField or unmounted
         if (pendingCheckRef.current !== check || resetCountRef.current !== resets) return
         setUtilsPending(false)
-        validateErrorsRef.current(!ready)
+        validateErrorsRef.current(!ready, true)
       })
       return
     }
