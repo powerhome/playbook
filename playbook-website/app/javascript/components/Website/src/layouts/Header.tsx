@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom"
 import { Flex, Image, Badge, SectionSeparator, FlexItem } from "playbook-ui";
 // @ts-ignore
 import PBLogoMobile from "../../../../images/pb-logo-mobile.svg";
+// @ts-ignore
+import SantaHat from "../../../../images/santa-hat.svg";
 import KitSearch from "../components/KitSearch";
 import { PlatformToggle } from "../components/PlatformToggle";
 import DarkModeToggle from "../components/DarkModeToggle";
@@ -43,6 +45,7 @@ const Header = ({
   const brand = (
     <>
       <Image alt="" url={PBLogoMobile} />
+      <img alt="" className="desktop-brand__hat" src={SantaHat} />
       <span>Nitro Playbook</span>
     </>
   );
