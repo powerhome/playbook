@@ -2,19 +2,25 @@ import intlTelInput from 'intl-tel-input'
 
 type ItiWithPromise = { promise?: Promise<unknown> } | null | undefined
 
+// The latest utils download, whether we started it or intl-tel-input did
+let latestLoad: Promise<unknown> | null = null
 
-// intl-tel-input never clears its "started" flag after a failed load, which would leave inputs
-// created later waiting forever. Every load goes through the loader (ours, or intl-tel-input's
-// own retry at window "load"), so clear the flag there and let the next input retry.
-export const resetFlagOnLoadFailure = <T>(loader: () => Promise<T>) => (): Promise<T> =>
-  loader().catch((error: unknown) => {
+// Every download goes through the loader (ours, or intl-tel-input's own retry at window "load"):
+// - intl-tel-input never clears its "started" flag after a failed load, which would leave inputs
+//   created later waiting forever. Clear it so the next input retries.
+// - Remember the download, so validation waits for a retry instead of a promise that already failed.
+export const trackUtilsLoad = <T>(loader: () => Promise<T>) => (): Promise<T> => {
+  const load = loader().catch((error: unknown) => {
     intlTelInput.startedLoadingUtilsScript = false
     throw error
   })
+  latestLoad = load
+  return load
+}
 
 // Google's phone-number library (~70 kB gzipped). Vite emits it as a lazy chunk,
 // so only pages that render a Phone Number Input download it.
-export const loadUtilsModule = resetFlagOnLoadFailure(() => import('intl-tel-input/utils'))
+export const loadUtilsModule = trackUtilsLoad(() => import('intl-tel-input/utils'))
 
 export const utilsLoaded = (): boolean => Boolean(intlTelInput.utils)
 
@@ -47,7 +53,8 @@ export const blockSubmitUntilUtilsLoad = (input: HTMLInputElement): (() => void)
     event.preventDefault()
     event.stopImmediatePropagation()
     loadPhoneNumberUtils()
-    input.setCustomValidity(UTILS_PENDING_MESSAGE)
+    // Keep an error the field already shows; the kit's validation replaces the pending message
+    if (input.validity.valid) input.setCustomValidity(UTILS_PENDING_MESSAGE)
     input.reportValidity()
   }
 
@@ -56,10 +63,13 @@ export const blockSubmitUntilUtilsLoad = (input: HTMLInputElement): (() => void)
   return () => form.removeEventListener('submit', handleSubmit, true)
 }
 
-// Resolves true once the utils are available to this instance, false if they failed to load.
+// Resolves true once the utils are available, false if the latest download failed.
+// intl-tel-input sets the utils in its own handler for the download, which runs before this one.
 export const whenUtilsReady = (iti: ItiWithPromise): Promise<boolean> => {
-  if (utilsLoaded() || !iti?.promise) return Promise.resolve(utilsLoaded())
-  return iti.promise.then(utilsLoaded, (): false => false)
+  if (utilsLoaded()) return Promise.resolve(true)
+  const load = latestLoad ?? iti?.promise
+  if (!load) return Promise.resolve(false)
+  return load.then(utilsLoaded, (): false => false)
 }
 
 // intl-tel-input's strictMode keydown handler calls utils.getCoreNumber without

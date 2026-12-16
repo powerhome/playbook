@@ -6,7 +6,7 @@ import PbPhoneNumberInput from "./index";
 import {
   loadPhoneNumberUtils,
   loadUtilsModule,
-  resetFlagOnLoadFailure,
+  trackUtilsLoad,
   UTILS_PENDING_MESSAGE,
 } from "./phoneNumberUtils";
 
@@ -59,8 +59,8 @@ const holdUtilsLoading = () => {
 
   intlTelInput.utils = undefined
   intlTelInput.startedLoadingUtilsScript = false
-  // Same flag-reset wrapper as the real loader, around a download the test controls
-  jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(resetFlagOnLoadFailure(() => pendingUtils)))
+  // Same wrapper as the real loader, around a download the test controls
+  jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(trackUtilsLoad(() => pendingUtils)))
 
   const finish = () => act(async () => {
     resolveUtils({ default: loadedUtils })
@@ -656,6 +656,61 @@ describe("before the phone number utils load", () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(container.querySelector("input[name='phone_full']").value).toBe("+442079460018")
+  })
+
+  test("a blocked submit after a failed load validates with the retried utils", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const { container } = render(
+      <form onSubmit={(event) => event.preventDefault()}>
+        <PhoneNumberInput
+            hiddenInputs
+            id={testId}
+            initialCountry="us"
+            name="phone"
+        />
+      </form>
+    )
+    await finishLoadingUtils.fail()
+
+    // The retry the blocked submit starts succeeds
+    let finishRetry
+    const retry = new Promise((resolve) => { finishRetry = resolve })
+    intlTelInput.loadUtils.mockRestore()
+    const loadUtils = intlTelInput.loadUtils
+    jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(trackUtilsLoad(() => retry)))
+
+    const input = screen.getByRole("textbox")
+    fireEvent.change(input, { target: { value: "555" } })
+    fireEvent.submit(container.querySelector("form"))
+
+    expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+    await act(async () => {
+      finishRetry({ default: loadedUtils })
+      await retry
+    })
+
+    expect(input.validationMessage).toMatch(/Invalid United States phone number/)
+  })
+
+  test("a blocked submit keeps the error the field already shows", () => {
+    holdUtilsLoading()
+    const { container } = render(
+      <form onSubmit={(event) => event.preventDefault()}>
+        <PhoneNumberInput
+            hiddenInputs
+            id={testId}
+            initialCountry="us"
+            name="phone"
+        />
+      </form>
+    )
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "5a5" } })
+    fireEvent.blur(input)
+    fireEvent.submit(container.querySelector("form"))
+
+    expect(input.validationMessage).toMatch(/enter numbers only/)
   })
 
   test("keeps the submit block until an invalid number's error is set", async () => {
@@ -1319,7 +1374,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
       // intl-tel-input retries at window "load" with the loader passed in loadUtilsOnInit
       expect(intlTelInput.mock.calls[0][1].loadUtilsOnInit).toBe(loadUtilsModule)
       intlTelInput.loadUtils.mockRestore()
-      const retry = intlTelInput.loadUtils(resetFlagOnLoadFailure(() => Promise.reject(new Error("offline"))))
+      const retry = intlTelInput.loadUtils(trackUtilsLoad(() => Promise.reject(new Error("offline"))))
       await act(async () => { await retry.catch(() => undefined) })
 
       expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
