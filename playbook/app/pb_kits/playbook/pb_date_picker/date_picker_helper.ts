@@ -608,6 +608,9 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
           if (defaultDate) {
             fp.setDate(defaultDate)
             yearChangeHook(fp)
+          } else {
+            // The native reset only empties the input; clear the calendar's selection too
+            fp.clear(false)
           }
         }, 0)
       })

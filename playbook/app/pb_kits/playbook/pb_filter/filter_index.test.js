@@ -1,4 +1,5 @@
 import PbFilter from "./index";
+import datePickerHelper from "../pb_date_picker/date_picker_helper";
 
 const CHIP_ID = "pb-interactive-filter-test-week";
 const POPOVER_ID = `${CHIP_ID}-popover`;
@@ -204,6 +205,33 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
     await flush();
     expect(display("range-chip")).toBe("Custom");
     expect(document.getElementById("range-chip").dataset.pbFilterValue).toBe("");
+  });
+
+  test("a reset without default_date clears the chip calendar, not just its label", async () => {
+    container = renderLinkedChips();
+    const startInput = document.getElementById("linked-start");
+    const kit = document.createElement("div");
+    kit.className = "pb_date_picker_kit";
+    startInput.replaceWith(kit);
+    kit.appendChild(startInput);
+    // A real form Date Picker with no default_date
+    datePickerHelper({ pickerId: "linked-start", format: "m/d/Y", yearRange: [2020, 2030], plugins: [], mode: "single" }, "");
+    await flush();
+
+    startInput._flatpickr.setDate("05/13/2026", true);
+    document.getElementById("start-chip").click();
+    const chipPicker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(chipPicker.selectedDates).toEqual([new Date(2026, 4, 13)]);
+
+    container.querySelector("form").reset();
+    // The Date Picker's reset handler, then the chip's (which waits two ticks)
+    await flush();
+    await flush();
+    await flush();
+
+    expect(startInput._flatpickr.selectedDates).toEqual([]);
+    expect(display("start-chip")).toBe("—");
+    expect(chipPicker.selectedDates).toEqual([]);
   });
 
   test("a dropdown chip ignores multi-select selections", async () => {

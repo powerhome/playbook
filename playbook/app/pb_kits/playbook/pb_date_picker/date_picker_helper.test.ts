@@ -34,6 +34,35 @@ describe('datePickerHelper with a pending linked quickpick date', () => {
   })
 })
 
+describe('datePickerHelper form reset', () => {
+  afterEach(() => {
+    jest.useRealTimers()
+    document.body.innerHTML = ''
+  })
+
+  test('clears the calendar selection when there is no defaultDate', () => {
+    jest.useFakeTimers()
+    document.body.innerHTML = '<form><div class="pb_date_picker_kit"><input id="no-default" /></div></form>'
+    const input = document.getElementById('no-default') as HTMLInputElement & { _flatpickr?: { selectedDates: Date[], setDate: (date: string) => void } }
+
+    datePickerHelper({
+      pickerId: 'no-default',
+      format: 'm/d/Y',
+      yearRange: [2020, 2030],
+      plugins: [],
+      mode: 'single',
+    } as Parameters<typeof datePickerHelper>[0], '')
+    jest.runAllTimers()
+    input._flatpickr.setDate('05/13/2026')
+
+    input.form.reset()
+    jest.runAllTimers()
+
+    expect(input.value).toBe('')
+    expect(input._flatpickr.selectedDates).toEqual([])
+  })
+})
+
 describe('datePickerHelper with pending interactive filter chip dates', () => {
   type ChipInput = HTMLInputElement & {
     _pbPendingDates?: { value: string, dates: Date[] },
