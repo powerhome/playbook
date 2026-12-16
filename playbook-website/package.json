@@ -37,7 +37,7 @@
     "@tiptap/starter-kit": "3.0.7",
     "axe-core": "4.10.2",
     "babel-jest": "30.5.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "jest": "30.5.2",
     "postcss-flexbugs-fixes": "^5.0.2",
     "postcss-import": "^14.1.0",
