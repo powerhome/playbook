@@ -79,7 +79,7 @@
     "@babel/preset-react": "^7.12.5",
     "@babel/preset-typescript": "^7.15.0",
     "@floating-ui/react": "^0.26.23",
-    "@powerhome/playbook-icons-react": "2.12.0",
+    "@powerhome/playbook-icons-react": "2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1",
     "@tanstack/react-table": "8.20.5",
     "@tanstack/react-virtual": "^3.12.0",
     "@testing-library/jest-dom": "6.7.0",

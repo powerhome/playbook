@@ -3465,19 +3465,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@powerhome/playbook-icons-react@npm:2.12.0":
-  version: 2.12.0
-  resolution: "@powerhome/playbook-icons-react@npm:2.12.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons-react%2F-%2Fa7b0eb2f2bb3580b9b0bff9082c87dcc141fbd46"
+"@powerhome/playbook-icons-react@npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1":
+  version: 2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1
+  resolution: "@powerhome/playbook-icons-react@npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons-react%2F-%2F92eecf551bfd07c822e141e1bc86af4e116b0d71"
   peerDependencies:
     react: ^16.8.6 || ^17 || ^18
-  checksum: 10c0/85c9a37bab39d787558be56b8c5d8139ff8a71927dc2798ef0ed4a1648a1aa15ff6d20ccadab9995c901d69538dcaee451cc0dbb88b8a1d55c79e31c3768ab63
+  checksum: 10c0/9cdb2668a37352644bb5cd0a571a7ee465fa019e78997674a7e7a257a687cdb3c5f139177408567db105c724fd34ac24bc5fc516bd6c084a87e72dd7537f3066
   languageName: node
   linkType: hard
 
-"@powerhome/playbook-icons@npm:2.12.0":
-  version: 2.12.0
-  resolution: "@powerhome/playbook-icons@npm:2.12.0::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons%2F-%2F76bfecddc6fee0f1dec5f90f50aa2161d54c5957"
-  checksum: 10c0/656b68f45bca8fd60340c6f9a26bf5008a54c5c54af82dffd73f4ca8a875efd2ee80d4d83601e6b1f9cddd0be03bb8054f9e154e6bf9647a859a887b98e10923
+"@powerhome/playbook-icons@npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1":
+  version: 2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1
+  resolution: "@powerhome/playbook-icons@npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1::__archiveUrl=https%3A%2F%2Fnpm.powerapp.cloud%2F%40powerhome%2Fplaybook-icons%2F-%2F4ebae215537cd8e0302d33166f1fc81a083195d1"
+  checksum: 10c0/c0daf585e70bd36ee3981c8391cffd1ae03363dc6bc2291e26032c4767e0df25c3632989d93e7e7f3bc90a6bd1324f17865c08010f6534b9a229c5d71f434aa0
   languageName: node
   linkType: hard
 
@@ -10545,7 +10545,7 @@ __metadata:
     "@floating-ui/dom": "npm:^1.6.13"
     "@floating-ui/react": "npm:^0.26.23"
     "@popperjs/core": "npm:^2.11.8"
-    "@powerhome/playbook-icons-react": "npm:2.12.0"
+    "@powerhome/playbook-icons-react": "npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1"
     "@tanstack/react-table": "npm:8.20.5"
     "@tanstack/react-virtual": "npm:^3.12.0"
     "@testing-library/jest-dom": "npm:6.7.0"
@@ -10612,8 +10612,8 @@ __metadata:
   resolution: "playbook-website@workspace:playbook-website"
   dependencies:
     "@mapbox/mapbox-gl-draw": "npm:^1.4.1"
-    "@powerhome/playbook-icons": "npm:2.12.0"
-    "@powerhome/playbook-icons-react": "npm:2.12.0"
+    "@powerhome/playbook-icons": "npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1"
+    "@powerhome/playbook-icons-react": "npm:2.12.0-alpha.PLAY3506buildreleasesecurity.49845613264.1"
     "@powerhome/power-fonts": "npm:0.0.1"
     "@testing-library/react": "npm:14.3.1"
     "@tiptap/core": "npm:3.0.7"
