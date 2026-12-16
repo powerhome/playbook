@@ -1,10 +1,10 @@
 // This is a custom component registry to replace Webpacker React
-// NOTE: When we go to React 18, we will need to update this to use createRoot instead of render.
+// Mounts with createRoot on React 18 and ReactDOM.render on React 17 (see reactRoot.js).
 // Namespaced to Playbook's data-pb-react-* attributes to avoid conflicts with other React usage on the page.
 // Sister file exists in playbook-ui. Any changes here should be reflected there.
 
 import React from 'react'
-import ReactDOM from 'react-dom'
+import { configure as configureReactRoot, mount, unmount } from './reactRoot'
 
 class ComponentRegistry {
   constructor() {
@@ -25,6 +25,12 @@ class ComponentRegistry {
 
   get(name) {
     return this.components.get(name)
+  }
+
+  // Options: createRoot, an app's own createRoot from react-dom/client.
+  // Only affects kits mounted after this call.
+  configure(options) {
+    configureReactRoot(options)
   }
 
   // Mount PB components within a given root element (root itself + descendants).
@@ -88,7 +94,7 @@ class ComponentRegistry {
 
     try {
       const props = this.extractProps(el)
-      ReactDOM.render(React.createElement(Comp, props), el)
+      mount(el, React.createElement(Comp, props))
 
       // Mark as mounted for observer + moved-node stability
       el.setAttribute('data-pb-react-mounted', 'true')
@@ -133,7 +139,7 @@ class ComponentRegistry {
       // Always attempt to unmount, even if the node is detached.
       // During DOM swaps the mount point can be disconnected skipping unmount leaks
       // effects/portals/listeners and causes intermittent breakage, especially when using Turbo
-      ReactDOM.unmountComponentAtNode(el)
+      unmount(el)
     } catch (err) {
       // eslint-disable-next-line no-console
       console.warn('[PB] Unmount warning:', err)

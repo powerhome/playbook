@@ -117,9 +117,7 @@ const SelectableListItem = ({
             {children}
           </>
         )}
-        {variant !== "checkbox" && variant !== "radio" && (
-          { children }
-        )}
+        {variant !== "checkbox" && variant !== "radio" && children}
       </div>
     </ListItem>
   );

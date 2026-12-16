@@ -1,5 +1,5 @@
 import React, {useState} from "react"
-import { fireEvent, render, screen, waitFor } from "../utilities/test-utils"
+import { fireEvent, render, screen, waitFor, settleAsyncUpdates } from "../utilities/test-utils"
 
 import { AdvancedTable } from "playbook-ui/advanced-table"
 import { Pill } from "playbook-ui"
@@ -312,7 +312,7 @@ test("Row toggle button exists and toggles subrows open and closed", () => {
   expect(rowButton).toBeInTheDocument()
   const subRow1 = kit.querySelector(".pb-bg-row-white.depth-sub-row-1")
   expect(subRow1).not.toBeInTheDocument()
-  rowButton.click()
+  fireEvent.click(rowButton)
   const subRow = kit.querySelector(".pb-bg-row-white.depth-sub-row-1")
   expect(subRow).toBeInTheDocument()
 })
@@ -333,7 +333,7 @@ test("toggleExpansionAll button exists and toggles subrows open and closed", asy
   const subRow1 = kit.querySelector(".pb-bg-row-white.depth-sub-row-1");
   expect(subRow1).not.toBeInTheDocument();
 
-  toggleButton.click();
+  fireEvent.click(toggleButton);
 
   await waitFor(() => {
     const subRow = kit.querySelector(".pb-bg-row-white.depth-sub-row-1");
@@ -377,7 +377,7 @@ test("subRowHeaders are rendered", () => {
   const kit = screen.getByTestId(testId)
 
   const rowButton = kit.querySelector(".gray-icon.expand-toggle-icon")
-  rowButton.click()
+  fireEvent.click(rowButton)
   
   const subRowHeader = kit.querySelector(".custom-row.bg-silver")
   expect(subRowHeader).toBeInTheDocument()
@@ -543,7 +543,7 @@ test("sort button exists and sorts column data", () => {
   const row1 = kit.getElementsByTagName('tr')[1]
   
   expect(row1.id).toBe("0-0-0-row")
-  sortButton.click()
+  fireEvent.click(sortButton)
 
   const row2 = kit.getElementsByTagName('tr')[2]
   expect(row2.id).toBe("0-0-0-row")
@@ -570,13 +570,13 @@ test("sortParentOnly sorts only parent rows and keeps children grouped under par
   const rowsBefore = tbody.getElementsByTagName('tr')
   expect(rowsBefore[0]).toHaveTextContent('2021')
 
-  sortButton.click()
+  fireEvent.click(sortButton)
 
   const rowsAfter = tbody.getElementsByTagName('tr')
   expect(rowsAfter[0]).toHaveTextContent('2022')
 
   const expandButton = kit.querySelector(".gray-icon.expand-toggle-icon")
-  expandButton.click()
+  fireEvent.click(expandButton)
 
   const rowsExpanded = tbody.getElementsByTagName('tr')
   expect(rowsExpanded.length).toBeGreaterThan(1)
@@ -632,7 +632,7 @@ test("inlineRowLoading prop renders inline loading if true", () => {
   const kit = screen.getByTestId(testId)
   const rowButton = kit.querySelector(".gray-icon.expand-toggle-icon")
   expect(rowButton).toBeInTheDocument()
-  rowButton.click()
+  fireEvent.click(rowButton)
   const inlineLoading = kit.querySelector(".pb_custom_icon")
   expect(inlineLoading).toBeInTheDocument()
 })
@@ -1326,13 +1326,13 @@ test("cascadeCollapse=false (default) preserves existing behavior when parent is
   const getParentExpandButton = () => kit.querySelector("tbody tr .gray-icon.expand-toggle-icon")
   const parentButton = getParentExpandButton()
   expect(parentButton).toBeInTheDocument()
-  parentButton.click()
+  fireEvent.click(parentButton)
   let subRow = kit.querySelector(".pb-bg-row-white.depth-sub-row-1")
   expect(subRow).toBeInTheDocument()
-  getParentExpandButton().click()
+  fireEvent.click(getParentExpandButton())
   subRow = kit.querySelector(".pb-bg-row-white.depth-sub-row-1")
   expect(subRow).not.toBeInTheDocument()
-  getParentExpandButton().click()
+  fireEvent.click(getParentExpandButton())
   subRow = kit.querySelector(".pb-bg-row-white.depth-sub-row-1")
   expect(subRow).toBeInTheDocument()
 })
@@ -1351,11 +1351,11 @@ test("cascadeCollapse=true collapses all descendants when parent is collapsed", 
   const getParentExpandButton = () => kit.querySelector("tbody tr .gray-icon.expand-toggle-icon")
   const parentButton = getParentExpandButton()
   expect(parentButton).toBeInTheDocument()
-  parentButton.click()
+  fireEvent.click(parentButton)
   expect(kit.querySelector(".depth-sub-row-1")).toBeInTheDocument()
-  getParentExpandButton().click()
+  fireEvent.click(getParentExpandButton())
   expect(kit.querySelector(".depth-sub-row-1")).not.toBeInTheDocument()
-  getParentExpandButton().click()
+  fireEvent.click(getParentExpandButton())
   expect(kit.querySelector(".depth-sub-row-1")).toBeInTheDocument()
 })
 
@@ -1372,15 +1372,15 @@ test("cascadeCollapse=true with header toggle all: collapse all then expand all 
   const kit = screen.getByTestId(testId)
   const toggleAllButton = kit.querySelector(".gray-icon.toggle-all-icon")
   expect(toggleAllButton).toBeInTheDocument()
-  toggleAllButton.click()
+  fireEvent.click(toggleAllButton)
   await waitFor(() => {
     expect(kit.querySelector(".depth-sub-row-1")).toBeInTheDocument()
   })
-  toggleAllButton.click()
+  fireEvent.click(toggleAllButton)
   await waitFor(() => {
     expect(kit.querySelector(".depth-sub-row-1")).not.toBeInTheDocument()
   })
-  toggleAllButton.click()
+  fireEvent.click(toggleAllButton)
   await waitFor(() => {
     expect(kit.querySelector(".depth-sub-row-1")).toBeInTheDocument()
   })
@@ -1619,8 +1619,9 @@ const groupedVisibilityColumnDefinitions = [
   },
 ]
 
-const openColumnVisibilityMenu = () => {
+const openColumnVisibilityMenu = async () => {
   fireEvent.click(screen.getByLabelText("sliders-h icon"))
+  await settleAsyncUpdates()
 }
 
 const headerTexts = (kit) =>
@@ -1642,7 +1643,7 @@ const queryCheckboxNamed = (name) =>
     },
   })
 
-test("column visibility select all is hidden unless showSelectAll is enabled", () => {
+test("column visibility select all is hidden unless showSelectAll is enabled", async () => {
   render(
     <AdvancedTable
         columnDefinitions={visibilityColumnDefinitions}
@@ -1652,14 +1653,14 @@ test("column visibility select all is hidden unless showSelectAll is enabled", (
     />
   )
 
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   expect(queryCheckboxNamed("Select All")).not.toBeInTheDocument()
   expect(queryCheckboxNamed("Deselect All")).not.toBeInTheDocument()
   expect(checkboxNamed("New Enrollments")).toBeInTheDocument()
 })
 
-test("column visibility select all toggles available columns and stays in sync", () => {
+test("column visibility select all toggles available columns and stays in sync", async () => {
   render(
     <AdvancedTable
         columnDefinitions={visibilityColumnDefinitions}
@@ -1670,7 +1671,7 @@ test("column visibility select all toggles available columns and stays in sync",
   )
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   const deselectAll = checkboxNamed("Deselect All")
   expect(deselectAll).toBeChecked()
@@ -1686,7 +1687,7 @@ test("column visibility select all toggles available columns and stays in sync",
     code: "Space",
     key: " ",
   })
-  deselectAll.dispatchEvent(spaceKey)
+  fireEvent(deselectAll, spaceKey)
   expect(spaceKey.defaultPrevented).toBe(false)
   fireEvent.click(deselectAll)
 
@@ -1713,7 +1714,7 @@ test("column visibility select all toggles available columns and stays in sync",
   expect(headerTexts(kit).some((text) => text.includes("Year"))).toBe(true)
 })
 
-test("column visibility select all leaves excluded columns unchanged", () => {
+test("column visibility select all leaves excluded columns unchanged", async () => {
   const onChange = jest.fn()
   const onColumnVisibilityChange = jest.fn()
 
@@ -1746,7 +1747,7 @@ test("column visibility select all leaves excluded columns unchanged", () => {
   render(<ControlledVisibility />)
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   expect(checkboxNamed("Select All")).toBePartiallyChecked()
   expect(queryCheckboxNamed("Attendance Rate")).not.toBeInTheDocument()
@@ -1781,7 +1782,7 @@ test("column visibility select all leaves excluded columns unchanged", () => {
   expect(headerTexts(kit).some((text) => text.includes("Year"))).toBe(true)
 })
 
-test("column visibility select all stays in sync with grouped columns", () => {
+test("column visibility select all stays in sync with grouped columns", async () => {
   const onColumnVisibilityChange = jest.fn()
 
   render(
@@ -1797,7 +1798,7 @@ test("column visibility select all stays in sync with grouped columns", () => {
   )
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   expect(checkboxNamed("Deselect All")).toBeChecked()
   expect(checkboxNamed("Enrollment Data")).toBeChecked()
@@ -1831,7 +1832,7 @@ test("column visibility select all stays in sync with grouped columns", () => {
   expect(headerTexts(kit).some((text) => text.includes("Scheduled Meetings"))).toBe(true)
 })
 
-test("deselect all keeps nested multi-header rows", () => {
+test("deselect all keeps nested multi-header rows", async () => {
   const nestedColumnDefinitions = [
     {
       accessor: "year",
@@ -1891,7 +1892,7 @@ test("deselect all keeps nested multi-header rows", () => {
   const kit = screen.getByTestId(testId)
   expect(kit.querySelectorAll("thead tr")).toHaveLength(3)
 
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
   fireEvent.click(checkboxNamed("Deselect All"))
 
   expect(kit.querySelectorAll("thead tr")).toHaveLength(3)
@@ -1922,7 +1923,7 @@ test("grouped headers render no spacer rows or placeholder text while columns ar
   expect(headerTexts(kit)[0]).toBe("")
 })
 
-test("select all sends the same callback shapes as single column toggles", () => {
+test("select all sends the same callback shapes as single column toggles", async () => {
   const onChange = jest.fn()
   const onColumnVisibilityChange = jest.fn()
 
@@ -1950,7 +1951,7 @@ test("select all sends the same callback shapes as single column toggles", () =>
   render(<ControlledVisibility />)
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   fireEvent.click(checkboxNamed("New Enrollments"))
   fireEvent.click(checkboxNamed("Select All"))
@@ -1997,7 +1998,7 @@ test("hidden groups keep the existing header layout unless select all is enabled
   expect(headerTexts(kit).some((text) => text.includes("Enrollment Data"))).toBe(false)
 })
 
-test("select all is omitted when no listed column can be hidden", () => {
+test("select all is omitted when no listed column can be hidden", async () => {
   render(
     <AdvancedTable
         columnDefinitions={visibilityColumnDefinitions}
@@ -2009,7 +2010,7 @@ test("select all is omitted when no listed column can be hidden", () => {
   )
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   expect(queryCheckboxNamed("Select All")).not.toBeInTheDocument()
   expect(queryCheckboxNamed("Deselect All")).not.toBeInTheDocument()
@@ -2018,8 +2019,8 @@ test("select all is omitted when no listed column can be hidden", () => {
   fireEvent.click(checkboxNamed("New Enrollments"))
 
   expect(headerTexts(kit).some((text) => text.includes("New Enrollments"))).toBe(true)
-  openColumnVisibilityMenu()
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
   expect(checkboxNamed("New Enrollments")).toBeChecked()
 })
 
@@ -2053,7 +2054,7 @@ test("virtualized spacer cells stay out of column header measurement", () => {
   expect(headerTexts(kit).some((text) => text.includes("Year"))).toBe(true)
 })
 
-test("grouped select all persisted from the onChange updater round-trips leaf visibility", () => {
+test("grouped select all persisted from the onChange updater round-trips leaf visibility", async () => {
   const onChange = jest.fn()
   const onColumnVisibilityChange = jest.fn()
 
@@ -2084,7 +2085,7 @@ test("grouped select all persisted from the onChange updater round-trips leaf vi
   render(<PersistedGroupedVisibility />)
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
   fireEvent.click(checkboxNamed("Deselect All"))
 
   expect(onChange).toHaveBeenCalledWith(expect.objectContaining({
@@ -2116,7 +2117,7 @@ test("grouped select all persisted from the onChange updater round-trips leaf vi
   expect(headerTexts(kit).some((text) => text.includes("Scheduled Meetings"))).toBe(true)
 })
 
-test("select all state persisted from onColumnVisibilityChange round-trips through value", () => {
+test("select all state persisted from onColumnVisibilityChange round-trips through value", async () => {
   const PersistedVisibility = () => {
     const [columnVisibility, setColumnVisibility] = useState({ attendanceRate: false })
 
@@ -2138,7 +2139,7 @@ test("select all state persisted from onColumnVisibilityChange round-trips throu
   render(<PersistedVisibility />)
 
   const kit = screen.getByTestId(testId)
-  openColumnVisibilityMenu()
+  await openColumnVisibilityMenu()
 
   fireEvent.click(checkboxNamed("Select All"))
 
@@ -2598,8 +2599,8 @@ test("groupSeparators follows sorted visible sibling order", async () => {
   expect(sortButton).toBeInTheDocument()
   // sortDescFirst: first click is desc (Q1=30, Q2=10) — Q2 still last.
   // Second click is asc (Q2=10, Q1=30) — separator should move to Q1.
-  sortButton.click()
-  sortButton.click()
+  fireEvent.click(sortButton)
+  fireEvent.click(sortButton)
 
   await waitFor(() => {
     const separatorRows = [...kit.querySelectorAll("tbody tr.group-separator-row")]
