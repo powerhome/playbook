@@ -3870,13 +3870,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-horizontal-rule@npm:3.0.7":
-  version: 3.0.7
-  resolution: "@tiptap/extension-horizontal-rule@npm:3.0.7"
+"@tiptap/extension-horizontal-rule@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/extension-horizontal-rule@npm:3.35.2"
   peerDependencies:
-    "@tiptap/core": ^3.0.7
-    "@tiptap/pm": ^3.0.7
-  checksum: 10c0/51b92012f90f1df4ba548c87c601cb367d754fcbb82a8bd198b9a2a454218f415255b37b425b047f35b5e5101ea222c7f0aef8fdf2862519c2424d3c19e8be8c
+    "@tiptap/core": 3.35.2
+    "@tiptap/pm": 3.35.2
+  checksum: 10c0/14ffa355373a56a50f0a4a8652258ae631e3b03764f388a5d9633217419af53d90e6496c55ea74dd8f1df415a6a7708e166190c099879838ce73a6b1a2e9a1e0
   languageName: node
   linkType: hard
 
@@ -10572,7 +10572,7 @@ __metadata:
     "@tiptap/core": "npm:3.0.7"
     "@tiptap/extension-document": "npm:3.0.7"
     "@tiptap/extension-highlight": "npm:3.0.7"
-    "@tiptap/extension-horizontal-rule": "npm:3.0.7"
+    "@tiptap/extension-horizontal-rule": "npm:3.35.2"
     "@tiptap/extension-link": "npm:3.0.7"
     "@tiptap/extension-paragraph": "npm:3.0.7"
     "@tiptap/extension-text": "npm:3.0.7"
