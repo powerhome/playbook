@@ -21,6 +21,15 @@ const sortComponentsByName = (kitCategory: CategoryTypes) => {
   kitCategory.components.sort(sortByName);
 };
 
+// Route params arrive decoded, so "/" and dot segments would let a crafted URL
+// steer loader fetches to arbitrary same-origin paths (e.g. the /beta/* redirect).
+const toPathSegment = (value: string | undefined): string => {
+  if (!value || value === "." || value === "..") {
+    throw new Error("Invalid route parameter");
+  }
+  return encodeURIComponent(value);
+};
+
 // Module-level cache — fetched once per page session, reused on every navigation.
 let kitsCache: any = null;
 
@@ -52,16 +61,17 @@ export const ComponentShowLoader = async ({
     typeof params.platform === "string" && params.platform.length > 0
       ? params.platform
       : "react";
-  const platform = rawPlatform === "swift" ? "rails" : rawPlatform;
+  const platform = toPathSegment(rawPlatform === "swift" ? "rails" : rawPlatform);
+  const name = toPathSegment(params.name);
 
   let url: string;
   if (isAdvancedTableSection) {
     // For advanced_table sections like /kits/advanced_table/default/react
     // params.name is the section name, fetch from advanced_table with section param
-    url = `/kits/advanced_table/${params.name}/${platform}.json`;
+    url = `/kits/advanced_table/${name}/${platform}.json`;
   } else {
     // Normal kit route
-    url = `/kits/${params.name}/${platform}.json`;
+    url = `/kits/${name}/${platform}.json`;
   }
 
   // Forward query params (e.g. ?sort=) so Rails ERB examples can re-render
@@ -97,7 +107,7 @@ export const GuidesLoader = async () => {
 };
 
 export const GuidePageLoader = async ({ params, request }: LoaderFunctionArgs) => {
-  const guidePath = params.page;
+  const guidePath = toPathSegment(params.page);
   const { pathname } = new URL(request.url);
   const guideType = pathname.includes('getting_started') ? 'getting_started' : 'design_guidelines';
   const response = await fetch(`/guides/${guideType}/${guidePath}.json`);
