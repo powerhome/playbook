@@ -3983,12 +3983,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-underline@npm:3.0.7":
-  version: 3.0.7
-  resolution: "@tiptap/extension-underline@npm:3.0.7"
+"@tiptap/extension-underline@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@tiptap/extension-underline@npm:3.35.2"
   peerDependencies:
-    "@tiptap/core": ^3.0.7
-  checksum: 10c0/3e80f7f4ff690e7d274beef3b698c93fdb62ee1f86323a9ce6d6aee1381deb9807708c176490b4d02943da99ea248db6b572b91aebe48d5368f8639da9666239
+    "@tiptap/core": 3.35.2
+  checksum: 10c0/ffe63e4373edaac9a85037fbba7da6cdd8db63080a1662196ff1579468548ac9f1680ae0287391186be88bdb405c052d3650745b335b5316e264541006aaae2e
   languageName: node
   linkType: hard
 
@@ -10509,7 +10509,7 @@ __metadata:
     "@tiptap/core": "npm:3.0.7"
     "@tiptap/extension-image": "npm:3.0.7"
     "@tiptap/extension-text-align": "npm:3.0.7"
-    "@tiptap/extension-underline": "npm:3.0.7"
+    "@tiptap/extension-underline": "npm:3.35.2"
     "@tiptap/pm": "npm:3.0.7"
     "@tiptap/starter-kit": "npm:3.0.7"
     "@types/flatpickr": "npm:3.1.2"
