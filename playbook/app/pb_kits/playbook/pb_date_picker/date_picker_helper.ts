@@ -4,6 +4,7 @@ import { BaseOptions } from 'flatpickr/dist/types/options'
 import selectionTypePlugins from './selection_type_plugins'
 import timeSelectPlugin from './plugins/timeSelect'
 import quickPickPlugin from './plugins/quickPick'
+import { DEFAULT_TIME_FORMAT } from './date_picker_format'
 import { applyPendingQuickPickDate, hasPendingQuickPickDate } from '../pb_dropdown/utilities/quickpickDateSync'
 import { angleDownString, angleLeftString, angleRightString } from '../utilities/icons/iconStrings';
 import {
@@ -150,7 +151,7 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
     staticPosition = true,
     thisRangesEndToday = false,
     timeCaption = 'Select Time',
-    timeFormat = 'at h:i K',
+    timeFormat = DEFAULT_TIME_FORMAT,
     yearAscending,
     yearRange,
     controlsStartId,

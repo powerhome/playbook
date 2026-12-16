@@ -70,6 +70,27 @@ describe('Quickpick sync to a DatePicker that has not initialized yet', () => {
     expect(picker.clear).toHaveBeenCalled()
   })
 
+  test('writes the value in the Date Picker format, with start/end of day when enableTime', () => {
+    // Rails Date Picker kit roots expose their format before the calendar initializes
+    const kit = document.createElement('div')
+    kit.dataset.pbDateFormat = 'Y-m-d'
+    kit.dataset.pbDateEnableTime = 'true'
+    kit.appendChild(input)
+    document.body.appendChild(kit)
+
+    syncQuickPickDateTarget('qp-start', '10/21/2026', 'start')
+    expect(input.value).toBe('2026-10-21 at 12:00 AM')
+    syncQuickPickDateTarget('qp-start', '10/21/2026', 'end')
+    expect(input.value).toBe('2026-10-21 at 11:59 PM')
+
+    // On init the picker gets the quickpick's own value, not the formatted string
+    const picker = initPicker()
+    picker.config.enableTime = true
+    applyPendingQuickPickDate(input, input.value)
+    expect(picker.setDate).toHaveBeenCalledWith(new Date(2026, 9, 21, 23, 59), true)
+    kit.remove()
+  })
+
   test('initialized pickers are set directly', () => {
     const picker = initPicker()
     syncQuickPickDateTarget('qp-start', '10/21/2026', 'start')

@@ -206,6 +206,38 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
     expect(document.getElementById("range-chip").dataset.pbFilterValue).toBe("");
   });
 
+  test("a dropdown chip ignores multi-select selections", async () => {
+    container = renderLinkedChips();
+    await flush();
+
+    document.getElementById("linked-quickpick").dispatchEvent(
+      new CustomEvent("pb:dropdown:selected", { detail: [{ id: "a", label: "A" }], bubbles: true })
+    );
+    await flush();
+
+    expect(display("range-chip")).toBe("This Week");
+  });
+
+  test("a date-picker chip reads and writes dates in its target Date Picker's format", async () => {
+    container = renderLinkedChips();
+    // The target Date Picker uses a different format than the chip calendar (m/d/Y)
+    container.querySelector("form").dataset.pbDateFormat = "Y-m-d";
+    await flush();
+
+    const startInput = document.getElementById("linked-start");
+    startInput.value = "2026-04-01";
+    startInput.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(display("start-chip")).toBe("2026-04-01");
+
+    document.getElementById("start-chip").click();
+    const picker = document.querySelector("#start-chip-popover [data-pb-filter-date-mount]")._flatpickr;
+    expect(picker.selectedDates).toEqual([new Date(2026, 3, 1)]);
+
+    document.querySelector('#start-chip-popover .flatpickr-day[aria-label="April 13, 2026"]').click();
+    expect(startInput.value).toBe("2026-04-13");
+    expect(startInput._pbPendingDates).toEqual({ value: "2026-04-13", dates: [new Date(2026, 3, 13)] });
+  });
+
   test("a blank quickpick selection shows an empty range once its linked dates are cleared", async () => {
     container = renderLinkedChips();
     await flush();

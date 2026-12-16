@@ -5,6 +5,7 @@ import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import flatpickr from "flatpickr";
 import { angleLeftString, angleRightString } from "../utilities/icons/iconStrings";
 import selectionTypePlugins from "../pb_date_picker/selection_type_plugins";
+import { formatDatesFor, parseDatesFor } from "../pb_date_picker/date_picker_format";
 
 const INTERACTIVE_FILTER_SELECTOR = "[data-pb-interactive-filter]";
 
@@ -220,7 +221,7 @@ export default class PbFilter extends PbEnhancedElement {
 
     this._picker = flatpickr(mount, {
       inline: true,
-      defaultDate: dataset.pbFilterValue || undefined,
+      defaultDate: this.targetDates() ?? (dataset.pbFilterValue || undefined),
       mode,
       // Keep before minDate/maxDate: flatpickr parses them with this format before plugins (e.g. month's F Y) run.
       dateFormat: dataset.pbFilterDateFormat || "m/d/Y",
@@ -278,19 +279,33 @@ export default class PbFilter extends PbEnhancedElement {
 
     if (this._type === "dropdown") {
       const dropdownRoot = this.resolveDropdownRoot(target) as
-        | (HTMLElement & { _pbDropdownInstance?: { selectedOptionJson?: string | null } })
+        | (HTMLElement & { _pbDropdownInstance?: { selectedOptionJson?: string | null, isMultiSelect?: boolean } })
         | null;
-      if (!dropdownRoot) return;
+      // Chips hold one value, so multi-select dropdowns aren't synced
+      if (!dropdownRoot || dropdownRoot._pbDropdownInstance?.isMultiSelect) return;
       const json = dropdownRoot._pbDropdownInstance?.selectedOptionJson;
       this.syncFromDropdownOption(dropdownRoot, json ? JSON.parse(json) : null);
       return;
     }
 
     const value = (target as HTMLInputElement).value;
-    this.syncFromTarget(value, this.optionLabelFor(value) ?? value);
+    this.syncFromTarget(value, this.optionLabelFor(value) ?? value, this.targetDates() ?? undefined);
+  }
+
+  // A date-picker chip's target dates. Read as dates, not the input's string: the chip calendar's
+  // format may differ from its Date Picker's. Null when they can't be read.
+  targetDates(): Date[] | null {
+    if (this._type !== "date-picker" || !this._targetInputId) return null;
+    const input = document.getElementById(this._targetInputId) as
+      | (HTMLInputElement & { _flatpickr?: { selectedDates: Date[] } })
+      | null;
+    if (!input) return null;
+    return input._flatpickr?.selectedDates ?? parseDatesFor(input, input.value);
   }
 
   syncFromDropdownOption(dropdownRoot: HTMLElement, option: { id?: unknown, value?: unknown, label?: string } | null) {
+    // Chips hold one value; multi-select dropdowns send an array
+    if (Array.isArray(option)) return;
     if (option) {
       this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
       return;
@@ -301,10 +316,10 @@ export default class PbFilter extends PbEnhancedElement {
     );
   }
 
-  syncFromTarget(value: string, label: string) {
+  syncFromTarget(value: string, label: string, dates?: Date[]) {
     if (value === (this.element.dataset.pbFilterValue || "") && label === this.displayText) return;
     this.updateChipDisplay(value, label);
-    this._picker?.setDate(value, false);
+    this._picker?.setDate(dates?.length ? dates : value, false);
   }
 
   get displayText(): string {
@@ -372,17 +387,19 @@ export default class PbFilter extends PbEnhancedElement {
       }
 
       const input = target as HTMLInputElement | HTMLSelectElement;
-      input.value = value;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-
       const fpHost = input as HTMLInputElement & { _flatpickr?: any, _pbPendingDates?: { value: string, dates: Date[] } };
+      // The chip's format may differ from the target Date Picker's, so write its dates in the picker's format
       if (fpHost._flatpickr?.setDate) {
-        fpHost._flatpickr.setDate(value, false);
+        fpHost._flatpickr.setDate(dates ?? value, false);
       } else if (dates) {
         // The date picker hasn't initialized yet (deferred inside the filter popover). Keep the
-        // parsed dates so it starts with them; the chip's format may differ from the picker's.
-        fpHost._pbPendingDates = { value, dates };
+        // parsed dates so it starts with them.
+        input.value = formatDatesFor(input, dates) ?? value;
+        fpHost._pbPendingDates = { value: input.value, dates };
+      } else {
+        input.value = value;
       }
+      input.dispatchEvent(new Event("change", { bubbles: true }));
 
       if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);
 
