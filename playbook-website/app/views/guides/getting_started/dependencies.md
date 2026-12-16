@@ -100,4 +100,4 @@ These kits use dependencies that ship with Playbook; no additional installation 
 
 ## Notes
 
-**Rich Text Editor**: Install `@tiptap/react` and `@tiptap/starter-kit` at `3.35.2` (aligned with Nitro RTE). Keep every `@tiptap/*` package on the same version, and use at least `3.30.4` to avoid a known `@tiptap/core` vulnerability. TipTap v3 StarterKit includes Link and Underline—avoid registering those extensions twice. Add other [@tiptap](https://tiptap.dev/extensions) extensions as needed for your project.
+**Rich Text Editor**: Install `@tiptap/react` and `@tiptap/starter-kit` at `3.35.2` (aligned with Nitro RTE). Keep every `@tiptap/*` package on the same version. TipTap v3 StarterKit includes Link and Underline—avoid registering those extensions twice. Add other [@tiptap](https://tiptap.dev/extensions) extensions as needed for your project.
