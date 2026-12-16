@@ -34,7 +34,6 @@ const Header = ({
   const isKitShowPage = /^\/kits\/[^/]+\/(react|rails)$/.test(location.pathname) ||
     /^\/kits\/advanced_table\/[^/]+\/(react|rails)$/.test(location.pathname);
 
-  const isHappyHolidaysPage = /^\/happyholidays\/?$/.test(location.pathname);
   const isKitsPage = location.pathname === "/kits";
   const isKitsCategoryPage = /^\/kit_category\/[^/]+$/.test(location.pathname);
 
@@ -46,7 +45,7 @@ const Header = ({
   const brand = (
     <>
       <Image alt="" url={PBLogoMobile} />
-      {isHappyHolidaysPage && <img alt="" className="desktop-brand__hat" src={SantaHat} />}
+      <img alt="" className="desktop-brand__hat" src={SantaHat} />
       <span>Nitro Playbook</span>
     </>
   );
