@@ -21,6 +21,8 @@ module Playbook
       end
 
       def format_count
+        return "" if count.nil?
+
         whole, fraction = count.to_s.split(".", 2)
         # Group from the right on the reversed string so each step is a fixed-size match (linear time).
         delimited = whole.reverse.gsub(/(\d{3})(?=\d)/, '\1,').reverse

@@ -25,6 +25,10 @@ RSpec.describe Playbook::PbTitleCount::TitleCount do
       expect(subject.new(count: 1234.5678).format_count).to eq "1,234.5678"
     end
 
+    it "returns an empty string when count is nil" do
+      expect(subject.new({}).format_count).to eq ""
+    end
+
     it "handles very large counts quickly" do
       digits = "9" * 64_000
       expect { Timeout.timeout(1) { subject.new(count: digits.to_i).format_count } }.not_to raise_error
