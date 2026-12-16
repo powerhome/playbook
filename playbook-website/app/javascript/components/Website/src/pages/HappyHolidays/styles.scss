@@ -1,0 +1,9 @@
+.happy-holidays-page {
+  border: 0;
+  display: block;
+  height: 100%;
+  // Below the sidebar breakpoint the content area has no fixed height, so fill
+  // what's left under the ~101px mobile nav.
+  min-height: calc(100dvh - 101px);
+  width: 100%;
+}
