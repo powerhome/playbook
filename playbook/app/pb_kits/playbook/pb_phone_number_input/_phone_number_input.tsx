@@ -10,7 +10,7 @@ import TextInput from '../pb_text_input/_text_input'
 import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
 import {
-  fillNumberUntilUtilsLoad,
+  blockSubmitUntilUtilsLoad,
   guardStrictModeUntilUtilsLoad,
   ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
@@ -610,7 +610,9 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     itiRef.current = telInputInit;
     ignoreUtilsLoadFailure(telInputInit)
-    if (hiddenInputs && inputRef.current && !utilsLoaded()) fillNumberUntilUtilsLoad(telInputInit, inputRef.current)
+    const removeSubmitBlock = hiddenInputs && inputRef.current && !utilsLoaded()
+      ? blockSubmitUntilUtilsLoad(inputRef.current)
+      : undefined
 
     let markUnmounted: () => void = () => undefined
     unmountedRef.current = new Promise((resolve) => { markUnmounted = () => resolve(false) })
@@ -680,6 +682,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     const input = inputRef.current
     return () => {
       removeStrictModeGuard?.()
+      removeSubmitBlock?.()
       listeners.forEach(([type, handler]) => input?.removeEventListener(type, handler))
       resetCountRef.current += 1
       markUnmounted()

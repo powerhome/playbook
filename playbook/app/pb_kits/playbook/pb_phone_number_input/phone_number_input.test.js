@@ -628,11 +628,42 @@ describe("before the phone number utils load", () => {
     expect(input.validationMessage).toBe("")
   })
 
-  test("fills the hidden full number on submit before the utils load", () => {
-    holdUtilsLoading()
+  test("blocks a hidden-input submit until the number can be formatted", async () => {
+    const finishLoadingUtils = holdUtilsLoading()
+    const onSubmit = jest.fn((event) => event.preventDefault())
 
     const { container } = render(
-      <form>
+      <form onSubmit={onSubmit}>
+        <PhoneNumberInput
+            hiddenInputs
+            id={testId}
+            initialCountry="gb"
+            name="phone"
+        />
+      </form>
+    )
+    const form = container.querySelector("form")
+    const input = screen.getByRole("textbox")
+
+    fireEvent.change(input, { target: { value: "020 7946 0018" } })
+
+    expect(fireEvent.submit(form)).toBe(false)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+
+    await finishLoadingUtils()
+    fireEvent.submit(form)
+
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(container.querySelector("input[name='phone_full']").value).toBe("+442079460018")
+  })
+
+  test("does not block a hidden-input submit with an empty field", () => {
+    holdUtilsLoading()
+    const onSubmit = jest.fn((event) => event.preventDefault())
+
+    const { container } = render(
+      <form onSubmit={onSubmit}>
         <PhoneNumberInput
             hiddenInputs
             id={testId}
@@ -641,12 +672,9 @@ describe("before the phone number utils load", () => {
         />
       </form>
     )
-    const input = screen.getByRole("textbox")
-
-    fireEvent.change(input, { target: { value: "5555555555" } })
     fireEvent.submit(container.querySelector("form"))
 
-    expect(container.querySelector("input[name='phone_full']").value).toBe("+15555555555")
+    expect(onSubmit).toHaveBeenCalledTimes(1)
   })
 
   test("validate() settles when the kit unmounts while the utils load", async () => {
@@ -1245,15 +1273,14 @@ describe("PbPhoneNumberInput enhanced element", () => {
       expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
     })
 
-    test("fills the hidden full number on submit before the utils load", () => {
-      holdUtilsLoading()
+    const mountInForm = (config) => {
       document.body.innerHTML = ""
       const form = document.createElement("form")
       document.body.appendChild(form)
       form.innerHTML = `
         <div class="pb_phone_number_input"
              data-pb-phone-number-input="true"
-             data-pb-phone-number-input-config='${JSON.stringify({ ...defaultConfig, hiddenInputs: true, name: "phone" })}'>
+             data-pb-phone-number-input-config='${JSON.stringify({ ...defaultConfig, hiddenInputs: true, name: "phone", ...config })}'>
           <div class="pb_text_input_kit">
             <div class="text_input_wrapper" data-pb-validation-container="true">
               <input class="text_input" type="tel" id="phone" name="phone" />
@@ -1263,13 +1290,43 @@ describe("PbPhoneNumberInput enhanced element", () => {
       `
       const kit = new PbPhoneNumberInput(form.querySelector("[data-pb-phone-number-input]"))
       kit.connect()
-      const input = form.querySelector("input[type='tel']")
+      const submit = () => form.dispatchEvent(new Event("submit", { cancelable: true }))
+      return { form, input: form.querySelector("input[type='tel']"), submit }
+    }
+
+    test("blocks a hidden-input submit until the number can be formatted", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { form, input, submit } = mountInForm({ initialCountry: "gb" })
+
+      input.value = "020 7946 0018"
+
+      expect(submit()).toBe(false)
+      expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
+
+      await finishLoadingUtils()
+
+      expect(submit()).toBe(true)
+      expect(form.querySelector("input[name='phone_full']").value).toBe("+442079460018")
+      expect(form.querySelector("input[name='phone_country_code']").value).toBe("gb")
+    })
+
+    test("retries a failed load when a hidden-input submit is blocked", async () => {
+      const finishLoadingUtils = holdUtilsLoading()
+      const { input, submit } = mountInForm()
+      await finishLoadingUtils.fail()
+      const attempts = intlTelInput.loadUtils.mock.calls.length
 
       input.value = "(555) 555-5555"
-      form.dispatchEvent(new Event("submit"))
 
-      expect(form.querySelector("input[name='phone_full']").value).toBe("+15555555555")
-      expect(form.querySelector("input[name='phone_country_code']").value).toBe("us")
+      expect(submit()).toBe(false)
+      expect(intlTelInput.loadUtils.mock.calls.length).toBe(attempts + 1)
+    })
+
+    test("does not block a hidden-input submit with an empty field", () => {
+      holdUtilsLoading()
+      const { submit } = mountInForm()
+
+      expect(submit()).toBe(true)
     })
 
     test("a programmatic reset cancels a validation waiting for the utils", async () => {

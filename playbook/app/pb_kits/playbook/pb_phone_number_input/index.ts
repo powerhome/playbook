@@ -2,7 +2,7 @@ import intlTelInput from 'intl-tel-input'
 
 import PbEnhancedElement from '../pb_enhanced_element'
 import {
-  fillNumberUntilUtilsLoad,
+  blockSubmitUntilUtilsLoad,
   guardStrictModeUntilUtilsLoad,
   ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
@@ -44,7 +44,6 @@ type PhoneNumberInputConfig = {
 
 type IntlTelInputInstance = {
   destroy?: () => void,
-  getNumber?: (format?: number) => string,
   getSelectedCountryData: () => { dialCode?: string, iso2?: string, name?: string },
   getValidationError: () => number,
   handleUtils?: () => void,
@@ -99,6 +98,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   // Id of the one validation waiting for the utils; bump it to cancel that validation
   private pendingCheck = 0
   private removeStrictModeGuard: (() => void) | null = null
+  private removeSubmitBlock: (() => void) | null = null
   private handleInvalidBound = (event: Event) => this.handleInvalid(event)
 
   connect(): void {
@@ -139,6 +139,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     document.removeEventListener("invalid", this.handleInvalidBound, true)
     this.removeStrictModeGuard?.()
     this.removeStrictModeGuard = null
+    this.removeSubmitBlock?.()
+    this.removeSubmitBlock = null
     this.iti?.destroy?.()
     this.iti = null
     this.valuePatched = false
@@ -205,7 +207,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     ignoreUtilsLoadFailure(this.iti)
     if (!utilsLoaded()) {
       this.syncWhenUtilsLoad(this.iti)
-      if (this.config.hiddenInputs) fillNumberUntilUtilsLoad(this.iti, this.input)
+      if (this.config.hiddenInputs) {
+        this.removeSubmitBlock?.()
+        this.removeSubmitBlock = blockSubmitUntilUtilsLoad(this.input)
+      }
     }
   }
 

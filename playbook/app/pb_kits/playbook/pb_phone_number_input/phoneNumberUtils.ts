@@ -2,10 +2,6 @@ import intlTelInput from 'intl-tel-input'
 
 type ItiWithPromise = { promise?: Promise<unknown> } | null | undefined
 
-type ItiWithNumber = {
-  getNumber?: (format?: number) => string,
-  getSelectedCountryData: () => { dialCode?: string },
-}
 
 // intl-tel-input never clears its "started" flag after a failed load, which would leave inputs
 // created later waiting forever. Every load goes through the loader (ours, or intl-tel-input's
@@ -37,24 +33,27 @@ export const ignoreUtilsLoadFailure = (iti: ItiWithPromise): void => {
   iti?.promise?.catch((): undefined => undefined)
 }
 
-// With hiddenInputs, intl-tel-input fills {name}_full from getNumber() on submit, which returns ""
-// without the utils. Until they load, return "+", the dial code and the digits instead. This isn't
-// normalized like the utils' version (a national trunk prefix such as UK's leading 0 is kept), but
-// it doesn't lose the number.
-export const fillNumberUntilUtilsLoad = (iti: ItiWithNumber, input: HTMLInputElement): void => {
-  const getNumber = iti.getNumber?.bind(iti)
-  if (!getNumber) return
+// With hiddenInputs, intl-tel-input fills {name}_full on submit from getNumber(), which can only
+// format the number correctly once the utils load. Until then, stop a submit that has a number in
+// the field instead of sending a wrong or empty value: show the pending message and retry the load
+// in case it failed. Returns a function that removes the block.
+export const blockSubmitUntilUtilsLoad = (input: HTMLInputElement): (() => void) => {
+  const form = input.form
+  if (!form) return () => undefined
 
-  iti.getNumber = (format?: number) => {
-    if (utilsLoaded()) return getNumber(format)
+  const handleSubmit = (event: Event) => {
+    if (utilsLoaded() || input.value.trim() === '') return
 
-    const value = input.value.trim()
-    const digits = value.replace(/\D/g, '')
-    if (!digits) return ''
-    const { dialCode } = iti.getSelectedCountryData()
-    if (value.startsWith('+') || !dialCode) return `+${digits}`
-    return `+${dialCode}${digits}`
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    loadPhoneNumberUtils()
+    input.setCustomValidity(UTILS_PENDING_MESSAGE)
+    input.reportValidity()
   }
+
+  // Capture runs before intl-tel-input's own submit listener and the app's handlers
+  form.addEventListener('submit', handleSubmit, true)
+  return () => form.removeEventListener('submit', handleSubmit, true)
 }
 
 // Resolves true once the utils are available to this instance, false if they failed to load.
