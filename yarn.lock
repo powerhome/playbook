@@ -7534,13 +7534,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"highcharts-react-official@npm:^3.2.1":
-  version: 3.2.1
-  resolution: "highcharts-react-official@npm:3.2.1"
+"highcharts-react-official@npm:^3.2.4":
+  version: 3.2.4
+  resolution: "highcharts-react-official@npm:3.2.4"
   peerDependencies:
     highcharts: ">=6.0.0"
     react: ">=16.8.0"
-  checksum: 10c0/e2741ac2e0f015a89184337a1acbb0e046157755dcf7c6cb75f430ff657412f591597cc1c92666a677bbbb6b6bffc5c9ce55022702cfc0e0aa4204ba4f20bdc5
+  checksum: 10c0/dbce9041f61280dd4789fa1579f8b9cfbc000f4b11552dd2c82a96158ec245ab54ce94c6c0a067dd9579a084c9a025165033058d98c30341eb4a6dc7df67cf2d
   languageName: node
   linkType: hard
 
@@ -10524,7 +10524,7 @@ __metadata:
     eslint: "npm:10.16.0"
     flatpickr: "npm:^4.6.13"
     highcharts: "npm:^11.4.8"
-    highcharts-react-official: "npm:^3.2.1"
+    highcharts-react-official: "npm:^3.2.4"
     identity-obj-proxy: "npm:3.0.0"
     intl-tel-input: "npm:^24.7.0"
     jest: "npm:30.5.2"
@@ -10583,7 +10583,7 @@ __metadata:
     babel-jest: "npm:30.5.2"
     eslint: "npm:10.16.0"
     highcharts: "npm:^11.4.8"
-    highcharts-react-official: "npm:^3.2.1"
+    highcharts-react-official: "npm:^3.2.4"
     jest: "npm:30.5.2"
     maplibre-gl: "npm:6.4.1"
     playbook-ui: "workspace:*"
