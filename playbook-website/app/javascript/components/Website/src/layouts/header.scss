@@ -7,10 +7,20 @@
   display: inline-flex;
   font-weight: 700;
   gap: 6px;
+  position: relative;
   white-space: nowrap;
 
   img {
     height: 39px;
     width: auto;
+  }
+
+  .desktop-brand__hat {
+    height: 20px;
+    left: 5px;
+    pointer-events: none;
+    position: absolute;
+    top: -10px;
+    transform: rotate(12deg);
   }
 }
