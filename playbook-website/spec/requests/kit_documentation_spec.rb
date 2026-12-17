@@ -28,13 +28,24 @@ RSpec.describe "Rails kit documentation", type: :request do
   {
     "/kits/button/swift" => "/kits/button/rails",
     "/kits/advanced_table/default/swift" => "/kits/advanced_table/default/rails",
-    "/beta/kits/button/rails" => "/kits/button/rails",
   }.each do |legacy_path, destination|
     it "redirects #{legacy_path} to #{destination}" do
       get legacy_path
 
       expect(response).to have_http_status(:moved_permanently)
       expect(response).to redirect_to(destination)
+    end
+  end
+
+  [
+    "/beta",
+    "/beta/kits/button/rails",
+    "/beta//example.com",
+  ].each do |removed_path|
+    it "does not redirect #{removed_path}" do
+      get removed_path
+
+      expect(response).not_to be_redirect
     end
   end
 end

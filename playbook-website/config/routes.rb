@@ -34,10 +34,6 @@ Rails.application.routes.draw do
 
   # Rails route redirects interpolate only %{name} tokens.
   # rubocop:disable Style/FormatStringToken
-  # Legacy /beta/* redirects (301)
-  get "beta",       to: redirect("/")
-  get "beta/*path", to: redirect("/%{path}")
-
   # Legacy Swift kit platform → Rails
   get "kits/advanced_table/:name/swift",     to: redirect("/kits/advanced_table/%{name}/rails")
   get "kits/:name/swift",                    to: redirect("/kits/%{name}/rails")

@@ -22,7 +22,7 @@ const sortComponentsByName = (kitCategory: CategoryTypes) => {
 };
 
 // Route params arrive decoded, so "/" and dot segments would let a crafted URL
-// steer loader fetches to arbitrary same-origin paths (e.g. the /beta/* redirect).
+// steer loader fetches to arbitrary same-origin paths.
 const toPathSegment = (value: string | undefined): string => {
   if (!value || value === "." || value === "..") {
     throw new Error("Invalid route parameter");
