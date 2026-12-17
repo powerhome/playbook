@@ -112,7 +112,7 @@
     "prosemirror-model": "1.25.12",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-dropzone": "^14.3.5",
+    "react-dropzone": "^20.2.2",
     "react-hook-form": "^7.28.1",
     "react-modal": "^3.16.1",
     "react-popper": "^2.3.0",
