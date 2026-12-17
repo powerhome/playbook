@@ -240,6 +240,31 @@ const initPlaygroundDatePickers = (container: HTMLElement): void => {
     });
 };
 
+// Playground previews also strip the inline scripts of Selectable Card (display_input)
+// and Selectable List. Do the same work here, inside this preview only: keep the
+// card's visible input in step with its hidden one, and mark the list's checked rows.
+const initPlaygroundSelectionKits = (container: HTMLElement): void => {
+  container
+    .querySelectorAll<HTMLElement>('.display_input[class*="pb_selectable_card_kit"]')
+    .forEach((card) => {
+      const cardInput = card.querySelector<HTMLInputElement>(":scope > input");
+      const visibleInput = card.querySelector<HTMLInputElement>("input#checkbox-styled");
+      if (!cardInput || !visibleInput) return;
+
+      cardInput.addEventListener("change", () => { visibleInput.checked = cardInput.checked; });
+      visibleInput.addEventListener("change", () => { cardInput.checked = visibleInput.checked; });
+    });
+
+  container.querySelectorAll<HTMLElement>(".pb_selectable_list_kit").forEach((list) => {
+    list.addEventListener("change", () => {
+      list.querySelectorAll("li").forEach((item) => {
+        const input = item.querySelector<HTMLInputElement>("input[type=checkbox], input[type=radio]");
+        if (input) item.classList.toggle("checked_item", input.checked);
+      });
+    });
+  });
+};
+
 const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
   html,
   executeScripts = true,
@@ -322,7 +347,10 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     const initFrame = requestAnimationFrame(() => {
       const needsDeferredFollowUp = executeInlineScripts(container, scriptsToExecute);
       reinitializeRailsKits(container);
-      if (!executeScripts) initPlaygroundDatePickers(container);
+      if (!executeScripts) {
+        initPlaygroundDatePickers(container);
+        initPlaygroundSelectionKits(container);
+      }
 
       if (!needsDeferredFollowUp) return;
 

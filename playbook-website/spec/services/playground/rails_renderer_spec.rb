@@ -668,6 +668,61 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "form inputs" do
+    it "marks the selected and disabled Select options" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "select",
+        props: {
+          "id" => "select-country",
+          "label" => "Country",
+          "name" => "country",
+          "options" => [
+            { "value" => "us", "value_text" => "United States", "selected" => true },
+            { "value" => "ca", "value_text" => "Canada", "disabled" => true },
+          ],
+        }
+      ).render[:html]
+      select = Nokogiri::HTML.fragment(html).at_css("select#select-country[name=country]")
+
+      expect(select.at_css("option[selected]").text).to eq("United States")
+      expect(select.at_css("option[disabled]").text).to eq("Canada")
+    end
+
+    it "renders Selectable List items with their form attributes" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "selectable_list",
+        props: {
+          "variant" => "radio",
+          "items" => [
+            { "text" => "Small", "input_options" => { "name" => "size", "value" => "small", "onclick" => "alert(1)" } },
+            { "text" => "Large", "checked" => true, "input_options" => { "name" => "size", "value" => "large" } },
+          ],
+        }
+      ).render[:html]
+      inputs = Nokogiri::HTML.fragment(html).css("li input[type=radio][name=size]")
+
+      expect(inputs.map { |input| input["value"] }).to eq(%w[small large])
+      expect(inputs.map { |input| input.key?("checked") }).to eq([false, true])
+      expect(html).not_to include("onclick")
+    end
+
+    it "leaves inline handlers out of form kits nested in Form Group" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "form_group",
+        children: <<~ERB
+          <%= pb_rails("textarea", props: { name: "notes", onkeyup: "alert(1)" }) %>
+          <%= pb_rails("select", props: { name: "genre", onchange: "alert(1)", attributes: { onfocus: "alert(1)" }, options: [{ value: "Pop" }] }) %>
+        ERB
+      ).render[:html]
+
+      expect(html).to include(%(name="notes"), %(name="genre"), "Pop")
+      expect(html).not_to include("alert(1)")
+    end
+  end
+
   describe "Draggable children" do
     it "renders only known tag names" do
       children = <<~ERB
@@ -707,6 +762,8 @@ RSpec.describe Playground::RailsRenderer do
       message overlay popover tooltip
       file_upload rich_text_editor
       pb_bar_graph pb_circle_chart pb_gauge_chart pb_line_graph
+      form_group form_pill phone_number_input radio select selectable_card selectable_card_icon
+      selectable_icon selectable_list star_rating textarea toggle
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

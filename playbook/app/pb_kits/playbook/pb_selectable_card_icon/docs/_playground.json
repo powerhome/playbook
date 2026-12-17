@@ -23,7 +23,8 @@
         "icon",
         "name",
         "value",
-        "inputId"
+        "inputId",
+        "inputOptions"
       ]
     },
     {
@@ -95,6 +96,9 @@
   "conditionals": {},
   "hints": {
     "default": {
+      "platforms": [
+        "react"
+      ],
       "presetName": "Default",
       "message": "Default combines a SelectableCard shell with an icon, title, supporting body text, and state-backed preview selection.",
       "type": "info"
@@ -125,5 +129,6 @@
   "hiddenProps": [
     "customIcon",
     "onChange"
-  ]
+  ],
+  "generatedRailsDefault": true
 }

@@ -7,7 +7,8 @@ module Playground
   # - Only schema-defined props for the Rails platform are kept
   # - html_options / data / aria / style are never forwarded, at any nesting
   #   level (e.g. Table title_props: { html_options: ... })
-  # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
+  # - on_error, onchange and onkeyup are never forwarded (rendered as inline JS handlers,
+  #   e.g. Image, Select, Textarea), nor is Select's attributes (any HTML attribute)
   # - Chart options (RailsPlaygroundKits::VERBATIM_KEY_PROPS) keep their keys as
   #   written and drop events, formatters, useHTML, renderTo, credits and prototype keys
   # - Code-like playground values are dropped
@@ -36,6 +37,9 @@ module Playground
       style
       on_error
       onError
+      onchange
+      onkeyup
+      attributes
     ].freeze
 
     # Dropped from chart options (VERBATIM_KEY_PROPS), with any *formatter key.
@@ -82,6 +86,8 @@ module Playground
       trigger_element_id
     ].freeze
     PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
+    # Every Rails kit takes id from KitBase, but the kit schemas do not list it.
+    ID_PROP_DEFINITION = { "id" => { "platforms" => %w[rails] } }.freeze
 
     # Kit JS passes these to querySelector(All) (Tooltip trigger, Popover append_to).
     SELECTOR_PROP_KEYS = %w[
@@ -435,7 +441,7 @@ module Playground
       @kit_prop_definitions ||= begin
         schema_props = kit_schema&.fetch("props", nil)
         if schema_props.present?
-          schema_props
+          ID_PROP_DEFINITION.merge(schema_props)
         else
           # Compound kits (flex/flex_item, card/card_header, …) have no
           # kit.schema.json under pb_#{path}/ — fall back to the Ruby kit class.

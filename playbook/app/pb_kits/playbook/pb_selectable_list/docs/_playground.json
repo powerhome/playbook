@@ -19,7 +19,8 @@
     {
       "name": "Selection",
       "props": [
-        "variant"
+        "variant",
+        "items"
       ]
     },
     {
@@ -40,6 +41,9 @@
   "presets": [
     {
       "name": "Checkbox list",
+      "platforms": [
+        "react"
+      ],
       "structureMode": "standard",
       "props": {
         "variant": "checkbox",
@@ -49,6 +53,9 @@
     },
     {
       "name": "Radio list",
+      "platforms": [
+        "react"
+      ],
       "structureMode": "standard",
       "props": {
         "variant": "radio",
@@ -58,6 +65,9 @@
     },
     {
       "name": "Item Props",
+      "platforms": [
+        "react"
+      ],
       "structureMode": "selectable_list_item_props",
       "props": {
         "selectableListItemChecked": true,
@@ -65,6 +75,74 @@
         "selectableListItemName": "spice",
         "selectableListItemValue": "mild",
         "variant": "checkbox"
+      }
+    },
+    {
+      "name": "Checkbox items",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_items",
+      "props": {
+        "variant": "checkbox",
+        "items": [
+          {
+            "text": "Mild",
+            "input_options": {
+              "name": "spice[]",
+              "value": "mild"
+            }
+          },
+          {
+            "text": "Medium",
+            "checked": true,
+            "input_options": {
+              "name": "spice[]",
+              "value": "medium"
+            }
+          },
+          {
+            "text": "Hot",
+            "input_options": {
+              "name": "spice[]",
+              "value": "hot"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Radio items",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "rails_items",
+      "props": {
+        "variant": "radio",
+        "items": [
+          {
+            "text": "Small",
+            "input_options": {
+              "name": "size",
+              "value": "small"
+            }
+          },
+          {
+            "text": "Medium",
+            "checked": true,
+            "input_options": {
+              "name": "size",
+              "value": "medium"
+            }
+          },
+          {
+            "text": "Large",
+            "input_options": {
+              "name": "size",
+              "value": "large"
+            }
+          }
+        ]
       }
     }
   ],
@@ -84,6 +162,14 @@
       "presetName": "Item Props",
       "message": "Item Props routes prefixed controls into the first SelectableList.Item.",
       "type": "info"
+    },
+    "rails_items": {
+      "platforms": [
+        "rails"
+      ],
+      "when": {},
+      "message": "On Rails, pass rows as items. Each item takes text, checked and input_options (name and value for the form field).",
+      "type": "info"
     }
   },
   "structureModes": {
@@ -91,11 +177,17 @@
     "modes": {
       "standard": {
         "label": "Standard",
+        "platforms": [
+          "react"
+        ],
         "template": "<SelectableList{{props}}>\n  {{children}}\n</SelectableList>",
         "children": "<SelectableList.Item label=\"Mild\" name=\"spice\" value=\"mild\" />\n<SelectableList.Item checked label=\"Medium\" name=\"spice\" value=\"medium\" />\n<SelectableList.Item label=\"Hot\" name=\"spice\" value=\"hot\" />"
       },
       "selectable_list_item_props": {
         "label": "SelectableList.Item Props",
+        "platforms": [
+          "react"
+        ],
         "template": "<SelectableList{{props}}>\n  <SelectableList.Item{{SelectableList.Item.props}} />\n  {{children}}\n</SelectableList>",
         "children": "<SelectableList.Item label=\"Medium\" name=\"spice\" value=\"medium\" />\n<SelectableList.Item label=\"Hot\" name=\"spice\" value=\"hot\" />",
         "props": {
@@ -103,6 +195,14 @@
           "selectableListItemName": "spice",
           "selectableListItemValue": "mild"
         }
+      },
+      "rails_items": {
+        "label": "Items",
+        "platforms": [
+          "rails"
+        ],
+        "template": "<SelectableList{{props}} />",
+        "children": ""
       }
     }
   },
@@ -179,6 +279,49 @@
     "selectableListItemDragId": "dragId",
     "selectableListItemDragHandle": "dragHandle",
     "selectableListItemClassName": "className"
+  },
+  "generatedRailsDefault": true,
+  "defaultsByPlatform": {
+    "rails": {
+      "items": [
+        {
+          "text": "Mild",
+          "input_options": {
+            "name": "spice[]",
+            "value": "mild"
+          }
+        },
+        {
+          "text": "Medium",
+          "checked": true,
+          "input_options": {
+            "name": "spice[]",
+            "value": "medium"
+          }
+        },
+        {
+          "text": "Hot",
+          "input_options": {
+            "name": "spice[]",
+            "value": "hot"
+          }
+        }
+      ]
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "text",
+      "selectableListItemLabel",
+      "selectableListItemText",
+      "selectableListItemName",
+      "selectableListItemValue",
+      "selectableListItemChecked",
+      "selectableListItemDefaultChecked",
+      "selectableListItemDragId",
+      "selectableListItemDragHandle",
+      "selectableListItemClassName"
+    ]
   },
   "hiddenProps": [
     "enableDrag"

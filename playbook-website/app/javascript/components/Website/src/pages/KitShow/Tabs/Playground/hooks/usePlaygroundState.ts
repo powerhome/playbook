@@ -568,8 +568,12 @@ export const usePlaygroundState = ({
     () =>
       Object.entries(propValues).some(
         ([name, p]) => p.enabled && !requiredPropNames.has(name)
-      ) || children !== baselineChildren,
-    [propValues, requiredPropNames, children, baselineChildren]
+      ) ||
+      children !== baselineChildren ||
+      // A children-only Rails preset (e.g. Form Group) enables no props, but it is
+      // still not the default example, so it needs the Reset button.
+      (platform === "rails" && activePresetIndex !== firstPresetIndex),
+    [propValues, requiredPropNames, children, baselineChildren, platform, activePresetIndex, firstPresetIndex]
   );
 
   const showChildren = useMemo(() => {

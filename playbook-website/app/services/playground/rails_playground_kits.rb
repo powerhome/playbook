@@ -94,6 +94,18 @@ module Playground
       pb_circle_chart
       pb_gauge_chart
       pb_line_graph
+      form_group
+      form_pill
+      phone_number_input
+      radio
+      select
+      selectable_card
+      selectable_card_icon
+      selectable_icon
+      selectable_list
+      star_rating
+      textarea
+      toggle
     ].freeze
 
     # Props whose hashes go to a JavaScript library as written (Highcharts

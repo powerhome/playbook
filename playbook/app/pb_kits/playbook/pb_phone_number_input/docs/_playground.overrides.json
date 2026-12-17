@@ -1,9 +1,10 @@
 {
   "template": "<PhoneNumberInput{{props}} />",
+  "generatedRailsDefault": true,
   "customProps": {
     "id": {
       "type": "string",
-      "platforms": ["react"],
+      "platforms": ["react", "rails"],
       "default": "phone-number-playground"
     }
   },

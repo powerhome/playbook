@@ -1,4 +1,6 @@
 {
+  "generatedRailsDefault": true,
+  "hiddenPropsByPlatform": { "rails": ["method", "onkeyup"] },
   "groups": [
     {
       "name": "Content",
@@ -57,6 +59,49 @@
         "required": true,
         "requiredIndicator": true
       }
+    },
+    {
+      "name": "Required label",
+      "platforms": ["rails"],
+      "props": {
+        "label": "Description",
+        "name": "description",
+        "placeholder": "This field is required",
+        "requiredIndicator": true
+      }
+    },
+    {
+      "name": "Auto resize",
+      "platforms": ["rails"],
+      "props": {
+        "label": "Notes",
+        "name": "notes",
+        "resize": "auto",
+        "rows": 1,
+        "value": "This field grows as you type."
+      }
+    },
+    {
+      "name": "Character count",
+      "platforms": ["rails"],
+      "props": {
+        "label": "Summary",
+        "name": "summary",
+        "characterCount": "19",
+        "maxCharacters": "100",
+        "value": "Counting characters"
+      }
+    },
+    {
+      "name": "Inline text",
+      "platforms": ["rails"],
+      "props": {
+        "inline": true,
+        "name": "comment",
+        "resize": "auto",
+        "rows": 1,
+        "value": "Try clicking into this text."
+      }
     }
   ],
   "conditionals": {
@@ -81,6 +126,12 @@
     "required": {
       "presetName": "Required",
       "message": "Required combines required with requiredIndicator so the label communicates the requirement.",
+      "type": "info"
+    },
+    "rails_character_count": {
+      "presetName": "Character count",
+      "platforms": ["rails"],
+      "message": "On Rails, character_count is the starting number only. Add your own JavaScript to update it as people type.",
       "type": "info"
     }
   }

@@ -16,10 +16,11 @@
     "value": "quarterly"
   },
   "hiddenProps": ["customIcon", "onChange"],
+  "generatedRailsDefault": true,
   "groups": [
     {
       "name": "Content",
-      "props": ["titleText", "bodyText", "icon", "name", "value", "inputId"]
+      "props": ["titleText", "bodyText", "icon", "name", "value", "inputId", "inputOptions"]
     },
     {
       "name": "State",
@@ -83,6 +84,7 @@
   "conditionals": {},
   "hints": {
     "default": {
+      "platforms": ["react"],
       "presetName": "Default",
       "message": "Default combines a SelectableCard shell with an icon, title, supporting body text, and state-backed preview selection.",
       "type": "info"

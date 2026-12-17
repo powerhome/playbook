@@ -15,10 +15,11 @@
     "value": "user1"
   },
   "hiddenProps": ["customIcon"],
+  "generatedRailsDefault": true,
   "groups": [
     {
       "name": "Content",
-      "props": ["icon", "text", "name", "value", "inputId"]
+      "props": ["icon", "text", "name", "value", "inputId", "inputOptions"]
     },
     {
       "name": "State",
@@ -86,6 +87,7 @@
   "conditionals": {},
   "hints": {
     "unchecked": {
+      "platforms": ["react"],
       "presetName": "Unchecked",
       "message": "Unchecked shows the default selectable icon with a visible checkbox input and state-backed preview toggling.",
       "type": "info"
@@ -101,8 +103,15 @@
       "type": "info"
     },
     "inputs_hidden": {
+      "platforms": ["react"],
       "presetName": "Inputs hidden",
       "message": "Inputs hidden renders without a visible form input; the playground wrapper still toggles the preview state when clicked.",
+      "type": "info"
+    },
+    "rails_inputs_hidden": {
+      "presetName": "Inputs hidden",
+      "platforms": ["rails"],
+      "message": "inputs: \"disabled\" renders only the icon and text. There is no form input, so it cannot be selected.",
       "type": "info"
     }
   }
