@@ -3662,15 +3662,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-virtual@npm:^3.12.0":
-  version: 3.13.0
-  resolution: "@tanstack/react-virtual@npm:3.13.0"
+"@tanstack/react-virtual@npm:^3.15.0":
+  version: 3.15.0
+  resolution: "@tanstack/react-virtual@npm:3.15.0"
   dependencies:
-    "@tanstack/virtual-core": "npm:3.13.0"
+    "@tanstack/virtual-core": "npm:3.21.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/89eaf76294be3cfe294304859db2b0f7364a9bf8934849e42cb8ef08435dfb28f5504d57b08b30426a811f127f8f6320ec6c14aa7fcd304bde4fbfeaef04bc36
+  checksum: 10c0/f1c28f5bd66d3dc3644cb582dde27715c762c8827e5030a18c3bbdc00de6aa71b8de9fd48fef2c3e71a7b71f842f0ab5a199249a9df747a95cb60c21d14e8160
   languageName: node
   linkType: hard
 
@@ -3681,10 +3681,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/virtual-core@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@tanstack/virtual-core@npm:3.13.0"
-  checksum: 10c0/88ff5fbd59b449e2ec2cafa9cac1ea6f449d84a593fb869ad9e8a467813e9060d4065517c5657c2de765c165453bb336751641cf670cb27143d51791bbfedc3a
+"@tanstack/virtual-core@npm:3.21.0":
+  version: 3.21.0
+  resolution: "@tanstack/virtual-core@npm:3.21.0"
+  checksum: 10c0/d6ca96ed912824d2bc94f04aa67dd900cb422d747e47e2f0d1440a5ff232380c80509683587fdc538cba6939fd1b24c354684162d2b1044bf89196f0ddeca223
   languageName: node
   linkType: hard
 
@@ -10547,7 +10547,7 @@ __metadata:
     "@popperjs/core": "npm:^2.11.8"
     "@powerhome/playbook-icons-react": "npm:2.12.0"
     "@tanstack/react-table": "npm:8.20.5"
-    "@tanstack/react-virtual": "npm:^3.12.0"
+    "@tanstack/react-virtual": "npm:^3.15.0"
     "@testing-library/jest-dom": "npm:6.7.0"
     "@testing-library/react": "npm:11.2.7"
     "@tiptap/core": "npm:3.0.7"
