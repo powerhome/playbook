@@ -11,7 +11,14 @@ $overlay_sizes: (
   xl: $space_xl,
 );
 
-$overlay_positions: left, right, top, bottom, x, y;
+// x and y never reach a class name: the kit turns them into left/right and
+// top/bottom, so only these four positions need styles.
+$overlay_directions: (
+  left: (gradient: to right, inset: 0 auto 0 0, size_property: width),
+  right: (gradient: to left, inset: 0 0 0 auto, size_property: width),
+  top: (gradient: to bottom, inset: 0 0 auto 0, size_property: height),
+  bottom: (gradient: to top, inset: auto 0 0 0, size_property: height),
+);
 
 $overlay_colors: (
   card_light: $card_light,
@@ -24,46 +31,50 @@ $overlay_colors: (
   error: $error
 );
 
-@mixin overlay($direction, $size, $color, $apply_gradient: true) {
+// Overlay class names (overlay_<color>_<direction>_<size>) for the given
+// colors, directions and sizes, as a comma list for :is().
+@function overlay_classes(
+  $colors: map-keys($overlay_colors),
+  $directions: map-keys($overlay_directions),
+  $sizes: map-keys($overlay_sizes)
+) {
+  $classes: ();
+  @each $color in $colors {
+    @each $direction in $directions {
+      @each $size in $sizes {
+        $classes: append($classes, ".overlay_#{$color}_#{$direction}_#{$size}", comma);
+      }
+    }
+  }
+  @return $classes;
+}
+
+@mixin overlay_base {
   display: block;
   position: absolute;
   pointer-events: none;
   z-index: 1;
   content: "";
-
-  @if $apply_gradient {
-    @if $direction == "left" {
-      inset: 0 auto 0 0;
-      background: linear-gradient(to right, $color 0%, transparent 100%);
-      width: $size;
-    } @else if $direction == "right" {
-      inset: 0 0 0 auto;
-      background: linear-gradient(to left, $color 0%, transparent 100%);
-      width: $size;
-    } @else if $direction == "top" {
-      inset: 0 0 auto 0;
-      background: linear-gradient(to bottom, $color 0%, transparent 100%);
-      height: $size;
-    } @else if $direction == "bottom" {
-      inset: auto 0 0 0;
-      background: linear-gradient(to top, $color 0%, transparent 100%);
-      height: $size;
-    }
-  } @else {
-    background: $color;
-  }
 }
 
 .pb_overlay {
   position: relative;
-  @each $color_name, $color in $overlay_colors {
-    .overlay_#{$color_name} {
-      @each $name, $size in $overlay_sizes {
-        @each $position in $overlay_positions {
-          &_#{$position}_#{$name} {
-            @include overlay($position, $size, $color);
-          }
-        }
+
+  :is(#{overlay_classes()}) {
+    @include overlay_base;
+  }
+
+  @each $direction, $styles in $overlay_directions {
+    @each $color_name, $color in $overlay_colors {
+      :is(#{overlay_classes($color_name, $direction)}) {
+        inset: map-get($styles, inset);
+        background: linear-gradient(map-get($styles, gradient), $color 0%, transparent 100%);
+      }
+    }
+
+    @each $name, $size in $overlay_sizes {
+      :is(#{overlay_classes(map-keys($overlay_colors), $direction, $name)}) {
+        #{map-get($styles, size_property)}: $size;
       }
     }
   }
@@ -124,15 +135,13 @@ $overlay_colors: (
   }
 
   &.no_gradient {
+    :is(#{overlay_classes()}) {
+      @include overlay_base;
+    }
+
     @each $color_name, $color in $overlay_colors {
-      .overlay_#{$color_name} {
-        @each $name, $size in $overlay_sizes {
-          @each $position in $overlay_positions {
-            &_#{$position}_#{$name} {
-              @include overlay($position, $size, $color, false);
-            }
-          }
-        }
+      :is(#{overlay_classes($color_name)}) {
+        background: $color;
       }
     }
 
