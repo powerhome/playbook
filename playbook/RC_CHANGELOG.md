@@ -1,3 +1,27 @@
+# ✨ 18.7.0.pre.rc.0
+
+##### December 16, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.0](https://github.com/powerhome/playbook/tree/18.7.0-rc.0) full list of changes:
+
+**Enhancement:**
+
+- React: **Mount Rails Kits With Createroot on React 18, Keep React 17 Support** [\#7082](https://github.com/powerhome/playbook/pull/7082) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Website: **Encode Route Params In Docs Loader Fetch Urls** [\#7110](https://github.com/powerhome/playbook/pull/7110) ([nidaqg](https://github.com/nidaqg))
+- Title Count: **Format Large Counts In Linear Time** [\#7102](https://github.com/powerhome/playbook/pull/7102) ([nidaqg](https://github.com/nidaqg))
+- Filter,dropdown,date Picker: **Sync Quickpick, Date Pickers and Interactive Applied Filters** [\#7098](https://github.com/powerhome/playbook/pull/7098) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Add Happy Holidays Page [\#7109](https://github.com/powerhome/playbook/pull/7109) ([kangaree](https://github.com/kangaree))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.6.0...18.7.0-rc.0)
+
 # ✨ 18.6.0.pre.rc.2
 
 ##### December 10, 2026
