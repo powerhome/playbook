@@ -4949,6 +4949,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"argparse@npm:^3.0.3":
+  version: 3.0.4
+  resolution: "argparse@npm:3.0.4"
+  checksum: 10c0/845346e39e677b46f8558cece7c8dad1f7045f8b86af33356d8565b26a16940bf770a14a51d6da40ce76554a141e0e95b514d055d1da17a2f1b42df7d523fa0f
+  languageName: node
+  linkType: hard
+
 "aria-query@npm:5.1.3, aria-query@npm:^5.0.0":
   version: 5.1.3
   resolution: "aria-query@npm:5.1.3"
@@ -6235,6 +6242,13 @@ __metadata:
   version: 6.0.1
   resolution: "entities@npm:6.0.1"
   checksum: 10c0/ed836ddac5acb34341094eb495185d527bd70e8632b6c0d59548cbfa23defdbae70b96f9a405c82904efa421230b5b3fd2283752447d737beffd3f3e6ee74414
+  languageName: node
+  linkType: hard
+
+"entities@npm:^8.1.0":
+  version: 8.1.0
+  resolution: "entities@npm:8.1.0"
+  checksum: 10c0/da0bf22912c19d2a4707783e1b905d3f6a977e93e0655a8d2c526455eb3996f668f9f2e4c2a07af8d6927d232c41b6e929a7044df0236c7bf6e9c38e070e3719
   languageName: node
   linkType: hard
 
@@ -9279,6 +9293,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"linkify-it@npm:^6.1.0":
+  version: 6.1.1
+  resolution: "linkify-it@npm:6.1.1"
+  dependencies:
+    uc.micro: "npm:^3.0.0"
+  checksum: 10c0/c45e04672edbef85d7c8592cf11f097bcfd1d7a7ac2988cf9824391d902c745a66d7ea5d3da705c4dba5bbb63674c6fb8fd7314e685bcd6f054925e484677a4b
+  languageName: node
+  linkType: hard
+
 "linkifyjs@npm:^4.2.0":
   version: 4.3.3
   resolution: "linkifyjs@npm:4.3.3"
@@ -9510,6 +9533,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"markdown-it@npm:>=14 <=15":
+  version: 15.0.3
+  resolution: "markdown-it@npm:15.0.3"
+  dependencies:
+    argparse: "npm:^3.0.3"
+    entities: "npm:^8.1.0"
+    linkify-it: "npm:^6.1.0"
+    mdurl: "npm:^2.1.0"
+    punycode.js: "npm:^2.3.1"
+    uc.micro: "npm:^3.0.0"
+  bin:
+    markdown-it: bin/markdown-it.mjs
+  checksum: 10c0/49e23f7c3b66bceaf4f411854db971eb103db16bdff5643861d5effd2f9b41b64fdeb1d9c43052d3cc7506df4f32ee58d6d5b21631a9abbe53de3c0e30480fd2
+  languageName: node
+  linkType: hard
+
 "markdown-it@npm:^14.0.0":
   version: 14.3.3
   resolution: "markdown-it@npm:14.3.3"
@@ -9658,6 +9697,13 @@ __metadata:
   version: 2.0.0
   resolution: "mdurl@npm:2.0.0"
   checksum: 10c0/633db522272f75ce4788440669137c77540d74a83e9015666a9557a152c02e245b192edc20bc90ae953bbab727503994a53b236b4d9c99bdaee594d0e7dd2ce0
+  languageName: node
+  linkType: hard
+
+"mdurl@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "mdurl@npm:2.1.0"
+  checksum: 10c0/aed11a75b791d596c7104fa6a3d84680e87cd2bfdb32ecfe512e795481d40a64b21d627b325ffd58aadcd15faf7498ac06130b8f198ebec437aceeead24bd1b1
   languageName: node
   linkType: hard
 
@@ -10576,7 +10622,7 @@ __metadata:
     jest-axe: "npm:11.0.0"
     jest-environment-jsdom: "npm:30.5.2"
     jest-fail-on-console: "npm:3.3.4"
-    prosemirror-markdown: "npm:^1.13.1"
+    prosemirror-markdown: "npm:^1.14.2"
     prosemirror-model: "npm:1.25.12"
     react: "npm:^17.0.2"
     react-dom: "npm:^17.0.2"
@@ -10637,7 +10683,7 @@ __metadata:
     postcss-flexbugs-fixes: "npm:^5.0.2"
     postcss-import: "npm:^14.1.0"
     postcss-preset-env: "npm:^7.0.1"
-    prosemirror-markdown: "npm:^1.13.1"
+    prosemirror-markdown: "npm:^1.14.2"
     prosemirror-model: "npm:1.25.12"
     react: "npm:^18.3.1"
     react-dom: "npm:^18.3.1"
@@ -11279,6 +11325,16 @@ __metadata:
     markdown-it: "npm:^14.0.0"
     prosemirror-model: "npm:^1.25.0"
   checksum: 10c0/53c48ef0d0d18ca0a7c39bdb18485508bfe10582f9b1d04d7114e6f6e9678a4481b318f310b19d4e95f65d947fbe6348affddcb909ad9b8c9f865cc07ceff22b
+  languageName: node
+  linkType: hard
+
+"prosemirror-markdown@npm:^1.14.2":
+  version: 1.14.2
+  resolution: "prosemirror-markdown@npm:1.14.2"
+  dependencies:
+    markdown-it: "npm:>=14 <=15"
+    prosemirror-model: "npm:^1.25.0"
+  checksum: 10c0/0ab800adbfb41957ae75830356f20447023368ee20a96146542e4b30287af2ac99bd98456135556432a6a1df24591ddc4f55d7fd5983c3317e269eeee134e638
   languageName: node
   linkType: hard
 
@@ -13285,6 +13341,13 @@ __metadata:
   version: 2.1.0
   resolution: "uc.micro@npm:2.1.0"
   checksum: 10c0/8862eddb412dda76f15db8ad1c640ccc2f47cdf8252a4a30be908d535602c8d33f9855dfcccb8b8837855c1ce1eaa563f7fa7ebe3c98fd0794351aab9b9c55fa
+  languageName: node
+  linkType: hard
+
+"uc.micro@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "uc.micro@npm:3.0.0"
+  checksum: 10c0/891907f5a389cdd48c5bad1a5516242a6db3a700620765b5bfe8b117a5632ccd276177382b0bd37aac85b56c90577840038cdd54f437dfbc30714cd2086a637a
   languageName: node
   linkType: hard
 
