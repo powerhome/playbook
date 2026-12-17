@@ -85,11 +85,78 @@ test("rejects scheme bypasses that hide javascript or vbscript in whitespace", (
 
 test("keeps allowlisted classes on React 17", () => {
   const { container } = render(
-    <RichTextContent html={'<div class="note"><span class="mention-user">@A</span></div>'} />
+    <RichTextContent html={'<div><span class="mention" data-id="u#4" data-label="Ada" data-type="mention">@Ada</span></div>'} />
   );
 
-  expect(container.querySelector("div.note")).not.toBeNull();
-  expect(container.querySelector("span.mention-user")).not.toBeNull();
+  const mention = container.querySelector("span.mention");
+  expect(mention).not.toBeNull();
+  expect(mention.getAttribute("data-id")).toBe("u#4");
+  expect(mention.textContent).toBe("@Ada");
+});
+
+test("drops a class that is not on the allowlist", () => {
+  const { container } = render(
+    <RichTextContent html={'<div class="fullscreen-overlay">Cover</div><span class="position_fixed z_index_max">Badge</span>'} />
+  );
+
+  const div = [...container.querySelectorAll("div")].find((node) => node.textContent === "Cover");
+  expect(div.hasAttribute("class")).toBe(false);
+  expect(container.querySelector("span").hasAttribute("class")).toBe(false);
+  expect(container.querySelector(".fullscreen-overlay")).toBeNull();
+});
+
+test("keeps allowed class tokens and drops the rest", () => {
+  const { container } = render(
+    <RichTextContent html={'<span class="mention fullscreen-overlay position_fixed  z_index_max">@Ada</span>'} />
+  );
+
+  expect(container.querySelector("span").getAttribute("class")).toBe("mention");
+});
+
+test("opens a named target in a new window with opener protection", () => {
+  const { container } = render(
+    <RichTextContent html={'<a href="https://example.com" target="x">Named</a>'} />
+  );
+
+  const link = container.querySelector("a");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel").split(/\s+/)).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+});
+
+test("does not keep _top or _parent as written", () => {
+  const { container } = render(
+    <RichTextContent html={'<a href="https://example.com" target="_top" rel="opener">Top</a><a href="https://example.com" target="_parent">Parent</a>'} />
+  );
+
+  container.querySelectorAll("a").forEach((link) => {
+    const rel = link.getAttribute("rel").split(/\s+/);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(rel).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+    expect(rel).not.toContain("opener");
+  });
+});
+
+test("keeps a _self or empty target explicit so a base target can't override it", () => {
+  const { container } = render(
+    <RichTextContent html={'<a href="https://example.com" target="_SELF" rel="opener">Self</a><a href="https://example.com" target="">Empty</a><a href="https://example.com" target>Bare</a><a href="https://example.com" target="  ">Spaces</a>'} />
+  );
+
+  container.querySelectorAll("a").forEach((link) => {
+    const rel = link.getAttribute("rel").split(/\s+/);
+    expect(link.getAttribute("target")).toBe("_self");
+    expect(rel).toContain("noopener");
+    expect(rel).not.toContain("opener");
+  });
+});
+
+test("strips opener from a link with no target", () => {
+  const { container } = render(
+    <RichTextContent html={'<a href="https://example.com" rel="opener nofollow">Plain</a>'} />
+  );
+
+  const link = container.querySelector("a");
+  expect(link.hasAttribute("target")).toBe(false);
+  expect(link.getAttribute("rel").split(/\s+/)).toEqual(["nofollow", "noopener"]);
 });
 
 test("forces noopener noreferrer when a link opens a new window", () => {

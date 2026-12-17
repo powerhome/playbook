@@ -55,6 +55,11 @@ const ALLOWED_ATTRIBUTES: { [tag: string]: string[] } = {
   span: ['class', 'data-id', 'data-label', 'data-type'],
 }
 
+// Class tokens kept on div/span. Tiptap's own extensions write none; `mention` is the class its
+// docs configure on Mention. Any other token could pull in a global Playbook class (overlays,
+// position, z-index) and is dropped.
+const ALLOWED_CLASSES = new Set(['mention'])
+
 const TEXT_ALIGN = /(?:^|;)\s*text-align\s*:\s*(center|justify|left|right)\s*(?:;|$)/i
 const BACKGROUND_COLOR = /(?:^|;)\s*background-color\s*:\s*([^;]+)/i
 const SAFE_COLOR = /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgb|hsl)a?\([\d.%\s,/]+\))$/i
@@ -120,11 +125,21 @@ const attributesFor = (element: Element): { [name: string]: string } => {
     const value = element.getAttribute(name)
     if (value == null) return
     if ((name === 'href' || name === 'src') && !isSafeUrl(value, tag === 'img')) return
+    if (name === 'class') {
+      const classes = value.split(/\s+/).filter((token) => ALLOWED_CLASSES.has(token))
+      if (classes.length) attributes.class = classes.join(' ')
+      return
+    }
     attributes[name] = value
   })
 
-  if (tag === 'a' && attributes.target?.toLowerCase() === '_blank') {
-    attributes.target = '_blank'
+  if (tag === 'a') {
+    // Any target other than _self (or empty) can open a new browsing context with window.opener set.
+    // Same-tab targets stay explicit so a page <base target> can't reopen them elsewhere, and every
+    // link gets noopener in case it inherits a <base target>.
+    const target = attributes.target?.trim().toLowerCase()
+    const opensNewContext = target != null && target !== '' && target !== '_self'
+    if (target != null) attributes.target = opensNewContext ? '_blank' : '_self'
     const rel = new Set(
       (attributes.rel || '')
         .toLowerCase()
@@ -132,7 +147,7 @@ const attributesFor = (element: Element): { [name: string]: string } => {
         .filter((token) => token && token !== 'opener')
     )
     rel.add('noopener')
-    rel.add('noreferrer')
+    if (opensNewContext) rel.add('noreferrer')
     attributes.rel = Array.from(rel).join(' ')
   }
 
