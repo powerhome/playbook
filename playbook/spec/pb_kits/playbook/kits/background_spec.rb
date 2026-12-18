@@ -47,10 +47,106 @@ RSpec.describe Playbook::PbBackground::Background do
   end
 
   describe "#custom_background_color_and_position" do
-    it "returns a hash with a hex value assigned to the background-color" do
+    it "returns the background-color and background-position declarations" do
       kit = subject.new(custom_color: "#1d99a8", background_position: "center right")
 
-      expect(kit.custom_background_color).to eq "background-color: #1d99a8;\n        background-position: center right"
+      expect(kit.custom_background_color).to eq "background-color: #1d99a8; background-position: center right"
+    end
+  end
+
+  describe "#background_style" do
+    let(:image_url) { "https://images.unsplash.com/photo-1528459801416?ixlib=rb-1.2.1&w=1000&q=80" }
+    let(:color_breakout) { "red; position: fixed; inset: 0; z-index: 9999" }
+
+    def style_for(**props)
+      subject.new(props).background_style
+    end
+
+    it "renders a valid image URL unchanged" do
+      expect(style_for(image_url: image_url))
+        .to eq "background-image: url('#{image_url}'); background-repeat: initial; background-size: cover"
+    end
+
+    it "keeps relative, spaced and data:image URLs", :aggregate_failures do
+      expect(style_for(image_url: "/assets/my image.png")).to include "url('/assets/my image.png')"
+      expect(style_for(image_url: "images/bg.png")).to include "url('images/bg.png')"
+      expect(style_for(image_url: "data:image/png;base64,iVBORw0KGgo=")).to include "url('data:image/png;base64,iVBORw0KGgo=')"
+    end
+
+    it "percent-encodes characters that end the url() value", :aggregate_failures do
+      style = style_for(image_url: "x'); position: fixed; inset: 0; z-index: 9999; background-image: url('https://elsewhere/img.png")
+
+      expect(style).to eq "background-image: url('x%27%29; position: fixed; inset: 0; z-index: 9999; background-image: url%28%27https://elsewhere/img.png'); " \
+                          "background-repeat: initial; background-size: cover"
+      expect(style_for(image_url: "a\"b\\c\nd")).to include "url('a%22b%5Cc%0Ad')"
+    end
+
+    it "drops image URLs with other schemes", :aggregate_failures do
+      expect(style_for(image_url: "javascript:alert(1)")).to be_nil
+      expect(style_for(image_url: "data:text/html,hi")).to be_nil
+      expect(subject.new(image_url: "javascript:alert(1)", transition: "fade").classname)
+        .to eq "pb_background_kit pb_background_color_light"
+    end
+
+    it "keeps valid background positions", :aggregate_failures do
+      expect(style_for(background_position: "center right")).to eq "background-position: center right"
+      expect(style_for(background_position: "50% 10px")).to eq "background-position: 50% 10px"
+      expect(style_for(background_position: "calc(100% - 10px) 0")).to eq "background-position: calc(100% - 10px) 0"
+    end
+
+    it "drops a background position breakout" do
+      expect(style_for(background_position: "center; position: fixed; inset: 0")).to be_nil
+    end
+
+    it "keeps valid custom colors", :aggregate_failures do
+      ["#0056CF", "#fff", "#ffffff80", "rgb(0, 86, 207)", "rgba(0,0,0,.5)", "hsl(214 100% 41%)", "tomato"].each do |color|
+        expect(style_for(custom_color: color)).to eq "background-color: #{color}"
+        expect(subject.new(custom_color: color).classname).to eq "pb_background_kit pb_background_custom_color"
+      end
+    end
+
+    it "drops a custom color breakout and falls back to background_color", :aggregate_failures do
+      [color_breakout, "red' x", 'red" x', "red} x", "red{ x", "red\\9", "red\nx"].each do |color|
+        expect(style_for(custom_color: color)).to be_nil
+        expect(subject.new(custom_color: color, background_color: "white").classname)
+          .to eq "pb_background_kit pb_background_color_white"
+      end
+    end
+
+    it "drops a custom color breakout when image_url is set" do
+      expect(style_for(custom_color: color_breakout, image_url: image_url))
+        .to eq "background-image: url('#{image_url}'); background-repeat: initial; background-size: cover"
+    end
+
+    it "applies custom color, position and html_options style with image_url" do
+      style = style_for(image_url: image_url, custom_color: "#0056CF", background_position: "top",
+                        html_options: { style: { min_height: "200px" } })
+
+      expect(style).to eq "background-image: url('#{image_url}'); background-repeat: initial; background-size: cover; " \
+                          "background-color: #0056CF; background-position: top; min-height: 200px"
+    end
+
+    it "applies a string html_options style without image_url" do
+      expect(style_for(custom_color: "tomato", html_options: { style: "color: white" }))
+        .to eq "background-color: tomato; color: white"
+    end
+  end
+
+  describe "rendering", type: :kit do
+    before { helper.extend Playbook::PbKitHelper }
+
+    it "renders the image and html_options style on the element" do
+      html = helper.pb_rails("background", props: { image_url: "/bg.png", html_options: { style: "min-height: 10px" } })
+
+      expect(html).to have_tag("div.pb_background_kit[style=\"background-image: url('/bg.png'); background-repeat: initial; " \
+                               "background-size: cover; min-height: 10px\"]")
+    end
+
+    it "renders no style attribute without image or custom values" do
+      html = helper.pb_rails("background")
+
+      expect(html).to have_tag("div.pb_background_kit.pb_background_color_light")
+      expect(html).not_to include "style="
     end
   end
 end
