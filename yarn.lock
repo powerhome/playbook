@@ -7846,10 +7846,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"intl-tel-input@npm:^24.7.0":
-  version: 24.7.0
-  resolution: "intl-tel-input@npm:24.7.0"
-  checksum: 10c0/dd51cda968ab69b154792cd101ed6eb07ebf446dcf636493d9f551d2e58b7ca1c1b99a817fea2a486110feeb2d3ca8e384d73a6f064665859804cf36c61d938f
+"intl-tel-input@npm:^29.5.13":
+  version: 29.5.13
+  resolution: "intl-tel-input@npm:29.5.13"
+  checksum: 10c0/fadc052647a06ac07a853730ee94d99fbbc69381a99f461cd333857909f513a140ea965e7b2ccb01d55f107e0132c468fca54ba331484ed5244652902e118363
   languageName: node
   linkType: hard
 
@@ -10562,7 +10562,7 @@ __metadata:
     highcharts: "npm:^11.4.8"
     highcharts-react-official: "npm:^3.2.1"
     identity-obj-proxy: "npm:3.0.0"
-    intl-tel-input: "npm:^24.7.0"
+    intl-tel-input: "npm:^29.5.13"
     jest: "npm:30.5.2"
     jest-axe: "npm:11.0.0"
     jest-environment-jsdom: "npm:30.5.2"
