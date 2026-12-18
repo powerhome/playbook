@@ -54,7 +54,8 @@
         "depth": 2,
         "label": "Month"
       }
-    ]
+    ],
+    "enableSorting": false
   },
   "groups": [
     {
@@ -3327,5 +3328,41 @@
   "children": {
     "editable": false,
     "default": ""
+  },
+  "customProps": {
+    "enableSorting": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": false
+    },
+    "sortIcon": {
+      "type": "string | string[]",
+      "platforms": [
+        "react"
+      ]
+    },
+    "collapsibleTrail": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
+    },
+    "subRowHeaders": {
+      "type": "array",
+      "platforms": [
+        "react"
+      ]
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "enableSorting",
+      "sortIcon",
+      "collapsibleTrail",
+      "subRowHeaders"
+    ]
   }
 }

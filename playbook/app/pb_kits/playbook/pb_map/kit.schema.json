@@ -40,6 +40,62 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Map.Controls": {
+      "count": "one",
+      "props": {
+        "zoomBtns": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "flyTo": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "zoomInClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "zoomOutClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "flyToClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": false
+    },
+    "MapCustomButton": {
+      "count": "many",
+      "props": {
+        "onClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "icon": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": false
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Map } from 'playbook-ui'",

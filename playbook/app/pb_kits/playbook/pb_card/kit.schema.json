@@ -193,20 +193,6 @@
       ],
       "default": "div"
     },
-    "headerColor": {
-      "type": "BackgroundColors | ProductColors | CategoryColors | StatusColors | \"none\"",
-      "platforms": [
-        "react"
-      ],
-      "default": "category_1"
-    },
-    "headerColorStriped": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": false
-    },
     "items": {
       "platforms": [
         "rails"
@@ -227,6 +213,46 @@
   },
   "globalProps": true,
   "globalEventProps": true,
+  "subcomponents": {
+    "Card.Header": {
+      "count": "one",
+      "props": {
+        "headerColor": {
+          "type": "BackgroundColors | ProductColors | CategoryColors | StatusColors | \"none\"",
+          "platforms": [
+            "react"
+          ],
+          "default": "category_1"
+        },
+        "headerColorStriped": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "padding": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Card.Body": {
+      "count": "one",
+      "props": {
+        "padding": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Card } from 'playbook-ui'",

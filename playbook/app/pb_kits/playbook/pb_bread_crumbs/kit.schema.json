@@ -6,15 +6,27 @@
     "react",
     "rails"
   ],
-  "props": {
-    "text": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
+  "props": {},
+  "globalProps": true,
+  "subcomponents": {
+    "BreadCrumbItem": {
+      "count": "many",
+      "props": {
+        "component": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "a",
+            "span"
+          ],
+          "default": "a"
+        }
+      },
+      "globalProps": true
     }
   },
-  "globalProps": true,
   "usage": {
     "react": {
       "import": "import { BreadCrumbs } from 'playbook-ui'",

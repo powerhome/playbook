@@ -68,30 +68,6 @@
         "rails"
       ]
     },
-    "getRootProps": {
-      "type": "function",
-      "platforms": [
-        "react"
-      ]
-    },
-    "getInputProps": {
-      "type": "function",
-      "platforms": [
-        "react"
-      ]
-    },
-    "isDragActive": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ]
-    },
-    "fileRejections": {
-      "type": "array",
-      "platforms": [
-        "react"
-      ]
-    },
     "files": {
       "platforms": [
         "rails"

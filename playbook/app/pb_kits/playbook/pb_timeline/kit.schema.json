@@ -49,6 +49,112 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Timeline.Item": {
+      "count": "many",
+      "props": {
+        "date": {
+          "type": "Date",
+          "platforms": [
+            "react"
+          ]
+        },
+        "icon": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "user"
+        },
+        "iconColor": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "default",
+            "royal",
+            "blue",
+            "purple",
+            "teal",
+            "red",
+            "yellow",
+            "green"
+          ],
+          "default": "default"
+        },
+        "lineStyle": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "solid",
+            "dotted"
+          ],
+          "default": "solid"
+        },
+        "showCurrentYear": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        }
+      },
+      "globalProps": true,
+      "globalEventProps": true
+    },
+    "Timeline.Step": {
+      "count": "one",
+      "props": {
+        "icon": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "user"
+        },
+        "iconColor": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "default",
+            "royal",
+            "blue",
+            "purple",
+            "teal",
+            "red",
+            "yellow",
+            "green"
+          ],
+          "default": "default"
+        }
+      },
+      "globalProps": true
+    },
+    "Timeline.Label": {
+      "count": "one",
+      "props": {
+        "date": {
+          "type": "Date",
+          "platforms": [
+            "react"
+          ]
+        },
+        "showCurrentYear": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Timeline } from 'playbook-ui'",

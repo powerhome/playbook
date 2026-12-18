@@ -158,6 +158,36 @@ function generateBaseConfig(schema, kitName) {
   return config;
 }
 
+/**
+ * A prop that `propTargets` routes to a subcomponent (Card `headerColor` → `Card.Header.props`)
+ * is documented under the schema's `subcomponents`, not the root `props`. Copy its definition
+ * into `customProps` (and its default into `defaults`) so the control keeps working, and hide it
+ * on the Rails tab since subcomponent props are React-only. Kit-authored `customProps` win.
+ */
+function addSubcomponentTargetProps(config, schema) {
+  const subcomponents = schema.subcomponents || {};
+  const added = {};
+  for (const [name, target] of Object.entries(config?.propTargets || {})) {
+    if (schema.props?.[name] || config.customProps?.[name] || typeof target !== 'string') continue;
+    const sub = target.replace(/\.props$/, '');
+    const definition = (subcomponents[sub] || subcomponents[`${schema.name}.${sub}`])?.props?.[name];
+    if (definition) added[name] = definition;
+  }
+  if (!Object.keys(added).length) return;
+
+  config.customProps = { ...added, ...config.customProps };
+  for (const [name, definition] of Object.entries(added)) {
+    if (definition.default !== undefined && config.defaults?.[name] === undefined) {
+      config.defaults = { ...config.defaults, [name]: definition.default };
+    }
+  }
+  const hiddenOnRails = config.hiddenPropsByPlatform?.rails || [];
+  config.hiddenPropsByPlatform = {
+    ...config.hiddenPropsByPlatform,
+    rails: [...hiddenOnRails, ...Object.keys(added).filter((name) => !hiddenOnRails.includes(name))],
+  };
+}
+
 // ============================================================================
 // Override Loading
 // ============================================================================
@@ -303,7 +333,8 @@ function processKit(kitDir, options = {}) {
     
     // 3. Merge overrides on top of base
     const finalConfig = deepMerge(baseConfig, overrides);
-    
+    addSubcomponentTargetProps(finalConfig, schema);
+
     // 4. Write output
     fs.writeFileSync(playgroundPath, JSON.stringify(finalConfig, null, 2) + '\n');
     

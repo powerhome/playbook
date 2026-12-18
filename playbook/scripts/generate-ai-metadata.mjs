@@ -468,12 +468,16 @@ function extractDefaults(content, props) {
     const destructure = extractBracedContent(content, start);
     const rest = content.slice(start + destructure.length + 1);
     if (!/^\s*=\s*(?:props|this\.props)\b/.test(rest)) continue;
+    applyDefaults(destructure, props);
+  }
+}
 
-    for (const entry of splitTopLevel(destructure)) {
-      const m = entry.match(/^(\w+)\s*=\s*([^]+)$/);
-      // Only literal defaults; functions, identifiers and expressions are not publishable values.
-      if (m && props[m[1]] && isLiteralDefault(m[2].trim())) props[m[1]].default = parseLiteral(m[2].trim());
-    }
+/** Literal defaults from the inside of a destructure, e.g. `size = "md", label`. */
+function applyDefaults(destructure, props) {
+  for (const entry of splitTopLevel(destructure)) {
+    const m = entry.match(/^(\w+)\s*=\s*([^]+)$/);
+    // Only literal defaults; functions, identifiers and expressions are not publishable values.
+    if (m && props[m[1]] && isLiteralDefault(m[2].trim())) props[m[1]].default = parseLiteral(m[2].trim());
   }
 }
 
@@ -498,41 +502,293 @@ function splitTopLevel(str) {
   return parts;
 }
 
+/** Text between `content[openIndex]` and its matching closer, e.g. the inside of `( ... )`. */
+function extractBalanced(content, openIndex, open, close) {
+  let depth = 0;
+  for (let i = openIndex; i < content.length; i++) {
+    if (content[i] === open) depth++;
+    if (content[i] === close && --depth === 0) return content.slice(openIndex + 1, i);
+  }
+  return null;
+}
+
+/** Index of the declaration `const Name` / `function Name`, or -1. */
+const findDeclaration = (content, name) =>
+  content.search(new RegExp(`(?:^|\\n)[ \\t]*(?:export\\s+)?(?:const|let|function)\\s+${name}\\b`));
+
+/**
+ * Source of one component: from its declaration to the next top-level declaration.
+ * Defaults are read from here so a sibling component in the same file can't supply them.
+ */
+function componentSource(content, name) {
+  const start = findDeclaration(content, name);
+  if (start === -1) return null;
+  const firstLine = content.indexOf('\n', start + 1);
+  const next = content.slice(firstLine).search(/\n(?:export\s+)?(?:default\s+)?(?:const|let|function|type|class)\s/);
+  return content.slice(start, next === -1 ? undefined : firstLine + next);
+}
+
+/**
+ * Name of the props type a component declares, or null when it takes no typed props.
+ * Handles `(props: T)`, `({ a, b }: T)`, `React.FC<T>` and `forwardRef<El, T>`.
+ * Returns `undefined` when the component has a props parameter whose type can't be read.
+ */
+function findPropsTypeName(content, name) {
+  const start = findDeclaration(content, name);
+  if (start === -1) return undefined;
+  const rest = content.slice(content.indexOf(name, start) + name.length);
+
+  const generic = rest.match(/^\s*:\s*(?:React\.)?(?:FC|FunctionComponent)<\s*(\w+)\s*>/) ||
+    rest.match(/^\s*=\s*(?:React\.)?forwardRef<[^,>]+,\s*(\w+)\s*>/);
+  if (generic) return generic[1];
+
+  const params = componentParams(content, name);
+  if (params === undefined) return undefined;
+  if (!params) return null;
+
+  if (params.startsWith('{')) {
+    const destructure = extractBalanced(params, 0, '{', '}');
+    const typed = params.slice(destructure.length + 2).match(/^\s*:\s*(\w+)/);
+    return typed ? typed[1] : undefined;
+  }
+  const typed = params.match(/^\w+\s*:\s*(\w+)/);
+  return typed ? typed[1] : undefined;
+}
+
+/**
+ * The first parameter list of a component, after `=`, an optional type annotation, generics and an
+ * optional forwardRef/memo wrapper. `undefined` when there is none.
+ */
+function componentParams(content, name) {
+  const start = findDeclaration(content, name);
+  if (start === -1) return undefined;
+  const rest = content.slice(content.indexOf(name, start) + name.length);
+  const head = rest.match(/^\s*(?::[^=]*)?=?\s*(?:<[^>]*>\s*)?(?:(?:React\.)?(?:forwardRef|memo)\s*\(\s*(?:function\s*\w*\s*)?)?/);
+  const open = head[0].length;
+  if (rest[open] !== '(') return undefined;
+  return extractBalanced(rest, open, '(', ')')?.trim() ?? undefined;
+}
+
+/**
+ * The `type Name = ...` statement in a file: its first `{ ... }` block (the props) and whether the
+ * statement intersects `GlobalProps` / `GlobalEventProps`. Follows one import when the type is
+ * declared in another file. Returns null when there is no such type or it has no literal block.
+ */
+function findTypeDeclaration(content, filePath, typeName) {
+  const match = new RegExp(`type\\s+${typeName}\\s*=`).exec(content);
+  if (!match) {
+    const imported = extractImports(content, filePath).get(typeName);
+    const importedContent = imported && readFile(imported.file);
+    return importedContent ? findTypeDeclaration(importedContent, imported.file, imported.exportName) : null;
+  }
+
+  // The statement ends at the first newline outside brackets whose next line doesn't continue it.
+  const start = match.index + match[0].length;
+  let depth = 0, end = start;
+  for (; end < content.length; end++) {
+    const ch = content[end];
+    if ('({['.includes(ch)) depth++;
+    if (')}]'.includes(ch)) depth--;
+    if (ch === ';' && depth === 0) break;
+    if (ch === '\n' && depth === 0 && end > start && !/^\s*[&|]/.test(content.slice(end + 1)) && /\S/.test(content.slice(start, end))) break;
+  }
+  const statement = content.slice(start, end);
+  const blockStart = statement.indexOf('{');
+  if (blockStart === -1) return null;
+  const block = extractBalanced(statement, blockStart, '{', '}');
+  const outside = statement.slice(0, blockStart) + statement.slice(blockStart + block.length + 2);
+  return {
+    block,
+    content,
+    filePath,
+    globalProps: /\bGlobalProps\b/.test(outside),
+    globalEventProps: /\bGlobalEventProps\b/.test(outside),
+  };
+}
+
 /**
  * Parse all props from a .tsx file.
  * Alias values are resolved only for props where Rails also lists values, since that is the case
  * where the two lists must be compared; other props keep the type string alone.
+ *
+ * Only the root component's props type is read. Subcomponent props types in the same file
+ * (e.g. Card.Header) are documented under `subcomponents` instead. When the root type can't be
+ * found, every `*Props` type in the file is merged as a fallback.
  */
 function parseTypeScript(filePath, railsProps = {}) {
   const content = readFile(filePath);
-  if (!content) return {};
+  if (!content) return { props: {}, globalEventProps: false };
 
   // Extract imports for resolving type aliases
   const imports = extractImports(content, filePath);
   const registry = buildKitTypeRegistry(content, imports);
   const aliasValues = (name, typeStr) => railsProps[name]?.values?.length ? resolveReactValues(typeStr, registry) : null;
 
-  const props = {};
-  const typeRegex = /type\s+(\w*(?:Props|PropTypes))\s*=\s*\{/g;
-  const matches = [...content.matchAll(typeRegex)];
-
-  // Files with subcomponents (e.g. Layout.Item) declare several props types, and all of them are
-  // merged (subcomponent props such as Card.Header `headerColor` are documented on the kit).
-  // The root component's props type is applied again at the end so its props win on a name
-  // collision (e.g. Layout `size` is not overwritten by Layout.Item `size`) without reordering keys.
   const kitName = path.basename(filePath, '.tsx').replace(/^_/, '');
-  const rootType = content.match(
-    new RegExp(`(?:const|function)\\s+${snakeToPascal(kitName)}\\s*=?\\s*(?:<[^>]*>)?\\s*\\(\\s*props\\s*:\\s*(\\w+)`)
-  )?.[1];
-  const ordered = [...matches, ...matches.filter((match) => match[1] === rootType)];
+  // The exported component (e.g. Popover exports `PbReactPopover`), else the one named after the kit.
+  const exported = content.match(/export\s+default\s+(?:function\s+)?(\w+)/)?.[1];
+  const rootName = exported && findDeclaration(content, exported) !== -1 ? exported : snakeToPascal(kitName);
+  const rootTypeName = findPropsTypeName(content, rootName);
+  const root = rootTypeName && findTypeDeclaration(content, filePath, rootTypeName);
 
-  for (const match of ordered) {
+  if (root) {
+    const props = parseTypeBlock(root.block, extractImports(root.content, root.filePath), aliasValues);
+    extractDefaults(componentSource(content, rootName) || content, props);
+    return { props, globalEventProps: root.globalEventProps };
+  }
+
+  const props = {};
+  for (const match of content.matchAll(/type\s+(\w*(?:Props|PropTypes))\s*=\s*\{/g)) {
     const block = extractBracedContent(content, match.index + match[0].length);
     Object.assign(props, parseTypeBlock(block, imports, aliasValues));
   }
-
   extractDefaults(content, props);
-  return props;
+  return { props, globalEventProps: usesGlobalEventProps(filePath) };
+}
+
+// =============================================================================
+// SUBCOMPONENTS
+// =============================================================================
+
+// Subcomponents that usually repeat inside their parent (Timeline.Item, Dropdown.Option, Table.Row, ...).
+// Override per kit in docs/_subcomponents.json.
+const REPEATING_SUBCOMPONENT = /(?:Item|Option|Row|Cell)$/;
+const SUBCOMPONENT_OVERRIDE_KEYS = new Set(['count', 'hidden']);
+
+/**
+ * Where a component identifier is defined: `{ file, name }`. Follows default imports, named
+ * imports and `export { default as X } from` barrels. Returns null when it can't be found.
+ */
+function resolveComponent(filePath, name, seen = new Set()) {
+  const key = `${filePath}#${name}`;
+  if (seen.has(key)) return null;
+  seen.add(key);
+  const content = readFile(filePath);
+  if (!content) return null;
+  if (findDeclaration(content, name) !== -1) return { file: filePath, name };
+
+  const resolveFrom = (from) => resolveFilePath(path.resolve(path.dirname(filePath), from));
+  const defaultImport = content.match(new RegExp(`import\\s+${name}\\s*(?:,\\s*\\{[^}]*\\})?\\s*from\\s*["'](\\.[^"']*)["']`));
+  if (defaultImport) {
+    const file = resolveFrom(defaultImport[1]);
+    return file && resolveDefaultExport(file, seen);
+  }
+
+  for (const [, names, from] of content.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]+)\}\s*from\s*["'](\.[^"']*)["']/g)) {
+    for (const item of names.split(',')) {
+      const [exported, local = exported] = item.trim().split(/\s+as\s+/);
+      if (local !== name) continue;
+      const file = resolveFrom(from);
+      if (!file) return null;
+      return exported === 'default' ? resolveDefaultExport(file, seen) : resolveComponent(file, exported, seen);
+    }
+  }
+  return null;
+}
+
+function resolveDefaultExport(filePath, seen) {
+  const name = readFile(filePath)?.match(/export\s+default\s+(?:function\s+)?(\w+)/)?.[1];
+  return name ? resolveComponent(filePath, name, seen) : null;
+}
+
+/**
+ * Subcomponents of a kit, as `[{ name, file, component, aliases }]`:
+ *   - `Kit.Sub = X` and `(Kit as T).Sub = X` assignments in the root file
+ *   - `Object.assign(Kit, { Sub: X })` in the root file
+ *   - standalone exports from this kit's folder in kits.js (ListItem, NavItem, ...)
+ */
+function discoverSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
+  const content = readFile(tsxFile);
+  if (!content) return [];
+  const pascal = snakeToPascal(kitName);
+  const found = [];
+  const add = (name, file, component) => {
+    const resolved = file && resolveComponent(file, component);
+    if (!resolved) throw new Error(`${name}: can't find component \`${component}\``);
+    // The same component under a second public name (Table.Row and the TableRow export) is an alias.
+    const existing = found.find((sub) => sub.file === resolved.file && sub.component === resolved.name);
+    if (existing) {
+      if (existing.name !== name && !existing.aliases.includes(name)) existing.aliases.push(name);
+    } else {
+      found.push({ name, file: resolved.file, component: resolved.name, aliases: [] });
+    }
+  };
+
+  const assignment = new RegExp(`^\\s*\\(?${pascal}(?:\\s+as\\s+\\w+)?\\)?\\.([A-Z]\\w*)\\s*=\\s*(\\w+)`, 'gm');
+  for (const [, sub, component] of content.matchAll(assignment)) add(`${pascal}.${sub}`, tsxFile, component);
+
+  const objectAssign = content.match(new RegExp(`Object\\.assign\\(\\s*${pascal}\\s*,\\s*\\{([^}]*)\\}`));
+  for (const entry of objectAssign?.[1].split(',') ?? []) {
+    const [sub, component = sub] = entry.split(':').map((s) => s.trim());
+    if (/^[A-Z]/.test(sub)) add(`${pascal}.${sub}`, tsxFile, component);
+  }
+
+  const kitsJs = readFile(kitsJsFile) || '';
+  const standalone = new RegExp(`export\\s*\\{\\s*default\\s+as\\s+(\\w+)\\s*\\}\\s*from\\s*["'][^"']*/pb_${kitName}/([^"']+)["']`, 'g');
+  for (const [, name, relative] of kitsJs.matchAll(standalone)) {
+    const file = resolveFilePath(path.join(kitDir, relative));
+    if (file === tsxFile) continue;
+    const component = file && readFile(file).match(/export\s+default\s+(?:function\s+)?(\w+)/)?.[1];
+    add(name, file, component || name);
+  }
+  return found;
+}
+
+/** Props, count and global prop opt-ins for one subcomponent, or null when it has no own props. */
+function parseSubcomponent({ name, file, component, aliases }) {
+  const content = readFile(file);
+  const typeName = findPropsTypeName(content, component);
+  if (typeName === null) return null;
+  const declaration = typeName && findTypeDeclaration(content, file, typeName);
+  if (!declaration) {
+    throw new Error(`${name}: can't parse props${typeName ? ` type \`${typeName}\`` : ''} in ${path.basename(file)}`);
+  }
+
+  const props = parseTypeBlock(declaration.block, extractImports(declaration.content, declaration.filePath));
+  const source = componentSource(content, component);
+  extractDefaults(source, props);
+  // Subcomponents often destructure in the parameter list: `({ size = "md" }: Props) =>`.
+  const params = componentParams(content, component);
+  if (params?.startsWith('{')) applyDefaults(extractBalanced(params, 0, '{', '}'), props);
+  const globalProps = declaration.globalProps || /\bglobalProps\(/.test(source);
+  if (!Object.keys(props).length && !declaration.globalEventProps) return null;
+
+  return {
+    ...(aliases.length && { aliases }),
+    count: REPEATING_SUBCOMPONENT.test(name) ? 'many' : 'one',
+    props,
+    globalProps,
+    ...(declaration.globalEventProps && { globalEventProps: true }),
+  };
+}
+
+/**
+ * `subcomponents` for kit.schema.json, keyed by the name developers write (`Timeline.Item`, `ListItem`).
+ * docs/_subcomponents.json can set `count` ("one" | "many") or `hidden: true` per subcomponent.
+ */
+function generateSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
+  const overridesFile = path.join(kitDir, 'docs', '_subcomponents.json');
+  const overrides = fs.existsSync(overridesFile) ? JSON.parse(readFile(overridesFile)) : {};
+  const discovered = discoverSubcomponents(kitName, kitDir, tsxFile, kitsJsFile);
+
+  for (const [name, override] of Object.entries(overrides)) {
+    if (!discovered.some((sub) => sub.name === name)) throw new Error(`_subcomponents.json: unknown subcomponent "${name}"`);
+    const unknown = Object.keys(override).filter((key) => !SUBCOMPONENT_OVERRIDE_KEYS.has(key));
+    if (unknown.length) throw new Error(`_subcomponents.json: unknown key "${unknown[0]}" on "${name}"`);
+    if (override.count && !['one', 'many'].includes(override.count)) {
+      throw new Error(`_subcomponents.json: count for "${name}" must be "one" or "many"`);
+    }
+  }
+
+  const subcomponents = {};
+  for (const sub of discovered) {
+    if (overrides[sub.name]?.hidden) continue;
+    const parsed = parseSubcomponent(sub);
+    if (!parsed) continue;
+    if (overrides[sub.name]?.count) parsed.count = overrides[sub.name].count;
+    subcomponents[sub.name] = parsed;
+  }
+  return subcomponents;
 }
 
 // =============================================================================
@@ -754,10 +1010,13 @@ export function generateSchema(kitName, options = {}) {
   const rbFile = path.join(kitDir, `${kitName}.rb`);
 
   const railsProps = parseRuby(rbFile);
-  const reactProps = parseTypeScript(tsxFile, railsProps);
-  const props = mergeProps(reactProps, railsProps);
+  const react = parseTypeScript(tsxFile, railsProps);
+  const props = mergeProps(react.props, railsProps);
+  const kitsJsFile = options.kitsJsFile || path.resolve(kitDir, '../../../javascript/kits.js');
+  const subcomponents = generateSubcomponents(kitName, kitDir, tsxFile, kitsJsFile);
 
-  if (Object.keys(props).length === 0) {
+  // A kit whose props all live on subcomponents (BreadCrumbs → BreadCrumbItem) is still documented.
+  if (Object.keys(props).length === 0 && Object.keys(subcomponents).length === 0) {
     if (options.verbose) console.log(`  ⏭️  ${kitName}: no props found`);
     return null;
   }
@@ -774,7 +1033,8 @@ export function generateSchema(kitName, options = {}) {
     platforms,
     props,
     globalProps: true,
-    ...(usesGlobalEventProps(tsxFile) && { globalEventProps: true }),
+    ...(react.globalEventProps && { globalEventProps: true }),
+    ...(Object.keys(subcomponents).length && { subcomponents }),
     usage: generateUsage(kitName, props, platforms, hasPlayground),
   };
 
@@ -872,9 +1132,13 @@ async function main() {
   console.log(`   ⏭️  Skipped:   ${skipped}`);
   console.log(`   ❌ Errors:    ${errors.length}`);
 
-  if (errors.length && opts.verbose) {
-    console.log('\n🔴 Errors:');
-    errors.forEach(({ kit, error }) => console.log(`   • ${kit}: ${error}`));
+  // A kit that can't be parsed (e.g. an exported subcomponent whose props type can't be read)
+  // fails the run, so the pre-commit and CI metadata checks catch it.
+  if (errors.length) {
+    // stderr, so the pre-commit hook (which discards stdout) still shows which kit failed.
+    console.error('\n🔴 Errors:');
+    errors.forEach(({ kit, error }) => console.error(`   • ${kit}: ${error}`));
+    process.exitCode = 1;
   }
 
   console.log('\n✨ Done!\n');
