@@ -11,7 +11,8 @@
       "name": "Content",
       "props": [
         "name",
-        "value"
+        "value",
+        "inputOptions"
       ]
     },
     {
@@ -73,7 +74,7 @@
     }
   },
   "hiddenProps": [
-    "inputOptions",
     "onChange"
-  ]
+  ],
+  "generatedRailsDefault": true
 }

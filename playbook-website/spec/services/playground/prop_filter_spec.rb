@@ -333,6 +333,25 @@ RSpec.describe Playground::PropFilter do
       expect(child).not_to have_key(:value)
     end
 
+    it "keeps a plain id, which kit schemas do not list, and drops any other" do
+      ids = ["phone-number", "phone number", "a\"] *"].map do |id|
+        described_class.filter_kit_and_globals(kit_name: "phone_number_input", props: { "id" => id })
+      end
+
+      expect(ids).to eq([{ id: "phone-number" }, {}, {}])
+    end
+
+    it "drops inline handlers and free-form attributes on Select and Textarea" do
+      select = described_class.filter_kit_and_globals(
+        kit_name: "select",
+        props: { "name" => "genre", "onchange" => "alert(1)", "attributes" => { "onfocus" => "alert(1)" } }
+      )
+      textarea = described_class.filter_child_props(kit_name: "textarea", props: { name: "notes", onkeyup: "alert(1)" })
+
+      expect(select).to eq(name: "genre")
+      expect(textarea).to eq(name: "notes")
+    end
+
     it "keeps only plain form attributes in input_options" do
       filtered = described_class.filter_kit_and_globals(
         kit_name: "checkbox",

@@ -9,6 +9,7 @@
     "variant": "display"
   },
   "hiddenProps": ["onClick"],
+  "generatedRailsDefault": true,
   "groups": [
     {
       "name": "Content",
@@ -17,6 +18,10 @@
     {
       "name": "Rating",
       "props": ["rating", "denominator", "variant"]
+    },
+    {
+      "name": "Form",
+      "props": ["name", "defaultValue", "required", "validationMessage", "inputOptions"]
     },
     {
       "name": "Appearance",
@@ -60,6 +65,16 @@
         "denominator": 5,
         "variant": "interactive"
       }
+    },
+    {
+      "name": "Interactive with value",
+      "platforms": ["rails"],
+      "props": {
+        "variant": "interactive",
+        "label": "Rate your visit",
+        "name": "visit_rating",
+        "defaultValue": "3"
+      }
     }
   ],
   "conditionals": {},
@@ -80,8 +95,17 @@
       "type": "info"
     },
     "interactive": {
+      "platforms": ["react"],
       "presetName": "Interactive",
       "message": "Interactive mode is ready for a click handler in product code; the playground keeps it visual.",
+      "type": "info"
+    },
+    "rails_interactive": {
+      "platforms": ["rails"],
+      "when": {
+        "variant": "interactive"
+      },
+      "message": "On Rails, interactive mode stores the chosen rating in a hidden input. Set name to submit it, and default_value for the starting rating. rating only applies to the display variant.",
       "type": "info"
     }
   }

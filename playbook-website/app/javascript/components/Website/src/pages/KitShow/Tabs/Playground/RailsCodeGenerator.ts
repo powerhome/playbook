@@ -190,13 +190,16 @@ const previewPropValues = (
   kitName: string,
   propValues: Record<string, PropValue>,
 ): Record<string, PropValue> => {
-  const { value, inputOptions } = propValues;
+  const { id, value, inputOptions } = propValues;
   const emitted = Object.fromEntries(
     Object.entries(propValues).map(([name, prop]) => [name, { ...prop, value: filterNestedInputOptions(prop.value) }]),
   );
 
   if (value?.enabled && kitName === "rich_text_editor" && (typeof value.value !== "string" || RICH_TEXT_MARKUP.test(value.value))) {
     emitted.value = { ...value, enabled: false };
+  }
+  if (id?.enabled && !PLAIN_ELEMENT_ID.test(String(id.value))) {
+    emitted.id = { ...id, enabled: false };
   }
   if (inputOptions?.enabled) {
     const options = filterInputOptions(inputOptions.value);
@@ -450,8 +453,11 @@ export const generateRailsCode = ({
     kitName === "card" &&
     propValues.background?.enabled &&
     propValues.background?.value === "dark";
+  // Like the preview, text replaces plain text children only, not nested kits.
+  const textReplacesChildren =
+    textPropEnabled && !looksLikeRailsChildren(children) && !looksLikeJsxChildren(children);
   const hasPlainChildren = Boolean(
-    children && children.trim().length > 0 && !textPropEnabled && !jsxBody
+    children && children.trim().length > 0 && !textReplacesChildren && !jsxBody
   );
 
   const dialogId = "dialog-playground-example";

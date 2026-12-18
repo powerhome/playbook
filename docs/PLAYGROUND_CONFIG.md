@@ -699,6 +699,10 @@ The standalone Playground page renders React only, so it also hides `hiddenProps
 
 The Rails preview limits two props that reach raw markup. Kits write `input_options` onto their `<input>` as attributes, so `Playground::PropFilter` keeps only plain form attributes (`name`, `value`, `required`, `accept` and similar) with plain values, and drops the rest, such as `on*` handlers. An `id` must be a plain element id. Rich Text Editor loads `value` into the editor as HTML, so the preview takes it as plain text only and leaves out values with `<` or `>`. `RailsCodeGenerator.ts` applies both rules, so copied ERB matches the preview.
 
+Props that Rails writes as inline JavaScript or free-form attributes are never rendered in the preview: `on_error`, `onchange` (Select), `onkeyup` (Textarea) and `attributes` (Select). Hide them on the Rails tab with `hiddenPropsByPlatform`, and add a new one to `BLOCKED_PROP_NAMES` in `Playground::PropFilter`. `id` works on every Rails kit, but only as a plain element id. To show an `id` control on the Rails tab, add it under `customProps`.
+
+Previews also remove inline `<script>` tags. If a Rails kit's behavior lives in an inline script (Date Picker, Selectable Card `display_input`, Selectable List), `LiveExampleRails.tsx` has to start it inside the preview.
+
 ## Gotchas
 
 ### Do not edit `_playground.json`
