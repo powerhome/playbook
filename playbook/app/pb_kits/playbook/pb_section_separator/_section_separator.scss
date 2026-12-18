@@ -71,29 +71,37 @@ $section_colors_dark: (
   }
 }
 
-// Color variations
+// Color variations: each color class only sets a custom property, and the
+// rules below read it. $section_separator_colored matches a separator with any
+// color class, with the same specificity as a single color class.
+$section_separator_colored: ":where(.pb_section_separator_kit):not(.pb_section_separator_color_default)";
+
 @each $color_name, $color_value in $section_selector_colors {
   .pb_section_separator_color_#{$color_name} {
-    &::before, &::after {
-      background: $color_value;
-    }
+    --pb-section-separator-color: #{$color_value};
+  }
+}
 
-    &.pb_section_separator_vertical {
-      &::after {
-        background: $color_value;
-      }
+#{$section_separator_colored} {
+  &::before, &::after {
+    background: var(--pb-section-separator-color, #{$border_light});
+  }
+
+  &.pb_section_separator_vertical {
+    &::after {
+      background: var(--pb-section-separator-color, #{$border_light});
     }
-    
-    &.pb_section_separator_dashed {
+  }
+
+  &.pb_section_separator_dashed {
+    &::before, &::after {
+      border: 1px dashed var(--pb-section-separator-color, #{$border_light});
+      background: none;
+    }
+    &.pb_section_separator_vertical {
       &::before, &::after {
-        border: 1px dashed $color_value;
+        border: 1px dashed var(--pb-section-separator-color, #{$border_light});
         background: none;
-      }
-      &.pb_section_separator_vertical {
-        &::before, &::after {
-          border: 1px dashed $color_value;
-          background: none;
-        }
       }
     }
   }
@@ -127,29 +135,31 @@ $section_colors_dark: (
 }
 
 // Dark mode color variations
-@each $color_name, $color_value in $section_selector_colors {
-  .pb_section_separator_kit.dark.pb_section_separator_color_#{$color_name} {
-    &::before, &::after {
-      background: $color_value;
-    }
+.pb_section_separator_kit.dark:not(.pb_section_separator_color_default) {
+  &::before, &::after {
+    background: var(--pb-section-separator-color, #{$border_dark});
+  }
 
+  &.pb_section_separator_vertical {
+    &::before, &::after {
+      content: "";
+      height: 100%;
+      width: 1.9px;
+      position: initial;
+      z-index: 0;
+      background: var(--pb-section-separator-color, #{$border_dark});
+    }
+  }
+
+  &.pb_section_separator_dashed {
+    &::before, &::after {
+      border: 1px dashed var(--pb-section-separator-color, #{$border_dark});
+      background: none;
+    }
     &.pb_section_separator_vertical {
       &::before, &::after {
-        @include section_separator_vertical(false);
-        background: $color_value;
-      }
-    }
-
-    &.pb_section_separator_dashed {
-      &::before, &::after {
-        border: 1px dashed $color_value;
+        border: 1px dashed var(--pb-section-separator-color, #{$border_dark});
         background: none;
-      }
-      &.pb_section_separator_vertical {
-        &::before, &::after {
-          border: 1px dashed $color_value;
-          background: none;
-        }
       }
     }
   }
