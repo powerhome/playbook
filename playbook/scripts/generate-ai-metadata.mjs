@@ -692,7 +692,7 @@ function resolveDefaultExport(filePath, seen) {
 }
 
 /**
- * Subcomponents of a kit, as `[{ name, file, component }]`:
+ * Subcomponents of a kit, as `[{ name, file, component, aliases }]`:
  *   - `Kit.Sub = X` and `(Kit as T).Sub = X` assignments in the root file
  *   - `Object.assign(Kit, { Sub: X })` in the root file
  *   - standalone exports from this kit's folder in kits.js (ListItem, NavItem, ...)
@@ -705,8 +705,12 @@ function discoverSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
   const add = (name, file, component) => {
     const resolved = file && resolveComponent(file, component);
     if (!resolved) throw new Error(`${name}: can't find component \`${component}\``);
-    if (!found.some((sub) => sub.file === resolved.file && sub.component === resolved.name)) {
-      found.push({ name, file: resolved.file, component: resolved.name });
+    // The same component under a second public name (Table.Row and the TableRow export) is an alias.
+    const existing = found.find((sub) => sub.file === resolved.file && sub.component === resolved.name);
+    if (existing) {
+      if (existing.name !== name && !existing.aliases.includes(name)) existing.aliases.push(name);
+    } else {
+      found.push({ name, file: resolved.file, component: resolved.name, aliases: [] });
     }
   };
 
@@ -731,7 +735,7 @@ function discoverSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
 }
 
 /** Props, count and global prop opt-ins for one subcomponent, or null when it has no own props. */
-function parseSubcomponent({ name, file, component }) {
+function parseSubcomponent({ name, file, component, aliases }) {
   const content = readFile(file);
   const typeName = findPropsTypeName(content, component);
   if (typeName === null) return null;
@@ -750,6 +754,7 @@ function parseSubcomponent({ name, file, component }) {
   if (!Object.keys(props).length && !declaration.globalEventProps) return null;
 
   return {
+    ...(aliases.length && { aliases }),
     count: REPEATING_SUBCOMPONENT.test(name) ? 'many' : 'one',
     props,
     globalProps,
@@ -1130,8 +1135,9 @@ async function main() {
   // A kit that can't be parsed (e.g. an exported subcomponent whose props type can't be read)
   // fails the run, so the pre-commit and CI metadata checks catch it.
   if (errors.length) {
-    console.log('\n🔴 Errors:');
-    errors.forEach(({ kit, error }) => console.log(`   • ${kit}: ${error}`));
+    // stderr, so the pre-commit hook (which discards stdout) still shows which kit failed.
+    console.error('\n🔴 Errors:');
+    errors.forEach(({ kit, error }) => console.error(`   • ${kit}: ${error}`));
     process.exitCode = 1;
   }
 

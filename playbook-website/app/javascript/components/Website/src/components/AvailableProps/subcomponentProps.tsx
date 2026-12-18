@@ -15,10 +15,12 @@ type SubcomponentPropsType = {
   subcomponents: Array<[string, SubcomponentEntry]>,
 }
 
-const usageText = (name: string, kitName: string) =>
-  name.includes('.')
+const usageText = (name: string, kitName: string, aliases: string[] = []) => {
+  const usage = name.includes('.')
     ? `<${name}> inside <${kitName}>`
     : `import { ${name} } from 'playbook-ui', used inside <${kitName}>`
+  return aliases.length ? `${usage}. Also exported as ${aliases.join(', ')}.` : usage
+}
 
 // Global props are filtered out of the table (as for the kit itself), so say which ones apply.
 const acceptsText = (sub: SubcomponentEntry, hasOwnProps: boolean) => {
@@ -84,7 +86,7 @@ const SubcomponentProps = ({
                 color="light"
                 dark={darkMode}
                 marginTop="xxs"
-                text={usageText(name, kitName)}
+                text={usageText(name, kitName, sub.aliases)}
             />
             {accepts && (
               <Body

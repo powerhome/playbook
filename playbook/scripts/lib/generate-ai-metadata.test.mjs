@@ -212,6 +212,15 @@ test('subcomponents are keyed by the name developers write, with their own props
   assert.equal(schema.subcomponents.SampleRow.count, 'many');
 });
 
+test('a standalone export of an assigned subcomponent is recorded as an alias', (t) => {
+  const schema = subcomponentSchema(t, {
+    kitsJs: "export { default as SampleItem } from '../pb_kits/playbook/pb_sample/_item'\n",
+  });
+  assert.equal(schema.subcomponents.SampleItem, undefined);
+  assert.deepEqual(schema.subcomponents['Sample.Item'].aliases, ['SampleItem']);
+  assert.equal(schema.subcomponents['Sample.Header'].aliases, undefined);
+});
+
 test('root props only come from the root type; a subcomponent opting into GlobalEventProps does not opt in the kit', (t) => {
   const schema = subcomponentSchema(t);
   assert.deepEqual(Object.keys(schema.props), ['size']);

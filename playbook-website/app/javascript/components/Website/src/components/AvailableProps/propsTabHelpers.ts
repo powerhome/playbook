@@ -7,6 +7,7 @@ type PropEntry = {
 }
 
 export type SubcomponentEntry = {
+  aliases?: string[]
   count?: "one" | "many"
   props?: Record<string, PropValue>
   globalProps?: boolean

@@ -408,6 +408,9 @@
       "globalProps": true
     },
     "Table.Row": {
+      "aliases": [
+        "TableRow"
+      ],
       "count": "many",
       "props": {
         "collapsible": {

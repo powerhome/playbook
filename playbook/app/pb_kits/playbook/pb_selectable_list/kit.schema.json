@@ -43,6 +43,9 @@
   "globalProps": true,
   "subcomponents": {
     "SelectableList.Item": {
+      "aliases": [
+        "SelectableListItem"
+      ],
       "count": "many",
       "props": {
         "checked": {

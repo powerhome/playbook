@@ -145,6 +145,7 @@ React subcomponents with props of their own are listed under `subcomponents`, ke
 | Field | Meaning |
 |-------|---------|
 | key | `Kit.Sub` for `Kit.Sub = X` (or `Object.assign`) in the kit's root file; the export name (`ListItem`, `NavItem`) for standalone exports in `app/javascript/kits.js` |
+| `aliases` | Other public names for the same component, e.g. `["TableRow"]` on `Table.Row`. Only present when there are any |
 | `count` | `"one"` per parent (`Card.Header`) or `"many"` (`Timeline.Item`). Names ending in `Item`, `Option`, `Row` or `Cell` default to `"many"`; everything else to `"one"` |
 | `props` | Props declared on the subcomponent's own props type, React only |
 | `globalProps` | Its props type includes `GlobalProps` (or it calls `globalProps()`) |
