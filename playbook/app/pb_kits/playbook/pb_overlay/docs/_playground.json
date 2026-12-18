@@ -4,9 +4,9 @@
   "defaults": {
     "color": "card_light",
     "dynamic": false,
+    "fullScreen": false,
     "gradient": true,
     "scrollBarNone": false,
-    "fullScreen": false,
     "layout": {
       "bottom": "full"
     },
@@ -243,10 +243,6 @@
       }
     }
   },
-  "hiddenProps": [
-    "position",
-    "size"
-  ],
   "hiddenPropsByPlatform": {
     "react": [
       "dynamic"

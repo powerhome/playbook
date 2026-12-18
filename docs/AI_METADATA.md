@@ -125,6 +125,46 @@ When React and Rails types, enum values or defaults differ, the field is split i
 
 Enum values count as matching when they contain the same values in any order, ignoring duplicates and blanks.
 
+### Subcomponents
+
+React subcomponents with props of their own are listed under `subcomponents`, keyed by the name developers write. Their props are **not** in the root `props`:
+
+```json
+"subcomponents": {
+  "Timeline.Item": {
+    "count": "many",
+    "props": {
+      "lineStyle": { "type": "enum", "values": ["solid", "dotted"], "platforms": ["react"], "default": "solid" }
+    },
+    "globalProps": true,
+    "globalEventProps": true
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| key | `Kit.Sub` for `Kit.Sub = X` (or `Object.assign`) in the kit's root file; the export name (`ListItem`, `NavItem`) for standalone exports in `app/javascript/kits.js` |
+| `count` | `"one"` per parent (`Card.Header`) or `"many"` (`Timeline.Item`). Names ending in `Item`, `Option`, `Row` or `Cell` default to `"many"`; everything else to `"one"` |
+| `props` | Props declared on the subcomponent's own props type, React only |
+| `globalProps` | Its props type includes `GlobalProps` (or it calls `globalProps()`) |
+| `globalEventProps` | Its props type includes `& GlobalEventProps`. The kit-level `globalEventProps` only reflects the root component |
+
+Subcomponents without props of their own are left out. Rails subcomponent props are not included yet.
+
+#### Overriding count or hiding a subcomponent
+
+Add `docs/_subcomponents.json` to the kit when the default count is wrong or a subcomponent is internal:
+
+```json
+{
+  "Table.Header": { "count": "many" },
+  "Layout.Game": { "hidden": true }
+}
+```
+
+Unknown subcomponent names, unknown keys and `count` values other than `"one"`/`"many"` fail generation.
+
 When React has no literal values to compare (a plain `string`, or a type the generator cannot resolve) but Rails lists values, only Rails is recorded and React is left open. The Rails list is never presented as React's:
 
 ```json
@@ -185,17 +225,21 @@ When React has no literal values to compare (a plain `string`, or a type the gen
 ### Kit Schema Generation (`generate-ai-metadata.mjs`)
 
 1. Scans `app/pb_kits/playbook/pb_*/` directories
-2. Parses TypeScript (`.tsx`) files for React prop types
+2. Parses the root component's props type in `_kit.tsx` for React props (the default export, else the component named after the kit)
 3. Parses Ruby (`.rb`) files for Rails prop definitions
 4. Merges props from both platforms. Shared `type`, `values` and `default` become `{ react, rails }` when they differ; otherwise a single value is stored.
-5. Generates descriptions from component names
-6. Outputs `kit.schema.json` in each component folder
+5. Finds subcomponents (`Kit.Sub = X`, `Object.assign`, standalone exports in `kits.js`), follows each import (including `index` barrels) and parses its props type into `subcomponents`
+6. Generates descriptions from component names
+7. Outputs `kit.schema.json` in each component folder
+
+Generation fails (non-zero exit, so pre-commit and CI catch it) when a subcomponent can't be found or its props type can't be parsed. Hide internal subcomponents in `docs/_subcomponents.json` if needed.
 
 **Known Limitations:**
 
 The TypeScript parsing uses regex patterns rather than a full AST parser:
 
-- Only `type XProps = { ... }` patterns are parsed (not `interface`)
+- Only `type XProps = { ... }` patterns are parsed (not `interface`). If the root component's props type can't be found, every `*Props` type in the root file is merged as a fallback
+- Defaults are read from `const { x = "default" } = props` in the component. Subcomponents also read defaults from a destructured parameter (`({ x = "default" }: Props) =>`)
 - Props defined via type composition (`extends`, `&`) may be missed
 - Imported prop types from other files are not followed, except type aliases that are literal unions (see below)
 - Complex patterns like `typeof X[number]` aren't resolved
@@ -238,7 +282,7 @@ When Playbook changes, the schema updates automatically - no manual edits needed
 Parses `utilities/globalEventProps.ts` into `utilities/global-event-props.schema.json`.
 
 - React-only (JavaScript event callbacks)
-- Opt-in: kit schemas set `globalEventProps: true` when props include `& GlobalEventProps`
+- Opt-in: kit schemas set `globalEventProps: true` when the root props type includes `& GlobalEventProps`; subcomponents set it on their own entry under `subcomponents` (e.g. `ListItem`, `Timeline.Item`, `ProgressStepItem`). The website shows the Global Event Props tab when either opts in
 - Separate from class-based `GlobalProps` / `global-props.schema.json`
 
 Website props tables read `globalEventPropsValues.ts`, generated from that schema by:
@@ -361,7 +405,10 @@ The Husky pre-commit hook keeps generated docs metadata in sync. When you commit
 - `playbook/app/pb_kits/playbook/tokens/_screen_sizes.scss` - Breakpoints
 - `playbook/app/pb_kits/playbook/pb_*/kit.schema.json` - Kit schemas
 - `playbook/app/pb_kits/playbook/pb_*/docs/_playground.overrides.json` - Playground overrides
+- `playbook/app/pb_kits/playbook/pb_*/docs/_subcomponents.json` - Subcomponent count / hidden overrides
+- `playbook/app/javascript/kits.js` - Standalone subcomponent exports (ListItem, NavItem, …)
 - `playbook/lib/playbook/forms/**/*.rb`, `playbook/lib/playbook/pb_forms*.rb`, `playbook/lib/playbook/kit_base.rb` - Rails form builder / helpers
+- `playbook/scripts/generate-ai-metadata.mjs`, `playbook/scripts/generate-playground-configs.js` - Schema and playground generators
 - `playbook/scripts/build-ai-dist.mjs`, `playbook/scripts/review-form-metadata.mjs`, `playbook/scripts/lib/*form*`, `playbook/scripts/lib/usage-faqs.mjs` - Form metadata pipeline
 
 **If the hook fails:**

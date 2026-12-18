@@ -418,6 +418,85 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Dropdown.Option": {
+      "count": "many",
+      "props": {
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "option": {
+          "type": "GenericObject",
+          "platforms": [
+            "react"
+          ]
+        },
+        "padding": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Dropdown.Trigger": {
+      "count": "one",
+      "props": {
+        "customDisplay": {
+          "type": "React.ReactChild[] | React.ReactChild",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "placeholder": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Dropdown.Container": {
+      "count": "one",
+      "props": {
+        "constrainHeight": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "searchbar": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Dropdown } from 'playbook-ui'",

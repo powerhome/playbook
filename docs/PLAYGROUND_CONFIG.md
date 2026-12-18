@@ -482,6 +482,8 @@ Each mode can define:
 
 When the subcomponent has props but no schema, create playground-only controls with `customProps` and route them with `propTargets`.
 
+Subcomponent props that are in the kit schema's `subcomponents` (see [AI metadata](./AI_METADATA.md#subcomponents)) don't need a `customProps` entry. Route the real prop name to the subcomponent (`"headerColor": "Card.Header.props"`) and `generate:playground-configs` copies its definition and default from the schema into `customProps`, and hides it on the Rails tab. An authored `customProps` entry wins.
+
 **Prefer the real prop names developers pass** (`text`, `active`, `marginY`, `iconLeft`) so the props panel matches generated code. Avoid inventing prefixed names like `navItemText` unless the real name collides with a parent kit prop (for example Nav’s own `link` vs NavItem `link`).
 
 ### Apply props to every child (preferred for lists)

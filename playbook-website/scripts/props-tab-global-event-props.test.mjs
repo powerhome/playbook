@@ -24,9 +24,13 @@ const HELPERS_PATH = path.join(
   'playbook-website/app/javascript/components/Website/src/components/AvailableProps/propsTabHelpers.ts'
 )
 
-const { shouldShowGlobalEventPropsTab, filterKitPropsForPropsTab } = await import(
-  HELPERS_PATH
-)
+const {
+  filterKitPropsForPropsTab,
+  globalEventPropsComponents,
+  shouldShowGlobalEventPropsTab,
+  subcomponentAnchorId,
+  subcomponentsForPropsTab,
+} = await import(HELPERS_PATH)
 
 function readKitSchema(kitName) {
   return JSON.parse(
@@ -84,6 +88,43 @@ test('shouldShowGlobalEventPropsTab is react-only and opt-in', () => {
   assert.equal(shouldShowGlobalEventPropsTab(null, 'react'), false)
   assert.equal(shouldShowGlobalEventPropsTab(readKitSchema('body'), 'react'), true)
   assert.equal(shouldShowGlobalEventPropsTab(readKitSchema('badge'), 'react'), false)
+})
+
+test('the tab also shows when only a subcomponent opts in (List, Timeline, Progress Step)', () => {
+  const listItemOnly = { name: 'List', subcomponents: { ListItem: { globalEventProps: true } } }
+  assert.equal(shouldShowGlobalEventPropsTab(listItemOnly, 'react'), true)
+  assert.equal(shouldShowGlobalEventPropsTab(listItemOnly, 'rails'), false)
+  assert.deepEqual(globalEventPropsComponents(listItemOnly), ['ListItem'])
+  assert.deepEqual(globalEventPropsComponents({ name: 'Card', globalEventProps: true }), ['Card'])
+
+  for (const [kit, sub] of [['list', 'ListItem'], ['timeline', 'Timeline.Item'], ['progress_step', 'ProgressStepItem']]) {
+    const schema = readKitSchema(kit)
+    assert.equal(schema.subcomponents[sub].globalEventProps, true, `${sub} should opt into global event props`)
+    assert.equal(shouldShowGlobalEventPropsTab(schema, 'react'), true, `${kit} should show the tab`)
+  }
+})
+
+test('subcomponentsForPropsTab lists one-per-parent subcomponents first, React only', () => {
+  const schema = {
+    subcomponents: {
+      'Table.Row': { count: 'many' },
+      'Table.Head': { count: 'one' },
+      'Table.Cell': { count: 'many' },
+      'Table.Body': { count: 'one' },
+    },
+  }
+  assert.deepEqual(
+    subcomponentsForPropsTab(schema, 'react').map(([name]) => name),
+    ['Table.Head', 'Table.Body', 'Table.Row', 'Table.Cell']
+  )
+  assert.deepEqual(subcomponentsForPropsTab(schema, 'rails'), [])
+  assert.deepEqual(subcomponentsForPropsTab({}, 'react'), [])
+})
+
+test('subcomponentAnchorId', () => {
+  assert.equal(subcomponentAnchorId('Card.Header'), 'subcomponent-card-header')
+  assert.equal(subcomponentAnchorId('ListItem'), 'subcomponent-list-item')
+  assert.equal(subcomponentAnchorId('AdvancedTable.Body'), 'subcomponent-advanced-table-body')
 })
 
 test('filterKitPropsForPropsTab excludes global props always', () => {

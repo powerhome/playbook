@@ -144,6 +144,27 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "RichTextEditor.Content": {
+      "count": "one",
+      "props": {
+        "html": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "renderMention": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": false
+    }
+  },
   "usage": {
     "react": {
       "import": "import { RichTextEditor } from 'playbook-ui'",

@@ -1,0 +1,5 @@
+{
+  "Layout.Round": { "count": "many" },
+  "Layout.Game": { "hidden": true },
+  "Layout.Participant": { "count": "many" }
+}

@@ -201,6 +201,20 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "MultiLevelSelect.Options": {
+      "count": "one",
+      "props": {
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { MultiLevelSelect } from 'playbook-ui'",

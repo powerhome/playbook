@@ -100,6 +100,213 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "NavItem": {
+      "count": "many",
+      "props": {
+        "active": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "highlighted_border": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "fontWeight": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "regular",
+            "bold",
+            "bolder"
+          ]
+        },
+        "collapsible": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "fontSize": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "normal",
+            "small"
+          ],
+          "default": "normal"
+        },
+        "iconLeft": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "iconRight": {
+          "type": "string | string[]",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onIconRightClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onIconLeftClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "imageUrl": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "link": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "target": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "_blank",
+            "_self",
+            "_parent",
+            "_top"
+          ],
+          "default": "_self"
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "collapsibleTrail": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "collapsed": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "orientation": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "variant": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "normal",
+            "subtle",
+            "bold"
+          ]
+        },
+        "margin": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginBottom": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginTop": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginRight": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginLeft": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginX": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "marginY": {
+          "type": "Spacing",
+          "platforms": [
+            "react"
+          ]
+        },
+        "disabled": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "itemSpacing": {
+          "type": "GenericObject",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Nav } from 'playbook-ui'",

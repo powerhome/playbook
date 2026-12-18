@@ -21,10 +21,6 @@
     "editable": true,
     "default": "<Card padding=\"md\">\n  <Body text=\"Overlay content\" />\n</Card>"
   },
-  "hiddenProps": [
-    "position",
-    "size"
-  ],
   "hiddenPropsByPlatform": {
     "react": ["dynamic"]
   },
