@@ -303,9 +303,11 @@ export const usePlaygroundState = ({
       if (requiredPropNames.has(name) && !value.enabled) {
         return;
       }
+      // The Rails preview and copied ERB take their rows from the data preset, so
+      // a column edit there must keep it. An edited value still counts as modified.
       if (
         playgroundConfig?.dataPresets &&
-        (name === "columnDefinitions" || name === "tableData")
+        (name === "tableData" || (name === "columnDefinitions" && platform !== "rails"))
       ) {
         setActiveDataPresetKey(null);
       }
@@ -354,6 +356,7 @@ export const usePlaygroundState = ({
       activeDataPresetKey,
       activeStructureMode,
       getChildrenForState,
+      platform,
     ]
   );
 
