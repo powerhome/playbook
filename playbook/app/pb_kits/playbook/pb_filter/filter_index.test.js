@@ -319,7 +319,10 @@ const renderAutoSubmitDateChip = (mode, value = "05/06/2026") => {
     <div class="pb_popover_tooltip hide" id="auto-chip-popover">
       <div data-pb-filter-date-mount></div>
     </div>
-    <form><input id="auto-target" name="dates" /></form>
+    <form>
+      <input id="auto-target" name="dates" />
+      <button type="submit" id="auto-apply">Apply</button>
+    </form>
   `;
   document.body.appendChild(container);
   const requestSubmit = jest.fn();
@@ -370,17 +373,20 @@ describe("PbFilter date-picker chips auto-submit once the selection is done (Rai
     expect(autoEditorOpen()).toBe(false);
   });
 
-  test("range mode does not submit a start date alone when closed", async () => {
+  test("range mode keeps a start date alone out of the form", async () => {
     let requestSubmit;
     ({ container, requestSubmit } = renderAutoSubmitDateChip("range", "05/06/2026 to 05/08/2026"));
     await flush();
 
     autoChip().click();
     clickAutoDay("May 13, 2026");
+    expect(document.getElementById("auto-target").value).toBe("");
     autoChip().click();
 
     expect(autoEditorOpen()).toBe(false);
     expect(requestSubmit).not.toHaveBeenCalled();
+    expect(document.getElementById("auto-target").value).toBe("");
+    expect(autoChip().dataset.pbFilterValue).toBe("05/06/2026 to 05/08/2026");
   });
 
   test("multiple mode submits once when the popover closes", async () => {
@@ -396,5 +402,22 @@ describe("PbFilter date-picker chips auto-submit once the selection is done (Rai
 
     autoChip().click();
     expect(requestSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  test("multiple mode leaves the submit to Apply when Apply closes the chip", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("multiple"));
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    container.querySelector("form").addEventListener("submit", onSubmit);
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+    await flush();
+    document.getElementById("auto-apply").click();
+
+    expect(autoEditorOpen()).toBe(false);
+    expect(requestSubmit).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

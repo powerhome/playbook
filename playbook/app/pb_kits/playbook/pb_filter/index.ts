@@ -163,19 +163,31 @@ export default class PbFilter extends PbEnhancedElement {
       this._bodyClickHandler = null;
     }
 
+    this.resetIncompleteRange();
     this.submitPendingDates();
   }
 
-  // Range and multiple date chips submit when the popover closes, not on every click.
-  // A range with only a start date stays unsubmitted.
+  // A range closed before its end date goes back to the chip's current value
+  resetIncompleteRange() {
+    const picker = this._picker;
+    if (picker?.config.mode !== "range" || picker.selectedDates.length !== 1) return;
+    picker.setDate(this.targetDates() ?? (this.element.dataset.pbFilterValue || []), false);
+  }
+
+  // Multiple date chips submit when the popover closes, not on every click
   submitPendingDates() {
     const input = this._pendingSubmitInput;
     if (!input) return;
     this._pendingSubmitInput = null;
-
-    const picker = this._picker;
-    if (picker?.config.mode === "range" && picker.selectedDates.length < 2) return;
     this.maybeAutoSubmit(input);
+  }
+
+  // Apply (or another submit button of the same form) submits the pending dates itself
+  isSubmitterForPendingForm(target: HTMLElement): boolean {
+    const form = this._pendingSubmitInput?.closest("form");
+    if (!form) return false;
+    const submitter = target.closest("button, input") as HTMLButtonElement | HTMLInputElement | null;
+    return submitter?.type === "submit" && submitter.form === form;
   }
 
   bindBodyClickToClose() {
@@ -185,6 +197,7 @@ export default class PbFilter extends PbEnhancedElement {
       const target = event.target as HTMLElement;
       if (this.element.contains(target)) return;
       if (this.tooltip && this.tooltip.contains(target)) return;
+      if (this.isSubmitterForPendingForm(target)) this._pendingSubmitInput = null;
       this.hide();
     };
 
@@ -249,8 +262,10 @@ export default class PbFilter extends PbEnhancedElement {
       onChange: (dates: Date[], dateStr: string, instance) => {
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
         const pickerMode = instance.config.mode;
-        this.applyChange(dateStr, dateStr, dates, pickerMode !== "single");
-        if (pickerMode === "single" || (pickerMode === "range" && dates.length === 2)) this.hide();
+        // Wait for a range's end date, so a half-picked range never reaches the form
+        if (pickerMode === "range" && dates.length < 2) return;
+        this.applyChange(dateStr, dateStr, dates, pickerMode === "multiple");
+        if (pickerMode !== "multiple") this.hide();
       },
     });
   }
