@@ -1,4 +1,5 @@
 @import "../tokens/spacing";
+@import "../tokens/typography";
 
 @mixin pb_message($with_avatar: false) {
   display: flex;

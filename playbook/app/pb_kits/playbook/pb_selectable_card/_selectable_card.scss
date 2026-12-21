@@ -5,7 +5,7 @@
 @import "../tokens/spacing";
 @import "../tokens/transition";
 @import "../tokens/typography";
-@import "../pb_card/card";
+@import "../pb_card/card_mixin";
 
 $pb_selectable_card_indicator_size: 22px;
 $pb_selectable_card_border: 2px;
