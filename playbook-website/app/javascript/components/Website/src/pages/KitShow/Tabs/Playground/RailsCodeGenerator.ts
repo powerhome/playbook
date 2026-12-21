@@ -51,7 +51,15 @@ function shouldSkipEmitWhenMatchesSchemaDefault(
 }
 
 function formatRubyHashKey(key: string): string {
-  return /^[a-z_][a-z0-9_]*$/.test(key) ? key : JSON.stringify(key);
+  return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key) ? key : JSON.stringify(key);
+}
+
+// Nested keys Rails kits read in camelCase (Advanced Table column cellAccessors).
+// Keep in sync with CAMEL_CASE_KEYS in Playground::PropFilter.
+const RAILS_CAMEL_CASE_KEYS = new Set(["cellAccessors"]);
+
+function formatNestedRailsKey(key: string): string {
+  return RAILS_CAMEL_CASE_KEYS.has(key) ? key : formatRailsPropName(key);
 }
 
 function formatRubyValue(value: unknown, depth = 0): string {
@@ -76,7 +84,7 @@ function formatRubyValue(value: unknown, depth = 0): string {
     if (entries.length === 0) return "{}";
     const indent = "  ".repeat(depth + 1);
     const inner = entries
-      .map(([key, nested]) => `${indent}${formatRubyHashKey(formatRailsPropName(key))}: ${formatRubyValue(nested, depth + 1)}`)
+      .map(([key, nested]) => `${indent}${formatRubyHashKey(formatNestedRailsKey(key))}: ${formatRubyValue(nested, depth + 1)}`)
       .join(",\n");
     return `{\n${inner}\n${"  ".repeat(depth)}}`;
   }
@@ -247,6 +255,8 @@ interface GenerateRailsCodeOptions {
   propDefinitions: Record<string, PropDefinition>;
   children?: string;
   structureMode?: string | null;
+  /** Advanced Table: the docs variable for the active data preset's rows. */
+  tableDataVariable?: string;
 }
 
 /** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
@@ -320,15 +330,49 @@ const generatePaginationCode = (
   ].join("\n");
 };
 
+// Keep in sync with ADVANCED_TABLE_ID in rails_renderer.rb.
+const ADVANCED_TABLE_ID = "advanced_table_playground";
+const RAILS_INSTANCE_VARIABLE = /^@[a-z_][a-z0-9_]*$/;
+
+// The Rails Advanced Table preview renders the data preset's rows on the server,
+// so copied ERB passes the docs variable holding the same rows instead of
+// inlining them. The action bar and row ids need an id, like the docs examples.
+const generateAdvancedTableCode = (
+  propValues: Record<string, PropValue>,
+  propDefinitions: Record<string, PropDefinition>,
+  tableDataVariable = "@table_data"
+): string => {
+  const variable = RAILS_INSTANCE_VARIABLE.test(tableDataVariable) ? tableDataVariable : "@table_data";
+  const otherProps = Object.fromEntries(
+    Object.entries(propValues).filter(([name]) => name !== "tableData")
+  );
+
+  const lines = [
+    `    id: ${JSON.stringify(ADVANCED_TABLE_ID)}`,
+    `    table_data: ${variable}`,
+    ...formatRailsPropEntries(otherProps, propDefinitions).map((entry) => `    ${entry}`),
+  ];
+
+  return [
+    `<%# ${variable} is the docs mock data. Pass your own array of row hashes. %>`,
+    `<%= pb_rails("advanced_table", ${buildPropsBlock(lines)}) %>`,
+  ].join("\n");
+};
+
 export const generateRailsCode = ({
   kitName,
   propValues,
   propDefinitions,
   children,
   structureMode,
+  tableDataVariable,
 }: GenerateRailsCodeOptions): string => {
   if (kitName === "pagination") {
     return generatePaginationCode(propValues, propDefinitions);
+  }
+
+  if (kitName === "advanced_table") {
+    return generateAdvancedTableCode(propValues, propDefinitions, tableDataVariable);
   }
 
   const enabledProps = formatRailsPropEntries(propValues, propDefinitions).map(

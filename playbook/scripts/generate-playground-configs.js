@@ -235,6 +235,8 @@ function resolveDataPresetsFileRefs(dataPresets, docsDir) {
       continue;
     }
     const next = { label: preset.label };
+    if (preset.platforms) next.platforms = preset.platforms;
+    if (preset.railsTableData) next.railsTableData = preset.railsTableData;
     if (preset.columnDefinitionsFile) {
       next.columnDefinitions = loadJsonFromDocs(docsDir, preset.columnDefinitionsFile);
     } else if (preset.columnDefinitions !== undefined) {

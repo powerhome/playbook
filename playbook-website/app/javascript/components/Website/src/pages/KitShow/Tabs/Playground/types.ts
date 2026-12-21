@@ -180,6 +180,10 @@ export interface DataPreset {
   label: string;
   columnDefinitions: any[];
   tableData: any[];
+  /** Limit this data preset to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
+  /** Rails tab only: the docs instance variable copied ERB passes as table_data. Defaults to `@table_data`. */
+  railsTableData?: string;
 }
 
 export interface DataPresetsConfig {
