@@ -156,6 +156,34 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Filter.Section": {
+      "count": "many",
+      "props": {
+        "collapsible": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "collapsed": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "headerText": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": false
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Filter } from 'playbook-ui'",

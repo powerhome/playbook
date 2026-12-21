@@ -2,15 +2,8 @@
   "template": "<BreadCrumbs{{props}}>{{children}}</BreadCrumbs>",
   "children": {
     "editable": true,
-    "default": "<BreadCrumbItem href=\"/products\">Products</BreadCrumbItem><BreadCrumbItem component=\"span\">Details</BreadCrumbItem>",
-    "hideWhenPropSet": ["text"]
+    "default": "<BreadCrumbItem href=\"/products\">Products</BreadCrumbItem><BreadCrumbItem component=\"span\">Details</BreadCrumbItem>"
   },
-  "groups": [
-    {
-      "name": "Content",
-      "props": ["text"]
-    }
-  ],
   "presets": [
     {
       "name": "Default",
@@ -26,17 +19,12 @@
       "name": "Links only",
       "props": {},
       "children": "<BreadCrumbItem href=\"/docs\">Docs</BreadCrumbItem><BreadCrumbItem href=\"/docs/guides\">Guides</BreadCrumbItem><BreadCrumbItem href=\"/docs/guides/start\">Getting started</BreadCrumbItem>"
-    },
-    {
-      "name": "With text prop",
-      "props": { "text": "Breadcrumb" },
-      "children": ""
     }
   ],
   "conditionals": {},
   "hints": {
     "breadcrumb_structure": {
-      "when": { "text": null },
+      "when": {},
       "platforms": ["react"],
       "message": "Compose the trail with BreadCrumbItem children; use component=\"span\" for the current page when it has no URL.",
       "type": "info"

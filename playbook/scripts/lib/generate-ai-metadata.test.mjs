@@ -240,6 +240,16 @@ test('Object.assign and cast assignments are discovered', (t) => {
   assert.deepEqual(Object.keys(schema.subcomponents), ['Sample.Item', 'Sample.Header']);
 });
 
+test('assignments are found in the implementation file when the root file re-exports it', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: {
+      'pb_sample/_sample.tsx': "export type SampleProps = {\n  size?: \"sm\" | \"lg\",\n}\n\nexport { default } from './_impl'\n",
+      'pb_sample/_impl.tsx': ROOT_TSX,
+    },
+  });
+  assert.deepEqual(Object.keys(schema.subcomponents), ['Sample.Item', 'Sample.Header', 'Sample.Title']);
+});
+
 test('docs/_subcomponents.json overrides count and hides subcomponents', (t) => {
   const schema = subcomponentSchema(t, {
     files: { 'pb_sample/docs/_subcomponents.json': JSON.stringify({ 'Sample.Header': { count: 'many' }, 'Sample.Title': { hidden: true } }) },

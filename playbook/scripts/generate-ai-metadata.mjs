@@ -686,9 +686,14 @@ function resolveComponent(filePath, name, seen = new Set()) {
   return null;
 }
 
-function resolveDefaultExport(filePath, seen) {
-  const name = readFile(filePath)?.match(/export\s+default\s+(?:function\s+)?(\w+)/)?.[1];
-  return name ? resolveComponent(filePath, name, seen) : null;
+function resolveDefaultExport(filePath, seen = new Set()) {
+  const content = readFile(filePath);
+  const name = content?.match(/export\s+default\s+(?:function\s+)?(\w+)/)?.[1];
+  if (name) return resolveComponent(filePath, name, seen);
+  // `export { default } from './Filter'`
+  const from = content?.match(/export\s*\{\s*default\s*\}\s*from\s*["'](\.[^"']*)["']/)?.[1];
+  const file = from && resolveFilePath(path.resolve(path.dirname(filePath), from));
+  return file ? resolveDefaultExport(file, seen) : null;
 }
 
 /**
@@ -714,13 +719,17 @@ function discoverSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
     }
   };
 
+  // Scan the root file and, when it re-exports (`export { default } from './Filter'`), the implementation file.
+  const rootFile = resolveDefaultExport(tsxFile)?.file;
   const assignment = new RegExp(`^\\s*\\(?${pascal}(?:\\s+as\\s+\\w+)?\\)?\\.([A-Z]\\w*)\\s*=\\s*(\\w+)`, 'gm');
-  for (const [, sub, component] of content.matchAll(assignment)) add(`${pascal}.${sub}`, tsxFile, component);
-
-  const objectAssign = content.match(new RegExp(`Object\\.assign\\(\\s*${pascal}\\s*,\\s*\\{([^}]*)\\}`));
-  for (const entry of objectAssign?.[1].split(',') ?? []) {
-    const [sub, component = sub] = entry.split(':').map((s) => s.trim());
-    if (/^[A-Z]/.test(sub)) add(`${pascal}.${sub}`, tsxFile, component);
+  const objectAssign = new RegExp(`Object\\.assign\\(\\s*${pascal}\\s*,\\s*\\{([^}]*)\\}`);
+  for (const file of new Set([tsxFile, rootFile].filter(Boolean))) {
+    const source = readFile(file);
+    for (const [, sub, component] of source.matchAll(assignment)) add(`${pascal}.${sub}`, file, component);
+    for (const entry of source.match(objectAssign)?.[1].split(',') ?? []) {
+      const [sub, component = sub] = entry.split(':').map((s) => s.trim());
+      if (/^[A-Z]/.test(sub)) add(`${pascal}.${sub}`, file, component);
+    }
   }
 
   const kitsJs = readFile(kitsJsFile) || '';
