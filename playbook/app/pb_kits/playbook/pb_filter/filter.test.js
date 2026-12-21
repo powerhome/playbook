@@ -3,6 +3,7 @@ import {
   render,
   screen,
   fireEvent,
+  settleAsyncUpdates,
   waitFor,
 } from "../utilities/test-utils";
 import { Button, Filter, Flex, Select, TextInput } from "playbook-ui";
@@ -71,7 +72,7 @@ function FilterTest(props) {
   );
 }
 
-test("triggers popover on filter button click", () => {
+test("triggers popover on filter button click", async () => {
   const { container } = render(<FilterTest data={{ testid: "render-test" }}/>);
 
   const btn = screen.getAllByRole("button")[0];
@@ -82,6 +83,7 @@ test("triggers popover on filter button click", () => {
 
   // hits the filter button and triggers popover
   fireEvent.click(btn);
+  await settleAsyncUpdates();
 
   // check if popover displays correctly by checking its tet
   expect(screen.getByText("Example Text Field")).toBeInTheDocument() 
@@ -196,7 +198,7 @@ test("renders a month picker for interactive date-picker filters with selectionT
   await waitFor(() => expect(handleChange).toHaveBeenCalledWith("June 2026"));
 });
 
-test("month picker refreshes disabled months when the year is typed instead of using the arrows", () => {
+test("month picker refreshes disabled months when the year is typed instead of using the arrows", async () => {
   mockMatchMedia(true);
 
   render(
@@ -218,6 +220,7 @@ test("month picker refreshes disabled months when the year is typed instead of u
   fireEvent.click(
     screen.getAllByRole("button").find((button) => button.getAttribute("aria-haspopup") === "dialog")
   );
+  await settleAsyncUpdates();
 
   const disabledMonths = () =>
     Array.from(document.querySelectorAll(".flatpickr-monthSelect-month.flatpickr-disabled"))
@@ -233,7 +236,7 @@ test("month picker refreshes disabled months when the year is typed instead of u
   expect(document.querySelector(".flatpickr-next-month")).toHaveClass("flatpickr-disabled");
 });
 
-test("month picker only highlights the selected month in its own year when the year is typed", () => {
+test("month picker only highlights the selected month in its own year when the year is typed", async () => {
   mockMatchMedia(true);
 
   render(
@@ -255,6 +258,7 @@ test("month picker only highlights the selected month in its own year when the y
   fireEvent.click(
     screen.getAllByRole("button").find((button) => button.getAttribute("aria-haspopup") === "dialog")
   );
+  await settleAsyncUpdates();
 
   const selectedMonths = () =>
     Array.from(document.querySelectorAll(".flatpickr-monthSelect-month.selected"))
@@ -320,7 +324,7 @@ test("month chip updates without errors when the parent stores the value", async
 test.each([
   ["day", undefined],
   ["week", "week"],
-])("%s chip calls onChange synchronously without errors", (_label, selectionType) => {
+])("%s chip calls onChange synchronously without errors", async (_label, selectionType) => {
   mockMatchMedia(true);
   const handleChange = jest.fn();
 
@@ -365,20 +369,22 @@ test.each([
     .find((button) => button.getAttribute("aria-haspopup") === "dialog");
 
   fireEvent.click(interactiveButton);
+  await settleAsyncUpdates();
 
   // Raw click so React 17 re-renders synchronously, as in the browser.
   document
     .querySelector('.flatpickr-day[aria-label="May 13, 2026"]')
     .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
+  // React 18 re-renders after the click returns, so wait before checking for errors.
+  await waitFor(() => expect(interactiveButton).toHaveTextContent("05/13/2026"));
   window.removeEventListener("error", onError);
   errorSpy.mockRestore();
   expect(handleChange).toHaveBeenCalledWith("05/13/2026");
-  expect(interactiveButton).toHaveTextContent("05/13/2026");
   expect(errors).toEqual([]);
 });
 
-test("renders a week picker for interactive date-picker filters with selectionType week", () => {
+test("renders a week picker for interactive date-picker filters with selectionType week", async () => {
   mockMatchMedia(true);
 
   render(
@@ -402,6 +408,7 @@ test("renders a week picker for interactive date-picker filters with selectionTy
     .find((button) => button.getAttribute("aria-haspopup") === "dialog");
 
   fireEvent.click(interactiveButton);
+  await settleAsyncUpdates();
 
   const day = document.querySelector('.flatpickr-day[aria-label="May 13, 2026"]');
   fireEvent.mouseOver(day);
@@ -539,10 +546,11 @@ test("toggles a single sort option without opening the popover", () => {
   expect(document.querySelector(".pb_filter_sort_menu")).not.toBeInTheDocument();
 });
 
-test("opens the sort popover when multiple options are available", () => {
+test("opens the sort popover when multiple options are available", async () => {
   render(<FilterTest />);
 
   fireEvent.click(screen.getByRole("button", { name: /Popularity/ }));
+  await settleAsyncUpdates();
 
   expect(screen.getByText("Manager's Title")).toBeInTheDocument();
   expect(document.querySelector(".pb_filter_sort_menu")).toBeInTheDocument();

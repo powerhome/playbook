@@ -6,7 +6,7 @@ import { GenericObject } from '../types'
 
 type FormGroupProps = {
   aria?: {[key: string]: string},
-  children?: Node,
+  children?: React.ReactNode,
   className?: string,
   data?: GenericObject,
   fullWidth?: boolean,

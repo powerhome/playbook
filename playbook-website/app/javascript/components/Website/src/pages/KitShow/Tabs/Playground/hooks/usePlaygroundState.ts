@@ -577,8 +577,11 @@ export const usePlaygroundState = ({
       ) ||
       children !== baselineChildren ||
       // Other sample data no longer matches the default example's source.
-      activeDataPresetKey !== initialDataPresetKey,
-    [propValues, requiredPropNames, baselineRequiredValues, children, baselineChildren, activeDataPresetKey, initialDataPresetKey]
+      activeDataPresetKey !== initialDataPresetKey ||
+      // A children-only Rails preset (e.g. Form Group) enables no props, but it is
+      // still not the default example, so it needs the Reset button.
+      (platform === "rails" && activePresetIndex !== firstPresetIndex),
+    [propValues, requiredPropNames, baselineRequiredValues, children, baselineChildren, activeDataPresetKey, initialDataPresetKey, platform, activePresetIndex, firstPresetIndex]
   );
 
   const showChildren = useMemo(() => {

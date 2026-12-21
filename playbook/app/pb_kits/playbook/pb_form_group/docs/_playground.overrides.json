@@ -2,6 +2,7 @@
   "template": "<FormGroup{{props}}>\n{{children}}\n</FormGroup>",
   "wrapper": "const FormGroupPlayground = () => {\n  const [formFields, setFormFields] = useState({\n    firstName: \"Jane\",\n    middleInitial: \"Q\",\n    lastName: \"Doe\",\n    search: \"\",\n    eventName: \"Planning session\",\n    animal: \"cat\"\n  })\n\n  const handleFieldChange = ({ target }) => {\n    setFormFields({ ...formFields, [target.name]: target.value })\n  }\n\n  const handleAnimalChange = ({ target }) => {\n    setFormFields({ ...formFields, animal: target.value })\n  }\n\n  return {{component}}\n}\n\n<FormGroupPlayground />",
   "externalImports": ["import React, { useState } from 'react'"],
+  "generatedRailsDefault": true,
   "children": {
     "editable": true,
     "default": "<TextInput\n    id=\"first-name\"\n    label=\"First Name\"\n    name=\"firstName\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter first name\"\n    value={formFields.firstName}\n/>\n<TextInput\n    id=\"middle-initial\"\n    label=\"Middle Initial\"\n    name=\"middleInitial\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter middle initial\"\n    value={formFields.middleInitial}\n/>\n<TextInput\n    id=\"last-name\"\n    label=\"Last Name\"\n    name=\"lastName\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter last name\"\n    value={formFields.lastName}\n/>"
@@ -15,11 +16,13 @@
   "presets": [
     {
       "name": "Text Inputs",
+      "platforms": ["react"],
       "props": {},
       "children": "<TextInput\n    id=\"first-name\"\n    label=\"First Name\"\n    name=\"firstName\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter first name\"\n    value={formFields.firstName}\n/>\n<TextInput\n    id=\"middle-initial\"\n    label=\"Middle Initial\"\n    name=\"middleInitial\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter middle initial\"\n    value={formFields.middleInitial}\n/>\n<TextInput\n    id=\"last-name\"\n    label=\"Last Name\"\n    name=\"lastName\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter last name\"\n    value={formFields.lastName}\n/>"
     },
     {
       "name": "Full Width",
+      "platforms": ["react"],
       "props": {
         "fullWidth": true
       },
@@ -27,28 +30,77 @@
     },
     {
       "name": "Search Button",
+      "platforms": ["react"],
       "props": {},
       "children": "<TextInput\n    id=\"search-with-action\"\n    label=\"Search\"\n    name=\"search\"\n    onChange={handleFieldChange}\n    placeholder=\"Search\"\n    value={formFields.search}\n/>\n<Button\n    onClick={() => alert(\"Button clicked!\")}\n    text=\"Submit\"\n    variant=\"secondary\"\n/>"
     },
     {
       "name": "Select",
+      "platforms": ["react"],
       "props": {},
       "children": "<TextInput\n    id=\"artist-name\"\n    name=\"artistName\"\n    onChange={handleFieldChange}\n    placeholder=\"Enter Artist Name\"\n    value={formFields.artistName || \"\"}\n/>\n<Select\n    blankSelection=\"Genre\"\n    name=\"genre\"\n    options={[\n      { value: \"Country\" },\n      { value: \"Pop\" },\n      { value: \"Rock\" },\n      { value: \"Hip-Hop/Rap\" }\n    ]}\n/>"
     },
     {
       "name": "Date Picker",
+      "platforms": ["react"],
       "props": {},
       "children": "<TextInput\n    id=\"event-name\"\n    label=\"Event\"\n    name=\"eventName\"\n    onChange={handleFieldChange}\n    placeholder=\"Event Name\"\n    value={formFields.eventName}\n/>\n<DatePicker\n    label=\"Event Date\"\n    pickerId=\"form-group-event-date\"\n/>"
     },
     {
       "name": "Typeahead Action",
+      "platforms": ["react"],
       "props": {},
       "children": "<Typeahead\n    id=\"products\"\n    label=\"Products\"\n    options={[\n      { label: \"Windows\", value: \"windows\" },\n      { label: \"Roof\", value: \"roof\" },\n      { label: \"Siding\", value: \"siding\" },\n      { label: \"Doors\", value: \"doors\" }\n    ]}\n/>\n<Button\n    onClick={() => alert(\"Product added!\")}\n    text=\"Add\"\n    variant=\"secondary\"\n/>"
     },
     {
       "name": "Selectable Cards",
+      "platforms": ["react"],
       "props": {},
       "children": "<SelectableCard\n    checked={formFields.animal === \"cat\"}\n    inputId=\"cat-option\"\n    multi={false}\n    name=\"animal\"\n    onChange={handleAnimalChange}\n    value=\"cat\"\n>\n  Cat\n</SelectableCard>\n<SelectableCard\n    checked={formFields.animal === \"dog\"}\n    inputId=\"dog-option\"\n    multi={false}\n    name=\"animal\"\n    onChange={handleAnimalChange}\n    value=\"dog\"\n>\n  Dog\n</SelectableCard>"
+    },
+    {
+      "name": "Name fields",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"text_input\", props: { label: \"First Name\", name: \"first_name\", placeholder: \"Enter first name\", id: \"first-name\" }) %>\n<%= pb_rails(\"text_input\", props: { label: \"Middle Initial\", name: \"middle_initial\", placeholder: \"Enter middle initial\", id: \"middle-initial\" }) %>\n<%= pb_rails(\"text_input\", props: { label: \"Last Name\", name: \"last_name\", placeholder: \"Enter last name\", id: \"last-name\" }) %>"
+    },
+    {
+      "name": "Full width fields",
+      "platforms": ["rails"],
+      "props": {
+        "fullWidth": true
+      },
+      "children": "<%= pb_rails(\"text_input\", props: { label: \"First Name\", name: \"first_name\", placeholder: \"Enter first name\", id: \"first-name-full-width\" }) %>\n<%= pb_rails(\"text_input\", props: { label: \"Middle Initial\", name: \"middle_initial\", placeholder: \"Enter middle initial\", id: \"middle-initial-full-width\" }) %>\n<%= pb_rails(\"text_input\", props: { label: \"Last Name\", name: \"last_name\", placeholder: \"Enter last name\", id: \"last-name-full-width\" }) %>"
+    },
+    {
+      "name": "Search with button",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"text_input\", props: { label: \"Search\", name: \"search\", placeholder: \"Search\", id: \"search-with-button\" }) %>\n<%= pb_rails(\"button\", props: { text: \"Submit\", variant: \"secondary\" }) %>"
+    },
+    {
+      "name": "Input with select",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"text_input\", props: { name: \"artist_name\", placeholder: \"Enter artist name\" }) %>\n<%= pb_rails(\"select\", props: {\n  blank_selection: \"Genre\",\n  name: \"genre\",\n  options: [\n    { value: \"Country\" },\n    { value: \"Pop\" },\n    { value: \"Rock\" },\n    { value: \"Hip-Hop/Rap\" }\n  ]\n}) %>"
+    },
+    {
+      "name": "Phone with type",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"select\", props: {\n  blank_selection: \"Phone\",\n  name: \"phone_type\",\n  options: [\n    { value: \"Cell\" },\n    { value: \"Work\" },\n    { value: \"Home\" }\n  ]\n}) %>\n<%= pb_rails(\"phone_number_input\", props: { id: \"form-group-phone\", initial_country: \"us\", name: \"phone_number\" }) %>"
+    },
+    {
+      "name": "Card options",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"selectable_card\", props: { input_id: \"cat-option\", multi: false, name: \"animal\", value: \"cat\" }) do %>\n  Cat\n<% end %>\n<%= pb_rails(\"selectable_card\", props: { input_id: \"dog-option\", multi: false, name: \"animal\", value: \"dog\" }) do %>\n  Dog\n<% end %>"
+    },
+    {
+      "name": "Icon card options",
+      "platforms": ["rails"],
+      "props": {},
+      "children": "<%= pb_rails(\"selectable_card_icon\", props: { icon: \"basketball-ball\", input_id: \"sport-basketball\", multi: false, name: \"sport\", title_text: \"Basketball\", value: \"basketball\" }) %>\n<%= pb_rails(\"selectable_card_icon\", props: { icon: \"football-ball\", input_id: \"sport-football\", multi: false, name: \"sport\", title_text: \"Football\", value: \"football\" }) %>"
     }
   ],
   "hints": {
@@ -85,6 +137,12 @@
     "selectable_cards": {
       "presetName": "Selectable Cards",
       "message": "Selectable Cards keeps both card options in children so each option can be edited together.",
+      "type": "info"
+    },
+    "rails_children": {
+      "platforms": ["rails"],
+      "when": {},
+      "message": "On Rails, Form Group joins the kits in its block. Edit the ERB children to change the fields.",
       "type": "info"
     }
   }

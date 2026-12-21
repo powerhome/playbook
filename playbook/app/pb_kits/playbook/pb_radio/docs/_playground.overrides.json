@@ -5,7 +5,8 @@
       "standard": {
         "label": "Standard",
         "template": "<Radio{{props}} />",
-        "children": ""
+        "children": "",
+        "props": { "customChildren": false }
       },
       "custom_children": {
         "label": "Custom Children",
@@ -13,7 +14,6 @@
         "children": "<Title text=\"Custom radio content\" />",
         "props": {
           "customChildren": true,
-          "label": "Custom option",
           "name": "radio_group",
           "value": "custom"
         }
@@ -36,6 +36,8 @@
     "value": "standard"
   },
   "hiddenProps": ["onChange"],
+  "generatedRailsDefault": true,
+  "hiddenPropsByPlatform": { "rails": ["disabled"] },
   "groups": [
     {
       "name": "Content",
@@ -43,7 +45,7 @@
     },
     {
       "name": "State",
-      "props": ["disabled", "error", "checked"]
+      "props": ["disabled", "error", "checked", "inputOptions"]
     },
     {
       "name": "Appearance",
@@ -53,6 +55,7 @@
   "presets": [
     {
       "name": "Default",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "label": "Standard shipping",
@@ -63,6 +66,7 @@
     },
     {
       "name": "With Error",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "label": "Express shipping",
@@ -74,6 +78,7 @@
     },
     {
       "name": "Disabled",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "label": "Overnight shipping",
@@ -85,6 +90,7 @@
     },
     {
       "name": "Checked",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "label": "Standard shipping",
@@ -96,6 +102,7 @@
     },
     {
       "name": "Vertical",
+      "platforms": ["react"],
       "structureMode": "standard",
       "props": {
         "alignment": "vertical",
@@ -107,6 +114,7 @@
     },
     {
       "name": "Custom Children",
+      "platforms": ["react"],
       "structureMode": "custom_children",
       "props": {
         "customChildren": true,
@@ -115,6 +123,71 @@
         "value": "custom"
       },
       "children": "<Title text=\"Custom radio content\" />"
+    },
+    {
+      "name": "Shipping option",
+      "platforms": ["rails"],
+      "structureMode": "standard",
+      "props": {
+        "name": "shipping_method",
+        "text": "Standard shipping",
+        "value": "standard"
+      }
+    },
+    {
+      "name": "Error",
+      "platforms": ["rails"],
+      "structureMode": "standard",
+      "props": {
+        "name": "shipping_method",
+        "text": "Express shipping",
+        "value": "express",
+        "error": true
+      }
+    },
+    {
+      "name": "Selected",
+      "platforms": ["rails"],
+      "structureMode": "standard",
+      "props": {
+        "name": "shipping_method",
+        "text": "Standard shipping",
+        "value": "standard",
+        "checked": true
+      }
+    },
+    {
+      "name": "Disabled option",
+      "platforms": ["rails"],
+      "structureMode": "standard",
+      "props": {
+        "name": "shipping_method",
+        "text": "Overnight shipping",
+        "value": "overnight",
+        "inputOptions": { "disabled": true }
+      }
+    },
+    {
+      "name": "Vertical alignment",
+      "platforms": ["rails"],
+      "structureMode": "standard",
+      "props": {
+        "name": "shipping_method",
+        "text": "Standard shipping",
+        "value": "standard",
+        "alignment": "vertical"
+      }
+    },
+    {
+      "name": "Custom content",
+      "platforms": ["rails"],
+      "structureMode": "custom_children",
+      "props": {
+        "customChildren": true,
+        "name": "radio_group",
+        "value": "custom"
+      },
+      "children": "<%= pb_rails(\"title\", props: { text: \"Custom radio content\" }) %>"
     }
   ],
   "conditionals": {},
@@ -132,6 +205,18 @@
     "error": {
       "when": { "error": true },
       "message": "Error applies the negative radio state and label treatment.",
+      "type": "info"
+    },
+    "rails_disabled": {
+      "presetName": "Disabled option",
+      "platforms": ["rails"],
+      "message": "On Rails, disable a Radio with input_options: { disabled: true }.",
+      "type": "info"
+    },
+    "rails_custom_content": {
+      "presetName": "Custom content",
+      "platforms": ["rails"],
+      "message": "custom_children: true renders the block next to the radio control. Clicking the content selects the radio.",
       "type": "info"
     }
   }

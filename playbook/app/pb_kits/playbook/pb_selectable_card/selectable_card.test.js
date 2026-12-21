@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { render, screen } from '../utilities/test-utils'
+import { render, screen, fireEvent } from '../utilities/test-utils'
 import SelectableCard from './_selectable_card'
 import { Body, Title, Image } from 'playbook-ui'
 
@@ -109,7 +109,7 @@ test('should click and check an item', () => {
 
   const kit = screen.getByLabelText('Unselected')
   expect(kit).not.toBeChecked()
-  kit.click()
+  fireEvent.click(kit)
   expect(kit).toBeChecked()
 })
 
@@ -122,7 +122,7 @@ test('should check multiple items', () => {
   const uncheckedItem = screen.getByLabelText('Unselected')
   expect(uncheckedItem).not.toBeChecked()
 
-  uncheckedItem.click()
+  fireEvent.click(uncheckedItem)
 
   expect(checkedItem).toBeChecked
   expect(uncheckedItem).toBeChecked
@@ -140,8 +140,8 @@ test('should check only single item', () => {
   const other = screen.getByLabelText('Other')
   expect(other).not.toBeChecked
 
-  male.click()
-  other.click()
+  fireEvent.click(male)
+  fireEvent.click(other)
 
   expect(male).not.toBeChecked
   expect(female).not.toBeChecked

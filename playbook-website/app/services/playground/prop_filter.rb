@@ -7,7 +7,10 @@ module Playground
   # - Only schema-defined props for the Rails platform are kept
   # - html_options / data / aria / style are never forwarded, at any nesting
   #   level (e.g. Table title_props: { html_options: ... })
-  # - on_error is never forwarded (rendered as an inline JS handler, e.g. Image)
+  # - on_error, onchange and onkeyup are never forwarded (rendered as inline JS handlers,
+  #   e.g. Image, Select, Textarea), nor is Select's attributes (any HTML attribute)
+  # - Chart options (RailsPlaygroundKits::VERBATIM_KEY_PROPS) keep their keys as
+  #   written and drop events, formatters, useHTML, renderTo, credits and prototype keys
   # - Code-like playground values are dropped
   # - ISO date strings for schema `Date` props become Date / DateTime objects
   # - Props typed string on React and number on Rails get numbers (non-numeric values are dropped)
@@ -17,6 +20,14 @@ module Playground
   # - Values interpolated into inline CSS (Background custom_color, background_position)
   #   cannot contain characters that end the declaration
   # - Background image_url cannot contain characters that end its quoted CSS url('...')
+  # - Props that kit JS reads as an element id or CSS selector (Copy Button, Popover,
+  #   Tooltip) must be a plain id, or one #id / .class selector, so they cannot match
+  #   other parts of the page
+  # - tag must be a known HTML element (Draggable renders it as the tag name)
+  # - Overlay layout must be one known direction and size (its size is written into inline CSS)
+  # - input_options keeps only plain form attributes with plain values, because kits
+  #   write it onto their <input> as attributes (no on* handlers, formaction, src, …)
+  # - Rich Text Editor value must be plain text (the editor loads it as HTML)
   class PropFilter
     BLOCKED_PROP_NAMES = %w[
       html_options
@@ -26,7 +37,15 @@ module Playground
       style
       on_error
       onError
+      onchange
+      onkeyup
+      attributes
     ].freeze
+
+    # Dropped from chart options (VERBATIM_KEY_PROPS), with any *formatter key.
+    BLOCKED_CHART_OPTION_KEYS = %w[__proto__ constructor prototype credits events renderTo useHTML].freeze
+    # Same placeholder as IGNORED_KEY in the chart kit's highchartsOptions.ts.
+    IGNORED_CHART_KEY = "pbIgnored"
 
     ICON_SOURCE_KEY = /(?:\A|_)icon(?:_|\z)/
 
@@ -48,6 +67,13 @@ module Playground
     CSS_VALUE_PROP_KEYS = %w[
       custom_color
       background_position
+      height
+      width
+      min_height
+      max_height
+      min_width
+      max_width
+      z_index
     ].freeze
 
     SAFE_CSS_VALUE = %r{\A[\w\s#%.,()+\-/]*\z}
@@ -55,6 +81,45 @@ module Playground
     # Background renders image_url inside url('...') without escaping it.
     CSS_URL_PROP_KEYS = %w[image_url].freeze
     CSS_URL_BREAKOUT = /['"\\[:cntrl:]]/
+    # Kit JS builds `#${value}` selectors from these (Copy Button from, Popover and
+    # Tooltip ids), and Copy Button builds one from its id.
+    ELEMENT_ID_PROP_KEYS = %w[
+      id
+      from
+      tooltip_id
+      trigger_element_id
+    ].freeze
+    PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
+    # Every Rails kit takes id from KitBase, but the kit schemas do not list it.
+    ID_PROP_DEFINITION = { "id" => { "platforms" => %w[rails] } }.freeze
+
+    # Kit JS passes these to querySelector(All) (Tooltip trigger, Popover append_to).
+    SELECTOR_PROP_KEYS = %w[
+      trigger_element_selector
+      append_to
+    ].freeze
+    SIMPLE_SELECTOR = /\A[#.][A-Za-z][\w-]{0,99}\z/
+    APPEND_TO_KEYWORDS = %w[body parent].freeze
+
+    # Draggable's container and item take any string as their tag name, and Rails
+    # writes tag names unescaped. Every enum `tag` value in the kit schemas is listed.
+    SAFE_TAG_NAMES = %w[
+      a article aside button caption col div footer h1 h2 h3 h4 h5 h6 header img li main
+      nav ol option p section span table tbody td tfoot th thead tr ul
+    ].freeze
+
+    # Overlay writes a percentage size into an inline linear-gradient.
+    OVERLAY_LAYOUT_DIRECTIONS = %w[top bottom left right x y].freeze
+    OVERLAY_LAYOUT_SIZE = /\A(?:full|xxs|xs|sm|md|lg|xl|\d{1,3}%)\z/
+
+    # Keep in sync with INPUT_OPTION_KEYS in RailsCodeGenerator.ts.
+    INPUT_OPTION_KEYS = %w[
+      accept autocomplete checked classname disabled id max maxlength min minlength
+      multiple name pattern placeholder readonly required step title value
+    ].freeze
+    # Rich Text Editor loads value into TipTap as HTML, so the preview only takes plain text.
+    RICH_TEXT_MARKUP = /[<>]/
+
     # Keep in sync with ISO_DATE_PATTERN in RailsCodeGenerator.ts.
     ISO_DATE = /\A(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?\z/
 
@@ -85,6 +150,7 @@ module Playground
 
     # Nested JSX/ERB children send one props hash that may include global props.
     def filter_child_props(props)
+      Playground::PreviewLimits.validate_element_count!(props)
       merged = filter_against(props, kit_prop_definitions)
       if kit_uses_global_props?
         filter_against(props, global_prop_definitions).each do |key, value|
@@ -110,16 +176,21 @@ module Playground
         next if unsupported_value?(value)
         next if unsafe_icon_source?(camel_key, value)
         next if unsafe_url_or_css_value?(camel_key, value)
+        next if unsafe_dom_reference?(camel_key, value)
+        next if unsafe_overlay_layout?(camel_key, value)
+        next if unsafe_rich_text_value?(camel_key, value)
 
         Playground::PreviewLimits.validate_count_prop!(camel_to_snake(camel_key), value)
 
         converted =
-          if date_prop?(definition)
+          if Playground::RailsPlaygroundKits.verbatim_key_prop?(@kit_name, camel_to_snake(camel_key))
+            verbatim_convert(value)
+          elsif date_prop?(definition)
             convert_iso_date(value)
           elsif split_number_prop?(definition)
             convert_numeric_string(value)
           else
-            deep_convert(value)
+            camel_to_snake(camel_key) == "input_options" ? filter_input_options(value) : deep_convert(value)
           end
         next if converted.nil?
 
@@ -172,6 +243,30 @@ module Playground
       return !value.match?(SAFE_CSS_VALUE) if CSS_VALUE_PROP_KEYS.include?(snaked)
 
       false
+    end
+
+    # Nested ids (tree data, options) are data, not element references, so
+    # deep_convert passes check_ids: false. Selectors and tags are always checked.
+    def unsafe_dom_reference?(key, value, check_ids: true)
+      snaked = camel_to_snake(key)
+
+      if ELEMENT_ID_PROP_KEYS.include?(snaked)
+        check_ids && !value.to_s.match?(PLAIN_ELEMENT_ID)
+      elsif SELECTOR_PROP_KEYS.include?(snaked)
+        !(value.to_s.match?(SIMPLE_SELECTOR) || (snaked == "append_to" && APPEND_TO_KEYWORDS.include?(value.to_s)))
+      elsif snaked == "tag"
+        !SAFE_TAG_NAMES.include?(value.to_s)
+      else
+        false
+      end
+    end
+
+    def unsafe_overlay_layout?(key, value)
+      return false unless @kit_name == "overlay" && camel_to_snake(key) == "layout"
+      return true unless value.respond_to?(:to_hash) && value.to_hash.size == 1
+
+      direction, size = value.to_hash.first
+      !(OVERLAY_LAYOUT_DIRECTIONS.include?(direction.to_s) && size.to_s.match?(OVERLAY_LAYOUT_SIZE))
     end
 
     # Browsers ignore whitespace and control characters inside a scheme
@@ -270,11 +365,14 @@ module Playground
           # string keys through transform_keys; nested kits (e.g. Avatar) need symbols.
           value.to_hash.each_with_object({}) do |(key, nested), converted|
             name = key.to_s
-            next if blocked_prop_name?(name) || unsafe_icon_source?(name, nested) || unsafe_url_or_css_value?(name, nested)
-
             snaked = camel_to_snake(name)
+            next if blocked_prop_name?(name) || unsafe_icon_source?(name, nested) || unsafe_url_or_css_value?(name, nested)
+            next if unsafe_dom_reference?(name, nested, check_ids: false)
+            next if snaked == "input_options" && !nested.is_a?(Hash)
+
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)
-            converted[(CAMEL_CASE_KEYS.include?(name) ? name : snaked).to_sym] = deep_convert(nested)
+            converted_key = CAMEL_CASE_KEYS.include?(name) ? name : snaked
+            converted[converted_key.to_sym] = snaked == "input_options" ? filter_input_options(nested) : deep_convert(nested)
           end
         end
       when Array
@@ -284,11 +382,71 @@ module Playground
       end
     end
 
+    # Chart options reach Highcharts as JSON with their keys as written. data
+    # and style are real Highcharts keys here (series data, title style), and
+    # nothing in the hash becomes an HTML attribute. The kit drops unsafe URLs,
+    # credits and prototype keys; the preview also drops the keys the kit's
+    # sanitize_options drops (events, formatters, useHTML), so typed options add
+    # no handlers; format strings still pass through Highcharts' own HTML filter.
+    # renderTo is dropped too: the kit passes its own container, but the chart
+    # must never be pointed at another element on the page.
+    def verbatim_convert(value)
+      case value
+      when Hash
+        return nil if playground_code_expression?(value)
+
+        value.to_hash.each_with_object({}) do |(key, nested), converted|
+          name = key.to_s
+          next if blocked_chart_option_key?(name)
+
+          converted[name] = name == "keys" && nested.is_a?(Array) ? neutralize_chart_keys(nested) : verbatim_convert(nested)
+        end
+      when Array
+        value.map { |item| verbatim_convert(item) }
+      when String, Numeric, true, false, nil
+        value
+      end
+    end
+
+    def blocked_chart_option_key?(name)
+      BLOCKED_CHART_OPTION_KEYS.include?(name) || name.downcase.end_with?("formatter")
+    end
+
+    # Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
+    # point options. Rename an entry that names a blocked option, or is not a
+    # plain string, to IGNORED_CHART_KEY (as the chart kit does) so the other
+    # tuple positions stay aligned.
+    def neutralize_chart_keys(keys)
+      keys.map do |entry|
+        safe = entry.is_a?(String) && entry.split(".").none? { |part| blocked_chart_option_key?(part) }
+        safe ? entry : IGNORED_CHART_KEY
+      end
+    end
+
+    def unsafe_rich_text_value?(key, value)
+      @kit_name == "rich_text_editor" && camel_to_snake(key) == "value" && (!value.is_a?(String) || value.match?(RICH_TEXT_MARKUP))
+    end
+
+    def filter_input_options(value)
+      return nil unless value.is_a?(Hash)
+
+      # ERB children parse to symbol keys; request params arrive with string keys.
+      value.to_hash.transform_keys(&:to_s).slice(*INPUT_OPTION_KEYS)
+           .select { |key, option| safe_input_option?(key, option) }.transform_keys(&:to_sym)
+    end
+
+    # id gets the same check as kit ids (Rich Text Editor JS looks up its hidden input by it).
+    def safe_input_option?(key, option)
+      return option.is_a?(String) && option.match?(PLAIN_ELEMENT_ID) if key == "id"
+
+      option.is_a?(String) || option.is_a?(Numeric) || option == true || option == false
+    end
+
     def kit_prop_definitions
       @kit_prop_definitions ||= begin
         schema_props = kit_schema&.fetch("props", nil)
         if schema_props.present?
-          schema_props
+          ID_PROP_DEFINITION.merge(schema_props)
         else
           # Compound kits (flex/flex_item, card/card_header, …) have no
           # kit.schema.json under pb_#{path}/ — fall back to the Ruby kit class.

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs the Jest suite on React 18. The main suite (bin/test, yarn test) runs on React 17.
+# React 18 packages install from the committed lockfile in react-versions/react-18.
+
+set -e
+cd "$(dirname "$0")/.."
+
+(cd react-versions/react-18 && yarn install --immutable)
+
+node -p "'Testing React ' + require('./react-versions/react-18/node_modules/react/package.json').version"
+yarn jest --config jest.react18.config.js "$@"

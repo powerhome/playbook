@@ -1,26 +1,21 @@
 @import "../../pb_caption/caption_mixin";
 
 [class^=pb_table] {
-  &.table-sm,
-  &.table-md,
-  &.table-lg {
-    thead, .pb_table_thead {
-      tr, .pb_table_tr {
-        th:not(:has(
-          [class*="pb_body_kit"],
-          [class*="pb_detail_kit"],
-          [class*="pb_title_kit"]
-        )),
-        .pb_table_th:not(:has(
-          [class*="pb_body_kit"],
-          [class*="pb_detail_kit"],
-          [class*="pb_title_kit"]
-        )) {
-          @include caption;
-        }
+  &:is(.table-sm, .table-md, .table-lg) {
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      #{$thead} {
+        #{$tr} {
+          #{$th}:not(:has(
+            [class*="pb_body_kit"],
+            [class*="pb_detail_kit"],
+            [class*="pb_title_kit"]
+          )) {
+            @include caption;
+          }
 
-        th, .pb_table_th {
-          border-bottom: 1px solid var(--table-border-color, #{$border_light});
+          #{$th} {
+            border-bottom: 1px solid var(--table-border-color, #{$border_light});
+          }
         }
       }
     }

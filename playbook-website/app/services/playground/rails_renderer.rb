@@ -39,6 +39,15 @@ module Playground
       "progressStepItemClassName" => "classname",
     }.freeze
 
+    # Copy Button, Popover and Tooltip JS find their trigger by id. The preview owns
+    # these ids so a typed value cannot point the kit at other elements on the page.
+    # Keep in sync with RailsCodeGenerator.ts.
+    COPY_BUTTON_ID = "rails-playground-copy-button"
+    POPOVER_TRIGGER_ID = "rails-playground-popover-trigger"
+    POPOVER_TOOLTIP_ID = "rails-playground-popover"
+    TOOLTIP_TRIGGER_ID = "rails-playground-tooltip-trigger"
+    TOOLTIP_ID = "rails-playground-tooltip"
+
     def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil, data_preset: nil)
       @view_context = view_context
       @kit_name = kit_name.to_s
@@ -50,10 +59,12 @@ module Playground
     end
 
     def render
-      validate_payload_limits!
-      validate_kit!
+      Playground::PreviewLimits.with_element_budget do
+        validate_payload_limits!
+        validate_kit!
 
-      { html: render_kit(build_merged_props), error: nil }
+        { html: render_kit(build_merged_props), error: nil }
+      end
     rescue Playground::PreviewLimits::LimitExceeded => e
       log_render_error(e)
       { html: nil, error: Playground::PreviewLimits::CLIENT_LIMIT_ERROR }
@@ -98,6 +109,9 @@ module Playground
       when "progress_step" then render_progress_step_preview(merged_props)
       when "date_picker" then render_date_picker_preview(merged_props)
       when "advanced_table" then render_advanced_table_preview(merged_props)
+      when "copy_button" then render_copy_button_preview(merged_props)
+      when "popover" then render_popover_preview(merged_props)
+      when "tooltip" then render_tooltip_preview(merged_props)
       else render_pb_kit(@kit_name, merged_props, block_content(merged_props))
       end
     end
@@ -315,6 +329,40 @@ module Playground
       props[:header_color] = header_color.to_s if header_color.present?
       props[:header_color_striped] = header_color_striped == true || header_color_striped.to_s == "true" unless header_color_striped.nil?
       props
+    end
+
+    # Copy Button's tooltip finds the button by its id, so the preview always sets one.
+    # `from` needs a source element the preview does not render.
+    def render_copy_button_preview(merged_props)
+      safe_join([
+                  render_pb_kit("copy_button", merged_props.except(:from).merge(id: COPY_BUTTON_ID)),
+                  render_pb_kit("textarea", { margin_top: "xs", placeholder: "Paste the copied text here" }),
+                ])
+    end
+
+    def render_popover_preview(merged_props)
+      props = merged_props.merge(trigger_element_id: POPOVER_TRIGGER_ID, tooltip_id: POPOVER_TOOLTIP_ID)
+
+      render_pb_kit("flex", { justify: "center" }) do
+        safe_join([
+                    render_pb_kit("circle_icon_button", { icon: "info", variant: "secondary", id: POPOVER_TRIGGER_ID }),
+                    render_pb_kit("popover", props, block_content(props)),
+                  ])
+      end
+    end
+
+    def render_tooltip_preview(merged_props)
+      props = merged_props.except(:trigger_element_id)
+                          .merge(trigger_element_selector: "##{TOOLTIP_TRIGGER_ID}", tooltip_id: TOOLTIP_ID)
+
+      safe_join([
+                  render_pb_kit("button", { text: tooltip_trigger_text(props), variant: "secondary", id: TOOLTIP_TRIGGER_ID }),
+                  render_pb_kit("tooltip", props, block_content(props)),
+                ])
+    end
+
+    def tooltip_trigger_text(props)
+      props[:use_click_to_open] == true || props[:trigger_method].to_s == "click" ? "Click here" : "Hover here"
     end
 
     def render_dialog_preview(merged_props)

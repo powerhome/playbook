@@ -50,8 +50,36 @@ function shouldSkipEmitWhenMatchesSchemaDefault(
   return true;
 }
 
+// Props whose hashes go to a JavaScript library as written (Highcharts
+// options), so copied ERB keeps keys like xAxis and plotOptions.
+// Same map as Playground::RailsPlaygroundKits::VERBATIM_KEY_PROPS.
+const VERBATIM_KEY_PROPS: Record<string, string[]> = {
+  pb_bar_graph: ["options"],
+  pb_circle_chart: ["options"],
+  pb_gauge_chart: ["options"],
+  pb_line_graph: ["options"],
+};
+
+const isVerbatimKeyProp = (kitName: string | undefined, name: string): boolean =>
+  Boolean(kitName && VERBATIM_KEY_PROPS[kitName]?.includes(name));
+
+// Keep in sync with BLOCKED_CHART_OPTION_KEYS in Playground::PropFilter: the
+// preview drops these, so copied ERB leaves them out too.
+const BLOCKED_CHART_OPTION_KEYS = ["__proto__", "constructor", "prototype", "credits", "events", "renderTo", "useHTML"];
+
+const isBlockedChartOptionKey = (key: string): boolean =>
+  BLOCKED_CHART_OPTION_KEYS.includes(key) || key.toLowerCase().endsWith("formatter");
+
+// Highcharts maps series `keys` entries such as "dataLabels.useHTML" onto
+// point options. Same rule as neutralize_chart_keys in Playground::PropFilter:
+// rename unsafe or non-string entries in place so tuple positions stay aligned.
+const neutralizeChartKeys = (keys: unknown[]): string[] =>
+  keys.map((entry) =>
+    typeof entry === "string" && !entry.split(".").some(isBlockedChartOptionKey) ? entry : "pbIgnored"
+  );
+
 function formatRubyHashKey(key: string): string {
-  return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key) ? key : JSON.stringify(key);
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : rubyString(key);
 }
 
 // Nested keys Rails kits read in camelCase (Advanced Table column cellAccessors).
@@ -62,7 +90,7 @@ function formatNestedRailsKey(key: string): string {
   return RAILS_CAMEL_CASE_KEYS.has(key) ? key : formatRailsPropName(key);
 }
 
-function formatRubyValue(value: unknown, depth = 0): string {
+function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
   const rawExpression = getRawJsExpression(value);
   if (rawExpression) {
     return `/* unsupported: ${rawExpression} */ nil`;
@@ -77,14 +105,20 @@ function formatRubyValue(value: unknown, depth = 0): string {
     return rubyString(value);
   }
   if (Array.isArray(value)) {
-    return `[${value.map((item) => formatRubyValue(item, depth + 1)).join(", ")}]`;
+    return `[${value.map((item) => formatRubyValue(item, depth + 1, keepKeys)).join(", ")}]`;
   }
   if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>);
+    const entries = Object.entries(value as Record<string, unknown>).filter(
+      ([key]) => !keepKeys || !isBlockedChartOptionKey(key)
+    );
     if (entries.length === 0) return "{}";
     const indent = "  ".repeat(depth + 1);
     const inner = entries
-      .map(([key, nested]) => `${indent}${formatRubyHashKey(formatNestedRailsKey(key))}: ${formatRubyValue(nested, depth + 1)}`)
+      .map(([key, nested]) => {
+        const rubyKey = formatRubyHashKey(keepKeys ? key : formatNestedRailsKey(key));
+        const value = keepKeys && key === "keys" && Array.isArray(nested) ? neutralizeChartKeys(nested) : nested;
+        return `${indent}${rubyKey}: ${formatRubyValue(value, depth + 1, keepKeys)}`;
+      })
       .join(",\n");
     return `{\n${inner}\n${"  ".repeat(depth)}}`;
   }
@@ -121,13 +155,80 @@ const isValidIsoParts = (match: RegExpMatchArray): boolean => {
 // Keep in sync with NUMERIC_STRING in Playground::PropFilter.
 const NUMERIC_STRING_PATTERN = /^-?\d+(\.\d+)?$/;
 
+// Keep in sync with Playground::PropFilter (RICH_TEXT_MARKUP, INPUT_OPTION_KEYS,
+// PLAIN_ELEMENT_ID): Rich Text Editor's value is plain text only, and input_options
+// keeps only plain form attributes with plain values (id must be a plain element id).
+const RICH_TEXT_MARKUP = /[<>]/;
+const PLAIN_ELEMENT_ID = /^[A-Za-z][\w-]{0,99}$/;
+const INPUT_OPTION_KEYS = new Set([
+  "accept", "autocomplete", "checked", "classname", "disabled", "id", "max", "maxlength", "min",
+  "minlength", "multiple", "name", "pattern", "placeholder", "readonly", "required", "step", "title", "value",
+]);
+
+const safeInputOption = ([key, option]: [string, unknown]): boolean =>
+  INPUT_OPTION_KEYS.has(key) &&
+  (key === "id"
+    ? typeof option === "string" && PLAIN_ELEMENT_ID.test(option)
+    : ["string", "number", "boolean"].includes(typeof option));
+
+const filterInputOptions = (value: unknown): Record<string, unknown> | null => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+
+  const options = Object.fromEntries(Object.entries(value).filter(safeInputOption));
+  return Object.keys(options).length > 0 ? options : null;
+};
+
+// PropFilter also filters input_options inside other hash props.
+const filterNestedInputOptions = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(filterNestedInputOptions);
+  if (typeof value !== "object" || value === null) return value;
+
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([key, nested]) => {
+      if (formatRailsPropName(key) !== "input_options") return [[key, filterNestedInputOptions(nested)]];
+
+      const options = filterInputOptions(nested);
+      return options ? [[key, options]] : [];
+    }),
+  );
+};
+
+// Leaves out what the preview drops, so copied ERB matches it.
+const previewPropValues = (
+  kitName: string,
+  propValues: Record<string, PropValue>,
+): Record<string, PropValue> => {
+  const { id, value, inputOptions } = propValues;
+  const emitted = Object.fromEntries(
+    Object.entries(propValues).map(([name, prop]) => [name, { ...prop, value: filterNestedInputOptions(prop.value) }]),
+  );
+
+  if (value?.enabled && kitName === "rich_text_editor" && (typeof value.value !== "string" || RICH_TEXT_MARKUP.test(value.value))) {
+    emitted.value = { ...value, enabled: false };
+  }
+  if (id?.enabled && !PLAIN_ELEMENT_ID.test(String(id.value))) {
+    emitted.id = { ...id, enabled: false };
+  }
+  if (inputOptions?.enabled) {
+    const options = filterInputOptions(inputOptions.value);
+    emitted.inputOptions = options ? { ...inputOptions, value: options } : { ...inputOptions, enabled: false };
+  }
+  return emitted;
+};
+
 const formatRailsPropValue = (
   name: string,
   value: unknown,
-  definition: PropDefinition
+  definition: PropDefinition,
+  kitName?: string
 ): string | null => {
   if (value === undefined || value === null || value === "") {
     return null;
+  }
+
+  // Depth 2 lines the (often long) chart hash up under `props: {`.
+  if (isVerbatimKeyProp(kitName, name) && typeof value === "object") {
+    return `${formatRailsPropName(name)}: ${formatRubyValue(value, 2, true)}`;
   }
 
   const propType = String(definition.type ?? "any").toLowerCase();
@@ -244,7 +345,7 @@ function formatProgressStepItemPropsFromPanel(
   return Object.entries(PROGRESS_STEP_ITEM_PANEL_PROPS).flatMap(([panelName, railsName]) => {
     const propValue = propValues[panelName];
     return propValue?.enabled && propValue.value
-      ? [`    ${railsName}: ${JSON.stringify(String(propValue.value))}`]
+      ? [`    ${railsName}: ${rubyString(String(propValue.value))}`]
       : [];
   });
 }
@@ -262,7 +363,8 @@ interface GenerateRailsCodeOptions {
 /** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
 export const formatRailsPropEntries = (
   propValues: Record<string, PropValue>,
-  propDefinitions: Record<string, PropDefinition>
+  propDefinitions: Record<string, PropDefinition>,
+  kitName?: string
 ): string[] => {
   const entries: string[] = [];
 
@@ -285,7 +387,7 @@ export const formatRailsPropEntries = (
       return;
     }
 
-    const formatted = formatRailsPropValue(name, propValue.value, definition);
+    const formatted = formatRailsPropValue(name, propValue.value, definition, kitName);
     if (formatted) {
       entries.push(formatted);
     }
@@ -359,6 +461,13 @@ const generateAdvancedTableCode = (
   ].join("\n");
 };
 
+// Keep in sync with the trigger ids in rails_renderer.rb.
+const COPY_BUTTON_ID = "rails-playground-copy-button";
+const POPOVER_TRIGGER_ID = "rails-playground-popover-trigger";
+const POPOVER_TOOLTIP_ID = "rails-playground-popover";
+const TOOLTIP_TRIGGER_ID = "rails-playground-tooltip-trigger";
+const TOOLTIP_ID = "rails-playground-tooltip";
+
 export const generateRailsCode = ({
   kitName,
   propValues,
@@ -375,7 +484,7 @@ export const generateRailsCode = ({
     return generateAdvancedTableCode(propValues, propDefinitions, tableDataVariable);
   }
 
-  const enabledProps = formatRailsPropEntries(propValues, propDefinitions).map(
+  const enabledProps = formatRailsPropEntries(previewPropValues(kitName, propValues), propDefinitions, kitName).map(
     (entry) => `    ${entry}`
   );
 
@@ -388,8 +497,11 @@ export const generateRailsCode = ({
     kitName === "card" &&
     propValues.background?.enabled &&
     propValues.background?.value === "dark";
+  // Like the preview, text replaces plain text children only, not nested kits.
+  const textReplacesChildren =
+    textPropEnabled && !looksLikeRailsChildren(children) && !looksLikeJsxChildren(children);
   const hasPlainChildren = Boolean(
-    children && children.trim().length > 0 && !textPropEnabled && !jsxBody
+    children && children.trim().length > 0 && !textReplacesChildren && !jsxBody
   );
 
   const dialogId = "dialog-playground-example";
@@ -573,6 +685,57 @@ export const generateRailsCode = ({
     }
 
     return [dialogTrigger, "", `<%= pb_rails("dialog", ${propsBlock}) %>`].join("\n");
+  }
+
+  const propsWithout = (names: string[]) =>
+    enabledProps.filter((line) => !names.some((name) => line.trimStart().startsWith(`${name}:`)));
+
+  const kitWithChildren = (lines: string[]) => {
+    const block = buildPropsBlock(lines);
+    if (jsxBody) {
+      return buildPbRailsBlock(kitName, block, [`  <%= pb_rails("body", props: ${formatBodyProps(jsxBody)}) %>`]);
+    }
+    if (hasPlainChildren) {
+      return buildPbRailsBlock(kitName, block, childrenToBlockLines((children ?? "").trim(), "  "));
+    }
+    return block ? `<%= pb_rails("${kitName}", ${block}) %>` : `<%= pb_rails("${kitName}") %>`;
+  };
+
+  if (kitName === "copy_button") {
+    const copyProps = [`    id: ${JSON.stringify(COPY_BUTTON_ID)}`, ...propsWithout(["from", "id"])];
+    return [
+      `<%= pb_rails("copy_button", ${buildPropsBlock(copyProps)}) %>`,
+      `<%= pb_rails("textarea", props: { margin_top: "xs", placeholder: "Paste the copied text here" }) %>`,
+    ].join("\n");
+  }
+
+  if (kitName === "popover") {
+    const popover = kitWithChildren([
+      ...propsWithout(["trigger_element_id", "tooltip_id"]),
+      `    trigger_element_id: ${JSON.stringify(POPOVER_TRIGGER_ID)}`,
+      `    tooltip_id: ${JSON.stringify(POPOVER_TOOLTIP_ID)}`,
+    ]);
+    return [
+      `<%= pb_rails("flex", props: { justify: "center" }) do %>`,
+      `  <%= pb_rails("circle_icon_button", props: { icon: "info", variant: "secondary", id: ${JSON.stringify(POPOVER_TRIGGER_ID)} }) %>`,
+      ...popover.split("\n").map((line) => `  ${line}`),
+      "<% end %>",
+    ].join("\n");
+  }
+
+  if (kitName === "tooltip") {
+    const opensOnClick =
+      (propValues.useClickToOpen?.enabled && propValues.useClickToOpen.value === true) ||
+      (propValues.triggerMethod?.enabled && propValues.triggerMethod.value === "click");
+    const triggerText = opensOnClick ? "Click here" : "Hover here";
+    return [
+      `<%= pb_rails("button", props: { text: ${JSON.stringify(triggerText)}, variant: "secondary", id: ${JSON.stringify(TOOLTIP_TRIGGER_ID)} }) %>`,
+      kitWithChildren([
+        ...propsWithout(["trigger_element_selector", "trigger_element_id", "tooltip_id"]),
+        `    trigger_element_selector: ${JSON.stringify(`#${TOOLTIP_TRIGGER_ID}`)}`,
+        `    tooltip_id: ${JSON.stringify(TOOLTIP_ID)}`,
+      ]),
+    ].join("\n");
   }
 
   if (jsxBody) {

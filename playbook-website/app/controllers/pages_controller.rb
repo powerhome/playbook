@@ -314,11 +314,11 @@ class PagesController < ApplicationController
   # Examples are prerendered into the SPA JSON payload. Helpers like
   # will_paginate inherit format=json into hrefs. We must strip it so clicks stay on
   # the HTML docs page (ComponentShowLoader already forwards query params).
-  # Mostly for pagination docs examples.
+  # Mostly for pagination docs examples. Keeps any #anchor.
   def rewrite_prerendered_example_urls(html)
     return html if html.blank?
 
-    html.to_s.gsub(/(href=["'])([^"']+)\.json(\?[^"']*)?(["'])/, '\1\2\3\4')
+    html.to_s.gsub(/(href=["'])([^"']+)\.json(\?[^"'#]*)?(#[^"']*)?(["'])/, '\1\2\3\4\5')
   end
 
   def get_description(example)

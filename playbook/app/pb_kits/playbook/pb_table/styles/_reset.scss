@@ -1,15 +1,15 @@
 [class^=pb_table] {
-  &.table-sm,
-  &.table-md,
-  &.table-lg {
+  &:is(.table-sm, .table-md, .table-lg) {
     border-collapse: collapse;
     background-color: unset;
     background: unset;
 
-    thead, .pb_table_thead {
-      tr, .pb_table_tr {
-        th, .pb_table_th {
-          text-align: left;
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      #{$thead} {
+        #{$tr} {
+          #{$th} {
+            text-align: left;
+          }
         }
       }
     }

@@ -12,6 +12,7 @@
     "onClick": "() => alert('Click!')"
   },
   "hiddenProps": ["onClick", "closeProps", "avatar"],
+  "generatedRailsDefault": true,
   "groups": [
     {
       "name": "Content",
@@ -23,7 +24,7 @@
     },
     {
       "name": "Interaction",
-      "props": ["tabIndex"]
+      "props": ["tabIndex", "tabindex"]
     }
   ],
   "presets": [
@@ -114,6 +115,7 @@
   },
   "hints": {
     "close_button": {
+      "platforms": ["react"],
       "when": {},
       "message": "The close icon calls onClick; wire it in app code to remove the pill from your form.",
       "type": "info"
@@ -141,6 +143,12 @@
     "success": {
       "when": { "color": "success" },
       "message": "The pill is displayed in success color when the color is set to success. See the color variants section for more information on colors available.",
+      "type": "info"
+    },
+    "rails_close_button": {
+      "platforms": ["rails"],
+      "when": {},
+      "message": "On Rails, the close icon has no click handler. Add your own JavaScript to remove the pill, and set tabindex: 0 so it can take keyboard focus.",
       "type": "info"
     }
   }

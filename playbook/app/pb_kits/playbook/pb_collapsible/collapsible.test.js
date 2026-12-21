@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '../utilities/test-utils'
+import { render, screen, fireEvent } from '../utilities/test-utils'
 
 import Collapsible from './_collapsible'
 
@@ -73,7 +73,7 @@ test('html structure is correct', () => {
 })
 
 const clickCollapsibleMain = () => {
-  screen.getByText('Main Section').click()
+  fireEvent.click(screen.getByText('Main Section'))
 }
 
 test('calls onClick once per click', () => {

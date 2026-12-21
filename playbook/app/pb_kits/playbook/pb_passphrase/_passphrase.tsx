@@ -56,7 +56,9 @@ const Passphrase = (props: PassphraseProps): React.ReactElement => {
   const [showPassphrase, setShowPassphrase] = useState(false)
 
   const handleChange = useCallback(
-    (e) => (uncontrolled ? setUncontrolledValue(e.target.value) : onChange(e)),
+    // onChange's prop type says string, but it has always received the change event.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (e: any) => (uncontrolled ? setUncontrolledValue(e.target.value) : onChange(e)),
     [uncontrolled, onChange]
   )
 

@@ -1,6 +1,16 @@
-import intlTelInput from 'intl-tel-input/build/js/intlTelInputWithUtils.js'
+import intlTelInput from 'intl-tel-input'
 
 import PbEnhancedElement from '../pb_enhanced_element'
+import {
+  blockSubmitUntilUtilsLoad,
+  guardStrictModeUntilUtilsLoad,
+  ignoreUtilsLoadFailure,
+  loadPhoneNumberUtils,
+  loadUtilsModule,
+  UTILS_PENDING_MESSAGE,
+  utilsLoaded,
+  whenUtilsReady,
+} from './phoneNumberUtils'
 
 const PHONE_NUMBER_INPUT_SELECTOR = '[data-pb-phone-number-input]'
 const TEXT_INPUT_KIT_SELECTOR = '.pb_text_input_kit'
@@ -36,7 +46,9 @@ type IntlTelInputInstance = {
   destroy?: () => void,
   getSelectedCountryData: () => { dialCode?: string, iso2?: string, name?: string },
   getValidationError: () => number,
+  handleUtils?: () => void,
   isValidNumber: () => boolean,
+  promise?: Promise<unknown>,
   setNumber?: (number: string) => void,
 }
 
@@ -81,6 +93,12 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   private applyingValue = false
   private skipProgrammaticSync = false
   private valuePatched = false
+  private serverError = ""
+  private serverErrorValue = ""
+  // Id of the one validation waiting for the utils; bump it to cancel that validation
+  private pendingCheck = 0
+  private removeStrictModeGuard: (() => void) | null = null
+  private removeSubmitBlock: (() => void) | null = null
   private handleInvalidBound = (event: Event) => this.handleInvalid(event)
 
   connect(): void {
@@ -93,6 +111,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     if (this.error) this.formSubmitted = true
     if (!this.input) return
+
+    this.serverError = this.error
+    this.serverErrorValue = this.inputValue()
 
     this.initIntlTelInput()
     this.watchProgrammaticValueChanges()
@@ -116,6 +137,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     }
 
     document.removeEventListener("invalid", this.handleInvalidBound, true)
+    this.removeStrictModeGuard?.()
+    this.removeStrictModeGuard = null
+    this.removeSubmitBlock?.()
+    this.removeSubmitBlock = null
     this.iti?.destroy?.()
     this.iti = null
     this.valuePatched = false
@@ -153,11 +178,17 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     const onlyCountries = this.config.onlyCountries || []
     const excludeCountries = this.config.excludeCountries || []
 
+    if (this.config.strictMode) {
+      this.removeStrictModeGuard = guardStrictModeUntilUtilsLoad(this.input, {
+        plusOpensCountrySearch: !!this.config.countrySearch && !this.config.disabled,
+      })
+    }
+    loadPhoneNumberUtils()
+
     this.iti = intlTelInput(this.input, {
       separateDialCode: true,
       countryOrder: preferredCountries,
       allowDropdown: !this.config.disabled,
-      autoInsertDialCode: false,
       autoPlaceholder: this.config.showPlaceholder ? "polite" : "off",
       initialCountry: this.config.initialCountry || this.fallbackCountry,
       onlyCountries,
@@ -170,7 +201,34 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
         phone: `${name}_full`,
         country: `${name}_country_code`,
       }) : null,
+      loadUtilsOnInit: loadUtilsModule,
     })
+
+    ignoreUtilsLoadFailure(this.iti)
+    if (!utilsLoaded()) {
+      this.syncWhenUtilsLoad(this.iti)
+      if (this.config.hiddenInputs) {
+        this.removeSubmitBlock?.()
+        this.removeSubmitBlock = blockSubmitUntilUtilsLoad(this.input)
+      }
+    }
+  }
+
+  // When the utils arrive, intl-tel-input reformats the current value. That write is
+  // not a programmatic change from the app, so keep it from clearing validation state.
+  private syncWhenUtilsLoad(iti: IntlTelInputInstance) {
+    const handleUtils = iti.handleUtils?.bind(iti)
+    if (!handleUtils) return
+
+    iti.handleUtils = () => {
+      this.applyingValue = true
+      try {
+        handleUtils()
+      } finally {
+        this.applyingValue = false
+      }
+      if (this.iti === iti) this.updatePhoneNumberData()
+    }
   }
 
   private bindEvents() {
@@ -218,6 +276,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private syncProgrammaticValueChange() {
+    // The app set or reset the value, so drop any validation still waiting for the utils
+    this.pendingCheck += 1
+
     if (!this.inputValue().trim()) {
       this.skipProgrammaticSync = false
       this.applyItiNumber("")
@@ -321,7 +382,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     return this.input?.value || ""
   }
 
-  private validateErrors() {
+  // afterWait: the check put off until the utils loaded. It runs even if the field was edited since,
+  // because the submit or blur that started it still needs the latest value checked.
+  private validateErrors(utilsFailed = false, afterWait = false) {
     if (!this.hasStartedValidating) this.hasStartedValidating = true
 
     const value = this.inputValue()
@@ -331,8 +394,13 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
       return
     }
 
-    if (!this.hasBlurred && !this.formSubmitted) return
+    if (!afterWait && !this.hasBlurred && !this.formSubmitted) return
     if (!this.iti) return
+
+    if (!utilsLoaded()) {
+      this.validateWithoutUtils(utilsFailed)
+      return
+    }
 
     if (this.validateOnlyNumbers()) return
     if (this.validateTooLongNumber()) return
@@ -342,6 +410,31 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     if (this.validateRepeatCountryCode()) return
 
     this.setError("")
+  }
+
+  private validateWithoutUtils(utilsFailed: boolean) {
+    // These checks don't need the utils
+    if (this.validateOnlyNumbers()) return
+    if (utilsFailed) {
+      if (this.validateRepeatCountryCode()) return
+      // The number can't be fully checked: keep a server error for the value it was rendered with
+      const keepServerError = this.serverError && this.inputValue() === this.serverErrorValue
+      this.setError(keepServerError ? this.serverError : "")
+      return
+    }
+
+    // Block native form submission until the utils-based checks run
+    const iti = this.iti
+    const check = ++this.pendingCheck
+    this.input.setCustomValidity(this.error || UTILS_PENDING_MESSAGE)
+
+    whenUtilsReady(iti).then((ready) => {
+      // Skip if replaced by a later validation, cancelled by a programmatic value change, or disconnected
+      if (this.pendingCheck !== check || this.iti !== iti) return
+      this.updateValidationState(this.error.length > 0)
+      // Re-run every check against the latest value
+      this.validateErrors(!ready, true)
+    })
   }
 
   private requiredFieldMessage() {

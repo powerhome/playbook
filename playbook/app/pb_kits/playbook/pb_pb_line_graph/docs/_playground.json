@@ -384,8 +384,19 @@
   "conditionals": {},
   "hints": {
     "charts_import": {
+      "platforms": [
+        "react"
+      ],
       "when": {},
       "message": "Highcharts kits are imported from playbook-ui/charts so apps can load the chart bundle only when needed.",
+      "type": "info"
+    },
+    "rails_charts_setup": {
+      "platforms": [
+        "rails"
+      ],
+      "when": {},
+      "message": "Rails chart kits need highcharts, highcharts-react-official, and playbook-ui/dist/playbook-rails-charts-bindings.js in your app. Keep options keys in Highcharts camelCase, such as xAxis and plotOptions.",
       "type": "info"
     },
     "legend": {

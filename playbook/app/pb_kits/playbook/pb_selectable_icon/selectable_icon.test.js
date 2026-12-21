@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { render, screen } from '../utilities/test-utils'
+import { render, screen, fireEvent } from '../utilities/test-utils'
 import SelectableIcon from './_selectable_icon'
 
 const testId = "selectableIcon"
@@ -101,7 +101,7 @@ test('should click and check an item', () => {
 
     const kit = screen.getByLabelText('Euro')
     expect(kit).not.toBeChecked()
-    kit.click()
+    fireEvent.click(kit)
     expect(kit).toBeChecked()
 })
 
@@ -114,7 +114,7 @@ test('should check multiple items', () => {
     const euroItem = screen.getByLabelText('Euro')
     expect(euroItem).not.toBeChecked()
 
-    euroItem.click()
+    fireEvent.click(euroItem)
 
     expect(usDollarItem).toBeChecked()
     expect(euroItem).toBeChecked()
@@ -132,8 +132,8 @@ test('should check single item', () => {
     const vinylItem = screen.getByLabelText('Vinyl')
     expect(vinylItem).not.toBeChecked()
 
-    cassetteItem.click()
-    cdItem.click()
+    fireEvent.click(cassetteItem)
+    fireEvent.click(cdItem)
 
     expect(cassetteItem).not.toBeChecked()
     expect(cdItem).toBeChecked()

@@ -105,6 +105,19 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
     end
 
+    it "rejects a filter preview whose array props exceed the element limit" do
+      oversized = Array.new(Playground::PreviewLimits::MAX_COLLECTION_ELEMENTS + 1) { |i| { "name" => "f#{i}", "value" => "v" } }
+
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "filter",
+        props: { "filters" => oversized, "sortMenu" => [{ "item" => "Name", "link" => "?q=name", "active" => true }] }
+      ).render
+
+      expect(result[:html]).to be_nil
+      expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
+    end
+
     it "drops unknown props and html_options instead of forwarding them to the kit" do
       result = described_class.new(
         view_context: view_context,
@@ -598,6 +611,74 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "file upload" do
+    it "writes only allowed input_options onto the file input" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "file_upload",
+        props: { "inputOptions" => { "multiple" => true, "name" => "documents[]", "onfocus" => "alert(1)", "autofocus" => true } }
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input[type=file]")
+      expect(input["name"]).to eq("documents[]")
+      expect(input["multiple"]).to be_present
+      expect(input.attributes.keys).not_to include("onfocus", "autofocus")
+    end
+  end
+
+  describe "input_options on child kits" do
+    it "keeps allowed attributes from ERB children, which parse to symbol keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("text_input", props: { input_options: { name: "email", onfocus: "alert(1)" } }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input")
+      expect(input["name"]).to eq("email")
+      expect(input.attributes.keys).not_to include("onfocus")
+    end
+  end
+
+  describe "rich text editor" do
+    def render_rich_text_editor(props)
+      described_class.new(view_context: view_context, kit_name: "rich_text_editor", props: props).render
+    end
+
+    it "loads plain text values into the editor" do
+      result = render_rich_text_editor("label" => "Notes", "value" => "Tom & Jerry")
+
+      expect(result[:error]).to be_nil
+      editor = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-rte-tiptap]")
+      expect(editor["data-initial-html"]).to eq("<p>Tom & Jerry</p>")
+    end
+
+    it "leaves out values with markup" do
+      result = render_rich_text_editor("label" => "Notes", "value" => %(Hi <img src=x onerror=alert(1)>))
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(fragment.css("img")).to be_empty
+      expect(result[:html]).not_to include("onerror")
+    end
+
+    it "leaves out values with markup when the editor is a child kit" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("rich_text_editor", props: { value: "<img src=x onerror=alert(1)>" }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(result[:html]).not_to include("onerror")
+    end
+  end
+
   describe "date props" do
     it "parses ISO strings for Props::Date kits" do
       result = described_class.new(
@@ -621,6 +702,148 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "chart kits" do
+    it "renders a React mount point whose options keep Highcharts keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "pb_bar_graph",
+        props: {
+          "options" => {
+            "xAxis" => { "categories" => %w[Jan Feb] },
+            "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+            "tooltip" => { "useHTML" => true },
+          },
+        },
+        global_props: { "marginBottom" => "md" }
+      ).render
+
+      mount_point = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-react-component='PbBarGraph']")
+      react_props = JSON.parse(mount_point["data-pb-react-props"])
+
+      expect(result[:error]).to be_nil
+      expect(react_props["options"]).to eq(
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+        "tooltip" => {}
+      )
+      expect(react_props["className"]).to include("mb_md")
+    end
+  end
+
+  describe "trigger ids" do
+    it "points Popover at its own trigger whatever ids are sent" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "popover",
+        props: { "position" => "top", "triggerElementId" => "main-nav", "tooltipId" => "other" },
+        children: "Popover content"
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-trigger-element-id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-tooltip-id="#{described_class::POPOVER_TOOLTIP_ID}"))
+      expect(html).not_to include("main-nav")
+    end
+
+    it "points Tooltip at its own trigger and labels it for the open method" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "tooltip",
+        props: { "triggerElementSelector" => "a", "triggerElementId" => "main-nav", "useClickToOpen" => true },
+        children: "Tooltip content"
+      ).render[:html]
+
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::TOOLTIP_TRIGGER_ID}"))
+      expect(html).to include(%(id="#{described_class::TOOLTIP_ID}"))
+      expect(html).to include("Click here")
+      expect(html).not_to include("main-nav")
+    end
+
+    it "gives Copy Button an id for its tooltip and leaves out from" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "copy_button",
+        props: { "value" => "Copied text", "from" => "secret" }
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::COPY_BUTTON_ID}"))
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::COPY_BUTTON_ID}"))
+      expect(html).not_to include("data-from")
+    end
+  end
+
+  describe "form inputs" do
+    it "marks the selected and disabled Select options" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "select",
+        props: {
+          "id" => "select-country",
+          "label" => "Country",
+          "name" => "country",
+          "options" => [
+            { "value" => "us", "value_text" => "United States", "selected" => true },
+            { "value" => "ca", "value_text" => "Canada", "disabled" => true },
+          ],
+        }
+      ).render[:html]
+      select = Nokogiri::HTML.fragment(html).at_css("select#select-country[name=country]")
+
+      expect(select.at_css("option[selected]").text).to eq("United States")
+      expect(select.at_css("option[disabled]").text).to eq("Canada")
+    end
+
+    it "renders Selectable List items with their form attributes" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "selectable_list",
+        props: {
+          "variant" => "radio",
+          "items" => [
+            { "text" => "Small", "input_options" => { "name" => "size", "value" => "small", "onclick" => "alert(1)" } },
+            { "text" => "Large", "checked" => true, "input_options" => { "name" => "size", "value" => "large" } },
+          ],
+        }
+      ).render[:html]
+      inputs = Nokogiri::HTML.fragment(html).css("li input[type=radio][name=size]")
+
+      expect(inputs.map { |input| input["value"] }).to eq(%w[small large])
+      expect(inputs.map { |input| input.key?("checked") }).to eq([false, true])
+      expect(html).not_to include("onclick")
+    end
+
+    it "leaves inline handlers out of form kits nested in Form Group" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "form_group",
+        children: <<~ERB
+          <%= pb_rails("textarea", props: { name: "notes", onkeyup: "alert(1)" }) %>
+          <%= pb_rails("select", props: { name: "genre", onchange: "alert(1)", attributes: { onfocus: "alert(1)" }, options: [{ value: "Pop" }] }) %>
+        ERB
+      ).render[:html]
+
+      expect(html).to include(%(name="notes"), %(name="genre"), "Pop")
+      expect(html).not_to include("alert(1)")
+    end
+  end
+
+  describe "Draggable children" do
+    it "renders only known tag names" do
+      children = <<~ERB
+        <%= pb_rails("draggable/draggable_container", props: { tag: "ul" }) do %>
+          <%= pb_rails("draggable/draggable_item", props: { drag_id: "1", tag: "img src=x onerror=alert(1)" }) do %>
+            Item
+          <% end %>
+        <% end %>
+      ERB
+      html = described_class.new(view_context: view_context, kit_name: "draggable", children: children).render[:html]
+
+      expect(html).to include("<ul")
+      expect(html).not_to include("onerror")
+      expect(html).to include(%(id="item_1"))
+    end
+  end
+
   describe "Rails playground kits" do
     global_prop_names = JSON.parse(
       Playbook::Engine.root.join("app/pb_kits/playbook/utilities/global-props.schema.json").read
@@ -639,6 +862,12 @@ RSpec.describe Playground::RailsRenderer do
       avatar contact home_address_street multiple_users multiple_users_stacked
       online_status person person_contact user user_badge
       date_picker time_picker multi_level_select filter passphrase
+      circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
+      message overlay popover tooltip
+      file_upload rich_text_editor
+      pb_bar_graph pb_circle_chart pb_gauge_chart pb_line_graph
+      form_group form_pill phone_number_input radio select selectable_card selectable_card_icon
+      selectable_icon selectable_list star_rating textarea toggle
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

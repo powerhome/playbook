@@ -244,6 +244,61 @@ RSpec.describe Playground::PropFilter do
       expect(dropped).to eq({})
     end
 
+    it "drops size values that could end Popover and Tooltip inline styles" do
+      kept = described_class.filter_kit_and_globals(kit_name: "popover", props: { "maxHeight" => "150px", "zIndex" => "3" })
+      dropped = described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "width" => "10px; background: url(x)" })
+
+      expect(kept).to eq(max_height: "150px", z_index: "3")
+      expect(dropped).to eq({})
+    end
+
+    it "keeps only plain ids where kit JS builds an id selector" do
+      kept = described_class.filter_kit_and_globals(kit_name: "popover", props: { "tooltipId" => "tip-1", "triggerElementId" => "trigger_1" })
+      dropped = described_class.filter_kit_and_globals(kit_name: "copy_button", props: { "from" => "a, body" })
+
+      expect(kept).to eq(tooltip_id: "tip-1", trigger_element_id: "trigger_1")
+      expect(dropped).to eq({})
+      expect(described_class.filter_child_props(kit_name: "collapsible/collapsible_content", props: { id: "content-1" })).to eq(id: "content-1")
+      expect(described_class.filter_child_props(kit_name: "collapsible/collapsible_content", props: { id: "x, body" })).to eq({})
+    end
+
+    it "keeps one #id or .class selector for Tooltip and Popover selector props" do
+      ["#trigger", ".trigger-class"].each do |selector|
+        expect(described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "triggerElementSelector" => selector }))
+          .to eq(trigger_element_selector: selector)
+      end
+      %w[body parent #popover-root].each do |target|
+        expect(described_class.filter_kit_and_globals(kit_name: "popover", props: { "appendTo" => target })).to eq(append_to: target)
+      end
+      ["a", "#a, body", "[data-x]", "body > nav"].each do |selector|
+        expect(described_class.filter_kit_and_globals(kit_name: "tooltip", props: { "triggerElementSelector" => selector })).to eq({})
+        expect(described_class.filter_kit_and_globals(kit_name: "popover", props: { "appendTo" => selector })).to eq({})
+      end
+    end
+
+    it "checks selector and tag keys nested in hash props, but keeps nested data ids" do
+      tree = [{ "id" => "1", "label" => "Team", "appendTo" => "body > nav", "triggerElementSelector" => "#ok", "tag" => "script" }]
+      filtered = described_class.filter_kit_and_globals(kit_name: "multi_level_select", props: { "treeData" => tree })
+
+      expect(filtered[:tree_data]).to eq([{ id: "1", label: "Team", trigger_element_selector: "#ok" }])
+    end
+
+    it "keeps only known tag names on child kits" do
+      expect(described_class.filter_child_props(kit_name: "draggable/draggable_item", props: { tag: "li" })).to eq(tag: "li")
+      ["script", "img src=x onerror=alert(1)", "iframe"].each do |tag|
+        expect(described_class.filter_child_props(kit_name: "draggable/draggable_container", props: { tag: tag })).to eq({})
+      end
+    end
+
+    it "keeps an Overlay layout with one known direction and size" do
+      [{ "bottom" => "full" }, { "x" => "xl" }, { "y" => "50%" }].each do |layout|
+        expect(described_class.filter_kit_and_globals(kit_name: "overlay", props: { "layout" => layout })[:layout]).to be_present
+      end
+      [{ "bottom" => "10%) , url(x" }, { "x" => "xl", "y" => "xl" }, { "middle" => "full" }, "bottom"].each do |layout|
+        expect(described_class.filter_kit_and_globals(kit_name: "overlay", props: { "layout" => layout })).to eq({})
+      end
+    end
+
     it "drops path-like values on any icon-named prop, including icon_right and icon_left" do
       kept = described_class.filter_kit_and_globals(kit_name: "link", props: { "iconRight" => "arrow-right", "text" => "x" })
       link = described_class.filter_kit_and_globals(kit_name: "link", props: { "iconRight" => "../../x.svg", "text" => "x" })
@@ -265,6 +320,132 @@ RSpec.describe Playground::PropFilter do
 
       expect(filtered[:title_props]).to eq(size: 3, items: [{ icon_left: "user" }])
       expect(filtered[:card_props]).to eq(padding: "sm")
+    end
+
+    it "drops a Rich Text Editor value with markup under any key spelling, including for child kits" do
+      root = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "Value" => "<b>x</b>", "label" => "Notes" }
+      )
+      child = described_class.filter_child_props(kit_name: "rich_text_editor", props: { "value" => "<img src=x>" })
+
+      expect(root).to eq(label: "Notes")
+      expect(child).not_to have_key(:value)
+    end
+
+    it "keeps a plain id, which kit schemas do not list, and drops any other" do
+      ids = ["phone-number", "phone number", "a\"] *"].map do |id|
+        described_class.filter_kit_and_globals(kit_name: "phone_number_input", props: { "id" => id })
+      end
+
+      expect(ids).to eq([{ id: "phone-number" }, {}, {}])
+    end
+
+    it "drops inline handlers and free-form attributes on Select and Textarea" do
+      select = described_class.filter_kit_and_globals(
+        kit_name: "select",
+        props: { "name" => "genre", "onchange" => "alert(1)", "attributes" => { "onfocus" => "alert(1)" } }
+      )
+      textarea = described_class.filter_child_props(kit_name: "textarea", props: { name: "notes", onkeyup: "alert(1)" })
+
+      expect(select).to eq(name: "genre")
+      expect(textarea).to eq(name: "notes")
+    end
+
+    it "keeps only plain form attributes in input_options" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "checkbox",
+        props: {
+          "inputOptions" => {
+            "name" => "terms",
+            "value" => "accepted",
+            "required" => true,
+            "onfocus" => "alert(1)",
+            "autofocus" => true,
+            "formaction" => "https://example.com",
+            "title" => { "nested" => true },
+          },
+        }
+      )
+
+      expect(filtered).to eq(input_options: { name: "terms", value: "accepted", required: true })
+    end
+
+    it "drops an input_options id that is not a plain element id" do
+      filtered = described_class.filter_kit_and_globals(
+        kit_name: "rich_text_editor",
+        props: { "inputOptions" => { "id" => "notes\"] *", "name" => "notes" } }
+      )
+
+      expect(filtered).to eq(input_options: { name: "notes" })
+    end
+
+    it "filters input_options nested in other hash props, and drops non-hash input_options" do
+      nested = described_class.filter_kit_and_globals(
+        kit_name: "multi_level_select",
+        props: { "treeData" => [{ "id" => "1", "inputOptions" => { "name" => "team", "onclick" => "x" } }] }
+      )
+      non_hash = described_class.filter_kit_and_globals(kit_name: "text_input", props: { "inputOptions" => "onfocus=alert(1)" })
+
+      expect(nested[:tree_data]).to eq([{ id: "1", input_options: { name: "team" } }])
+      expect(non_hash).to eq({})
+    end
+  end
+
+  describe "chart options" do
+    def chart_options(options, kit_name: "pb_bar_graph")
+      described_class.filter_kit_and_globals(kit_name: kit_name, props: { "options" => options })[:options]
+    end
+
+    it "keeps Highcharts keys as written, including data and style" do
+      options = {
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "plotOptions" => { "column" => { "stacking" => "normal" } },
+        "title" => { "text" => "Sales", "style" => { "fontSize" => "16px" } },
+        "series" => [{ "name" => "Installation", "data" => [1475, nil, 3000] }],
+      }
+
+      expect(chart_options(options)).to eq(options)
+      expect(chart_options({ "pane" => { "startAngle" => 0 } }, kit_name: "pb_gauge_chart")).to eq("pane" => { "startAngle" => 0 })
+    end
+
+    it "drops events, formatters, useHTML, renderTo, credits, and prototype keys at any depth" do
+      options = {
+        "credits" => { "enabled" => true },
+        "chart" => { "events" => { "load" => "x" }, "renderTo" => "main-nav", "height" => 300 },
+        "tooltip" => { "useHTML" => true, "pointFormatter" => "x", "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => { "formatter" => "x" }, "__proto__" => { "x" => 1 } }],
+      }
+
+      expect(chart_options(options)).to eq(
+        "chart" => { "height" => 300 },
+        "tooltip" => { "valueSuffix" => " units" },
+        "series" => [{ "data" => [1], "dataLabels" => {} }]
+      )
+    end
+
+    it "renames series keys entries that map data onto a blocked option" do
+      options = {
+        "series" => [
+          { "keys" => %w[y dataLabels.useHTML], "data" => [[1, true]] },
+          { "keys" => ["y", ["useHTML"]], "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ],
+      }
+
+      expect(chart_options(options)).to eq(
+        "series" => [
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
+          { "keys" => %w[y pbIgnored], "data" => [[1, true]] },
+          { "keys" => %w[x y name], "data" => [[0, 1, "a"]] },
+        ]
+      )
+    end
+
+    it "still snake_cases nested keys for props that are not chart options" do
+      filtered = described_class.filter_kit_and_globals(kit_name: "table", props: { "titleProps" => { "fontSize" => "x" } })
+
+      expect(filtered[:title_props]).to eq(font_size: "x")
     end
   end
 end

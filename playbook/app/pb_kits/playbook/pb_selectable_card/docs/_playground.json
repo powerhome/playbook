@@ -21,7 +21,8 @@
         "text",
         "value",
         "name",
-        "inputId"
+        "inputId",
+        "inputOptions"
       ]
     },
     {
@@ -72,6 +73,9 @@
     },
     {
       "name": "Input Variant",
+      "platforms": [
+        "react"
+      ],
       "structureMode": "nested",
       "props": {
         "checked": true,
@@ -81,16 +85,66 @@
         "variant": "displayInput"
       },
       "children": "<Body text=\"Display input style\" />"
+    },
+    {
+      "name": "Display input",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "nested",
+      "props": {
+        "inputId": "plan_display",
+        "name": "selectable_card_demo",
+        "value": "display",
+        "checked": true,
+        "variant": "display_input"
+      },
+      "children": "<%= pb_rails(\"body\", props: { text: \"Display input style\" }) %>"
+    },
+    {
+      "name": "Display input error",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "nested",
+      "props": {
+        "inputId": "plan_error",
+        "name": "selectable_card_demo",
+        "value": "error",
+        "error": true,
+        "variant": "display_input"
+      },
+      "children": "<%= pb_rails(\"body\", props: { text: \"Choose a plan\" }) %>"
+    },
+    {
+      "name": "Single select",
+      "platforms": [
+        "rails"
+      ],
+      "structureMode": "normal",
+      "props": {
+        "inputId": "plan_single",
+        "name": "selectable_card_demo",
+        "value": "single",
+        "multi": false,
+        "text": "Standard plan"
+      }
     }
   ],
   "conditionals": {},
   "hints": {
     "default": {
+      "platforms": [
+        "react"
+      ],
       "presetName": "Default",
       "message": "Default renders a checkbox-style selectable card with state-backed checked behavior in the preview.",
       "type": "info"
     },
     "nested_content": {
+      "platforms": [
+        "react"
+      ],
       "presetName": "Nested Content",
       "message": "Nested Content uses child JSX inside SelectableCard for richer card content.",
       "type": "info"
@@ -103,6 +157,22 @@
     "input_variant": {
       "presetName": "Input Variant",
       "message": "Input Variant uses the displayInput treatment with nested content beside the visible input.",
+      "type": "info"
+    },
+    "rails_display_input": {
+      "presetName": "Display input",
+      "platforms": [
+        "rails"
+      ],
+      "message": "On Rails, variant: \"display_input\" shows the checkbox or radio beside the card content.",
+      "type": "info"
+    },
+    "rails_single_select": {
+      "presetName": "Single select",
+      "platforms": [
+        "rails"
+      ],
+      "message": "multi: false renders a radio. Give every card in the group the same name.",
       "type": "info"
     }
   },
@@ -135,5 +205,6 @@
   "hiddenProps": [
     "customIcon",
     "onChange"
-  ]
+  ],
+  "generatedRailsDefault": true
 }
