@@ -1,3 +1,33 @@
+# ✨ 18.7.0.pre.rc.1
+
+##### December 21, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.1](https://github.com/powerhome/playbook/tree/18.7.0-rc.1) full list of changes:
+
+**Enhancement:**
+
+- Section Separator,overlay,timeline: **Reduce Compiled Css** [\#7120](https://github.com/powerhome/playbook/pull/7120) ([nidaqg](https://github.com/nidaqg))
+- Phone Number Input: **Lazy-load Intl-tel-input Utils** [\#7099](https://github.com/powerhome/playbook/pull/7099) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Table, Dropdown, Currency: **Collapse Multiplied Selectors** [\#7093](https://github.com/powerhome/playbook/pull/7093) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Rich Text Editor: **Validate Class and Link Target Values In Content Sanitizer** [\#7092](https://github.com/powerhome/playbook/pull/7092) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Playground: **Add Rails Playground for 12 Form Input Kits** [\#7121](https://github.com/powerhome/playbook/pull/7121) ([kangaree](https://github.com/kangaree))
+- Website: **Remove Legacy Building Blocks and Beta Redirect** [\#7119](https://github.com/powerhome/playbook/pull/7119) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Changelog for Rc 18.7.0-rc.0 [\#7113](https://github.com/powerhome/playbook/pull/7113) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Dependencies:**
+
+- Rich Text Editor: **Upgrade @tiptap/* to 3.35.2** [\#7112](https://github.com/powerhome/playbook/pull/7112) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.7.0-rc.0...18.7.0-rc.1)
+
 # ✨ 18.7.0.pre.rc.0
 
 ##### December 16, 2026
