@@ -521,6 +521,15 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:html]).to include('href="#"', 'href="#sorted"')
     end
 
+    it "ignores an empty sort menu" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge("sort_menu" => [])
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("New Enrollments")
+    end
+
     it "renders every Rails preset and Rails data preset" do
       presets = config["presets"].select { |preset| preset["platforms"]&.include?("rails") }
       expect(presets).not_to be_empty

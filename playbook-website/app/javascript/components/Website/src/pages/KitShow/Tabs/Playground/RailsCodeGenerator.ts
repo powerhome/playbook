@@ -3,6 +3,7 @@ import {
   PropDefinition,
 } from "./types";
 import { resolveSchemaDefaultForPlatform } from "./utils";
+import { advancedTableColumns, advancedTableRowStyling } from "./railsAdvancedTable";
 import {
   childrenToBlockLines,
   extractJsxText,
@@ -358,6 +359,8 @@ interface GenerateRailsCodeOptions {
   structureMode?: string | null;
   /** Advanced Table: the docs variable for the active data preset's rows. */
   tableDataVariable?: string;
+  /** Advanced Table: the active data preset's columns, used when the edited ones are empty. */
+  presetColumnDefinitions?: unknown;
 }
 
 /** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
@@ -442,17 +445,21 @@ const RAILS_INSTANCE_VARIABLE = /^@[a-z_][a-z0-9_]*$/;
 const generateAdvancedTableCode = (
   propValues: Record<string, PropValue>,
   propDefinitions: Record<string, PropDefinition>,
-  tableDataVariable = "@table_data"
+  tableDataVariable = "@table_data",
+  presetColumnDefinitions?: unknown
 ): string => {
   const variable = RAILS_INSTANCE_VARIABLE.test(tableDataVariable) ? tableDataVariable : "@table_data";
-  const otherProps = Object.fromEntries(
-    Object.entries(propValues).filter(([name]) => name !== "tableData")
-  );
+  const { tableData: _tableData, columnDefinitions, rowStyling, ...otherProps } = propValues;
+  const cleanedProps: Record<string, PropValue> = {
+    columnDefinitions: { value: advancedTableColumns(columnDefinitions?.value, presetColumnDefinitions), enabled: true },
+    ...otherProps,
+    ...(rowStyling && { rowStyling: { ...rowStyling, value: advancedTableRowStyling(rowStyling.value) } }),
+  };
 
   const lines = [
     `    id: ${JSON.stringify(ADVANCED_TABLE_ID)}`,
     `    table_data: ${variable}`,
-    ...formatRailsPropEntries(otherProps, propDefinitions).map((entry) => `    ${entry}`),
+    ...formatRailsPropEntries(cleanedProps, propDefinitions).map((entry) => `    ${entry}`),
   ];
 
   return [
@@ -475,13 +482,14 @@ export const generateRailsCode = ({
   children,
   structureMode,
   tableDataVariable,
+  presetColumnDefinitions,
 }: GenerateRailsCodeOptions): string => {
   if (kitName === "pagination") {
     return generatePaginationCode(propValues, propDefinitions);
   }
 
   if (kitName === "advanced_table") {
-    return generateAdvancedTableCode(propValues, propDefinitions, tableDataVariable);
+    return generateAdvancedTableCode(propValues, propDefinitions, tableDataVariable, presetColumnDefinitions);
   }
 
   const enabledProps = formatRailsPropEntries(previewPropValues(kitName, propValues), propDefinitions, kitName).map(

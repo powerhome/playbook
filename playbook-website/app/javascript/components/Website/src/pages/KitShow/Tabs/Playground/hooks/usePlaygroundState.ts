@@ -668,8 +668,9 @@ export const usePlaygroundState = ({
       tableDataVariable: activeDataPresetKey
         ? playgroundConfig?.dataPresets?.presets?.[activeDataPresetKey]?.railsTableData
         : undefined,
+      presetColumnDefinitions: baselineRequiredValues.columnDefinitions?.value,
     });
-  }, [platform, kitName, propValuesForCodegen, allPropDefinitions, children, showChildren, activeStructureMode, activeDataPresetKey, playgroundConfig?.dataPresets]);
+  }, [platform, kitName, propValuesForCodegen, allPropDefinitions, children, showChildren, activeStructureMode, activeDataPresetKey, playgroundConfig?.dataPresets, baselineRequiredValues]);
 
   // Code generation
   const generatedDisplayCode = useMemo(() => {

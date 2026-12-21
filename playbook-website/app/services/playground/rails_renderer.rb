@@ -216,6 +216,7 @@ module Playground
       Playground::PropFilter.filter_kit_and_globals(kit_name: @kit_name, props: { "columnDefinitions" => columns })[:column_definitions]
     end
 
+    # Keep in sync with railsAdvancedTable.ts, which cleans the copied ERB.
     def advanced_table_columns(columns)
       return [] unless columns.is_a?(Array)
 
@@ -225,7 +226,9 @@ module Playground
         column = column.except(:custom_renderer)
         column[:column_styling] = safe_style_hash(column[:column_styling]) if column.key?(:column_styling)
         column[:columns] = advanced_table_columns(column[:columns]) if column.key?(:columns)
-        column[:sort_menu] = safe_sort_menu(column[:sort_menu]) if column.key?(:sort_menu)
+        sort_menu = safe_sort_menu(column.delete(:sort_menu))
+        # The kit raises on an empty sort menu, so leave it out.
+        column[:sort_menu] = sort_menu if sort_menu.any?
         column
       end
     end
