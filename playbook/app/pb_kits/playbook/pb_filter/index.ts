@@ -37,6 +37,7 @@ export default class PbFilter extends PbEnhancedElement {
   _popoverId: string | undefined;
   _targetInputId: string | undefined;
   _autoSubmit = false;
+  _pendingSubmitInput: HTMLElement | null = null;
 
   static get selector() {
     return INTERACTIVE_FILTER_SELECTOR;
@@ -77,6 +78,7 @@ export default class PbFilter extends PbEnhancedElement {
 
     this._picker?.destroy();
     this._picker = null;
+    this._pendingSubmitInput = null;
 
     if (this._bodyClickHandler) {
       document.removeEventListener("click", this._bodyClickHandler, true);
@@ -160,6 +162,20 @@ export default class PbFilter extends PbEnhancedElement {
       document.removeEventListener("click", this._bodyClickHandler, true);
       this._bodyClickHandler = null;
     }
+
+    this.submitPendingDates();
+  }
+
+  // Range and multiple date chips submit when the popover closes, not on every click.
+  // A range with only a start date stays unsubmitted.
+  submitPendingDates() {
+    const input = this._pendingSubmitInput;
+    if (!input) return;
+    this._pendingSubmitInput = null;
+
+    const picker = this._picker;
+    if (picker?.config.mode === "range" && picker.selectedDates.length < 2) return;
+    this.maybeAutoSubmit(input);
   }
 
   bindBodyClickToClose() {
@@ -231,9 +247,10 @@ export default class PbFilter extends PbEnhancedElement {
       nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
       prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
       onChange: (dates: Date[], dateStr: string, instance) => {
-        this.applyChange(dateStr, dateStr, dates);
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
-        if (instance.config.mode === "single") this.hide();
+        const pickerMode = instance.config.mode;
+        this.applyChange(dateStr, dateStr, dates, pickerMode !== "single");
+        if (pickerMode === "single" || (pickerMode === "range" && dates.length === 2)) this.hide();
       },
     });
   }
@@ -359,7 +376,7 @@ export default class PbFilter extends PbEnhancedElement {
     this.updateChipOptionActiveStates(value);
   }
 
-  applyChange(value: string, label: string, dates?: Date[]) {
+  applyChange(value: string, label: string, dates?: Date[], deferSubmit = false) {
     this.updateChipDisplay(value, label);
 
     if (!this._targetInputId) return;
@@ -403,7 +420,12 @@ export default class PbFilter extends PbEnhancedElement {
 
       if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);
 
-      if (this._autoSubmit) this.maybeAutoSubmit(input);
+      if (!this._autoSubmit) return;
+      if (deferSubmit) {
+        this._pendingSubmitInput = input;
+      } else {
+        this.maybeAutoSubmit(input);
+      }
     } finally {
       this._isApplying = false;
     }

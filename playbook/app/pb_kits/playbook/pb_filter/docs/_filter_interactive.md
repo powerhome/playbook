@@ -9,7 +9,7 @@ For date ranges, use `type: 'dropdown'` with `variant: 'quickpick'`. The Filter 
 
 To pair a quickpick with Start and End Date Pickers, link them as in the Dropdown kit: `controls_start_id` / `controls_end_id` on the quickpick Dropdown, and `sync_start_with` / `sync_end_with` on the Date Pickers. Give each its own chip. Picking a quickpick updates the Start and End date chips. Picking a date from a Start or End date chip clears the quickpick, and its chip shows **Custom**. When the quickpick is blank but Start or End dates are set, show `Custom` as its filter value.
 
-Picking a chip value updates the linked control inside the filter popover and submits its form. Pass the submitted values back into `filters` so chips re-render with the latest labels.
+Picking a chip value updates the linked control inside the filter popover and submits its form. Date chips with `mode: 'range'` submit once the end date is picked, and `mode: 'multiple'` submits when the chip closes. Pass the submitted values back into `filters` so chips re-render with the latest labels.
 
 Because the form renders the submitted values, a `type: "reset"` button would restore those, not the original defaults. This example's **Clear** links to the page without the filter params instead.
 
