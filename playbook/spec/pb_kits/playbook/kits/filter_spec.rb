@@ -109,6 +109,28 @@ RSpec.describe Playbook::PbFilter::Filter do
     end
   end
 
+  describe "interactive filter auto_submit", type: :kit do
+    before { helper.extend Playbook::PbKitHelper }
+
+    def render_chip(**entry)
+      helper.pb_rails("filter", props: {
+                        id: "auto",
+                        filters: [{ name: "Status", value: "open" }],
+                        interactive_filters: [{ name: "Status", type: "select", target_input: "status-filter", **entry }],
+                      })
+    end
+
+    it "submits on pick by default", :aggregate_failures do
+      expect(subject.new({}).interactive_auto_submit?({ name: "Status" })).to be true
+      expect(render_chip).to have_tag("button.pb_interactive_filter_trigger[data-pb-filter-auto-submit='true']")
+    end
+
+    it "opts out with auto_submit: false", :aggregate_failures do
+      expect(subject.new({}).interactive_auto_submit?({ auto_submit: "false" })).to be false
+      expect(render_chip(auto_submit: false)).to have_tag("button.pb_interactive_filter_trigger[data-pb-filter-auto-submit='false']")
+    end
+  end
+
   describe "single sort option", type: :kit do
     before { helper.extend Playbook::PbKitHelper }
 
