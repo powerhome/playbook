@@ -12,8 +12,10 @@
     --table-border-hover-color: #{darken($input_border_default_dark, 10%)};
     $contrast_border_hover_color: darken($input_border_default_dark, 10%);
 
-    td, th, .pb_table_td, .pb_table_th {
-      border-color: var(--table-border-color) !important;
+    @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+      :is(#{$td}, #{$th}) {
+        border-color: var(--table-border-color) !important;
+      }
     }
 
     // Sticky column divider + outer edges
@@ -40,8 +42,10 @@
     }
 
     &.vertical-border {
-      td, th, .pb_table_td, .pb_table_th {
-        border-right-color: var(--table-border-color) !important;
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        :is(#{$td}, #{$th}) {
+          border-right-color: var(--table-border-color) !important;
+        }
       }
 
       thead tr:not(:first-child) th,
@@ -59,16 +63,18 @@
     }
 
     &:not(.no-hover) {
-      tbody, .pb_table_tbody {
-        tr, .pb_table_tr {
-          @media (hover: hover) {
-            &:hover {
-              td, .pb_table_td {
-                border-color: $contrast_border_hover_color !important;
-                border-top-color: transparent !important;
+      @include pb-table-markup using ($thead, $tbody, $tr, $th, $td) {
+        #{$tbody} {
+          #{$tr} {
+            @media (hover: hover) {
+              &:hover {
+                #{$td} {
+                  border-color: $contrast_border_hover_color !important;
+                  border-top-color: transparent !important;
 
-                &:after {
-                  background-color: $contrast_border_hover_color !important;
+                  &:after {
+                    background-color: $contrast_border_hover_color !important;
+                  }
                 }
               }
             }
