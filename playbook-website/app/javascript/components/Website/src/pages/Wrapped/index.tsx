@@ -5,7 +5,6 @@ import { SLIDES } from "./slides"
 import "./styles.scss"
 
 const LAST_SLIDE = SLIDES.length - 1
-const INTERACTIVE = "a, button, input, label, select, textarea, [contenteditable], [data-stay]"
 const BOTTOM_RIGHT = { x: "100%", y: "100%" }
 const BOTTOM_LEFT = { x: "0%", y: "100%" }
 
@@ -43,13 +42,6 @@ export default function Wrapped() {
     wipeOrigin.current = { x: `${event.clientX}px`, y: `${event.clientY}px` }
   }
 
-  // Tap the left edge to go back and anywhere else to go on, like a phone story.
-  const handleTap = (event: React.MouseEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest(INTERACTIVE)) return
-    const tappedLeftEdge = event.clientX < window.innerWidth * 0.3
-    goTo(current + (tappedLeftEdge ? -1 : 1))
-  }
-
   const wipeStyle = {
     "--wipe-x": wipeOrigin.current.x,
     "--wipe-y": wipeOrigin.current.y,
@@ -60,7 +52,6 @@ export default function Wrapped() {
     <section
         aria-label={`Playbook Wrapped: ${name}`}
         className={`wrapped-page wrapped-theme--${SLIDES[previous].theme} ${dark ? "" : "wrapped-page--light"}`}
-        onClick={handleTap}
         onPointerDownCapture={handlePointerDown}
     >
       <div

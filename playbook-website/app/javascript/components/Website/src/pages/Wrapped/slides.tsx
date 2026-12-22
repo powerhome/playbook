@@ -15,7 +15,6 @@ import {
   Title,
   Toggle,
   Typeahead,
-  User,
   colors,
 } from "playbook-ui"
 import { PbBarGraph } from "playbook-ui/charts"
@@ -34,7 +33,7 @@ import {
   RELEASES_BY_MONTH,
   SUPPORTING_CAST,
 } from "./wrappedData"
-import type { RankedKit } from "./wrappedData"
+import type { Award, RankedKit } from "./wrappedData"
 
 type SlideProps = { goTo: (index: number) => void }
 
@@ -302,10 +301,7 @@ const Bugs = () => {
             text={bugsLeft ? "Squash them all" : "Bring them back"}
         />
       </Story>
-      <div
-          className="wrapped-bugs"
-          data-stay
-      >
+      <div className="wrapped-bugs">
         {ALL_BUGS.map((bug) => (
           <button
               aria-label={`Squash bug ${bug + 1}`}
@@ -420,10 +416,7 @@ const TypeaheadFarewell = () => (
         text="It made the top five, then got marked as deprecated on December 8. The farewell tour could take a while."
         title="Plot twist: Typeahead is retiring"
     />
-    <Card
-        htmlOptions={{ "data-stay": "true" }}
-        padding="md"
-    >
+    <Card padding="md">
       <Typeahead
           label="One last search"
           options={["Thank you", "Goodbye", "Use Dropdown"].map((label) => ({ label, value: label }))}
@@ -514,51 +507,113 @@ const NumberOne = () => (
   </>
 )
 
-const Awards = () => (
-  <div className="wrapped-full">
-    <Confetti />
-    <Story
-        dark
-        text="623 merged pull requests and 31 people. Nobody leaves empty-handed."
-        title="The awards show"
-    />
-    <div className="wrapped-awards">
-      {AWARDS.map(({ award, name, reason }) => (
+type AwardCardProps = Award & { isRevealed: boolean, onFlip: () => void }
+
+const AwardCard = ({ award, isRevealed, name, onFlip, reason }: AwardCardProps) => (
+  <button
+      aria-label={isRevealed ? `${award}: ${name}. ${reason}` : `Reveal the winner of ${award}`}
+      className={`wrapped-award ${isRevealed ? "wrapped-award--revealed" : ""}`}
+      onClick={onFlip}
+      type="button"
+  >
+    <div className="wrapped-award-faces">
+      <Card
+          className="wrapped-award-front"
+          padding="sm"
+      >
+        <Icon
+            icon="trophy"
+            size="2x"
+        />
+        <Title
+            className="wrapped-award-title"
+            dark
+            size={4}
+            tag="div"
+            text={award}
+        />
+      </Card>
+      <Card
+          className="wrapped-award-back"
+          padding="xs"
+      >
+        <Caption
+            marginBottom="xs"
+            size="xs"
+            text={award}
+        />
+        <Title
+            bold
+            className="wrapped-award-name"
+            color="link"
+            tag="div"
+            text={name}
+        />
+        <Body
+            marginTop="xs"
+            text={reason}
+        />
+      </Card>
+    </div>
+  </button>
+)
+
+const ALL_WINNERS = AWARDS.map(({ name }) => name)
+
+const Awards = () => {
+  const [revealed, setRevealed] = useState<string[]>([])
+  const allRevealed = revealed.length === ALL_WINNERS.length
+
+  const flip = (name: string) => {
+    setRevealed((names) => (
+      names.includes(name) ? names.filter((other) => other !== name) : [...names, name]
+    ))
+  }
+
+  return (
+    <div className="wrapped-full">
+      {allRevealed && <Confetti />}
+      <Flex
+          align="end"
+          gap="sm"
+          justify="between"
+          wrap
+      >
+        <Story
+            dark
+            text="623 merged pull requests and 31 people. Tap a card to meet the winner."
+            title="The awards show"
+        />
+        <Button
+            className="wrapped-cta"
+            onClick={() => setRevealed(allRevealed ? [] : ALL_WINNERS)}
+            text={allRevealed ? "Hide the winners" : "Reveal everyone"}
+        />
+      </Flex>
+      <div className="wrapped-awards">
+        {AWARDS.map((award) => (
+          <AwardCard
+              {...award}
+              isRevealed={revealed.includes(award.name)}
+              key={award.name}
+              onFlip={() => flip(award.name)}
+          />
+        ))}
         <Card
-            key={name}
+            className="wrapped-cast"
             padding="sm"
         >
           <Title
-              marginBottom="xs"
               size={4}
               tag="h2"
-              text={award}
+              text="Best Supporting Cast"
           />
-          <User
-              name={name}
-              nameStyle="body"
-          />
-          <Body
-              color="light"
-              marginTop="xs"
-              text={reason}
-          />
+          <Body text={SUPPORTING_CAST} />
         </Card>
-      ))}
-      <Card
-          className="wrapped-cast"
-          padding="sm"
-      >
-        <Title
-            size={4}
-            tag="h2"
-            text="Best Supporting Cast"
-        />
-        <Body text={SUPPORTING_CAST} />
-      </Card>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 const Finale = ({ goTo }: SlideProps) => (
   <>
@@ -574,30 +629,28 @@ const Finale = ({ goTo }: SlideProps) => (
           onClick={() => goTo(0)}
           text="Play it again"
       />
-      <div data-stay>
-        <Collapsible
-            iconColor="lighter"
-            padding="none"
-        >
-          <Collapsible.Main padding="none">
+      <Collapsible
+          iconColor="lighter"
+          padding="none"
+      >
+        <Collapsible.Main padding="none">
+          <Body
+              dark
+              text="How this was counted"
+          />
+        </Collapsible.Main>
+        <Collapsible.Content padding="none">
+          {METHODOLOGY.map((note) => (
             <Body
+                color="light"
                 dark
-                text="How this was counted"
+                key={note}
+                marginTop="xs"
+                text={note}
             />
-          </Collapsible.Main>
-          <Collapsible.Content padding="none">
-            {METHODOLOGY.map((note) => (
-              <Body
-                  color="light"
-                  dark
-                  key={note}
-                  marginTop="xs"
-                  text={note}
-              />
-            ))}
-          </Collapsible.Content>
-        </Collapsible>
-      </div>
+          ))}
+        </Collapsible.Content>
+      </Collapsible>
     </Story>
     <Card padding="md">
       <Title

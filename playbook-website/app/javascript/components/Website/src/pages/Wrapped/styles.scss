@@ -5,7 +5,6 @@
 
 .wrapped-page {
   color: $white;
-  cursor: pointer;
   height: 100dvh;
   overflow: hidden;
   position: relative;
@@ -186,6 +185,59 @@
   margin-top: $space_md;
 }
 
+.wrapped-award {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  perspective: 900px;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 2px;
+  }
+
+  // Both faces share one grid cell, so each card is as tall as its longer side.
+  .pb_card_kit {
+    backface-visibility: hidden;
+    grid-area: 1 / 1;
+  }
+}
+
+.wrapped-award-faces {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+
+  .wrapped-award--revealed & { transform: rotateY(180deg); }
+}
+
+.wrapped-award-front.pb_card_kit {
+  align-items: center;
+  background: $bg_dark;
+  border-color: $bg_dark;
+  color: $yellow;
+  display: flex;
+  flex-direction: column;
+  gap: $space_sm;
+  justify-content: center;
+  text-align: center;
+}
+
+.wrapped-award-title.pb_title_kit {
+  font-size: $font_large;
+  line-height: 1.15;
+}
+
+.wrapped-award-back.pb_card_kit { transform: rotateY(180deg); }
+
+.wrapped-award-name.pb_title_kit {
+  font-size: $font_large;
+  line-height: 1.05;
+}
+
 .wrapped-cast.pb_card_kit {
   background: $yellow;
   grid-column: 1 / -1;
@@ -239,7 +291,7 @@
 
   .wrapped-months,
   .wrapped-awards {
-    .pb_card_kit {
+    > * {
       animation: wrapped-pop 0.5s $bounce backwards;
 
       @for $i from 1 through 17 {
@@ -248,7 +300,7 @@
     }
   }
 
-  .wrapped-awards .pb_card_kit {
+  .wrapped-award {
     transition: rotate 0.2s, scale 0.2s;
 
     &:hover {
@@ -256,6 +308,8 @@
       scale: 1.05;
     }
   }
+
+  .wrapped-award-faces { transition: transform 0.6s $bounce; }
 
   .wrapped-bar {
     .progress_simple_value {
