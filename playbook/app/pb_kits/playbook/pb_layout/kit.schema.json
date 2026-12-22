@@ -135,6 +135,94 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Layout.Item": {
+      "count": "many",
+      "props": {
+        "size": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "sm"
+        }
+      },
+      "globalProps": true
+    },
+    "Layout.Round": {
+      "count": "many",
+      "props": {
+        "numberOfRounds": {
+          "type": "number",
+          "platforms": [
+            "react"
+          ]
+        },
+        "lastRoundWithSelf": {
+          "type": "number",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Layout.Participant": {
+      "count": "many",
+      "props": {
+        "name": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "To be determined..."
+        },
+        "territory": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "points": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "rank": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "avatar": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "winner": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "self": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Layout } from 'playbook-ui'",

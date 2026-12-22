@@ -98,6 +98,25 @@
   },
   "globalProps": true,
   "globalEventProps": true,
+  "subcomponents": {
+    "Message.Mention": {
+      "count": "many",
+      "props": {
+        "variant": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "user",
+            "self"
+          ],
+          "default": "user"
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Message } from 'playbook-ui'",

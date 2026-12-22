@@ -184,6 +184,123 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Dialog.Header": {
+      "count": "one",
+      "props": {
+        "closeable": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "padding": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "separator": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "spacing": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "none",
+            "between",
+            "around",
+            "evenly"
+          ],
+          "default": "between"
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Dialog.Body": {
+      "count": "one",
+      "props": {
+        "padding": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "xxs",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Dialog.Footer": {
+      "count": "one",
+      "props": {
+        "padding": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "paddingBottom": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "paddingX": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "separator": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "spacing": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "none",
+            "between",
+            "around",
+            "evenly"
+          ],
+          "default": "between"
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Dialog } from 'playbook-ui'",

@@ -105,6 +105,34 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "ListItem": {
+      "count": "many",
+      "props": {
+        "dragId": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dragHandle": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "tabIndex": {
+          "type": "number",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true,
+      "globalEventProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { List } from 'playbook-ui'",

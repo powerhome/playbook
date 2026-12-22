@@ -281,10 +281,17 @@
       "pagination",
       "cardProps",
       "titleProps",
-      "text"
+      "text",
+      "colSpan"
     ]
   },
   "customProps": {
+    "colSpan": {
+      "type": "number",
+      "platforms": [
+        "react"
+      ]
+    },
     "filterContent": {
       "type": "function",
       "platforms": [

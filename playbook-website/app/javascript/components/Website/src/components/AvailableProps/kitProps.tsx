@@ -6,7 +6,7 @@ type SplitType = { react?: string, rails?: string }
 type SchemaType = string | SplitType
 type SplitValues = { react?: string[], rails?: string[] }
 
-type PropValue = {
+export type PropValue = {
   type: SchemaType
   values?: string[] | SplitValues
   default?: any

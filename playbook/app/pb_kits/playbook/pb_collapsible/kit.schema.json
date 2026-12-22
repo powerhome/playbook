@@ -92,6 +92,69 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Collapsible.Main": {
+      "count": "one",
+      "props": {
+        "cursor": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "pointer"
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Collapsible.Icon": {
+      "count": "one",
+      "props": {
+        "collapsed": {
+          "type": "boolean | (() => void)",
+          "platforms": [
+            "react"
+          ]
+        },
+        "icon": {
+          "type": "string[] | string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "iconColor": {
+          "type": "IconColors",
+          "platforms": [
+            "react"
+          ]
+        },
+        "iconSize": {
+          "type": "IconSizes",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onIconClick": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": false
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Collapsible } from 'playbook-ui'",

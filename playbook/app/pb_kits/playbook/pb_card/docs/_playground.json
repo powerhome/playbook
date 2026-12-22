@@ -155,5 +155,27 @@
         }
       }
     }
+  },
+  "customProps": {
+    "headerColor": {
+      "type": "BackgroundColors | ProductColors | CategoryColors | StatusColors | \"none\"",
+      "platforms": [
+        "react"
+      ],
+      "default": "category_1"
+    },
+    "headerColorStriped": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": false
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "headerColor",
+      "headerColorStriped"
+    ]
   }
 }

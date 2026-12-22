@@ -44,39 +44,19 @@
       ],
       "default": false
     },
-    "gradient": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": true
-    },
-    "position": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "size": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "scrollBarNone": {
-      "type": "boolean",
-      "platforms": [
-        "react",
-        "rails"
-      ],
-      "default": false
-    },
     "fullScreen": {
       "type": "boolean",
       "platforms": [
         "react"
       ],
       "default": false
+    },
+    "gradient": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
     },
     "layout": {
       "type": "GenericObject",
@@ -102,6 +82,14 @@
         "opacity_9",
         "opacity_10"
       ]
+    },
+    "scrollBarNone": {
+      "type": "boolean",
+      "platforms": [
+        "react",
+        "rails"
+      ],
+      "default": false
     }
   },
   "globalProps": true,

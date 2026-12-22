@@ -236,12 +236,6 @@
       ],
       "default": false
     },
-    "colSpan": {
-      "type": "number",
-      "platforms": [
-        "react"
-      ]
-    },
     "text": {
       "platforms": [
         "rails"
@@ -254,6 +248,279 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Table.Head": {
+      "count": "one",
+      "props": {
+        "headerStyle": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "default",
+            "borderless",
+            "floating"
+          ],
+          "default": "default"
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "table",
+            "div"
+          ],
+          "default": "table"
+        }
+      },
+      "globalProps": true
+    },
+    "Table.Header": {
+      "count": "many",
+      "props": {
+        "alignContent": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline",
+            "none"
+          ],
+          "default": "center"
+        },
+        "colSpan": {
+          "type": "number",
+          "platforms": [
+            "react"
+          ]
+        },
+        "headerStyle": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "default",
+            "borderless",
+            "floating"
+          ],
+          "default": "default"
+        },
+        "justifySortIcon": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "start",
+            "center",
+            "end",
+            "around",
+            "between",
+            "evenly",
+            "none"
+          ],
+          "default": "between"
+        },
+        "placement": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "top-start",
+            "top-end",
+            "bottom-start",
+            "bottom-end",
+            "right-start",
+            "right-end",
+            "left-start",
+            "left-end"
+          ],
+          "default": "bottom-end"
+        },
+        "sortDropdown": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "sortMenu": {
+          "type": "array",
+          "platforms": [
+            "react"
+          ]
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "table",
+            "div"
+          ],
+          "default": "table"
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "Table.Body": {
+      "count": "one",
+      "props": {
+        "draggableContainer": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "table",
+            "div"
+          ],
+          "default": "table"
+        }
+      },
+      "globalProps": true
+    },
+    "Table.Row": {
+      "aliases": [
+        "TableRow"
+      ],
+      "count": "many",
+      "props": {
+        "collapsible": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "collapsibleContent": {
+          "type": "React.ReactNode[] | React.ReactNode",
+          "platforms": [
+            "react"
+          ]
+        },
+        "collapsibleSideHighlight": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "dragId": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "draggableItem": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "headerStyle": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "default",
+            "borderless",
+            "floating"
+          ],
+          "default": "default"
+        },
+        "toggleCellId": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "sideHighlightColor": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "none"
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "table",
+            "div"
+          ],
+          "default": "table"
+        }
+      },
+      "globalProps": true
+    },
+    "Table.Cell": {
+      "count": "many",
+      "props": {
+        "colSpan": {
+          "type": "number",
+          "platforms": [
+            "react"
+          ]
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "table",
+            "div"
+          ],
+          "default": "table"
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Table } from 'playbook-ui'",
