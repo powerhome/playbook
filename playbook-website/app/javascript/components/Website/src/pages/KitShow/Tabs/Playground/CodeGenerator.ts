@@ -4,6 +4,14 @@ import {
   PlaygroundChildrenConfig,
 } from "./types";
 import { resolveSchemaDefault, resolveSchemaType } from "./utils";
+import {
+  emittedPropName,
+  injectPropsIntoComponentTags,
+  injectionRunsInMode,
+  propInjectionList,
+} from "./subcomponentControls";
+
+export { injectPropsIntoComponentTags };
 
 /**
  * Omit emitting a prop when it matches the kit runtime default. By default this uses the schema
@@ -417,23 +425,6 @@ export const getDefaultChildren = (componentName: string): string => {
   return childrenDefaults[name] ?? "";
 };
 
-export const injectPropsIntoComponentTags = (
-  children: string,
-  componentName: string,
-  propsString: string
-): string => {
-  const trimmedProps = propsString.trim();
-  if (!children || !trimmedProps) return children;
-
-  const tagRegex = new RegExp(`(<${componentName}\\b)([^>]*?)(\\/?>)`, "g");
-  return children.replace(tagRegex, (_match, openTag, existingProps, close) => {
-    const existing = existingProps.trim();
-    return existing
-      ? `${openTag} ${existing} ${trimmedProps}${close}`
-      : `${openTag} ${trimmedProps}${close}`;
-  });
-};
-
 export const needsChildren = (componentName: string): boolean => {
   const name = componentName.toLowerCase();
   const componentsWithChildren = [
@@ -503,8 +494,9 @@ export const generateFromTemplate = ({
     
     const definition = propDefinitions[name] || { type: "any", platforms: ["react"] as const };
     
+    // Subcomponent controls are keyed `Timeline.Item:iconColor` and emitted as `iconColor`.
     const formatted = formatPropValue(
-      propAliases[name] ?? name,
+      propAliases[name] ?? emittedPropName(name),
       propValue.value,
       definition
     );
@@ -540,20 +532,16 @@ export const generateFromTemplate = ({
     if (marker === "children") {
       // Handle children marker - hide if a hideWhenPropSet prop is enabled
       let childrenValue = shouldHideChildren ? "" : (children ?? childrenConfig?.default ?? "");
-      const injection = childrenConfig?.propInjection;
-      const injectionModes = injection?.structureModes;
-      const shouldInjectProps =
-        injection &&
-        !shouldHideChildren &&
-        (!injectionModes?.length || (structureMode && injectionModes.includes(structureMode)));
-
-      if (shouldInjectProps) {
-        const injectedProps = propsByTarget[injection.propTarget] || [];
-        childrenValue = injectPropsIntoComponentTags(
-          childrenValue,
-          injection.component,
-          injectedProps.join(" ")
-        );
+      if (!shouldHideChildren) {
+        propInjectionList(childrenConfig?.propInjection)
+          .filter((injection) => injectionRunsInMode(injection, structureMode))
+          .forEach((injection) => {
+            childrenValue = injectPropsIntoComponentTags(
+              childrenValue,
+              injection.component,
+              (propsByTarget[injection.propTarget] || []).join(" ")
+            );
+          });
       }
 
       // Indent every non-blank child line to match the placeholder, not just the first

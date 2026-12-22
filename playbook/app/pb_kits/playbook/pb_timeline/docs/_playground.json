@@ -1,17 +1,18 @@
 {
   "template": "<Timeline{{props}}>\n  {{children}}\n</Timeline>",
   "propTargets": {
-    "timelineItemDate": "Timeline.Item.props",
-    "timelineItemIcon": "Timeline.Item.props",
-    "timelineItemIconColor": "Timeline.Item.props",
-    "timelineItemLineStyle": "Timeline.Item.props",
-    "timelineItemShowCurrentYear": "Timeline.Item.props",
-    "timelineItemClassName": "Timeline.Item.props"
+    "Timeline.Item:iconColor": "Timeline.Item.props",
+    "Timeline.Item:lineStyle": "Timeline.Item.props",
+    "Timeline.Item:showCurrentYear": "Timeline.Item.props",
+    "Timeline.Item:onClick": "Timeline.Item.props"
   },
   "defaults": {
     "orientation": "horizontal",
     "showDate": false,
-    "itemGap": "none"
+    "itemGap": "none",
+    "Timeline.Item:iconColor": "default",
+    "Timeline.Item:lineStyle": "solid",
+    "Timeline.Item:showCurrentYear": false
   },
   "groups": [
     {
@@ -28,15 +29,14 @@
       ]
     },
     {
-      "name": "Timeline.Item Props",
+      "name": "Timeline.Item props",
       "props": [
-        "timelineItemDate",
-        "timelineItemIcon",
-        "timelineItemIconColor",
-        "timelineItemLineStyle",
-        "timelineItemShowCurrentYear",
-        "timelineItemClassName"
-      ]
+        "Timeline.Item:iconColor",
+        "Timeline.Item:lineStyle",
+        "Timeline.Item:showCurrentYear",
+        "Timeline.Item:onClick"
+      ],
+      "note": "Set date, icon on each Timeline.Item in Children."
     }
   ],
   "presets": [
@@ -73,14 +73,12 @@
     },
     {
       "name": "Item Props",
-      "structureMode": "timeline_item_props",
+      "structureMode": "standard",
       "props": {
-        "timelineItemIcon": "file-alt",
-        "timelineItemIconColor": "royal",
-        "timelineItemLineStyle": "dotted",
-        "timelineItemShowCurrentYear": true
+        "Timeline.Item:iconColor": "royal",
+        "Timeline.Item:lineStyle": "dotted"
       },
-      "children": "Request received"
+      "children": "<Timeline.Item icon=\"file-alt\">Request received</Timeline.Item>\n<Timeline.Item icon=\"user\">Assigned to reviewer</Timeline.Item>\n<Timeline.Item icon=\"check\">Approved</Timeline.Item>"
     }
   ],
   "conditionals": {},
@@ -107,7 +105,7 @@
     },
     "item_props": {
       "presetName": "Item Props",
-      "message": "Item Props routes controls into the first Timeline.Item so item-level props render explicitly.",
+      "message": "Item Props sets iconColor and lineStyle on every Timeline.Item. Set icon and date on each item in Children.",
       "type": "info"
     }
   },
@@ -118,40 +116,24 @@
         "label": "Items",
         "template": "<Timeline{{props}}>\n  {{children}}\n</Timeline>",
         "children": "<Timeline.Item icon=\"file-alt\">Request received</Timeline.Item>\n<Timeline.Item icon=\"user\" lineStyle=\"dotted\">Assigned to reviewer</Timeline.Item>\n<Timeline.Item icon=\"check\">Approved</Timeline.Item>"
-      },
-      "timeline_item_props": {
-        "label": "Timeline.Item Props",
-        "platforms": [
-          "react"
-        ],
-        "template": "<Timeline{{props}}>\n  <Timeline.Item{{Timeline.Item.props}}>\n    {{children}}\n  </Timeline.Item>\n  <Timeline.Item icon=\"user\">Assigned to reviewer</Timeline.Item>\n  <Timeline.Item icon=\"check\">Approved</Timeline.Item>\n</Timeline>",
-        "children": "Request received",
-        "props": {
-          "timelineItemIcon": "file-alt",
-          "timelineItemIconColor": "royal",
-          "timelineItemLineStyle": "solid"
-        }
       }
     }
   },
   "children": {
     "editable": true,
-    "default": "<Timeline.Item icon=\"file-alt\">Request received</Timeline.Item>\n<Timeline.Item icon=\"user\" lineStyle=\"dotted\">Assigned to reviewer</Timeline.Item>\n<Timeline.Item icon=\"check\">Approved</Timeline.Item>"
+    "default": "<Timeline.Item icon=\"file-alt\">Request received</Timeline.Item>\n<Timeline.Item icon=\"user\" lineStyle=\"dotted\">Assigned to reviewer</Timeline.Item>\n<Timeline.Item icon=\"check\">Approved</Timeline.Item>",
+    "propInjection": [
+      {
+        "component": "Timeline.Item",
+        "propTarget": "Timeline.Item.props",
+        "structureModes": [
+          "standard"
+        ]
+      }
+    ]
   },
   "customProps": {
-    "timelineItemDate": {
-      "type": "Date",
-      "platforms": [
-        "react"
-      ]
-    },
-    "timelineItemIcon": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "timelineItemIconColor": {
+    "Timeline.Item:iconColor": {
       "type": "enum",
       "platforms": [
         "react"
@@ -165,9 +147,10 @@
         "red",
         "yellow",
         "green"
-      ]
+      ],
+      "default": "default"
     },
-    "timelineItemLineStyle": {
+    "Timeline.Item:lineStyle": {
       "type": "enum",
       "platforms": [
         "react"
@@ -175,38 +158,31 @@
       "values": [
         "solid",
         "dotted"
-      ]
+      ],
+      "default": "solid"
     },
-    "timelineItemShowCurrentYear": {
+    "Timeline.Item:showCurrentYear": {
       "type": "boolean",
       "platforms": [
         "react"
       ],
       "default": false
     },
-    "timelineItemClassName": {
-      "type": "string",
+    "Timeline.Item:onClick": {
+      "type": "function",
       "platforms": [
         "react"
-      ]
+      ],
+      "description": "Mouse click handler attached to the kit root element. React only; not available on Rails kits.",
+      "example": "onClick={() => console.log(\"clicked\")}"
     }
   },
   "hiddenPropsByPlatform": {
     "rails": [
-      "timelineItemDate",
-      "timelineItemIcon",
-      "timelineItemIconColor",
-      "timelineItemLineStyle",
-      "timelineItemShowCurrentYear",
-      "timelineItemClassName"
+      "Timeline.Item:iconColor",
+      "Timeline.Item:lineStyle",
+      "Timeline.Item:showCurrentYear",
+      "Timeline.Item:onClick"
     ]
-  },
-  "propAliases": {
-    "timelineItemDate": "date",
-    "timelineItemIcon": "icon",
-    "timelineItemIconColor": "iconColor",
-    "timelineItemLineStyle": "lineStyle",
-    "timelineItemShowCurrentYear": "showCurrentYear",
-    "timelineItemClassName": "className"
   }
 }

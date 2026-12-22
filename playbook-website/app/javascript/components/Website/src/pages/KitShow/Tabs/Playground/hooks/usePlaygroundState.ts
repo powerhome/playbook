@@ -33,6 +33,7 @@ import {
 import { generateRailsCode } from "../RailsCodeGenerator";
 import { formatChildrenForRailsEditor } from "../jsxChildrenToRails";
 import { EXCLUDED_PROPS, GLOBAL_PROP_GROUPS } from "../constants";
+import { isSubcomponentControlAvailable } from "../subcomponentControls";
 
 interface Example {
   example_key: string;
@@ -607,15 +608,6 @@ export const usePlaygroundState = ({
     return needsChildren(kitName);
   }, [kitName, playgroundConfig, propValues, currentStructureMode?.template, platform]);
 
-  // Grouped props
-  const groupedProps = useMemo(() => {
-    const groups = playgroundConfig?.groups;
-    if (!groups || groups.length === 0) {
-      return [{ name: "", props: Object.entries(playgroundProps) }];
-    }
-    return groupPropDefinitions(playgroundProps, groups);
-  }, [playgroundProps, playgroundConfig?.groups]);
-
   const groupedGlobalProps = useMemo(
     () => groupPropDefinitions(globalProps, GLOBAL_PROP_GROUPS),
     [globalProps],
@@ -631,6 +623,25 @@ export const usePlaygroundState = ({
     const modeTargets = currentStructureMode?.propTargets ?? {};
     return { ...base, ...modeTargets };
   }, [playgroundConfig?.propTargets, currentStructureMode?.propTargets]);
+
+  // Grouped props. Subcomponent controls with nowhere to go in this structure mode are hidden.
+  const groupedProps = useMemo(() => {
+    const available = Object.fromEntries(
+      Object.entries(playgroundProps).filter(([name]) =>
+        isSubcomponentControlAvailable(name, {
+          template: activeTemplate,
+          propTargets: activePropTargets,
+          propInjection: playgroundConfig?.children?.propInjection,
+          structureMode: activeStructureMode,
+        })
+      )
+    );
+    const groups = playgroundConfig?.groups;
+    if (!groups || groups.length === 0) {
+      return [{ name: "", props: Object.entries(available) }];
+    }
+    return groupPropDefinitions(available, groups);
+  }, [playgroundProps, playgroundConfig?.groups, playgroundConfig?.children?.propInjection, activeTemplate, activePropTargets, activeStructureMode]);
 
   const activePropAliases = useMemo(() => {
     const base = playgroundConfig?.propAliases ?? {};

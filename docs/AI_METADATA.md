@@ -160,11 +160,14 @@ Add `docs/_subcomponents.json` to the kit when the default count is wrong or a s
 ```json
 {
   "Table.Header": { "count": "many" },
-  "Layout.Game": { "hidden": true }
+  "Layout.Game": { "hidden": true },
+  "Timeline.Item": { "shared": ["iconColor", "lineStyle", "onClick"] }
 }
 ```
 
-Unknown subcomponent names, unknown keys and `count` values other than `"one"`/`"many"` fail generation.
+`shared` lists the props of a repeating subcomponent that make sense as one value for every item. Only the Playground uses it (see [Subcomponent Props](./PLAYGROUND_CONFIG.md#subcomponent-props)); it is not written to `kit.schema.json`.
+
+Unknown subcomponent names, unknown keys, `count` values other than `"one"`/`"many"` and a `shared` that isn't a list of names fail generation.
 
 When React has no literal values to compare (a plain `string`, or a type the generator cannot resolve) but Rails lists values, only Rails is recorded and React is left open. The Rails list is never presented as React's:
 
@@ -305,7 +308,7 @@ cd playbook-website && yarn generate:global-event-props-values
 7. Reads `externalDependencies` from playground configs (authored in `_playground.overrides.json`), stamps them onto dist kit schemas / `kitMeta`, and aggregates `external-dependencies.json`
 8. Creates `index.json` (includes `kitMeta` + `visualIndex` + `externalDependencies`) and `playgrounds/index.json`
 
-Slim playground export keeps: `presets`, `hints`, `conditionals`, `structureModes`, `template`, `children`, `customProps`, `wrapper`, `statefulProps`, `requiredCodeProps`, `propTargets`, `propAliases`, `codegenDefaultProps`, imports. It strips website UI chrome (`groups`, `hiddenProps`, …) and large mock table datasets.
+Slim playground export keeps: `presets`, `hints`, `conditionals`, `structureModes`, `template`, `children`, `customProps`, `wrapper`, `statefulProps`, `requiredCodeProps`, `propTargets`, `propAliases`, `codegenDefaultProps`, imports. It strips website UI chrome (`groups`, `hiddenProps`, …) and large mock table datasets. Controls generated for subcomponent props are keyed `Sub:prop` (`Timeline.Item:iconColor`) in `customProps`, `propTargets` and presets; the prop name after the colon is what goes on that subcomponent in code.
 
 ### Helpers
 
@@ -406,7 +409,7 @@ The Husky pre-commit hook keeps generated docs metadata in sync. When you commit
 - `playbook/app/pb_kits/playbook/tokens/_screen_sizes.scss` - Breakpoints
 - `playbook/app/pb_kits/playbook/pb_*/kit.schema.json` - Kit schemas
 - `playbook/app/pb_kits/playbook/pb_*/docs/_playground.overrides.json` - Playground overrides
-- `playbook/app/pb_kits/playbook/pb_*/docs/_subcomponents.json` - Subcomponent count / hidden overrides
+- `playbook/app/pb_kits/playbook/pb_*/docs/_subcomponents.json` - Subcomponent count / hidden / shared overrides
 - `playbook/app/javascript/kits.js` - Standalone subcomponent exports (ListItem, NavItem, …)
 - `playbook/lib/playbook/forms/**/*.rb`, `playbook/lib/playbook/pb_forms*.rb`, `playbook/lib/playbook/kit_base.rb` - Rails form builder / helpers
 - `playbook/scripts/generate-ai-metadata.mjs`, `playbook/scripts/generate-playground-configs.js` - Schema and playground generators

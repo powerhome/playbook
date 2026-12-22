@@ -115,12 +115,13 @@ export function getPlaygroundPropExampleValue(
 export type ResolvedPropGroup = {
   name: string;
   props: Array<[string, PropDefinition]>;
+  note?: string;
 };
 
 /** Group prop definitions by named sections; unassigned props land in `otherGroupName`. */
 export function groupPropDefinitions(
   propDefinitions: Record<string, PropDefinition>,
-  groups: Array<{ name: string; props: string[] }>,
+  groups: Array<{ name: string; props: string[]; note?: string }>,
   otherGroupName = "Other",
 ): ResolvedPropGroup[] {
   const result: ResolvedPropGroup[] = [];
@@ -135,7 +136,7 @@ export function groupPropDefinitions(
       }
     });
     if (groupProps.length > 0) {
-      result.push({ name: group.name, props: groupProps });
+      result.push({ name: group.name, props: groupProps, ...(group.note && { note: group.note }) });
     }
   });
 

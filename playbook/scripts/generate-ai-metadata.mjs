@@ -653,7 +653,9 @@ function parseTypeScript(filePath, railsProps = {}) {
 // Subcomponents that usually repeat inside their parent (Timeline.Item, Dropdown.Option, Table.Row, ...).
 // Override per kit in docs/_subcomponents.json.
 const REPEATING_SUBCOMPONENT = /(?:Item|Option|Row|Cell)$/;
-const SUBCOMPONENT_OVERRIDE_KEYS = new Set(['count', 'hidden']);
+// `shared` lists props of a "many" subcomponent that make sense as one value for every item
+// (Timeline.Item iconColor). Only the playground reads it; generate-playground-configs.js checks the names.
+const SUBCOMPONENT_OVERRIDE_KEYS = new Set(['count', 'hidden', 'shared']);
 
 /**
  * Where a component identifier is defined: `{ file, name }`. Follows default imports, named
@@ -786,6 +788,9 @@ function generateSubcomponents(kitName, kitDir, tsxFile, kitsJsFile) {
     if (unknown.length) throw new Error(`_subcomponents.json: unknown key "${unknown[0]}" on "${name}"`);
     if (override.count && !['one', 'many'].includes(override.count)) {
       throw new Error(`_subcomponents.json: count for "${name}" must be "one" or "many"`);
+    }
+    if (override.shared && !(Array.isArray(override.shared) && override.shared.every((prop) => typeof prop === 'string'))) {
+      throw new Error(`_subcomponents.json: shared for "${name}" must be an array of prop names`);
     }
   }
 

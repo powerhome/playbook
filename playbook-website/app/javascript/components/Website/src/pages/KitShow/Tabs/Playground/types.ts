@@ -113,7 +113,8 @@ export interface PlaygroundChildrenConfig {
   default: string;
   marker?: string;
   hideWhenPropSet?: string[];
-  propInjection?: PlaygroundChildrenPropInjection;
+  /** One rule, or one per subcomponent when generated from `subcomponentProps`. */
+  propInjection?: PlaygroundChildrenPropInjection | PlaygroundChildrenPropInjection[];
 }
 
 export interface PropCondition {
@@ -127,6 +128,8 @@ export interface PropGroup {
   name: string;
   props: string[];
   collapsed?: boolean;
+  /** Short help under the group title (e.g. which per-item props stay in Children). */
+  note?: string;
 }
 
 export interface PlaygroundPreset {

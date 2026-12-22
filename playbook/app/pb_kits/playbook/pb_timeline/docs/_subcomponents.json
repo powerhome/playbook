@@ -1,0 +1,3 @@
+{
+  "Timeline.Item": { "shared": ["iconColor", "lineStyle", "showCurrentYear", "onClick"] }
+}

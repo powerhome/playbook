@@ -55,8 +55,8 @@ export function useBuilderPropsPanel(
   );
 
   const groupedProps = useMemo(
-    () => getGroupedEditableProps(selectedKit),
-    [selectedKit],
+    () => getGroupedEditableProps(selectedKit, selectedInstance?.structureMode),
+    [selectedKit, selectedInstance?.structureMode],
   );
 
   const groupedGlobalProps = useMemo(

@@ -1,8 +1,10 @@
 {
   "template": "<Card{{props}}>{{children}}</Card>",
   "propTargets": {
-    "headerColor": "Card.Header.props",
-    "headerColorStriped": "Card.Header.props"
+    "Card.Header:headerColor": "Card.Header.props",
+    "Card.Header:headerColorStriped": "Card.Header.props",
+    "Card.Header:padding": "Card.Header.props",
+    "Card.Body:padding": "Card.Body.props"
   },
   "defaults": {
     "background": "none",
@@ -13,8 +15,8 @@
     "highlight": {},
     "selected": false,
     "tag": "div",
-    "headerColor": "category_1",
-    "headerColorStriped": false
+    "Card.Header:headerColor": "category_1",
+    "Card.Header:headerColorStriped": false
   },
   "children": {
     "editable": true,
@@ -36,19 +38,26 @@
       ]
     },
     {
-      "name": "Card.Header",
-      "props": [
-        "headerColor",
-        "headerColorStriped"
-      ]
-    },
-    {
       "name": "Draggable",
       "props": [
         "draggableItem",
         "dragHandle",
         "dragId",
         "length"
+      ]
+    },
+    {
+      "name": "Card.Header props",
+      "props": [
+        "Card.Header:headerColor",
+        "Card.Header:headerColorStriped",
+        "Card.Header:padding"
+      ]
+    },
+    {
+      "name": "Card.Body props",
+      "props": [
+        "Card.Body:padding"
       ]
     }
   ],
@@ -132,50 +141,56 @@
       },
       "header_body": {
         "label": "Header + Body",
-        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body>{{children}}</Card.Body>\n</Card>",
+        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body{{Card.Body.props}}>{{children}}</Card.Body>\n</Card>",
         "children": "Body content here",
         "props": {
           "padding": "none"
-        },
-        "propTargets": {
-          "headerColor": "Card.Header.props",
-          "headerColorStriped": "Card.Header.props"
         }
       },
       "full": {
         "label": "Header + Body + Footer",
-        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body>{{children}}</Card.Body>\n  <Flex padding=\"sm\" justify=\"end\">\n    <Button text=\"Action\" />\n  </Flex>\n</Card>",
+        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body{{Card.Body.props}}>{{children}}</Card.Body>\n  <Flex padding=\"sm\" justify=\"end\">\n    <Button text=\"Action\" />\n  </Flex>\n</Card>",
         "children": "Body content here",
         "props": {
           "padding": "none"
-        },
-        "propTargets": {
-          "headerColor": "Card.Header.props",
-          "headerColorStriped": "Card.Header.props"
         }
       }
     }
   },
   "customProps": {
-    "headerColor": {
+    "Card.Header:headerColor": {
       "type": "BackgroundColors | ProductColors | CategoryColors | StatusColors | \"none\"",
       "platforms": [
         "react"
       ],
       "default": "category_1"
     },
-    "headerColorStriped": {
+    "Card.Header:headerColorStriped": {
       "type": "boolean",
       "platforms": [
         "react"
       ],
       "default": false
+    },
+    "Card.Header:padding": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
+    },
+    "Card.Body:padding": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
     }
   },
   "hiddenPropsByPlatform": {
     "rails": [
-      "headerColor",
-      "headerColorStriped"
+      "Card.Header:headerColor",
+      "Card.Header:headerColorStriped",
+      "Card.Header:padding",
+      "Card.Body:padding"
     ]
   }
 }

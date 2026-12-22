@@ -9,29 +9,21 @@
       },
       "header_body": {
         "label": "Header + Body",
-        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body>{{children}}</Card.Body>\n</Card>",
+        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body{{Card.Body.props}}>{{children}}</Card.Body>\n</Card>",
         "children": "Body content here",
-        "props": { "padding": "none" },
-        "propTargets": {
-          "headerColor": "Card.Header.props",
-          "headerColorStriped": "Card.Header.props"
-        }
+        "props": { "padding": "none" }
       },
       "full": {
         "label": "Header + Body + Footer",
-        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body>{{children}}</Card.Body>\n  <Flex padding=\"sm\" justify=\"end\">\n    <Button text=\"Action\" />\n  </Flex>\n</Card>",
+        "template": "<Card{{props}}>\n  <Card.Header{{Card.Header.props}}>Header title</Card.Header>\n  <Card.Body{{Card.Body.props}}>{{children}}</Card.Body>\n  <Flex padding=\"sm\" justify=\"end\">\n    <Button text=\"Action\" />\n  </Flex>\n</Card>",
         "children": "Body content here",
-        "props": { "padding": "none" },
-        "propTargets": {
-          "headerColor": "Card.Header.props",
-          "headerColorStriped": "Card.Header.props"
-        }
+        "props": { "padding": "none" }
       }
     }
   },
-  "propTargets": {
-    "headerColor": "Card.Header.props",
-    "headerColorStriped": "Card.Header.props"
+  "subcomponentProps": {
+    "Card.Header": { "target": "Card.Header.props" },
+    "Card.Body": { "target": "Card.Body.props" }
   },
   "children": {
     "default": "Card content"
@@ -44,10 +36,6 @@
     {
       "name": "Layout",
       "props": ["tag"]
-    },
-    {
-      "name": "Card.Header",
-      "props": ["headerColor", "headerColorStriped"]
     },
     {
       "name": "Draggable",

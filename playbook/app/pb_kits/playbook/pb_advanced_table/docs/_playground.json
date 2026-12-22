@@ -4134,7 +4134,11 @@
   "hiddenPropsByPlatform": {
     "rails": [
       "tableData",
-      "actions"
+      "actions",
+      "enableSorting",
+      "sortIcon",
+      "collapsibleTrail",
+      "subRowHeaders"
     ]
   },
   "requiredProps": {
@@ -4512,13 +4516,5 @@
         "react"
       ]
     }
-  },
-  "hiddenPropsByPlatform": {
-    "rails": [
-      "enableSorting",
-      "sortIcon",
-      "collapsibleTrail",
-      "subRowHeaders"
-    ]
   }
 }

@@ -520,11 +520,13 @@ private
     return nil unless config_path.exist? || override_path.exist?
 
     begin
-      config = config_path.exist? ? parse_playground_config_file(config_path) : {}
-      overrides = override_path.exist? ? parse_playground_config_file(override_path) : {}
+      # _playground.json is generated from the overrides (and kept current by pre-commit), so it is
+      # served as is. Merging the overrides again would replace generated arrays such as `groups`.
+      # Run `yarn generate:docs-metadata` after editing an overrides file.
+      config = parse_playground_config_file(config_path.exist? ? config_path : override_path)
       docs_dir = ::Playbook.kit_path(kit_name, "docs", "")
 
-      resolve_playground_file_refs(config.deep_merge(overrides), docs_dir)
+      resolve_playground_file_refs(config, docs_dir)
     rescue => e
       Rails.logger.error("Error reading playground config: #{e.message}")
       nil

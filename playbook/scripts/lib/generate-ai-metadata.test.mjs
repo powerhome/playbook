@@ -267,6 +267,17 @@ test('a typo in docs/_subcomponents.json fails', (t) => {
     () => subcomponentSchema(t, { files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Header": { "count": "lots" } }' } }),
     /must be "one" or "many"/
   );
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Item": { "shared": "size" } }' } }),
+    /shared for "Sample.Item" must be an array/
+  );
+});
+
+test('docs/_subcomponents.json shared lists are accepted and stay out of the schema', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Item": { "shared": ["size"] } }' },
+  });
+  assert.equal(schema.subcomponents['Sample.Item'].shared, undefined);
 });
 
 test('an exported subcomponent whose props type cannot be parsed fails', (t) => {

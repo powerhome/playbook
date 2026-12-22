@@ -80,7 +80,9 @@ If the Playground tab should show the kit, add the kit name to `PLAYGROUND_ENABL
 | Always-required data | `requiredProps` (not only `defaults`) |
 | Alternate JSX shapes | `structureModes` |
 | State / refs / providers | `wrapper` + `externalImports` |
-| Child/subcomponent props | `customProps` + `propTargets` (real prop names) |
+| Subcomponent props in the schema | `subcomponentProps` (`target`: marker or `propInjection`) |
+| Repeating subcomponent controls | list `shared` props in `docs/_subcomponents.json` |
+| Child props not in the schema | `customProps` + `propTargets` (real prop names) |
 | Same props on every list child | `children.propInjection` |
 | Host peer packages | `externalDependencies` |
 | Schema default ≠ React runtime default | `codegenDefaultProps` |
@@ -94,6 +96,8 @@ Presets should show real usage, not every prop combo.
 - Do not put raw `style={{ ... }}` in `template` strings — use a wrapper variable.
 - Wrappers must define every variable the template references and include `{{component}}`.
 - Do not fake props in `kit.schema.json` for playground-only controls — use `customProps`.
+- Generated subcomponent controls are keyed `Sub:prop` (`Card.Header:headerColor`). Use that key in presets, mode `props`, `defaults`, `conditionals` and hints; code uses the real name.
+- A repeating subcomponent (`count: "many"`) only gets controls for `shared` props. Per-item props (`active`, `status`, `dragId`) stay in children.
 
 ## Checklist
 
