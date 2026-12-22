@@ -165,6 +165,10 @@ const router = createBrowserRouter(
         path="happyholidays"
       />
       <Route
+        lazy={() => import('./pages/Wrapped').then((mod) => ({ Component: mod.default }))}
+        path="wrapped"
+      />
+      <Route
         lazy={() => import('./pages/Changelog').then((mod) => ({ Component: mod.default }))}
         loader={ComponentsLoader}
         path="changelog"

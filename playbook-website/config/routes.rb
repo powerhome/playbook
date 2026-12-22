@@ -47,6 +47,7 @@ Rails.application.routes.draw do
   get "kit_category/:category",              to: "pages#application"
   get "worldcup",                            to: "pages#application"
   get "happyholidays",                       to: "pages#application"
+  get "wrapped",                             to: "pages#application"
   get "icons",                               to: "pages#application"
   get "changelog/:variant",                  to: "pages#application"
   get "changelog",                           to: "pages#application"
