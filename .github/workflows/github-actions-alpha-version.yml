@@ -51,7 +51,7 @@ jobs:
       - name: Ruby Setup
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
           bundler-cache: true
       - name: Python Setup
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -189,7 +189,7 @@ jobs:
       - name: Ruby Setup
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
           bundler-cache: true
       - name: Python Setup
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -396,7 +396,7 @@ jobs:
       - name: Ruby Setup
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
       # RC runs publish in parallel, so a later RC's changelog PR can open before this RC is tagged and leave it out.
       # Regenerate up to the newest open changelog PR's RC and update that PR, so it picks this RC up.
       # This RC was tagged before this job started, so the regenerated section includes it.

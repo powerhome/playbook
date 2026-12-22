@@ -67,7 +67,7 @@ jobs:
       - name: Ruby Setup
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
       - name: Set the previous version, pin the lockfiles, and generate the changelog
         env:
           BRANCH: ${{ needs.release-please.outputs.branch }}
