@@ -10,7 +10,7 @@ const flush = async () => {
 };
 
 // Mirrors the date-picker chip markup rendered by filter.html.erb.
-const renderDateChip = ({ mode, selectionType }) => {
+const renderDateChip = ({ mode, selectionType, value = "05/06/2026" }) => {
   const container = document.createElement("div");
   container.innerHTML = `
     <button type="button"
@@ -20,7 +20,7 @@ const renderDateChip = ({ mode, selectionType }) => {
             data-pb-filter-name="Week"
             data-pb-filter-type="date-picker"
             data-pb-filter-popover-id="${POPOVER_ID}"
-            data-pb-filter-value="05/06/2026"
+            data-pb-filter-value="${value}"
             ${mode ? `data-pb-filter-date-mode="${mode}"` : ""}
             ${selectionType ? `data-pb-filter-date-selection-type="${selectionType}"` : ""}>
       <span data-pb-filter-value-display>05/06/2026</span>
@@ -75,7 +75,7 @@ describe("PbFilter interactive date-picker chips (Rails)", () => {
   );
 
   test("range chip without a selection type stays open after the first date", async () => {
-    container = renderDateChip({ mode: "range" });
+    container = renderDateChip({ mode: "range", value: "05/06/2026 to 05/08/2026" });
     await flush();
 
     chip().click();
@@ -299,5 +299,125 @@ describe("PbFilter interactive chips stay in sync with their target inputs (Rail
       value: "05/13/2026",
       dates: [new Date(2026, 4, 13)],
     });
+  });
+});
+
+// A date-picker chip that auto-submits (the default) and targets an input inside a form.
+const renderAutoSubmitDateChip = (mode, value = "05/06/2026") => {
+  const container = document.createElement("div");
+  container.innerHTML = `
+    <button type="button" id="auto-chip"
+            data-pb-interactive-filter="true"
+            data-pb-filter-type="date-picker"
+            data-pb-filter-popover-id="auto-chip-popover"
+            data-pb-filter-target="auto-target"
+            data-pb-filter-value="${value}"
+            data-pb-filter-auto-submit="true"
+            data-pb-filter-date-mode="${mode}">
+      <span data-pb-filter-value-display>05/06/2026</span>
+    </button>
+    <div class="pb_popover_tooltip hide" id="auto-chip-popover">
+      <div data-pb-filter-date-mount></div>
+    </div>
+    <form>
+      <input id="auto-target" name="dates" />
+      <button type="submit" id="auto-apply">Apply</button>
+    </form>
+  `;
+  document.body.appendChild(container);
+  const requestSubmit = jest.fn();
+  container.querySelector("form").requestSubmit = requestSubmit;
+  return { container, requestSubmit };
+};
+
+describe("PbFilter date-picker chips auto-submit once the selection is done (Rails)", () => {
+  let container;
+  const autoChip = () => document.getElementById("auto-chip");
+  const autoEditorOpen = () => document.getElementById("auto-chip-popover").classList.contains("show");
+  const clickAutoDay = (label) =>
+    document.querySelector(`#auto-chip-popover .flatpickr-day[aria-label="${label}"]`).click();
+
+  beforeAll(() => PbFilter.start());
+  afterAll(() => PbFilter.stop());
+
+  afterEach(async () => {
+    container?.remove();
+    document.getElementById("auto-chip-popover")?.remove();
+    await flush();
+  });
+
+  test("single mode submits on the first pick", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("single"));
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+
+    expect(requestSubmit).toHaveBeenCalledTimes(1);
+    expect(autoEditorOpen()).toBe(false);
+  });
+
+  test("range mode waits for the end date, then submits and closes", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("range", "05/06/2026 to 05/08/2026"));
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+    expect(requestSubmit).not.toHaveBeenCalled();
+    expect(autoEditorOpen()).toBe(true);
+
+    clickAutoDay("May 15, 2026");
+    expect(requestSubmit).toHaveBeenCalledTimes(1);
+    expect(autoEditorOpen()).toBe(false);
+  });
+
+  test("range mode keeps a start date alone out of the form", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("range", "05/06/2026 to 05/08/2026"));
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+    expect(document.getElementById("auto-target").value).toBe("");
+    autoChip().click();
+
+    expect(autoEditorOpen()).toBe(false);
+    expect(requestSubmit).not.toHaveBeenCalled();
+    expect(document.getElementById("auto-target").value).toBe("");
+    expect(autoChip().dataset.pbFilterValue).toBe("05/06/2026 to 05/08/2026");
+  });
+
+  test("multiple mode submits once when the popover closes", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("multiple"));
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+    clickAutoDay("May 15, 2026");
+    expect(requestSubmit).not.toHaveBeenCalled();
+    expect(autoEditorOpen()).toBe(true);
+
+    autoChip().click();
+    expect(requestSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  test("multiple mode leaves the submit to Apply when Apply closes the chip", async () => {
+    let requestSubmit;
+    ({ container, requestSubmit } = renderAutoSubmitDateChip("multiple"));
+    const onSubmit = jest.fn((event) => event.preventDefault());
+    container.querySelector("form").addEventListener("submit", onSubmit);
+    await flush();
+
+    autoChip().click();
+    clickAutoDay("May 13, 2026");
+    await flush();
+    document.getElementById("auto-apply").click();
+
+    expect(autoEditorOpen()).toBe(false);
+    expect(requestSubmit).not.toHaveBeenCalled();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });

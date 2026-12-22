@@ -51,6 +51,13 @@ module Playbook
         config[key]
       end
 
+      # Chips submit their form on pick unless the entry opts out with auto_submit: false
+      def interactive_auto_submit?(config)
+        return false if config.nil?
+
+        config[:auto_submit].to_s != "false"
+      end
+
       def interactive_options(config)
         return [] if config.nil?
 

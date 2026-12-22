@@ -37,6 +37,7 @@ export default class PbFilter extends PbEnhancedElement {
   _popoverId: string | undefined;
   _targetInputId: string | undefined;
   _autoSubmit = false;
+  _pendingSubmitInput: HTMLElement | null = null;
 
   static get selector() {
     return INTERACTIVE_FILTER_SELECTOR;
@@ -77,6 +78,7 @@ export default class PbFilter extends PbEnhancedElement {
 
     this._picker?.destroy();
     this._picker = null;
+    this._pendingSubmitInput = null;
 
     if (this._bodyClickHandler) {
       document.removeEventListener("click", this._bodyClickHandler, true);
@@ -160,6 +162,32 @@ export default class PbFilter extends PbEnhancedElement {
       document.removeEventListener("click", this._bodyClickHandler, true);
       this._bodyClickHandler = null;
     }
+
+    this.resetIncompleteRange();
+    this.submitPendingDates();
+  }
+
+  // A range closed before its end date goes back to the chip's current value
+  resetIncompleteRange() {
+    const picker = this._picker;
+    if (picker?.config.mode !== "range" || picker.selectedDates.length !== 1) return;
+    picker.setDate(this.targetDates() ?? (this.element.dataset.pbFilterValue || []), false);
+  }
+
+  // Multiple date chips submit when the popover closes, not on every click
+  submitPendingDates() {
+    const input = this._pendingSubmitInput;
+    if (!input) return;
+    this._pendingSubmitInput = null;
+    this.maybeAutoSubmit(input);
+  }
+
+  // Apply (or another submit button of the same form) submits the pending dates itself
+  isSubmitterForPendingForm(target: HTMLElement): boolean {
+    const form = this._pendingSubmitInput?.closest("form");
+    if (!form) return false;
+    const submitter = target.closest("button, input") as HTMLButtonElement | HTMLInputElement | null;
+    return submitter?.type === "submit" && submitter.form === form;
   }
 
   bindBodyClickToClose() {
@@ -169,6 +197,7 @@ export default class PbFilter extends PbEnhancedElement {
       const target = event.target as HTMLElement;
       if (this.element.contains(target)) return;
       if (this.tooltip && this.tooltip.contains(target)) return;
+      if (this.isSubmitterForPendingForm(target)) this._pendingSubmitInput = null;
       this.hide();
     };
 
@@ -231,9 +260,12 @@ export default class PbFilter extends PbEnhancedElement {
       nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
       prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
       onChange: (dates: Date[], dateStr: string, instance) => {
-        this.applyChange(dateStr, dateStr, dates);
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
-        if (instance.config.mode === "single") this.hide();
+        const pickerMode = instance.config.mode;
+        // Wait for a range's end date, so a half-picked range never reaches the form
+        if (pickerMode === "range" && dates.length < 2) return;
+        this.applyChange(dateStr, dateStr, dates, pickerMode === "multiple");
+        if (pickerMode !== "multiple") this.hide();
       },
     });
   }
@@ -359,7 +391,7 @@ export default class PbFilter extends PbEnhancedElement {
     this.updateChipOptionActiveStates(value);
   }
 
-  applyChange(value: string, label: string, dates?: Date[]) {
+  applyChange(value: string, label: string, dates?: Date[], deferSubmit = false) {
     this.updateChipDisplay(value, label);
 
     if (!this._targetInputId) return;
@@ -403,7 +435,12 @@ export default class PbFilter extends PbEnhancedElement {
 
       if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);
 
-      if (this._autoSubmit) this.maybeAutoSubmit(input);
+      if (!this._autoSubmit) return;
+      if (deferSubmit) {
+        this._pendingSubmitInput = input;
+      } else {
+        this.maybeAutoSubmit(input);
+      }
     } finally {
       this._isApplying = false;
     }

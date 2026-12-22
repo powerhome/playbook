@@ -7,4 +7,4 @@ For date ranges, use `type: 'dropdown'` with `variant: 'quickpick'`. The Filter 
 
 Keep `filters`, `interactiveFilters.value`, and the filter popover fields backed by the same state so chip labels and form controls stay in sync.
 
-On Rails, pass `interactive_filters` with `target_input` so chip picks update the linked form control. Re-read submitted params in your view after Apply so `filters` reflects the new values.
+On Rails, pass `interactive_filters` with `target_input` so chip picks update the linked form control. Re-read submitted params in your view after the form submits so `filters` reflects the new values.
