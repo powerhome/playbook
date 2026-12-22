@@ -4040,18 +4040,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/react@npm:3.35.2":
-  version: 3.35.2
-  resolution: "@tiptap/react@npm:3.35.2"
+"@tiptap/react@npm:3.35.3":
+  version: 3.35.3
+  resolution: "@tiptap/react@npm:3.35.3"
   dependencies:
-    "@tiptap/extension-bubble-menu": "npm:3.35.2"
-    "@tiptap/extension-floating-menu": "npm:3.35.2"
+    "@tiptap/extension-bubble-menu": "npm:3.35.3"
+    "@tiptap/extension-floating-menu": "npm:3.35.3"
     "@types/use-sync-external-store": "npm:^0.0.6"
     fast-equals: "npm:^5.3.3"
     use-sync-external-store: "npm:^1.4.0"
   peerDependencies:
-    "@tiptap/core": 3.35.2
-    "@tiptap/pm": 3.35.2
+    "@tiptap/core": 3.35.3
+    "@tiptap/pm": 3.35.3
     "@types/react": ^17.0.0 || ^18.0.0 || ^19.0.0
     "@types/react-dom": ^17.0.0 || ^18.0.0 || ^19.0.0
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -4061,7 +4061,7 @@ __metadata:
       optional: true
     "@tiptap/extension-floating-menu":
       optional: true
-  checksum: 10c0/1783e34c433d50dc07f4d89e0f65d1a023d5eff2ee0ffe01370a460d33dbe80242ffd7999ff255a501c35c7af6f71114bfb52654a83db499d8f063396897ca2e
+  checksum: 10c0/e158149e47a2e8a0b28b51602114b5b895df1201f5b39c5e5501d3c79313fc74490909c76acde6ce3525d280adf1775e7b64102100d5329be2f3af9e2cf29b0e
   languageName: node
   linkType: hard
 
@@ -10546,7 +10546,7 @@ __metadata:
     "@tiptap/extension-text-align": "npm:3.35.2"
     "@tiptap/extension-underline": "npm:3.35.2"
     "@tiptap/pm": "npm:3.35.2"
-    "@tiptap/react": "npm:3.35.2"
+    "@tiptap/react": "npm:3.35.3"
     "@tiptap/starter-kit": "npm:3.35.2"
     "@types/flatpickr": "npm:3.1.2"
     "@types/jest": "npm:30.0.0"
@@ -10615,7 +10615,7 @@ __metadata:
     "@tiptap/extension-paragraph": "npm:3.35.2"
     "@tiptap/extension-text": "npm:3.35.2"
     "@tiptap/pm": "npm:3.35.2"
-    "@tiptap/react": "npm:3.35.2"
+    "@tiptap/react": "npm:3.35.3"
     "@tiptap/starter-kit": "npm:3.35.2"
     axe-core: "npm:4.10.2"
     babel-jest: "npm:30.5.2"
