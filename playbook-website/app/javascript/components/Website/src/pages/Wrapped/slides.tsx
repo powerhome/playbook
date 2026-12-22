@@ -20,6 +20,7 @@ import {
 } from "playbook-ui"
 import { PbBarGraph } from "playbook-ui/charts"
 
+import { Confetti, useCountUp } from "./motion"
 import {
   AWARDS,
   BUG_COUNT,
@@ -46,17 +47,31 @@ export type Slide = {
 
 const formatNumber = (value: number) => value.toLocaleString("en-US")
 
+const BigNumber = ({ value }: { value: number }) => {
+  const count = useCountUp(Math.abs(value))
+
+  return (
+    <div
+        aria-label={formatNumber(value)}
+        className="wrapped-number"
+        role="img"
+    >
+      {`${value < 0 ? "−" : ""}${formatNumber(count)}`}
+    </div>
+  )
+}
+
 type StoryProps = {
   children?: React.ReactNode,
   dark?: boolean,
-  number?: string,
+  number?: number,
   text?: string,
   title: string,
 }
 
 const Story = ({ children, dark = false, number, text, title }: StoryProps) => (
-  <div>
-    {number && <div className="wrapped-number">{number}</div>}
+  <div className="wrapped-story">
+    {number !== undefined && <BigNumber value={number} />}
     <Title
         bold
         className="wrapped-heading"
@@ -157,7 +172,7 @@ const Releases = () => (
   <>
     <Story
         dark
-        number="22"
+        number={22}
         text="That's about one every 16 days, with 102 release candidates warming up backstage. Three were major label debuts: 16.0, 17.0 and 18.0."
         title="stable releases. We shipped. A lot."
     />
@@ -239,6 +254,7 @@ const HeadlineQuiz = () => {
               variant={optionVariant(option)}
           />
         ))}
+        {guess === answer && <Confetti />}
         <div
             aria-live="polite"
             className="wrapped-reveal"
@@ -268,14 +284,14 @@ const Bugs = () => {
   const bugsLeft = BUG_COUNT - squashed.length
 
   const squash = (bug: number) => {
-    if (!squashed.includes(bug)) setSquashed([...squashed, bug])
+    setSquashed((bugs) => (bugs.includes(bug) ? bugs : [...bugs, bug]))
   }
 
   return (
     <>
       <Story
           dark
-          number={String(bugsLeft)}
+          number={bugsLeft}
           text={`The changelog lists ${BUG_COUNT} bug fixes this year. Here they all are. Tap to squash.`}
           title="Bugs out, thugs out"
       >
@@ -296,6 +312,7 @@ const Bugs = () => {
               className={squashed.includes(bug) ? "squashed" : undefined}
               key={bug}
               onClick={() => squash(bug)}
+              style={{ "--crawl-delay": `${(bug * 97) % 1000}ms` } as React.CSSProperties}
               tabIndex={-1}
               type="button"
           >
@@ -366,7 +383,7 @@ const Lines = () => (
   <>
     <Story
         dark
-        number={`−${formatNumber(LINES.deleted - LINES.added)}`}
+        number={LINES.added - LINES.deleted}
         text="We deleted more than we wrote. One Yarn upgrade did 157,772 of those deletions by itself, so let's all agree to be proud and ask no questions."
         title="lines of code. Less is more."
     />
@@ -387,7 +404,10 @@ const MostChanged = () => (
         text="These five kits got the most commits in 2026. Dropdown led with 56, more than one a week."
         title="We could not stop touching Dropdown"
     />
-    <Card padding="md">
+    <Card
+        className="wrapped-unroll"
+        padding="md"
+    >
       <RankedBars kits={MOST_CHANGED_KITS} />
     </Card>
   </>
@@ -409,7 +429,7 @@ const TypeaheadFarewell = () => (
           options={["Thank you", "Goodbye", "Use Dropdown"].map((label) => ({ label, value: label }))}
           placeholder="Say something nice"
       />
-      <div className="wrapped-number">{NITRO.typeaheadFiles}</div>
+      <BigNumber value={NITRO.typeaheadFiles} />
       <Title
           size={3}
           tag="div"
@@ -425,7 +445,7 @@ const NitroTour = () => (
   <>
     <Story
         dark
-        number={formatNumber(rails + react)}
+        number={rails + react}
         text={`Playbook kits and their sub-parts show up across ${formatNumber(NITRO.files)} Nitro files, split almost evenly between Rails and React.`}
         title="kit placements in Nitro. That's a world tour."
     />
@@ -460,7 +480,10 @@ const DeepCut = () => (
         text="Time Stacked appears exactly once in all of Nitro. If that was you, you're a true fan."
         title="And one very deep cut"
     />
-    <Card padding="xl">
+    <Card
+        className="wrapped-spotlight"
+        padding="xl"
+    >
       <div className="wrapped-deep-cut">
         <TimeStacked
             align="center"
@@ -474,11 +497,13 @@ const DeepCut = () => (
 
 const NumberOne = () => (
   <>
-    <Story
-        number="Flex"
-        text="It's Nitro's most used kit, and nothing else is close."
-        title="58% of Nitro's Playbook files couldn't stop flexing"
-    />
+    <div>
+      <div className="wrapped-number wrapped-flexing">{"Flex"}</div>
+      <Story
+          text="It's Nitro's most used kit, and nothing else is close."
+          title="58% of Nitro's Playbook files couldn't stop flexing"
+      />
+    </div>
     <Card padding="md">
       <Caption
           marginBottom="sm"
@@ -491,6 +516,7 @@ const NumberOne = () => (
 
 const Awards = () => (
   <div className="wrapped-full">
+    <Confetti />
     <Story
         dark
         text="623 merged pull requests and 29 people. Nobody leaves empty-handed."
@@ -536,6 +562,7 @@ const Awards = () => (
 
 const Finale = ({ goTo }: SlideProps) => (
   <>
+    <Confetti />
     <Story
         dark
         text="Yarn 4, ESLint 10 and Vite 8, all in one release. We spent the year making the foundations look good, and it shows."

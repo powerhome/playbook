@@ -5,32 +5,49 @@
 
 .wrapped-page {
   color: $white;
-  container-type: inline-size;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: $space_md;
-  // Fill what's left under the site header.
-  min-height: calc(100dvh - var(--website-header-height, 101px));
-  overflow-x: clip;
-  padding: $space_md;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
 
+  &--light { color: $charcoal; }
+}
+
+.wrapped-theme {
   &--royal { background: $royal; }
   &--night { background: $bg_dark; }
   &--red { background: $red; }
+  &--sun { background: $yellow; }
+  &--teal { background: $category_2; }
+}
 
-  &--sun {
-    background: $yellow;
-    color: $charcoal;
-  }
+.wrapped-stage {
+  container-type: inline-size;
+  display: flex;
+  inset: 0;
+  overflow: hidden auto;
+  padding: 72px $space_md 88px;
+  position: absolute;
+}
 
-  &--teal {
-    background: $category_2;
-    color: $charcoal;
-  }
+.wrapped-header {
+  inset: $space_sm $space_md auto;
+  position: absolute;
+}
+
+.wrapped-nav {
+  // Keeps the controls readable when tall slides scroll beneath them.
+  background: rgba($bg_dark, 0.85);
+  border-radius: 99px;
+  bottom: $space_sm;
+  padding: $space_xs $space_xs $space_xs $space_sm;
+  position: absolute;
+  right: $space_md;
 }
 
 .wrapped-progress {
+  flex: 1;
+
   .pb_progress_pill_active { background: currentColor; }
 
   .pb_progress_pill_inactive {
@@ -48,9 +65,10 @@
   }
 }
 
-.wrapped-nav .pb_button_kit {
-  &,
-  &:hover {
+.wrapped-header,
+.wrapped-nav {
+  .pb_button_kit,
+  .pb_button_kit:hover {
     background: $white;
     color: $royal;
   }
@@ -59,10 +77,10 @@
 .wrapped-slide {
   align-items: center;
   display: grid;
-  flex: 1;
   gap: $space_lg;
   grid-template-columns: minmax(0, 1fr);
-  margin: 0 auto;
+  // Auto margins center the slide but still let tall ones scroll from the top.
+  margin: auto;
   max-width: 1160px;
   width: 100%;
 
@@ -84,10 +102,7 @@
   max-width: 52ch;
 }
 
-.wrapped-page--sun,
-.wrapped-page--teal {
-  .wrapped-text.pb_body_kit { color: $charcoal; }
-}
+.wrapped-page--light .wrapped-text.pb_body_kit { color: $charcoal; }
 
 .wrapped-number {
   font-size: clamp(56px, 11cqw, 128px);
@@ -148,16 +163,11 @@
     color: inherit;
     cursor: pointer;
     padding: 0;
-    transition: transform 0.12s;
   }
 
   .squashed {
     opacity: 0.45;
     transform: scale(1.15, 0.35);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    button { transition: none; }
   }
 }
 
@@ -185,4 +195,175 @@
   display: grid;
   gap: $space_sm;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wrapped-confetti {
+  display: none;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+
+  i {
+    height: 14px;
+    position: absolute;
+    top: -20px;
+    width: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  $bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  $glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  .wrapped-stage {
+    --enter-from: 90px;
+
+    animation: wrapped-wipe 0.75s $glide backwards;
+
+    &--back { --enter-from: -90px; }
+  }
+
+  .wrapped-story > * {
+    animation: wrapped-rise 0.6s $glide backwards;
+
+    @for $i from 1 through 5 {
+      &:nth-child(#{$i}) { animation-delay: #{0.1 + $i * 0.09}s; }
+    }
+  }
+
+  .wrapped-story > .wrapped-number { animation: wrapped-slam 0.6s 0.15s $bounce backwards; }
+
+  .wrapped-slide > .pb_card_kit { animation: wrapped-enter 0.7s 0.25s $bounce backwards; }
+
+  .wrapped-months,
+  .wrapped-awards {
+    .pb_card_kit {
+      animation: wrapped-pop 0.5s $bounce backwards;
+
+      @for $i from 1 through 14 {
+        &:nth-child(#{$i}) { animation-delay: #{0.3 + $i * 0.07}s; }
+      }
+    }
+  }
+
+  .wrapped-awards .pb_card_kit {
+    transition: rotate 0.2s, scale 0.2s;
+
+    &:hover {
+      rotate: -2deg;
+      scale: 1.05;
+    }
+  }
+
+  .wrapped-bar {
+    .progress_simple_value {
+      animation: wrapped-grow 0.9s $glide backwards;
+      transform-origin: left;
+    }
+
+    @for $i from 1 through 7 {
+      &:nth-child(#{$i}) .progress_simple_value { animation-delay: #{0.4 + $i * 0.07}s; }
+    }
+  }
+
+  .wrapped-fan .pb_card_kit {
+    animation:
+      wrapped-deal 0.8s $bounce backwards,
+      wrapped-float 3s ease-in-out infinite alternate;
+
+    @for $i from 1 through 3 {
+      &:nth-child(#{$i}) { animation-delay: #{0.15 + $i * 0.15}s, #{1 + $i * 0.4}s; }
+    }
+  }
+
+  .wrapped-bugs {
+    button { animation: wrapped-crawl 0.9s var(--crawl-delay) ease-in-out infinite alternate; }
+
+    .squashed { animation: wrapped-splat 0.3s ease-out; }
+  }
+
+  .wrapped-slide > .wrapped-unroll { animation: wrapped-unroll 0.7s 0.35s $glide backwards; }
+
+  .wrapped-slide > .wrapped-spotlight {
+    animation:
+      wrapped-enter 0.7s 0.25s $bounce backwards,
+      wrapped-glow 1.6s 1s ease-in-out infinite alternate;
+  }
+
+  .wrapped-flexing {
+    animation: wrapped-flex 1.1s 0.4s ease-in-out infinite alternate;
+    transform-origin: left bottom;
+    width: fit-content;
+  }
+
+  .wrapped-confetti {
+    display: block;
+
+    i { animation: wrapped-fall var(--fall) var(--delay) linear both; }
+  }
+}
+
+@keyframes wrapped-wipe {
+  from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); }
+  to { clip-path: circle(150% at var(--wipe-x) var(--wipe-y)); }
+}
+
+@keyframes wrapped-rise {
+  from { opacity: 0; translate: 0 36px; }
+}
+
+@keyframes wrapped-slam {
+  from { opacity: 0; scale: 2.2; }
+}
+
+@keyframes wrapped-enter {
+  from { opacity: 0; rotate: 3deg; translate: var(--enter-from) 0; }
+}
+
+@keyframes wrapped-pop {
+  from { opacity: 0; rotate: -10deg; scale: 0.5; }
+}
+
+@keyframes wrapped-grow {
+  from { transform: scaleX(0); }
+}
+
+@keyframes wrapped-deal {
+  from { rotate: 50deg; translate: 0 100vh; }
+}
+
+@keyframes wrapped-float {
+  to { translate: 0 -14px; }
+}
+
+@keyframes wrapped-crawl {
+  from { rotate: -14deg; translate: -2px 2px; }
+  to { rotate: 14deg; translate: 2px -2px; }
+}
+
+@keyframes wrapped-splat {
+  from { opacity: 1; scale: 1.7; }
+}
+
+@keyframes wrapped-unroll {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes wrapped-glow {
+  from { box-shadow: 0 0 20px rgba($yellow, 0.2); }
+  to { box-shadow: 0 0 90px rgba($yellow, 0.75); }
+}
+
+@keyframes wrapped-flex {
+  from { transform: scale(1); }
+  to { transform: scale(1.3, 0.85); }
+}
+
+@keyframes wrapped-fall {
+  from { opacity: 1; transform: translate(0, -5vh) rotate(0); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--drift), 105vh) rotate(720deg); }
 }
