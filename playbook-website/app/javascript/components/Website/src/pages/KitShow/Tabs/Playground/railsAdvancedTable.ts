@@ -69,3 +69,53 @@ export const advancedTableColumns = (columns: unknown, presetColumns: unknown): 
 
 export const advancedTableRowStyling = (rowStyling: unknown): Values[] =>
   Array.isArray(rowStyling) ? rowStyling.map(safeStyle) : [];
+
+// Example action bar buttons, as in the kit's "Selectable Rows (With Actions)" doc.
+// Keep ids, icons and labels in sync with advanced_table_actions in rails_renderer.rb.
+const EXPORT_BUTTON_ID = "export-selected-rows-btn";
+const DELETE_BUTTON_ID = "delete-selected-rows-btn";
+
+/** The action bar shows by default once rows are selectable. */
+export const hasAdvancedTableActions = (
+  propValues: Record<string, { value: unknown; enabled: boolean } | undefined>
+): boolean => {
+  const { selectableRows, showActionsBar } = propValues;
+  return Boolean(selectableRows?.enabled && selectableRows.value === true) &&
+    !(showActionsBar?.enabled && showActionsBar.value === false);
+};
+
+/** ERB placed before the table: the buttons passed to `actions`. */
+export const ADVANCED_TABLE_ACTIONS_ERB = `<% actions = [
+  pb_rails("circle_icon_button", props: { icon: "file-csv", variant: "link", id: "${EXPORT_BUTTON_ID}", aria: { label: "Export selected rows" } }),
+  pb_rails("circle_icon_button", props: { icon: "trash-alt", variant: "link", id: "${DELETE_BUTTON_ID}", aria: { label: "Delete selected rows" } })
+] %>`;
+
+/** ERB placed after the table. Does the same as handleAdvancedTableAction, which the preview uses. */
+export const advancedTableActionsScript = (tableId: string): string => `<script>
+  (function() {
+    const table = document.getElementById("${tableId}");
+
+    table.addEventListener("click", function(event) {
+      const button = event.target.closest("#${EXPORT_BUTTON_ID}, #${DELETE_BUTTON_ID}");
+      if (!button) return;
+
+      // The kit keeps the selected row ids here as a JSON array.
+      const rowIds = JSON.parse(table.dataset.selectedRows || "[]");
+      const action = button.id === "${EXPORT_BUTTON_ID}" ? "exported" : "deleted";
+
+      // Replace these alerts with your own export and delete code.
+      alert(rowIds.length ? "Row ids " + rowIds.join(", ") + " will be " + action + "!" : "No Selection Made");
+    });
+  })();
+</script>`;
+
+/** Click handler for the preview, which never runs inline scripts. */
+export const handleAdvancedTableAction = (event: MouseEvent): void => {
+  const table = event.currentTarget as HTMLElement;
+  const button = (event.target as Element).closest(`#${EXPORT_BUTTON_ID}, #${DELETE_BUTTON_ID}`);
+  if (!button) return;
+
+  const rowIds: string[] = JSON.parse(table.dataset.selectedRows || "[]");
+  const action = button.id === EXPORT_BUTTON_ID ? "exported" : "deleted";
+  window.alert(rowIds.length ? `Row ids ${rowIds.join(", ")} will be ${action}!` : "No Selection Made");
+};

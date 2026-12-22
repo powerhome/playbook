@@ -521,6 +521,20 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:html]).to include('href="#"', 'href="#sorted"')
     end
 
+    it "adds example action buttons only while the action bar shows" do
+      buttons = %w[export-selected-rows-btn delete-selected-rows-btn]
+
+      selectable = render_advanced_table({ "selectableRows" => true }, data_preset: "with_ids")
+      expect(selectable[:html]).to include("row-selection-actions-card", *buttons)
+
+      hidden = render_advanced_table({ "selectableRows" => true, "showActionsBar" => false }, data_preset: "with_ids")
+      expect(hidden[:html]).not_to include("row-selection-actions-card")
+      expect(hidden[:html]).not_to include(buttons.first)
+
+      sent = render_advanced_table({ "selectableRows" => true, "actions" => ["sent action"] }, data_preset: "with_ids")
+      expect(sent[:html]).not_to include("sent action")
+    end
+
     it "ignores an empty sort menu" do
       columns = column_definitions.map(&:dup)
       columns[1] = columns[1].merge("sort_menu" => [])

@@ -3,7 +3,13 @@ import {
   PropDefinition,
 } from "./types";
 import { resolveSchemaDefaultForPlatform } from "./utils";
-import { advancedTableColumns, advancedTableRowStyling } from "./railsAdvancedTable";
+import {
+  ADVANCED_TABLE_ACTIONS_ERB,
+  advancedTableActionsScript,
+  advancedTableColumns,
+  advancedTableRowStyling,
+  hasAdvancedTableActions,
+} from "./railsAdvancedTable";
 import {
   childrenToBlockLines,
   extractJsxText,
@@ -456,15 +462,20 @@ const generateAdvancedTableCode = (
     ...(rowStyling && { rowStyling: { ...rowStyling, value: advancedTableRowStyling(rowStyling.value) } }),
   };
 
+  const hasActions = hasAdvancedTableActions(propValues);
+
   const lines = [
     `    id: ${JSON.stringify(ADVANCED_TABLE_ID)}`,
     `    table_data: ${variable}`,
     ...formatRailsPropEntries(cleanedProps, propDefinitions).map((entry) => `    ${entry}`),
+    ...(hasActions ? ["    actions: actions"] : []),
   ];
 
   return [
     `<%# ${variable} is the docs mock data. Pass your own array of row hashes. %>`,
+    ...(hasActions ? [ADVANCED_TABLE_ACTIONS_ERB] : []),
     `<%= pb_rails("advanced_table", ${buildPropsBlock(lines)}) %>`,
+    ...(hasActions ? [`\n${advancedTableActionsScript(ADVANCED_TABLE_ID)}`] : []),
   ].join("\n");
 };
 

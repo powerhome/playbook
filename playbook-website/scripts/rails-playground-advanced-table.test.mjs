@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url'
 import { test } from 'node:test'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const { advancedTableColumns, advancedTableRowStyling } = await import(path.resolve(
+const { advancedTableActionsScript, advancedTableColumns, advancedTableRowStyling, hasAdvancedTableActions } = await import(path.resolve(
   __dirname,
   '../app/javascript/components/Website/src/pages/KitShow/Tabs/Playground/railsAdvancedTable.ts'
 ))
@@ -54,4 +54,37 @@ test('drops unsafe CSS values from column and row styling', () => {
 test('falls back to the data preset columns when none are usable', () => {
   [[], '', 'not json', undefined, null, ['x', null]]
     .forEach((columns) => assert.deepEqual(advancedTableColumns(columns, presetColumns), presetColumns))
+})
+
+test('adds actions only while the action bar shows', () => {
+  const on = { value: true, enabled: true }
+  const off = { value: false, enabled: true }
+
+  assert.equal(hasAdvancedTableActions({}), false)
+  assert.equal(hasAdvancedTableActions({ showActionsBar: on }), false)
+  assert.equal(hasAdvancedTableActions({ selectableRows: on }), true)
+  assert.equal(hasAdvancedTableActions({ selectableRows: on, showActionsBar: on }), true)
+  assert.equal(hasAdvancedTableActions({ selectableRows: on, showActionsBar: off }), false)
+  assert.equal(hasAdvancedTableActions({ selectableRows: off, showActionsBar: on }), false)
+})
+
+test('the copied script alerts the selected row ids for each button', () => {
+  const alerts = []
+  let click
+  const table = { dataset: {}, addEventListener: (_name, handler) => { click = handler } }
+  const press = (id) => click({ target: { closest: () => (id ? { id } : null) } })
+  const script = advancedTableActionsScript('my_table').replace(/<\/?script>/g, '')
+  new Function('document', 'alert', script)({ getElementById: (id) => id === 'my_table' && table }, (text) => alerts.push(text))
+
+  press('export-selected-rows-btn')
+  table.dataset.selectedRows = '["row-1","row-2"]'
+  press('export-selected-rows-btn')
+  press('delete-selected-rows-btn')
+  press(null)
+
+  assert.deepEqual(alerts, [
+    'No Selection Made',
+    'Row ids row-1, row-2 will be exported!',
+    'Row ids row-1, row-2 will be deleted!',
+  ])
 })

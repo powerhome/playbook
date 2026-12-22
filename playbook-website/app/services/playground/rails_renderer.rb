@@ -201,8 +201,20 @@ module Playground
       render_pb_kit("advanced_table", merged_props.merge(
                                         table_data: JSON.parse(Array(data["tableData"]).to_json, symbolize_names: true),
                                         column_definitions: columns,
-                                        row_styling: Array(merged_props[:row_styling]).filter_map { |style| safe_style_hash(style) }
+                                        row_styling: Array(merged_props[:row_styling]).filter_map { |style| safe_style_hash(style) },
+                                        actions: advanced_table_actions(merged_props)
                                       ))
+    end
+
+    # Example buttons for the action bar, which is empty without actions.
+    # Keep in sync with railsAdvancedTable.ts (hasAdvancedTableActions and the ERB).
+    def advanced_table_actions(merged_props)
+      return [] unless merged_props[:selectable_rows] && merged_props.fetch(:show_actions_bar, true)
+
+      [
+        { icon: "file-csv", id: "export-selected-rows-btn", aria: { label: "Export selected rows" } },
+        { icon: "trash-alt", id: "delete-selected-rows-btn", aria: { label: "Delete selected rows" } },
+      ].map { |props| render_pb_kit("circle_icon_button", props.merge(variant: "link")) }
     end
 
     def advanced_table_data_preset

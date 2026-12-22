@@ -337,7 +337,20 @@
       "message": "Header sorting UI is only applied in \"Subcomponent Structure\" mode (explicit Header and Body). For sorting by column, pass columnDefinitions with enableSort: true to the columnDefinitions array. Click 'sorting by column' to see an example.",
       "type": "info"
     },
+    "selectable_info_rails": {
+      "platforms": [
+        "rails"
+      ],
+      "when": {
+        "selectableRows": true
+      },
+      "message": "Select a row to show the action bar. It is on by default; turn showActionsBar off to remove it. The export and delete buttons are examples passed to actions, and the script in the copied ERB handles their clicks.",
+      "type": "info"
+    },
     "selectable_info": {
+      "platforms": [
+        "react"
+      ],
       "when": {
         "selectableRows": true
       },
