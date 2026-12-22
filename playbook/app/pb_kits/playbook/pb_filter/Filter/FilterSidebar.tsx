@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useCallback, useState } from 'react'
 
 import { FilterDescription } from './CurrentFilters'
 import FilterBackground, { FilterBackgroundProps } from './FilterBackground'
+import FilterSidebarContext, { SectionCollapsedRef } from './FilterSidebarContext'
 import ResultsCount from './ResultsCount'
 
 import Flex from '../../pb_flex/_flex'
@@ -30,40 +31,57 @@ const FilterSidebar = ({
   placement,
   popoverProps,
   ...bgProps
-}: FilterSidebarProps): React.ReactElement => (
-  <FilterBackground
-      dark={dark}
-      {...bgProps}
-  >
-    <Card.Body
-        paddingX="sm"
-        paddingY="xs"
+}: FilterSidebarProps): React.ReactElement => {
+  const [collapsibleSections, setCollapsibleSections] = useState<SectionCollapsedRef[]>([])
+
+  const registerCollapsibleSection = useCallback((section: SectionCollapsedRef) => {
+    setCollapsibleSections((sections) => [...sections, section])
+    return () => setCollapsibleSections((sections) => sections.filter((item) => item !== section))
+  }, [])
+
+  // Once every section has been opened (or closed) one by one, flip isCollapsed to match
+  const onSectionToggle = (collapsed: boolean) => {
+    const allMatch = collapsibleSections.every((section) => section.current === collapsed)
+    if (allMatch && isCollapsed === !collapsed) onCollapse?.()
+  }
+
+  return (
+    <FilterBackground
+        dark={dark}
+        {...bgProps}
     >
-      <Flex
-          align="center"
-          justify="between"
-          orientation="row"
+      <Card.Body
+          paddingX="sm"
+          paddingY="xs"
       >
-        <ResultsCount
-            dark={dark}
-            results={results}
-            title
-        />
-        <div onClick={onCollapse}>
-          <Caption
-              color="link"
-              cursor="pointer"
-              size="xs"
-              text={isCollapsed ? "Expand All" : "Collapse All"}
+        <Flex
+            align="center"
+            justify="between"
+            orientation="row"
+        >
+          <ResultsCount
+              dark={dark}
+              results={results}
+              title
           />
-        </div>
-      </Flex>
-    </Card.Body>
-    <SectionSeparator dark={dark} />
-    <>
-      { children }
-    </>
-  </FilterBackground>
-)
+          {collapsibleSections.length > 0 && (
+            <div onClick={onCollapse}>
+              <Caption
+                  color="link"
+                  cursor="pointer"
+                  size="xs"
+                  text={isCollapsed ? "Expand All" : "Collapse All"}
+              />
+            </div>
+          )}
+        </Flex>
+      </Card.Body>
+      <SectionSeparator dark={dark} />
+      <FilterSidebarContext.Provider value={{ registerCollapsibleSection, onSectionToggle }}>
+        { children }
+      </FilterSidebarContext.Provider>
+    </FilterBackground>
+  )
+}
 
 export default FilterSidebar

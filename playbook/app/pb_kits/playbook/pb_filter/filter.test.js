@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -570,4 +571,161 @@ test("responsive stacked without children keeps sort-only FilterSingle", () => {
   expect(container.querySelector(".pb_filter_responsive")).not.toBeInTheDocument();
   expect(screen.queryByText("No Filter Selected")).not.toBeInTheDocument();
   expect(screen.getByText("Popularity")).toBeInTheDocument();
+});
+
+describe("sidebar variant Expand All/Collapse All button", () => {
+  const collapseButton = () => screen.queryByText(/^(Expand|Collapse) All$/);
+  const NestedSections = ({ collapsible }) => (
+    <>
+      <Filter.Section headerText="Name">{"Name field"}</Filter.Section>
+      <Filter.Section
+          collapsible={collapsible}
+          headerText="Territory"
+      >
+        {"Territory field"}
+      </Filter.Section>
+    </>
+  );
+
+  test("is hidden when no sections are collapsible", () => {
+    render(
+      <Filter
+          results={1}
+          variant="sidebar"
+      >
+        <Filter.Section headerText="Name">{"Name field"}</Filter.Section>
+      </Filter>
+    );
+
+    expect(screen.getByText("Name field")).toBeInTheDocument();
+    expect(collapseButton()).not.toBeInTheDocument();
+  });
+
+  test("shows and calls onCollapse when at least one section is collapsible", () => {
+    const onCollapse = jest.fn();
+    const renderFilter = (isCollapsed) => (
+      <Filter
+          isCollapsed={isCollapsed}
+          onCollapse={onCollapse}
+          variant="sidebar"
+      >
+        <Filter.Section headerText="Name">{"Name field"}</Filter.Section>
+        <Filter.Section
+            collapsed={isCollapsed}
+            collapsible
+            headerText="Territory"
+        >
+          {"Territory field"}
+        </Filter.Section>
+      </Filter>
+    );
+    const { rerender } = render(renderFilter(true));
+
+    expect(collapseButton()).toHaveTextContent("Expand All");
+    fireEvent.click(collapseButton());
+    expect(onCollapse).toHaveBeenCalledTimes(1);
+
+    rerender(renderFilter(false));
+    expect(collapseButton()).toHaveTextContent("Collapse All");
+  });
+
+  test("follows collapsible sections nested in other components as they change", () => {
+    const renderFilter = (sections) => (
+      <Filter variant="sidebar">{sections}</Filter>
+    );
+    const { rerender } = render(renderFilter(<NestedSections collapsible />));
+    expect(collapseButton()).toBeInTheDocument();
+
+    rerender(renderFilter(<NestedSections collapsible={false} />));
+    expect(collapseButton()).not.toBeInTheDocument();
+
+    rerender(renderFilter(<NestedSections collapsible />));
+    expect(collapseButton()).toBeInTheDocument();
+
+    rerender(renderFilter(<div />));
+    expect(collapseButton()).not.toBeInTheDocument();
+  });
+
+  describe("when sections are toggled individually", () => {
+    const onCollapse = jest.fn();
+    const SidebarFilter = () => {
+      const [isCollapsed, setIsCollapsed] = useState(true);
+      return (
+        <Filter
+            isCollapsed={isCollapsed}
+            onCollapse={() => {
+              onCollapse();
+              setIsCollapsed(!isCollapsed);
+            }}
+            variant="sidebar"
+        >
+          {["Territory", "Products"].map((name) => (
+            <Filter.Section
+                collapsed={isCollapsed}
+                collapsible
+                headerText={name}
+                key={name}
+            >
+              {`${name} field`}
+            </Filter.Section>
+          ))}
+        </Filter>
+      );
+    };
+    const toggle = (name) => fireEvent.click(screen.getByText(name));
+    const openSections = () => {
+      // Closing only finishes once the animation timer has run
+      act(() => jest.runOnlyPendingTimers());
+      return ["Territory", "Products"].filter((name) =>
+        screen.getByText(`${name} field`).classList.contains("is-visible")
+      );
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      onCollapse.mockClear();
+      render(<SidebarFilter />);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    test("switches to Collapse All once every section is open, and works on the first click", () => {
+      toggle("Territory");
+      expect(collapseButton()).toHaveTextContent("Expand All");
+      expect(onCollapse).not.toHaveBeenCalled();
+
+      toggle("Products");
+      expect(collapseButton()).toHaveTextContent("Collapse All");
+      expect(onCollapse).toHaveBeenCalledTimes(1);
+      expect(openSections()).toEqual(["Territory", "Products"]);
+
+      fireEvent.click(collapseButton());
+      expect(collapseButton()).toHaveTextContent("Expand All");
+      expect(openSections()).toEqual([]);
+    });
+
+    test("switches back to Expand All once every section is closed", () => {
+      fireEvent.click(collapseButton());
+      toggle("Territory");
+      expect(collapseButton()).toHaveTextContent("Collapse All");
+
+      toggle("Products");
+      expect(collapseButton()).toHaveTextContent("Expand All");
+
+      fireEvent.click(collapseButton());
+      expect(openSections()).toEqual(["Territory", "Products"]);
+    });
+
+    test("opens or closes the remaining sections when only some are open", () => {
+      toggle("Territory");
+      fireEvent.click(collapseButton());
+      expect(openSections()).toEqual(["Territory", "Products"]);
+
+      toggle("Products");
+      fireEvent.click(collapseButton());
+      expect(openSections()).toEqual([]);
+    });
+  });
 });
