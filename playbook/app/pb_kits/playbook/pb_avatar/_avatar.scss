@@ -1,16 +1,7 @@
 @import "../tokens/border_radius";
 @import "../tokens/colors";
 @import "../tokens/typography";
-
-$avatar-sizes: (
-  "xxs":  20px,
-  "xs":   28px,
-  "sm":   38px,
-  "md":   60px,
-  "base": 60px,
-  "lg":   80px,
-  "xl":   100px,
-);
+@import "./avatar_variables";
 
 @each $name, $size in $avatar-sizes {
   .pb_avatar_kit_size_#{$name},

@@ -184,10 +184,11 @@ private
     lines = File.exist?(scss_file) ? File.readlines(scss_file) : []
     return if lines.include?(import_line)
 
-    lines << import_line
-    utilities_lines = lines.select { |line| line.include?("utilities") }
-    remaining_lines = lines.reject { |line| line.include?("utilities") }.uniq.sort
-    File.write(scss_file, (remaining_lines + utilities_lines).join)
+    # Kit order in playbook.scss is intentional (see its header comment), so append
+    # the new kit after the existing kits instead of sorting the file.
+    utilities_index = lines.index { |line| line.include?("utilities") } || lines.length
+    lines.insert(utilities_index, import_line)
+    File.write(scss_file, lines.join)
   end
 
   def menu_category?(category)
