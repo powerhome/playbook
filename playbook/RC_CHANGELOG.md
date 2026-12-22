@@ -1,3 +1,33 @@
+# ✨ 18.7.0.pre.rc.2
+
+##### December 22, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.2](https://github.com/powerhome/playbook/tree/18.7.0-rc.2) full list of changes:
+
+**Enhancement:**
+
+- Kits: **Import Only Mixins and Tokens Across Kits** [\#7136](https://github.com/powerhome/playbook/pull/7136) ([nidaqg](https://github.com/nidaqg))
+- Ai Metadata: **Add Subcomponent Props to Kit Schemas and Props Tab** [\#7128](https://github.com/powerhome/playbook/pull/7128) ([kangaree](https://github.com/kangaree))
+
+**Bug Fixes:**
+
+- Filter: **Rails Interactive Applied Filters Default to Auto_submit: True** [\#7135](https://github.com/powerhome/playbook/pull/7135) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Background: **Validate Inline Css Values In Rails Background** [\#7127](https://github.com/powerhome/playbook/pull/7127) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Documentation:**
+
+- Website: **2026 Is a Wrap** [\#7142](https://github.com/powerhome/playbook/pull/7142) ([nidaqg](https://github.com/nidaqg))
+- Playground: **Playbook Website: Add a Rails Playground for Advanced Table** [\#7137](https://github.com/powerhome/playbook/pull/7137) ([nickamantia](https://github.com/nickamantia))
+- Changelog for Rc 18.7.0-rc.1 [\#7134](https://github.com/powerhome/playbook/pull/7134) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Dependencies:**
+
+- Upgrade Ruby from 3.4.10 to 3.4.13 [\#7141](https://github.com/powerhome/playbook/pull/7141) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.7.0-rc.1...18.7.0-rc.2)
+
 # ✨ 18.7.0.pre.rc.1
 
 ##### December 21, 2026
