@@ -31,22 +31,35 @@ const people = [
 
 const FilterSidebar = (props) => {
   const [name, setName] = useState('')
-  const [ territory, setTerritory ] = useState('')
-  const [ products, setProducts ] = useState({})
-  const handleUpdateName = ({ target }) => {
-    setName(target.value)
-  }
-  const handleUpdateTerritory = ({ target }) => {
-    setTerritory(target.value)
-  }
+  const [territory, setTerritory] = useState('')
+  const [products, setProducts] = useState({})
+  const [isCollapsed, setIsCollapsed] = useCollapsible(true)
+  const [isProductsCollapsed, setIsProductsCollapsed] = useCollapsible(true)
+
+  // Separate state for the second filter
+  const [name2, setName2] = useState('')
+  const [territory2, setTerritory2] = useState('')
+  const [products2, setProducts2] = useState({})
+  const [isProductsCollapsed2, setIsProductsCollapsed2] = useCollapsible(true)
+
+  const handleUpdateName = ({ target }) => setName(target.value)
+  const handleUpdateTerritory = ({ target }) => setTerritory(target.value)
   const handleCheckboxChange = ({ target }) => {
     setProducts(prev => ({
       ...prev,
       [target.name]: !prev[target.name],
     }))
   }
-  const [isCollapsed, setIsCollapsed] = useCollapsible(true)
-  const [isProductsCollapsed, setIsProductsCollapsed] = useCollapsible(true)
+
+  const handleUpdateName2 = ({ target }) => setName2(target.value)
+  const handleUpdateTerritory2 = ({ target }) => setTerritory2(target.value)
+  const handleCheckboxChange2 = ({ target }) => {
+    setProducts2(prev => ({
+      ...prev,
+      [target.name]: !prev[target.name],
+    }))
+  }
+
   const options = [
     { value: 'USA' },
     { value: 'Canada' },
@@ -57,163 +70,231 @@ const FilterSidebar = (props) => {
 
   const filteredPeople = people.filter((person) => {
     const matchesName = person.name.toLowerCase().includes(name.toLowerCase())
-
     const matchesTerritory = territory === '' ? true : person.territory === territory
+    const matchesProducts = Object.values(products).every(product => !product)
+      ? true
+      : person.products.some(product => products[product])
 
-    const matchesProducts = Object.values(products).every((product) => !product) ? true : person.products.some(product => products[product])
+    return matchesName && matchesTerritory && matchesProducts
+  })
+
+  const filteredPeople2 = people.filter((person) => {
+    const matchesName = person.name.toLowerCase().includes(name2.toLowerCase())
+    const matchesTerritory = territory2 === '' ? true : person.territory === territory2
+    const matchesProducts = Object.values(products2).every(product => !product)
+      ? true
+      : person.products.some(product => products2[product])
 
     return matchesName && matchesTerritory && matchesProducts
   })
 
   return (
     <>
+      <Caption text="Sidebar Filter with Collapsible side sections"/>
       <Flex>
+        {/* FIRST FILTER: Original collapsible filter */}
         <Filter
             isCollapsed={isCollapsed}
             marginRight="xs"
             onCollapse={() => setIsCollapsed(!isCollapsed)}
             results={filteredPeople.length}
             sortOptions={{
-              popularity: 'Popularity',
-              // eslint-disable-next-line
-              manager_title: 'Manager\'s Title',
-              // eslint-disable-next-line
-              manager_name: 'Manager\'s Name',
-            }}
+            popularity: 'Popularity',
+            manager_title: 'Manager\'s Title',
+            manager_name: 'Manager\'s Name',
+          }}
             sortValue={[{ name: 'popularity', dir: 'desc' }]}
             variant="sidebar"
             width="xs"
             {...props}
         >
-          <Filter.Section
-              collapsed={isCollapsed}
+          <Filter.Section collapsed={isCollapsed}
               headerText="Full Name"
           >
-            <TextInput
-                onChange={handleUpdateName}
+            <TextInput onChange={handleUpdateName}
                 placeholder="Enter name"
                 value={name}
                 {...props}
             />
           </Filter.Section>
+
           <SectionSeparator />
-          <Filter.Section
-              collapsed={isCollapsed}
+
+          <Filter.Section collapsed={isCollapsed}
               collapsible
               headerText="Territory"
           >
-            <Select
-                blankSelection="Select One..."
+            <Select blankSelection="Select One..."
                 name="location"
                 onChange={handleUpdateTerritory}
                 options={options}
                 {...props}
             />
           </Filter.Section>
+
           <SectionSeparator />
-          <Filter.Section
-              collapsed={isCollapsed}
+
+          <Filter.Section collapsed={isCollapsed}
               collapsible
               headerText="Products"
           >
-            <div>
-              <Checkbox
-                  marginBottom="sm"
-                  name="Doors"
-                  onChange={handleCheckboxChange}
-                  text="Doors"
-              />
-            </div>
-            <div>
-              <Checkbox
-                  marginBottom="sm"
-                  name="Windows"
-                  onChange={handleCheckboxChange}
-                  text="Windows"
-              />
-            </div>
-            <div>
-              <Checkbox
-                  marginBottom="sm"
-                  name="Siding"
-                  onChange={handleCheckboxChange}
-                  text="Siding"
-              />
-            </div>
-            {!isProductsCollapsed &&
+            {['Doors', 'Windows', 'Siding'].map(product => (
+              <div key={product}>
+                <Checkbox marginBottom="sm"
+                    name={product}
+                    onChange={handleCheckboxChange}
+                    text={product}
+                />
+              </div>
+            ))}
+
+            {!isProductsCollapsed && (
               <>
-                <div>
-                  <Checkbox
-                      checked={products["Roofing"]}
-                      marginBottom="sm"
-                      name="Roofing"
-                      onChange={handleCheckboxChange}
-                      text="Roofing"
-                  />
-                </div>
-                <div>
-                  <Checkbox
-                      checked={products["Gutters"]}
-                      marginBottom="sm"
-                      name="Gutters"
-                      onChange={handleCheckboxChange}
-                      text="Gutters"
-                  />
-                </div>
-                <div>
-                  <Checkbox
-                      checked={products["Solar"]}
-                      marginBottom="sm"
-                      name="Solar"
-                      onChange={handleCheckboxChange}
-                      text="Solar"
-                  />
-                </div>
-                <div>
-                  <Checkbox
-                      checked={products["Insulation"]}
-                      marginBottom="sm"
-                      name="Insulation"
-                      onChange={handleCheckboxChange}
-                      text="Insulation"
-                  />
-                </div>
+                {['Roofing', 'Gutters', 'Solar', 'Insulation'].map(product => (
+                  <div key={product}>
+                    <Checkbox checked={products[product]}
+                        marginBottom="sm"
+                        name={product}
+                        onChange={handleCheckboxChange}
+                        text={product}
+                    />
+                  </div>
+                ))}
               </>
-            }
+            )}
+
             <div onClick={() => setIsProductsCollapsed(!isProductsCollapsed)}>
-              <Flex
-                  cursor="pointer"
+              <Flex cursor="pointer"
                   marginBottom="sm"
               >
-                <Caption
-                    color="link"
+                <Caption color="link"
                     marginRight="xxs"
                     size="xs"
-                    text={isProductsCollapsed ? "Show More" : "Show Less"}
+                    text={isProductsCollapsed ? 'Show More' : 'Show Less'}
                 />
-                <Icon
-                    icon={isProductsCollapsed ? "chevron-down" : "chevron-up"}
-                />
+                <Icon icon={isProductsCollapsed ? 'chevron-down' : 'chevron-up'} />
               </Flex>
             </div>
           </Filter.Section>
         </Filter>
-        <Table
-            size="sm"
-        >
+
+        <Table size="sm">
           <thead>
-            <tr>
-              <th>{'Name'}</th>
-              <th>{'Territory'}</th>
-              <th>{'Products'}</th>
-            </tr>
+            <tr><th>Name</th><th>Territory</th><th>Products</th></tr>
           </thead>
           <tbody>
-            {filteredPeople.map((person) => (<tr key={person.name}>
-              <td>{ person.name }</td>
-              <td>{ person.territory }</td>
-              <td>{ person.products.join(", ") }</td>
-            </tr>))}
+            {filteredPeople.map(person => (
+              <tr key={person.name}>
+                <td>{person.name}</td>
+                <td>{person.territory}</td>
+                <td>{person.products.join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </Flex>
+
+      <SectionSeparator />
+
+      <Caption marginTop="md"
+          text="Sidebar Filter with Non-collapsible side sections"
+      />
+      <Flex>
+        {/* SECOND FILTER: Non-collapsible side sections */}
+        <Filter
+            marginRight="xs"
+            results={filteredPeople2.length}
+            sortOptions={{
+            popularity: 'Popularity',
+            manager_title: 'Manager\'s Title',
+            manager_name: 'Manager\'s Name',
+          }}
+            sortValue={[{ name: 'popularity', dir: 'desc' }]}
+            variant="sidebar"
+            width="xs"
+            {...props}
+        >
+          <Filter.Section collapsed={false}
+              headerText="Full Name"
+          >
+            <TextInput onChange={handleUpdateName2}
+                placeholder="Enter name"
+                value={name2}
+                {...props}
+            />
+          </Filter.Section>
+
+          <SectionSeparator />
+
+          <Filter.Section collapsed={false}
+              headerText="Territory"
+          >
+            <Select blankSelection="Select One..."
+                name="location"
+                onChange={handleUpdateTerritory2}
+                options={options}
+                {...props}
+            />
+          </Filter.Section>
+
+          <SectionSeparator />
+
+          <Filter.Section collapsed={false}
+              headerText="Products"
+          >
+            {['Doors', 'Windows', 'Siding'].map(product => (
+              <div key={product}>
+                <Checkbox checked={products2[product]}
+                    marginBottom="sm"
+                    name={product}
+                    onChange={handleCheckboxChange2}
+                    text={product}
+                />
+              </div>
+            ))}
+
+            {!isProductsCollapsed2 && (
+              <>
+                {['Roofing', 'Gutters', 'Solar', 'Insulation'].map(product => (
+                  <div key={product}>
+                    <Checkbox checked={products2[product]}
+                        marginBottom="sm"
+                        name={product}
+                        onChange={handleCheckboxChange2}
+                        text={product}
+                    />
+                  </div>
+                ))}
+              </>
+            )}
+
+            <div onClick={() => setIsProductsCollapsed2(!isProductsCollapsed2)}>
+              <Flex cursor="pointer"
+                  marginBottom="sm"
+              >
+                <Caption color="link"
+                    marginRight="xxs"
+                    size="xs"
+                    text={isProductsCollapsed2 ? 'Show More' : 'Show Less'}
+                />
+                <Icon icon={isProductsCollapsed2 ? 'chevron-down' : 'chevron-up'} />
+              </Flex>
+            </div>
+          </Filter.Section>
+        </Filter>
+
+        <Table size="sm">
+          <thead>
+            <tr><th>Name</th><th>Territory</th><th>Products</th></tr>
+          </thead>
+          <tbody>
+            {filteredPeople2.map(person => (
+              <tr key={person.name}>
+                <td>{person.name}</td>
+                <td>{person.territory}</td>
+                <td>{person.products.join(', ')}</td>
+              </tr>
+            ))}
           </tbody>
         </Table>
       </Flex>
