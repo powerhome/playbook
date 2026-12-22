@@ -4019,9 +4019,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/pm@npm:3.35.2":
-  version: 3.35.2
-  resolution: "@tiptap/pm@npm:3.35.2"
+"@tiptap/pm@npm:3.35.3":
+  version: 3.35.3
+  resolution: "@tiptap/pm@npm:3.35.3"
   dependencies:
     prosemirror-changeset: "npm:^2.4.4"
     prosemirror-commands: "npm:^1.7.2"
@@ -4036,7 +4036,7 @@ __metadata:
     prosemirror-tables: "npm:^1.8.5"
     prosemirror-transform: "npm:^1.12.2"
     prosemirror-view: "npm:^1.42.6"
-  checksum: 10c0/bc4a4f974b7cbbe544fc7de9cd209dd4d128ad13d59e6fdf63a92d5c86774ab980d9ef799b6f2b4dab24b49e7328b9ad569cc195ab99c59c6c6fe44421a58f57
+  checksum: 10c0/957d123260f4b7fcb8c489638d65e9f809d3042cb76f3644bfbd62d77fdc2e19b4db3138282353bd02efcd943c33d4fb85e5cdef2787b806b8d9a851312a71de
   languageName: node
   linkType: hard
 
@@ -10545,7 +10545,7 @@ __metadata:
     "@tiptap/extension-image": "npm:3.35.2"
     "@tiptap/extension-text-align": "npm:3.35.2"
     "@tiptap/extension-underline": "npm:3.35.2"
-    "@tiptap/pm": "npm:3.35.2"
+    "@tiptap/pm": "npm:3.35.3"
     "@tiptap/react": "npm:3.35.2"
     "@tiptap/starter-kit": "npm:3.35.2"
     "@types/flatpickr": "npm:3.1.2"
@@ -10614,7 +10614,7 @@ __metadata:
     "@tiptap/extension-link": "npm:3.35.2"
     "@tiptap/extension-paragraph": "npm:3.35.2"
     "@tiptap/extension-text": "npm:3.35.2"
-    "@tiptap/pm": "npm:3.35.2"
+    "@tiptap/pm": "npm:3.35.3"
     "@tiptap/react": "npm:3.35.2"
     "@tiptap/starter-kit": "npm:3.35.2"
     axe-core: "npm:4.10.2"
