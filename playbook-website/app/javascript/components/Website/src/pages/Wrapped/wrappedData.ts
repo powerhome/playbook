@@ -81,10 +81,15 @@ export const HEADLINES: Headline[] = [
 ]
 
 export const AWARDS: Award[] = [
-  { award: "The Great Declutterer", name: "Nida Ghuman", reason: "Deleted 252,158 lines. Yarn may have helped." },
+  // The Playbook team
   { award: "Table Whisperer", name: "Elisa Shapiro", reason: "16 commits touching Advanced Table." },
-  { award: "Minister of Fun", name: "Gary Kang", reason: "Added the World Cup and Happy Holidays pages." },
+  { award: "Curse Breaker", name: "Gary Kang", reason: "Moved the Rails Rich Text Editor to TipTap, lifting some ancient curses." },
   { award: "Dropdown Devotee", name: "Nick Amantia", reason: "11 of 52 commits went to Dropdown." },
+  { award: "Heart of the Team", name: "Jennifer Russo", reason: "Makes sure the people are doing as well as the board." },
+  { award: "The Eye", name: "Edward Saleeby", reason: "Made the design decisions behind everything you see." },
+  { award: "The Final Boss", name: "Aaron George", reason: "Nothing ships without getting past Aaron." },
+  { award: "The Great Declutterer", name: "Nida Ghuman", reason: "Deleted 252,158 lines. Yarn may have helped." },
+  // Everyone else who contributed
   { award: "Head Count", name: "Mike Clancy", reason: "Got Multiple Users to count its users correctly." },
   { award: "Label Maker", name: "Kyle Housel", reason: "Accessible labels for Textarea, Rich Text Editor and Date Picker." },
   { award: "Smooth Operator", name: "Colton Gerke", reason: "Upgraded the PXC operator. Three times." },
@@ -96,13 +101,13 @@ export const AWARDS: Award[] = [
   { award: "Most Persistent", name: "Dependabot", reason: "41 commits, and it will be back next week." },
 ]
 
-export const SUPPORTING_CAST = "Débora Fernandes, Edward Saleeby, Terry Finn, Aaron Kuehler, Andrew Kloecker, Ben Klang, Ben Langfeld, Carlos Palhares, Diego Morales, Garett Arrowood, Greg Blake, Ryan Rodriguez, Stephen Marshall, Thomas Jung, Victor Hugo de Oliveira, Vinicius Gama and Zach"
+export const SUPPORTING_CAST = "Débora Fernandes, Terry Finn, Aaron Kuehler, Andrew Kloecker, Ben Klang, Ben Langfeld, Carlos Palhares, Diego Morales, Garett Arrowood, Greg Blake, Ryan Rodriguez, Stephen Marshall, Thomas Jung, Victor Hugo de Oliveira, Vinicius Gama and Zach"
 
 export const RECAP = [
   { label: "Stable releases", value: "22" },
   { label: "Bug fixes", value: "83" },
   { label: "Merged PRs", value: "623" },
-  { label: "Contributors", value: "29" },
+  { label: "People", value: "31" },
   { label: "Most worked on", value: "Dropdown" },
   { label: "Most used in Nitro", value: "Flex" },
 ]

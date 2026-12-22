@@ -182,7 +182,7 @@
 .wrapped-awards {
   display: grid;
   gap: $space_xs;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   margin-top: $space_md;
 }
 
@@ -242,7 +242,7 @@
     .pb_card_kit {
       animation: wrapped-pop 0.5s $bounce backwards;
 
-      @for $i from 1 through 14 {
+      @for $i from 1 through 17 {
         &:nth-child(#{$i}) { animation-delay: #{0.3 + $i * 0.07}s; }
       }
     }

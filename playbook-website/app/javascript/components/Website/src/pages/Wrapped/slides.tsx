@@ -519,7 +519,7 @@ const Awards = () => (
     <Confetti />
     <Story
         dark
-        text="623 merged pull requests and 29 people. Nobody leaves empty-handed."
+        text="623 merged pull requests and 31 people. Nobody leaves empty-handed."
         title="The awards show"
     />
     <div className="wrapped-awards">
