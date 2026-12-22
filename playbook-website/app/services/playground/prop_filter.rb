@@ -49,6 +49,10 @@ module Playground
 
     ICON_SOURCE_KEY = /(?:\A|_)icon(?:_|\z)/
 
+    # Nested keys Rails kits read in camelCase (Advanced Table column cellAccessors).
+    # Keep in sync with RAILS_CAMEL_CASE_KEYS in RailsCodeGenerator.ts.
+    CAMEL_CASE_KEYS = %w[cellAccessors].freeze
+
     URL_PROP_KEYS = %w[
       link
       href
@@ -367,7 +371,8 @@ module Playground
             next if snaked == "input_options" && !nested.is_a?(Hash)
 
             Playground::PreviewLimits.validate_count_prop!(snaked, nested)
-            converted[snaked.to_sym] = snaked == "input_options" ? filter_input_options(nested) : deep_convert(nested)
+            converted_key = CAMEL_CASE_KEYS.include?(name) ? name : snaked
+            converted[converted_key.to_sym] = snaked == "input_options" ? filter_input_options(nested) : deep_convert(nested)
           end
         end
       when Array

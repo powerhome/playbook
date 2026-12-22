@@ -28,6 +28,9 @@ module Playground
     ].freeze
     DEFAULT_YEAR_RANGE = [1900, 2100].freeze
 
+    # Keep in sync with ADVANCED_TABLE_ID in RailsCodeGenerator.ts.
+    ADVANCED_TABLE_ID = "advanced_table_playground"
+
     # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
@@ -45,13 +48,14 @@ module Playground
     TOOLTIP_TRIGGER_ID = "rails-playground-tooltip-trigger"
     TOOLTIP_ID = "rails-playground-tooltip"
 
-    def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil)
+    def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil, data_preset: nil)
       @view_context = view_context
       @kit_name = kit_name.to_s
       @props = normalize_hash(props)
       @global_props = normalize_hash(global_props)
       @children = children
       @structure_mode = structure_mode.to_s.presence
+      @data_preset = data_preset.to_s.presence
     end
 
     def render
@@ -104,6 +108,7 @@ module Playground
       when "empty_state" then render_centered_flex_preview(merged_props)
       when "progress_step" then render_progress_step_preview(merged_props)
       when "date_picker" then render_date_picker_preview(merged_props)
+      when "advanced_table" then render_advanced_table_preview(merged_props)
       when "copy_button" then render_copy_button_preview(merged_props)
       when "popover" then render_popover_preview(merged_props)
       when "tooltip" then render_tooltip_preview(merged_props)
@@ -182,6 +187,78 @@ module Playground
     def integer_year_range(range)
       years = Array(range).map { |year| Integer(year, exception: false) }
       years.size == 2 && years.all? ? years : DEFAULT_YEAR_RANGE
+    end
+
+    # Rails Advanced Table rows come from the kit's playground data presets (the
+    # same rows as the docs @table_data variables), never from the request: the
+    # client sends only the preset key. Columns stay editable. custom_renderer is
+    # dropped (Rails calls it as a lambda), and style values end up in inline CSS.
+    def render_advanced_table_preview(merged_props)
+      data = advanced_table_data_preset
+      columns = advanced_table_columns(merged_props[:column_definitions])
+      columns = advanced_table_columns(filtered_column_definitions(data["columnDefinitions"])) if columns.blank?
+
+      render_pb_kit("advanced_table", merged_props.merge(
+                                        table_data: JSON.parse(Array(data["tableData"]).to_json, symbolize_names: true),
+                                        column_definitions: columns,
+                                        row_styling: Array(merged_props[:row_styling]).filter_map { |style| safe_style_hash(style) },
+                                        actions: advanced_table_actions(merged_props)
+                                      ))
+    end
+
+    # Example buttons for the action bar, which is empty without actions.
+    # Keep in sync with railsAdvancedTable.ts (hasAdvancedTableActions and the ERB).
+    def advanced_table_actions(merged_props)
+      return [] unless merged_props[:selectable_rows] && merged_props.fetch(:show_actions_bar, true)
+
+      [
+        { icon: "file-csv", id: "export-selected-rows-btn", aria: { label: "Export selected rows" } },
+        { icon: "trash-alt", id: "delete-selected-rows-btn", aria: { label: "Delete selected rows" } },
+      ].map { |props| render_pb_kit("circle_icon_button", props.merge(variant: "link")) }
+    end
+
+    def advanced_table_data_preset
+      config = load_json(::Playbook.kit_path(@kit_name, "docs", "_playground.json")) || {}
+      preset = config.dig("dataPresets", "presets", @data_preset) if @data_preset
+      preset = nil if preset.is_a?(Hash) && preset["platforms"].present? && !preset["platforms"].include?("rails")
+      preset.is_a?(Hash) ? preset : config.fetch("requiredProps", {})
+    end
+
+    def filtered_column_definitions(columns)
+      Playground::PropFilter.filter_kit_and_globals(kit_name: @kit_name, props: { "columnDefinitions" => columns })[:column_definitions]
+    end
+
+    # Keep in sync with railsAdvancedTable.ts, which cleans the copied ERB.
+    def advanced_table_columns(columns)
+      return [] unless columns.is_a?(Array)
+
+      columns.filter_map do |column|
+        next unless column.is_a?(Hash)
+
+        column = column.except(:custom_renderer)
+        column[:column_styling] = safe_style_hash(column[:column_styling]) if column.key?(:column_styling)
+        column[:columns] = advanced_table_columns(column[:columns]) if column.key?(:columns)
+        sort_menu = safe_sort_menu(column.delete(:sort_menu))
+        # The kit raises on an empty sort menu, so leave it out.
+        column[:sort_menu] = sort_menu if sort_menu.any?
+        column
+      end
+    end
+
+    # Sort links stay on the page: anything but an in-page anchor becomes "#".
+    def safe_sort_menu(items)
+      Array(items).filter_map do |item|
+        next unless item.is_a?(Hash)
+
+        link = item[:link].to_s
+        item.merge(link: link.match?(/\A#[\w-]*\z/) ? link : "#")
+      end
+    end
+
+    def safe_style_hash(style)
+      return {} unless style.is_a?(Hash)
+
+      style.reject { |_, value| value.is_a?(String) && !value.match?(Playground::PropFilter::SAFE_CSS_VALUE) }
     end
 
     def wrap_flex_doc_example(html)
@@ -381,6 +458,8 @@ module Playground
         merged[:id] ||= "rails-playground-dialog"
       when "dropdown"
         merged[:id] ||= "rails-playground-dropdown"
+      when "advanced_table"
+        merged[:id] ||= ADVANCED_TABLE_ID
       end
 
       merged

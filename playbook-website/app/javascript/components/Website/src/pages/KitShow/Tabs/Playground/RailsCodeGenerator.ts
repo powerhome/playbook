@@ -4,6 +4,13 @@ import {
 } from "./types";
 import { resolveSchemaDefaultForPlatform } from "./utils";
 import {
+  ADVANCED_TABLE_ACTIONS_ERB,
+  advancedTableActionsScript,
+  advancedTableColumns,
+  advancedTableRowStyling,
+  hasAdvancedTableActions,
+} from "./railsAdvancedTable";
+import {
   childrenToBlockLines,
   extractJsxText,
   formatBodyProps,
@@ -82,6 +89,14 @@ function formatRubyHashKey(key: string): string {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? key : rubyString(key);
 }
 
+// Nested keys Rails kits read in camelCase (Advanced Table column cellAccessors).
+// Keep in sync with CAMEL_CASE_KEYS in Playground::PropFilter.
+const RAILS_CAMEL_CASE_KEYS = new Set(["cellAccessors"]);
+
+function formatNestedRailsKey(key: string): string {
+  return RAILS_CAMEL_CASE_KEYS.has(key) ? key : formatRailsPropName(key);
+}
+
 function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
   const rawExpression = getRawJsExpression(value);
   if (rawExpression) {
@@ -107,7 +122,7 @@ function formatRubyValue(value: unknown, depth = 0, keepKeys = false): string {
     const indent = "  ".repeat(depth + 1);
     const inner = entries
       .map(([key, nested]) => {
-        const rubyKey = formatRubyHashKey(keepKeys ? key : formatRailsPropName(key));
+        const rubyKey = formatRubyHashKey(keepKeys ? key : formatNestedRailsKey(key));
         const value = keepKeys && key === "keys" && Array.isArray(nested) ? neutralizeChartKeys(nested) : nested;
         return `${indent}${rubyKey}: ${formatRubyValue(value, depth + 1, keepKeys)}`;
       })
@@ -348,6 +363,10 @@ interface GenerateRailsCodeOptions {
   propDefinitions: Record<string, PropDefinition>;
   children?: string;
   structureMode?: string | null;
+  /** Advanced Table: the docs variable for the active data preset's rows. */
+  tableDataVariable?: string;
+  /** Advanced Table: the active data preset's columns, used when the edited ones are empty. */
+  presetColumnDefinitions?: unknown;
 }
 
 /** `key: value` Ruby hash entries for the enabled props, skipping Rails schema defaults. */
@@ -422,6 +441,44 @@ const generatePaginationCode = (
   ].join("\n");
 };
 
+// Keep in sync with ADVANCED_TABLE_ID in rails_renderer.rb.
+const ADVANCED_TABLE_ID = "advanced_table_playground";
+const RAILS_INSTANCE_VARIABLE = /^@[a-z_][a-z0-9_]*$/;
+
+// The Rails Advanced Table preview renders the data preset's rows on the server,
+// so copied ERB passes the docs variable holding the same rows instead of
+// inlining them. The action bar and row ids need an id, like the docs examples.
+const generateAdvancedTableCode = (
+  propValues: Record<string, PropValue>,
+  propDefinitions: Record<string, PropDefinition>,
+  tableDataVariable = "@table_data",
+  presetColumnDefinitions?: unknown
+): string => {
+  const variable = RAILS_INSTANCE_VARIABLE.test(tableDataVariable) ? tableDataVariable : "@table_data";
+  const { tableData: _tableData, columnDefinitions, rowStyling, ...otherProps } = propValues;
+  const cleanedProps: Record<string, PropValue> = {
+    columnDefinitions: { value: advancedTableColumns(columnDefinitions?.value, presetColumnDefinitions), enabled: true },
+    ...otherProps,
+    ...(rowStyling && { rowStyling: { ...rowStyling, value: advancedTableRowStyling(rowStyling.value) } }),
+  };
+
+  const hasActions = hasAdvancedTableActions(propValues);
+
+  const lines = [
+    `    id: ${JSON.stringify(ADVANCED_TABLE_ID)}`,
+    `    table_data: ${variable}`,
+    ...formatRailsPropEntries(cleanedProps, propDefinitions).map((entry) => `    ${entry}`),
+    ...(hasActions ? ["    actions: actions"] : []),
+  ];
+
+  return [
+    `<%# ${variable} is the docs mock data. Pass your own array of row hashes. %>`,
+    ...(hasActions ? [ADVANCED_TABLE_ACTIONS_ERB] : []),
+    `<%= pb_rails("advanced_table", ${buildPropsBlock(lines)}) %>`,
+    ...(hasActions ? [`\n${advancedTableActionsScript(ADVANCED_TABLE_ID)}`] : []),
+  ].join("\n");
+};
+
 // Keep in sync with the trigger ids in rails_renderer.rb.
 const COPY_BUTTON_ID = "rails-playground-copy-button";
 const POPOVER_TRIGGER_ID = "rails-playground-popover-trigger";
@@ -435,9 +492,15 @@ export const generateRailsCode = ({
   propDefinitions,
   children,
   structureMode,
+  tableDataVariable,
+  presetColumnDefinitions,
 }: GenerateRailsCodeOptions): string => {
   if (kitName === "pagination") {
     return generatePaginationCode(propValues, propDefinitions);
+  }
+
+  if (kitName === "advanced_table") {
+    return generateAdvancedTableCode(propValues, propDefinitions, tableDataVariable, presetColumnDefinitions);
   }
 
   const enabledProps = formatRailsPropEntries(previewPropValues(kitName, propValues), propDefinitions, kitName).map(

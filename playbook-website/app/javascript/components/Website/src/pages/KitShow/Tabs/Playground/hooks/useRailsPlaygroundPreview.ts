@@ -12,6 +12,7 @@ export interface RailsPreviewPayload {
   global_props: Record<string, unknown>;
   children?: string;
   structure_mode?: string | null;
+  data_preset?: string | null;
 }
 
 interface UseRailsPlaygroundPreviewOptions {

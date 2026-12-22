@@ -32,7 +32,7 @@ RSpec.describe Playground::RailsRenderer do
     it "rejects kits outside the POC allowlist" do
       result = described_class.new(
         view_context: view_context,
-        kit_name: "advanced_table",
+        kit_name: "full_screen",
         props: {}
       ).render
 
@@ -439,6 +439,133 @@ RSpec.describe Playground::RailsRenderer do
 
     it "cannot be nested as a child kit" do
       expect(Playground::RailsPlaygroundKits.allowed_child_kit?("pagination")).to be(false)
+    end
+  end
+
+  describe "advanced table" do
+    def render_advanced_table(props = {}, data_preset: "default")
+      described_class.new(
+        view_context: view_context,
+        kit_name: "advanced_table",
+        props: { "columnDefinitions" => column_definitions }.merge(props),
+        data_preset: data_preset
+      ).render
+    end
+
+    let(:config) { JSON.parse(Playbook.kit_path("advanced_table", "docs", "_playground.json").read) }
+    let(:column_definitions) { config.dig("dataPresets", "presets", "default", "columnDefinitions") }
+
+    it "renders the data preset rows from the server and ignores sent rows" do
+      result = render_advanced_table({ "tableData" => [{ "year" => "<b>sent</b>" }] })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("pb_advanced_table", "New Enrollments", "2021", %(id="#{described_class::ADVANCED_TABLE_ID}"))
+      expect(result[:html]).not_to include("sent")
+    end
+
+    it "renders nested rows through cellAccessors" do
+      result = render_advanced_table
+
+      expect(result[:html]).to include("Q1", "January")
+    end
+
+    it "renders an edited column label" do
+      columns = column_definitions.map { |column| column["accessor"] == "newEnrollments" ? column.merge("label" => "Enrolled") : column }
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:html]).to include("Enrolled")
+      expect(result[:html]).not_to include("New Enrollments")
+    end
+
+    it "uses the preset rows for other data presets and falls back for unknown keys" do
+      flat = render_advanced_table(data_preset: "flat_no_subrows")
+      unknown = render_advanced_table(data_preset: "../../secrets")
+
+      expect(flat[:error]).to be_nil
+      expect(flat[:html]).not_to include("Q1")
+      expect(unknown[:error]).to be_nil
+      expect(unknown[:html]).to include("Q1")
+    end
+
+    it "falls back to the preset columns when none are sent" do
+      result = render_advanced_table({ "columnDefinitions" => [] }, data_preset: "grouped_headers")
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("Enrollment Data", "New Enrollments")
+    end
+
+    it "drops custom renderers and style values that could break out of inline CSS" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge(
+        "customRenderer" => "system('id')",
+        "columnStyling" => { "cellBackgroundColor" => "red; position: fixed", "headerBackgroundColor" => "category_1" }
+      )
+      result = render_advanced_table({
+                                       "columnDefinitions" => columns,
+                                       "rowStyling" => [{ "rowId" => "1", "backgroundColor" => "blue; inset: 0" }],
+                                     })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).not_to include("position: fixed", "inset: 0")
+      expect(result[:html]).to include("New Enrollments")
+    end
+
+    it "keeps sort menu links on the page" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge("sort_menu" => [{ "item" => "New", "link" => "javascript:alert(1)", "active" => false, "direction" => "asc" }])
+      columns[2] = columns[2].merge("sort_menu" => [{ "item" => "Meetings", "link" => "#sorted", "active" => false, "direction" => "asc" }])
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).not_to include("javascript:")
+      expect(result[:html]).to include('href="#"', 'href="#sorted"')
+    end
+
+    it "adds example action buttons only while the action bar shows" do
+      buttons = %w[export-selected-rows-btn delete-selected-rows-btn]
+
+      selectable = render_advanced_table({ "selectableRows" => true }, data_preset: "with_ids")
+      expect(selectable[:html]).to include("row-selection-actions-card", *buttons)
+
+      hidden = render_advanced_table({ "selectableRows" => true, "showActionsBar" => false }, data_preset: "with_ids")
+      expect(hidden[:html]).not_to include("row-selection-actions-card")
+      expect(hidden[:html]).not_to include(buttons.first)
+
+      sent = render_advanced_table({ "selectableRows" => true, "actions" => ["sent action"] }, data_preset: "with_ids")
+      expect(sent[:html]).not_to include("sent action")
+    end
+
+    it "ignores an empty sort menu" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge("sort_menu" => [])
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("New Enrollments")
+    end
+
+    it "renders every Rails preset and Rails data preset" do
+      presets = config["presets"].select { |preset| preset["platforms"]&.include?("rails") }
+      expect(presets).not_to be_empty
+
+      presets.each do |preset|
+        # Like the client: the preset's data preset columns plus its props.
+        columns = config.dig("dataPresets", "presets", preset["dataPreset"], "columnDefinitions")
+        props = preset.fetch("props", {}).merge("columnDefinitions" => columns)
+        result = render_advanced_table(props, data_preset: preset["dataPreset"])
+        expect(result[:error]).to be_nil, "#{preset['name']}: #{result[:error]}"
+      end
+
+      config.dig("dataPresets", "presets").each do |key, data|
+        next if data["platforms"] && !data["platforms"].include?("rails")
+
+        result = render_advanced_table({ "columnDefinitions" => data["columnDefinitions"] }, data_preset: key)
+        expect(result[:error]).to be_nil, "#{key}: #{result[:error]}"
+      end
+    end
+
+    it "cannot be nested as a child kit" do
+      expect(Playground::RailsPlaygroundKits.allowed_child_kit?("advanced_table")).to be(false)
     end
   end
 

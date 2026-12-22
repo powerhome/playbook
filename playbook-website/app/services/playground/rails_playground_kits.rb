@@ -79,6 +79,7 @@ module Playground
       multi_level_select
       filter
       passphrase
+      advanced_table
       circle_icon_button
       collapsible
       copy_button
@@ -118,11 +119,11 @@ module Playground
       "pb_line_graph" => %w[options],
     }.freeze
 
-    MOCK_DATA_KITS = %w[advanced_table full_screen].freeze
+    MOCK_DATA_KITS = %w[full_screen].freeze
 
     # Root kits the preview builds from server-side data instead of user props.
     # They cannot be nested as children.
-    SERVER_DATA_KITS = %w[pagination].freeze
+    SERVER_DATA_KITS = %w[pagination advanced_table].freeze
 
     # Full kit paths allowed as nested pb_rails / JSX children (not just the root segment).
     ALLOWED_CHILD_KITS = (

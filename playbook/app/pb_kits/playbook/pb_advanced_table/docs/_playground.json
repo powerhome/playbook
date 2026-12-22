@@ -154,10 +154,21 @@
     },
     {
       "name": "With Sorting",
+      "platforms": [
+        "react"
+      ],
       "dataPreset": "default",
       "props": {
         "enableSorting": true
       }
+    },
+    {
+      "name": "With Sorting",
+      "platforms": [
+        "rails"
+      ],
+      "dataPreset": "sorting_rails",
+      "props": {}
     },
     {
       "name": "Selectable Rows",
@@ -180,10 +191,23 @@
     },
     {
       "name": "Loading State",
+      "platforms": [
+        "react"
+      ],
       "dataPreset": "default",
       "props": {
         "loading": true,
         "initialLoadingRowsCount": 5
+      }
+    },
+    {
+      "name": "Loading State",
+      "platforms": [
+        "rails"
+      ],
+      "dataPreset": "default",
+      "props": {
+        "loading": true
       }
     },
     {
@@ -195,9 +219,25 @@
       }
     },
     {
+      "name": "Sorting by Column",
+      "platforms": [
+        "rails"
+      ],
+      "dataPreset": "column_sort_rails",
+      "props": {}
+    },
+    {
       "name": "Column Styling",
       "structureMode": "explicit",
       "dataPreset": "column_styling",
+      "props": {}
+    },
+    {
+      "name": "Column Styling",
+      "platforms": [
+        "rails"
+      ],
+      "dataPreset": "column_styling_rails",
       "props": {}
     }
   ],
@@ -271,7 +311,18 @@
     "advanced_table_import": {
       "when": {},
       "message": "AdvancedTable is imported from playbook-ui/advanced-table so apps can keep TanStack out of the main playbook-ui bundle until this kit is used.",
-      "type": "info"
+      "type": "info",
+      "platforms": [
+        "react"
+      ]
+    },
+    "rails_table_data": {
+      "when": {},
+      "message": "table_data is your array of row hashes (nested rows go in children). The copied ERB uses the docs mock data variable, so swap it for your own data. Edit columnDefinitions to change the columns.",
+      "type": "info",
+      "platforms": [
+        "rails"
+      ]
     },
     "sorting_info": {
       "when": {
@@ -287,7 +338,20 @@
       "message": "Header sorting UI is only applied in \"Subcomponent Structure\" mode (explicit Header and Body). For sorting by column, pass columnDefinitions with enableSort: true to the columnDefinitions array. Click 'sorting by column' to see an example.",
       "type": "info"
     },
+    "selectable_info_rails": {
+      "platforms": [
+        "rails"
+      ],
+      "when": {
+        "selectableRows": true
+      },
+      "message": "Select a row to show the action bar. It is on by default; turn showActionsBar off to remove it. The export and delete buttons are examples passed to actions, and the script in the copied ERB handles their clicks.",
+      "type": "info"
+    },
     "selectable_info": {
+      "platforms": [
+        "react"
+      ],
       "when": {
         "selectableRows": true
       },
@@ -353,6 +417,9 @@
       },
       "explicit": {
         "label": "Subcomponent Structure",
+        "platforms": [
+          "react"
+        ],
         "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}{{props}}\n>\n  <AdvancedTable.Header{{AdvancedTable.Header.props}} />\n  <AdvancedTable.Body\n{{AdvancedTable.Body.props}}\n  />\n</AdvancedTable>"
       }
     }
@@ -677,6 +744,7 @@
       },
       "flat_no_subrows": {
         "label": "Flat rows (no sub-rows)",
+        "railsTableData": "@table_data_no_subrows",
         "columnDefinitions": [
           {
             "accessor": "year",
@@ -757,6 +825,7 @@
       },
       "with_ids": {
         "label": "Data with row IDs",
+        "railsTableData": "@table_data_with_id",
         "columnDefinitions": [
           {
             "accessor": "year",
@@ -1094,6 +1163,7 @@
       },
       "inline_loading": {
         "label": "Inline row loading",
+        "railsTableData": "@table_data_inline_loading",
         "columnDefinitions": [
           {
             "accessor": "year",
@@ -2321,6 +2391,9 @@
       },
       "column_sort": {
         "label": "Column Definitions with Sorting",
+        "platforms": [
+          "react"
+        ],
         "columnDefinitions": [
           {
             "accessor": "year",
@@ -2643,6 +2716,9 @@
       },
       "column_styling": {
         "label": "Column Styling",
+        "platforms": [
+          "react"
+        ],
         "columnDefinitions": [
           {
             "accessor": "year",
@@ -2972,6 +3048,1080 @@
             ]
           }
         ]
+      },
+      "sorting_rails": {
+        "label": "Default with Sorting",
+        "platforms": [
+          "rails"
+        ],
+        "columnDefinitions": [
+          {
+            "accessor": "year",
+            "label": "Year",
+            "cellAccessors": [
+              "quarter",
+              "month",
+              "day"
+            ],
+            "sort_menu": [
+              {
+                "item": "Year",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Year",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "newEnrollments",
+            "label": "New Enrollments"
+          },
+          {
+            "accessor": "scheduledMeetings",
+            "label": "Scheduled Meetings"
+          },
+          {
+            "accessor": "attendanceRate",
+            "label": "Attendance Rate"
+          },
+          {
+            "accessor": "completedClasses",
+            "label": "Completed Classes"
+          },
+          {
+            "accessor": "classCompletionRate",
+            "label": "Class Completion Rate"
+          },
+          {
+            "accessor": "graduatedStudents",
+            "label": "Graduated Students"
+          }
+        ],
+        "tableData": [
+          {
+            "year": "2021",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "20",
+            "scheduledMeetings": "10",
+            "attendanceRate": "51%",
+            "completedClasses": "3",
+            "classCompletionRate": "33%",
+            "graduatedStudents": "19",
+            "children": [
+              {
+                "year": "2021",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "20",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "February",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "February",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2022",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "25",
+            "scheduledMeetings": "17",
+            "attendanceRate": "75%",
+            "completedClasses": "5",
+            "classCompletionRate": "45%",
+            "graduatedStudents": "32",
+            "children": [
+              {
+                "year": "2022",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "15",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "25",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "May",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "May",
+                        "day": "2",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2023",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "10",
+            "scheduledMeetings": "15",
+            "attendanceRate": "65%",
+            "completedClasses": "4",
+            "classCompletionRate": "49%",
+            "graduatedStudents": "29",
+            "children": [
+              {
+                "year": "2023",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "March",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "11",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "April",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "April",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "column_sort_rails": {
+        "label": "Column Definitions with Sorting",
+        "platforms": [
+          "rails"
+        ],
+        "columnDefinitions": [
+          {
+            "accessor": "year",
+            "label": "Year",
+            "cellAccessors": [
+              "quarter",
+              "month",
+              "day"
+            ]
+          },
+          {
+            "accessor": "newEnrollments",
+            "label": "New Enrollments",
+            "sort_menu": [
+              {
+                "item": "New Enrollments",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "New Enrollments",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "scheduledMeetings",
+            "label": "Scheduled Meetings",
+            "sort_menu": [
+              {
+                "item": "Scheduled Meetings",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Scheduled Meetings",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "attendanceRate",
+            "label": "Attendance Rate",
+            "sort_menu": [
+              {
+                "item": "Attendance Rate",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Attendance Rate",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "completedClasses",
+            "label": "Completed Classes",
+            "sort_menu": [
+              {
+                "item": "Completed Classes",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Completed Classes",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "classCompletionRate",
+            "label": "Class Completion Rate",
+            "sort_menu": [
+              {
+                "item": "Class Completion Rate",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Class Completion Rate",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          },
+          {
+            "accessor": "graduatedStudents",
+            "label": "Graduated Students",
+            "sort_menu": [
+              {
+                "item": "Graduated Students",
+                "link": "#",
+                "active": false,
+                "direction": "asc"
+              },
+              {
+                "item": "Graduated Students",
+                "link": "#",
+                "active": false,
+                "direction": "desc"
+              }
+            ]
+          }
+        ],
+        "tableData": [
+          {
+            "year": "2021",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "20",
+            "scheduledMeetings": "10",
+            "attendanceRate": "51%",
+            "completedClasses": "3",
+            "classCompletionRate": "33%",
+            "graduatedStudents": "19",
+            "children": [
+              {
+                "year": "2021",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "20",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "February",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "February",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2022",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "25",
+            "scheduledMeetings": "17",
+            "attendanceRate": "75%",
+            "completedClasses": "5",
+            "classCompletionRate": "45%",
+            "graduatedStudents": "32",
+            "children": [
+              {
+                "year": "2022",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "15",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "25",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "May",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "May",
+                        "day": "2",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2023",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "10",
+            "scheduledMeetings": "15",
+            "attendanceRate": "65%",
+            "completedClasses": "4",
+            "classCompletionRate": "49%",
+            "graduatedStudents": "29",
+            "children": [
+              {
+                "year": "2023",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "March",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "11",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "April",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "April",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "column_styling_rails": {
+        "label": "Column Styling",
+        "platforms": [
+          "rails"
+        ],
+        "columnDefinitions": [
+          {
+            "accessor": "year",
+            "label": "Year",
+            "cellAccessors": [
+              "quarter",
+              "month",
+              "day"
+            ],
+            "columnStyling": {
+              "width": 124
+            }
+          },
+          {
+            "accessor": "newEnrollments",
+            "label": "New Enrollments",
+            "columnStyling": {
+              "headerAlignment": "left",
+              "cellAlignment": "left"
+            }
+          },
+          {
+            "accessor": "scheduledMeetings",
+            "label": "Scheduled Meetings",
+            "columnStyling": {
+              "headerAlignment": "center",
+              "cellAlignment": "center"
+            }
+          },
+          {
+            "accessor": "attendanceRate",
+            "label": "Attendance Rate",
+            "columnStyling": {
+              "cellBackgroundColor": "category_1",
+              "headerBackgroundColor": "category_1",
+              "fontColor": "white"
+            }
+          },
+          {
+            "accessor": "completedClasses",
+            "label": "Completed Classes"
+          },
+          {
+            "accessor": "classCompletionRate",
+            "label": "Class Completion Rate"
+          },
+          {
+            "accessor": "graduatedStudents",
+            "label": "Graduated Students",
+            "columnStyling": {
+              "fontColor": "red"
+            }
+          }
+        ],
+        "tableData": [
+          {
+            "year": "2021",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "20",
+            "scheduledMeetings": "10",
+            "attendanceRate": "51%",
+            "completedClasses": "3",
+            "classCompletionRate": "33%",
+            "graduatedStudents": "19",
+            "children": [
+              {
+                "year": "2021",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "20",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2021",
+                    "quarter": "Q1",
+                    "month": "February",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2021",
+                        "quarter": "Q1",
+                        "month": "February",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2022",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "25",
+            "scheduledMeetings": "17",
+            "attendanceRate": "75%",
+            "completedClasses": "5",
+            "classCompletionRate": "45%",
+            "graduatedStudents": "32",
+            "children": [
+              {
+                "year": "2022",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "January",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "15",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "January",
+                        "day": "25",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2022",
+                    "quarter": "Q1",
+                    "month": "May",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2022",
+                        "quarter": "Q1",
+                        "month": "May",
+                        "day": "2",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "year": "2023",
+            "quarter": null,
+            "month": null,
+            "day": null,
+            "newEnrollments": "10",
+            "scheduledMeetings": "15",
+            "attendanceRate": "65%",
+            "completedClasses": "4",
+            "classCompletionRate": "49%",
+            "graduatedStudents": "29",
+            "children": [
+              {
+                "year": "2023",
+                "quarter": "Q1",
+                "month": null,
+                "day": null,
+                "newEnrollments": "2",
+                "scheduledMeetings": "35",
+                "attendanceRate": "32%",
+                "completedClasses": "15",
+                "classCompletionRate": "52%",
+                "graduatedStudents": "36",
+                "children": [
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "March",
+                    "day": null,
+                    "newEnrollments": "16",
+                    "scheduledMeetings": "20",
+                    "attendanceRate": "11%",
+                    "completedClasses": "13",
+                    "classCompletionRate": "47%",
+                    "graduatedStudents": "28",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "10",
+                        "newEnrollments": "34",
+                        "scheduledMeetings": "28",
+                        "attendanceRate": "97%",
+                        "completedClasses": "20",
+                        "classCompletionRate": "15%",
+                        "graduatedStudents": "17"
+                      },
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "March",
+                        "day": "11",
+                        "newEnrollments": "43",
+                        "scheduledMeetings": "23",
+                        "attendanceRate": "66%",
+                        "completedClasses": "26",
+                        "classCompletionRate": "47%",
+                        "graduatedStudents": "9"
+                      }
+                    ]
+                  },
+                  {
+                    "year": "2023",
+                    "quarter": "Q1",
+                    "month": "April",
+                    "day": null,
+                    "newEnrollments": "20",
+                    "scheduledMeetings": "41",
+                    "attendanceRate": "95%",
+                    "completedClasses": "26",
+                    "classCompletionRate": "83%",
+                    "graduatedStudents": "43",
+                    "children": [
+                      {
+                        "year": "2023",
+                        "quarter": "Q1",
+                        "month": "April",
+                        "day": "15",
+                        "newEnrollments": "19",
+                        "scheduledMeetings": "35",
+                        "attendanceRate": "69%",
+                        "completedClasses": "8",
+                        "classCompletionRate": "75%",
+                        "graduatedStudents": "23"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     }
   },
@@ -2981,6 +4131,12 @@
     "pagination",
     "paginationProps"
   ],
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "tableData",
+      "actions"
+    ]
+  },
   "requiredProps": {
     "columnDefinitions": [
       {

@@ -666,6 +666,23 @@ Presets can also select data:
 }
 ```
 
+### Data presets on the Rails tab
+
+Data presets take the same `platforms` field as presets. Advanced Table's `column_sort` is React-only, and its Rails tab gets `column_styling_rails`, because Rails column colors are Background tokens, not hex values.
+
+The Rails preview never renders rows sent by the browser. It sends the active preset key as `data_preset`, and the server reads that preset's `tableData` from `_playground.json` (or `requiredProps.tableData` when the key is unknown). Columns stay editable and go through `Playground::PropFilter`. Add `railsTableData` to name the docs variable that holds the same rows, so the copied ERB passes it instead of inlining the rows. It defaults to `@table_data`:
+
+```json
+"with_ids": {
+  "label": "Data with row IDs",
+  "columnDefinitionsFile": "advanced_table_column_definitions_standard.json",
+  "tableDataFile": "advanced_table_mock_data_with_id.json",
+  "railsTableData": "@table_data_with_id"
+}
+```
+
+Nested prop keys are snake_cased for Rails, except `cellAccessors`, which the Rails Advanced Table reads in camelCase (`CAMEL_CASE_KEYS` in `Playground::PropFilter` and `RAILS_CAMEL_CASE_KEYS` in `RailsCodeGenerator.ts`).
+
 ## Hiding Props
 
 Use `hiddenProps` for props that should not be user-editable in the props panel.

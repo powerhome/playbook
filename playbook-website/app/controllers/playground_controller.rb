@@ -24,7 +24,8 @@ class PlaygroundController < ApplicationController
       props: payload[:props],
       global_props: payload[:global_props],
       children: payload[:children],
-      structure_mode: payload[:structure_mode]
+      structure_mode: payload[:structure_mode],
+      data_preset: payload[:data_preset]
     ).render
 
     if result[:error].present?
@@ -55,6 +56,7 @@ private
       global_props: body.fetch("global_props", {}),
       children: body["children"],
       structure_mode: body["structure_mode"],
+      data_preset: body["data_preset"],
     }
   end
 

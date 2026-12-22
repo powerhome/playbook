@@ -75,6 +75,7 @@ export const RAILS_PLAYGROUND_POC_KITS = [
   "multi_level_select",
   "filter",
   "passphrase",
+  "advanced_table",
   "circle_icon_button",
   "collapsible",
   "copy_button",

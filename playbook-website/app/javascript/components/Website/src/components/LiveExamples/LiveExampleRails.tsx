@@ -4,6 +4,7 @@ import PbKitRegistry from "kits/pb_kit_registry";
 import { mountComponents } from "../../../../../utilities/mountComponent";
 import ComponentRegistry from "../../../../../utilities/componentRegistry";
 import { useDarkMode } from "../../contexts/DarkModeContext";
+import { handleAdvancedTableAction } from "../../pages/KitShow/Tabs/Playground/railsAdvancedTable";
 
 type LiveExampleRailsProps = {
   html: string;
@@ -265,6 +266,13 @@ const initPlaygroundSelectionKits = (container: HTMLElement): void => {
   });
 };
 
+// The Advanced Table's example action buttons, which the copied ERB wires with a script.
+const initPlaygroundAdvancedTableActions = (container: HTMLElement): void => {
+  container
+    .querySelectorAll<HTMLElement>(".pb_advanced_table")
+    .forEach((table) => table.addEventListener("click", handleAdvancedTableAction));
+};
+
 const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
   html,
   executeScripts = true,
@@ -350,6 +358,7 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
       if (!executeScripts) {
         initPlaygroundDatePickers(container);
         initPlaygroundSelectionKits(container);
+        initPlaygroundAdvancedTableActions(container);
       }
 
       if (!needsDeferredFollowUp) return;
