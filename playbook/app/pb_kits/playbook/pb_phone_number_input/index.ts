@@ -258,8 +258,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     if (!this.config.showPlaceholder) return
 
+    const { phoneInput } = this
     const syncPlaceholderState = () => {
-      if (!this.input) return
+      // The picker may be gone by the next tick
+      if (!this.input || this.phoneInput !== phoneInput) return
       this.cachePlaceholderTemplate(this.input)
       if (this.hidePlaceholderIfFocusedAndEmpty(this.input)) return
       this.restorePlaceholderIfEmpty(this.input)

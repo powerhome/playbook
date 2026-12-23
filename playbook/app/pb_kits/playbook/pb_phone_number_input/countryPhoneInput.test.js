@@ -207,6 +207,39 @@ describe("dropdown", () => {
     expect(input.value).toBe("")
   })
 
+  test.each(["readOnly", "disabled"])("can't be opened when the input is %s", (attribute) => {
+    const { button, dropdown, input } = mount({ countrySearch: true })
+    input[attribute] = true
+
+    button.click()
+    press(button, "Enter")
+    press(input, "+")
+    expect(isOpen(dropdown)).toBe(false)
+  })
+
+  test("points at no option when nothing matches the search", () => {
+    const { button } = mount({ countrySearch: true })
+    const search = document.querySelector(".iti__search-input")
+
+    button.click()
+    expect(search.hasAttribute("aria-activedescendant")).toBe(true)
+    search.value = "zzz"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    press(search, "Enter")
+    expect(search.hasAttribute("aria-activedescendant")).toBe(false)
+    expect(button.hasAttribute("aria-activedescendant")).toBe(false)
+  })
+
+  test("Tab closes the full-screen list and returns to the country button", () => {
+    window.innerWidth = 400
+    const { button } = mount({ countrySearch: true })
+
+    button.click()
+    press(document.querySelector(".iti__search-input"), "Tab")
+    expect(document.querySelector(".iti--fullscreen-popup")).toBeNull()
+    expect(document.activeElement).toBe(button)
+  })
+
   test("fills the screen on small windows", () => {
     window.innerWidth = 400
     const { button, phoneInput } = mount()
@@ -339,9 +372,9 @@ describe("number and country", () => {
   })
 })
 
-const mountRailsKit = () => {
+const mountRailsKit = (config = {}) => {
   document.body.innerHTML = `
-    <div data-pb-phone-number-input data-pb-phone-number-input-config='{"initialCountry":"us","strictMode":true}'>
+    <div data-pb-phone-number-input data-pb-phone-number-input-config='${JSON.stringify({ initialCountry: "us", strictMode: true, ...config })}'>
       <div class="pb_text_input_kit"><div data-pb-validation-container="true"><input type="tel"></div></div>
     </div>`
   const kit = new PbPhoneNumberInput(document.querySelector("[data-pb-phone-number-input]"))
@@ -392,6 +425,20 @@ test.each([
   expect(JSON.parse(input.dataset.phoneNumber)).toMatchObject({ iso2, number: value })
   expect(input.value).toBe(value)
   kit.disconnect()
+})
+
+test("Rails doesn't bring back the example number after the kit disconnects", () => {
+  jest.useFakeTimers()
+  const { input, kit } = mountRailsKit({ showPlaceholder: true })
+  document.querySelector(".iti__selected-country").click()
+  document.querySelector("[data-country-code='fr']").click()
+  input.blur()
+  expect(input.placeholder).not.toBe("")
+
+  kit.disconnect()
+  jest.runAllTimers()
+  expect(input.placeholder).toBe("")
+  jest.useRealTimers()
 })
 
 describe("React state", () => {

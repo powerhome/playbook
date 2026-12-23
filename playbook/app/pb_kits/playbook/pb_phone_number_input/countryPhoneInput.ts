@@ -343,6 +343,7 @@ export class CountryPhoneInput {
     if (this.isFullscreen) {
       this.fullscreenContainer = createElement('div', { class: 'iti iti--container iti--fullscreen-popup' })
       this.fullscreenContainer.appendChild(this.dropdown)
+      this.fullscreenContainer.addEventListener('keydown', this.handleFullscreenKeydown)
     } else {
       this.countryContainer.appendChild(this.dropdown)
     }
@@ -647,7 +648,7 @@ export class CountryPhoneInput {
   }
 
   private handleButtonClick = (event: Event) => {
-    if (this.isOpen || this.input.disabled || this.input.readOnly) return
+    if (this.isOpen) return
     this.openingClick = event
     this.openDropdown()
   }
@@ -661,14 +662,22 @@ export class CountryPhoneInput {
     if (event.key === 'Tab') this.closeDropdown()
   }
 
+  // The popup sits at the end of the page, so go back to the button first and let Tab continue from there
+  private handleFullscreenKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    this.closeDropdown()
+    this.countryButton.focus()
+  }
+
   private openDropdownWithPlus() {
     this.openDropdown()
+    if (!this.isOpen) return
     this.searchInput.value = '+'
     this.filterCountries('')
   }
 
   private openDropdown() {
-    if (this.isOpen) return
+    if (this.isOpen || this.input.disabled || this.input.readOnly) return
 
     this.isOpen = true
     this.dropdown.classList.remove('iti__hide')
@@ -795,7 +804,11 @@ export class CountryPhoneInput {
     this.listItems.forEach((listItem) => listItem.classList.remove('iti__highlight'))
     this.highlightedItem?.setAttribute('aria-selected', 'false')
     this.highlightedItem = item
-    if (!item) return
+    if (!item) {
+      this.countryButton.removeAttribute('aria-activedescendant')
+      this.searchInput?.removeAttribute('aria-activedescendant')
+      return
+    }
 
     item.classList.add('iti__highlight')
     item.setAttribute('aria-selected', 'true')
