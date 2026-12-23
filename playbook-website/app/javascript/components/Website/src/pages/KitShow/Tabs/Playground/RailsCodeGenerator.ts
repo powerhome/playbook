@@ -300,6 +300,9 @@ const formatRailsPropValue = (
   }
 
   if (propType === "enum" || definition.values?.length) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return `${formatRailsPropName(name)}: ${value}`;
+    }
     if (typeof value === "string" && value.trim()) {
       return `${formatRailsPropName(name)}: ${rubyString(value)}`;
     }
