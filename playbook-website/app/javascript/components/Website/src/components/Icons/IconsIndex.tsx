@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import iconAliases from '@powerhome/playbook-icons/aliases.json'
 import { searchItems } from '../../utils/searchItems'
 
 import {
@@ -12,6 +13,7 @@ import {
   Container,
   Dropdown,
   EmptyState,
+  FixedConfirmationToast,
   Flex,
   Nav,
   NavItem,
@@ -49,6 +51,34 @@ type IconsIndexProps = {
 
 const descriptionText = 'Icons are a core part of Playbook’s visual language. Our custom icon set is designed to support clear, consistent, and accessible interfaces. Use them to enhance navigation, reinforce meaning, and improve communication across all digital products.'
 const dropdownLabel = 'Icon Categories'
+
+const iconNameByAlias = Object.entries(iconAliases.aliases)
+
+const aliasesByIconName = iconNameByAlias.reduce<Record<string, string[]>>((result, [alias, iconName]) => {
+  result[iconName] = [...(result[iconName] || []), alias]
+  return result
+}, {})
+
+const getIconAliases = (icon: IconData) => aliasesByIconName[icon.name] || []
+
+const formatAliasMessage = (alias: string, iconName: string) =>
+  `"${alias}" is an alias. Use the icon name "${iconName}" in your code instead.`
+
+// Partial queries only get a message for a single result, so it doesn't flash while the user is still typing.
+const getAliasMessage = (query: string, icons: IconData[]) => {
+  const exactMatch = iconNameByAlias.find(([alias]) => alias === query.toLowerCase())
+  if (exactMatch) return formatAliasMessage(...exactMatch)
+
+  if (!query || icons.length !== 1) return null
+
+  const [icon] = icons
+  const matchesIconName = searchItems(icons, query, ['name'], true).length > 0
+  if (matchesIconName) return null
+
+  const aliases = getIconAliases(icon).map((name) => ({ name }))
+  const [matchedAlias] = searchItems(aliases, query, ['name'], true)
+  return formatAliasMessage(matchedAlias.name, icon.name)
+}
 
 // Renders children only once the section scrolls near the viewport.
 // A placeholder div reserves approximate space to prevent layout shift.
@@ -106,10 +136,15 @@ const IconsIndex = ({
     return sorted
       .map(([category, icons]) => [
         category,
-        searchItems(icons, q, ['name'], true),
+        searchItems(icons, q, ['name', getIconAliases], true),
       ] as [string, IconData[]])
       .filter(([, icons]) => icons.length > 0)
   }, [iconsByCategory, searchQuery])
+
+  const aliasMessage = useMemo(
+    () => getAliasMessage(searchQuery.trim(), displayedSections.flatMap(([, icons]) => icons)),
+    [displayedSections, searchQuery]
+  )
 
   const hasVisibleIcons = displayedSections.some(([, icons]) => icons.length > 0)
 
@@ -276,6 +311,14 @@ end`}
                   </Dropdown.Container>
                 </Dropdown>
               </div>
+
+              {aliasMessage && (
+                <FixedConfirmationToast
+                  multiLine
+                  status="tip"
+                  text={aliasMessage}
+                />
+              )}
 
               {!hasVisibleIcons ? (
                 <Flex justify="center" width="100%">
