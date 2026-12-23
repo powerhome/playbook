@@ -11,6 +11,7 @@ type ProgressPillsProps = {
   active?: number,
   aria?: {[key: string]: string},
   className?: string,
+  color?: 'primary' | 'success' | 'warning' | 'error',
   data?: { [key: string]: string },
   dark?: boolean,
   fullWidthPill?: boolean,
@@ -21,19 +22,20 @@ type ProgressPillsProps = {
   value?: string,
 }
 
-const ProgressPill = ({ active, dark, steps: step, fullWidthPill }: ProgressPillsProps) => (
+const ProgressPill = ({ active, color, dark, steps: step, fullWidthPill }: ProgressPillsProps) => (
   <div
       className={`pb_progress_pill${step <= active ? '_active' : '_inactive'}${dark ? ' dark' : ''
-      }${fullWidthPill ? ' full_width_pill' : ''}`}
+      }${fullWidthPill ? ' full_width_pill' : ''
+      }${step <= active && color !== 'primary' ? ` color_${color}` : ''}`}
       key={step}
   />
 )
 
-const showSteps = (steps: number, active: number, dark: boolean, fullWidthPill: boolean) => {
+const showSteps = (steps: number, active: number, dark: boolean, fullWidthPill: boolean, color: ProgressPillsProps['color']) => {
   const items = []
 
   for (let step = 1; step <= steps; step++) {
-    items.push(ProgressPill({ steps: step, active, dark, fullWidthPill }))
+    items.push(ProgressPill({ steps: step, active, color, dark, fullWidthPill }))
   }
 
   return items
@@ -44,6 +46,7 @@ const ProgressPills = (props: ProgressPillsProps) => {
     active = 0,
     aria = { hidden: 'true' },
     className,
+    color = 'primary',
     data = {},
     fullWidthPill = false,
     htmlOptions = {},
@@ -81,7 +84,7 @@ const ProgressPills = (props: ProgressPillsProps) => {
               text={value}
           />
         </div>}
-      <div className="progress_pills">{showSteps(steps, active, dark, fullWidthPill)}</div>
+      <div className="progress_pills">{showSteps(steps, active, dark, fullWidthPill, color)}</div>
     </div>
   )
 }
