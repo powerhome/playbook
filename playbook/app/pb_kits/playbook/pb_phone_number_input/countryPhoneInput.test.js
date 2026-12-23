@@ -182,6 +182,22 @@ describe("dropdown", () => {
     expect(country()).toBe("fr")
   })
 
+  test("shows every country again when the search is reopened", () => {
+    const { button } = mount({ countrySearch: true })
+    const search = document.querySelector(".iti__search-input")
+
+    button.click()
+    search.value = "france"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    press(search, "ArrowDown")
+    expect(listedCodes()).toEqual(["fr"])
+    press(search, "Escape")
+
+    button.click()
+    expect(search.value).toBe("")
+    expect(listedCodes()).toHaveLength(244)
+  })
+
   test("opens the country search when + is typed", () => {
     const { dropdown, input } = mount({ countrySearch: true })
 
@@ -263,6 +279,9 @@ describe("number and country", () => {
     ["555-555-5555 x12345", "555-555-5555", "us"],
     ["+44 20 7946 0018", "+44 20 7946 0018", "gb"],
     ["call me", "", "us"],
+    ["555-555-5555-12", "555-555-5555", "us"],
+    ["5".repeat(30), "5555555555", "us"],
+    ["5".repeat(300), "5555555555", "us"],
   ])("strict mode cleans up pasted %s", (pasted, value, iso2) => {
     const { country, input } = mount({ strictMode: true })
 
@@ -320,6 +339,16 @@ describe("number and country", () => {
   })
 })
 
+const mountRailsKit = () => {
+  document.body.innerHTML = `
+    <div data-pb-phone-number-input data-pb-phone-number-input-config='{"initialCountry":"us","strictMode":true}'>
+      <div class="pb_text_input_kit"><div data-pb-validation-container="true"><input type="tel"></div></div>
+    </div>`
+  const kit = new PbPhoneNumberInput(document.querySelector("[data-pb-phone-number-input]"))
+  kit.connect()
+  return { input: document.querySelector("input[type=tel]"), kit }
+}
+
 describe("strict mode paste in the kits", () => {
   const pasteEvent = { inputType: "insertFromPaste", target: { value: "call 555-555-5555 ext" } }
 
@@ -342,19 +371,27 @@ describe("strict mode paste in the kits", () => {
   })
 
   test("Rails keeps the cleaned number", () => {
-    document.body.innerHTML = `
-      <div data-pb-phone-number-input data-pb-phone-number-input-config='{"initialCountry":"us","strictMode":true}'>
-        <div class="pb_text_input_kit"><div data-pb-validation-container="true"><input type="tel"></div></div>
-      </div>`
-    const kit = new PbPhoneNumberInput(document.querySelector("[data-pb-phone-number-input]"))
-    kit.connect()
-    const input = document.querySelector("input[type=tel]")
+    const { input, kit } = mountRailsKit()
 
     fireEvent.input(input, pasteEvent)
     expect(input.value).toBe("555-555-5555")
     expect(JSON.parse(input.dataset.phoneNumber).number).toBe("555-555-5555")
     kit.disconnect()
   })
+})
+
+test.each([
+  ["ca", "+15555555555"],
+  ["fr", "+335555555555"],
+])("Rails keeps the country chosen for a number that starts with + (%s)", (iso2, value) => {
+  const { input, kit } = mountRailsKit()
+  fireEvent.input(input, { target: { value: "+15555555555" } })
+
+  document.querySelector(".iti__selected-country").click()
+  document.querySelector(`[data-country-code='${iso2}']`).click()
+  expect(JSON.parse(input.dataset.phoneNumber)).toMatchObject({ iso2, number: value })
+  expect(input.value).toBe(value)
+  kit.disconnect()
 })
 
 describe("React state", () => {

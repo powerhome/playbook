@@ -3,7 +3,7 @@
 import { COUNTRIES, Country } from './countries'
 import type { PhoneNumberFormat } from './phoneNumbers'
 import { phoneUtils } from './phoneNumberUtils'
-import type { ValidationResult } from './validationResult'
+import { ValidationResult } from './validationResult'
 
 export type CountryPhoneInputOptions = {
   allowDropdown?: boolean,
@@ -25,6 +25,8 @@ const INPUT_PADDING = 6
 const SEARCH_DELAY = 100
 const TYPE_TO_FIND_RESET_DELAY = 1000
 const FULLSCREEN_MAX_WIDTH = 500
+// Longer than any phone number, so a huge paste is cut in one step
+const MAX_PASTE_LENGTH = 100
 const MOBILE_BROWSER = /Android.+Mobile|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i
 const LETTER = /\p{L}/u
 const TYPE_TO_FIND_KEY = /^[a-zA-ZÀ-ÿа-яА-Я ]$/
@@ -571,8 +573,10 @@ export class CountryPhoneInput {
   }
 
   private capLength(value: string) {
-    let result = value
-    while (this.isTooLong(result)) result = result.slice(0, -1).trim()
+    if (!this.isTooLong(value)) return value
+
+    let result = value.substring(0, MAX_PASTE_LENGTH)
+    while (this.isTooLong(result)) result = result.slice(0, -1).replace(/\D+$/, '')
     return result
   }
 
@@ -610,8 +614,13 @@ export class CountryPhoneInput {
 
   private isTooLong(value: string) {
     if (!phoneUtils.current || !this.maxCoreNumberLength) return false
-    const coreNumber = phoneUtils.current.getCoreNumber(this.getFullNumber(value), this.selectedCountry.iso2)
-    return coreNumber.length > this.maxCoreNumberLength
+
+    const number = this.getFullNumber(value)
+    const { iso2 } = this.selectedCountry
+    const { length } = phoneUtils.current.getCoreNumber(number, iso2)
+    // A number too long to read has no core number
+    return length ? length > this.maxCoreNumberLength
+      : phoneUtils.current.getValidationError(number, iso2) === ValidationResult.TooLong
   }
 
   private wouldExceedMaxLength(key: string) {
@@ -668,9 +677,9 @@ export class CountryPhoneInput {
     if (this.isFullscreen) document.body.appendChild(this.fullscreenContainer)
 
     if (this.options.countrySearch) {
-      const firstItem = this.countryList.firstElementChild as HTMLElement | null
-      if (firstItem) this.highlight(firstItem)
-      this.countryList.scrollTop = 0
+      // Start again with every country listed
+      this.searchInput.value = ''
+      this.filterCountries('')
       this.searchInput.focus()
     } else {
       const item = this.listItems.get(this.selectedCountry.iso2) || this.countryList.firstElementChild as HTMLElement
@@ -827,7 +836,7 @@ export class CountryPhoneInput {
     if (!value.startsWith('+')) return
 
     const previousCode = this.findDialCode(value)
-    this.input.value = previousCode ? value.replace(previousCode, `+${dialCode}`) : `+${dialCode}`
+    this.replaceValue(previousCode ? value.replace(previousCode, `+${dialCode}`) : `+${dialCode}`)
   }
 }
 
