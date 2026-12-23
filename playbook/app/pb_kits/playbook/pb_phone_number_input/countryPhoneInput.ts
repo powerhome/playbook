@@ -227,16 +227,16 @@ export class CountryPhoneInput {
     return isPossible(number)
   }
 
-  setNumber(number: string): void {
+  setNumber(value: string): void {
+    const number = value.trim()
     const hasChanged = this.updateCountryFromNumber(number)
-    this.writeNumber(number)
-    if (hasChanged) this.dispatch('countrychange')
+    if (this.writeNumber(number) || hasChanged) this.dispatch('countrychange')
     this.dispatch('input')
   }
 
   // Runs when the phone utils finish loading
   handleUtils(): void {
-    if (this.input.value) this.writeNumber(this.input.value)
+    if (this.input.value && this.writeNumber(this.input.value.trim())) this.dispatch('countrychange')
     if (!this.selectedCountry.iso2) return
 
     this.updatePlaceholder()
@@ -369,8 +369,8 @@ export class CountryPhoneInput {
     const { onlyCountries } = this.options
     const initialIso2 = onlyCountries.length === 1 ? onlyCountries[0] : this.options.initialCountry
     const initialCountry = this.findCountry(initialIso2.toLowerCase())
-    const attribute = this.input.getAttribute('value') || ''
-    const { value } = this.input
+    const attribute = (this.input.getAttribute('value') || '').trim()
+    const value = this.input.value.trim()
     // The dial code is taken out of the input, so when created again only the attribute still has it
     const number = attribute.startsWith('+') && !value.startsWith('+') ? attribute : value
     // A toll-free +1 number fits any +1 country, so keep the initial country if it is one
@@ -483,8 +483,15 @@ export class CountryPhoneInput {
     return phoneUtils.current ? phoneUtils.current.formatNumber(number, this.selectedCountry.iso2, format) : number
   }
 
+  // Returns whether the country changed: a number with an international prefix, such as 011 or 00,
+  // only shows its dial code once it's formatted
   private writeNumber(number: string) {
-    this.input.value = this.withoutDialCode(this.formatNumber(number, 'INTERNATIONAL'))
+    const formatted = this.formatNumber(number, 'INTERNATIONAL')
+    const dialCode = this.findDialCode(formatted)
+    const isOtherCountry = Boolean(dialCode) && dialCode !== `+${this.selectedCountry.dialCode}`
+    const hasChanged = isOtherCountry && this.updateCountryFromNumber(formatted)
+    this.input.value = this.withoutDialCode(formatted)
+    return hasChanged
   }
 
   // The dial code shows next to the flag, so leave it out of the input

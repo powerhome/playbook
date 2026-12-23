@@ -583,8 +583,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     // The picker formats the value on its own: at first, and again once the utils load. Keep the
     // state the same, or the next render would put the unformatted value back in the input.
     const syncFormattedValue = () => {
-      const formattedValue = inputRef.current?.value
-      if (formattedValue) setInputValue(formattedValue)
+      if (inputRef.current) setInputValue(inputRef.current.value)
     }
     syncFormattedValue()
     if (value) initialValueRef.current = inputRef.current?.value

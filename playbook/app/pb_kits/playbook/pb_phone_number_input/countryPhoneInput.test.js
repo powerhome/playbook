@@ -302,6 +302,36 @@ describe("number and country", () => {
     expect(input.value).toBe("800-555-1234")
   })
 
+  test.each([
+    [" +442079460018", "us", "gb", "20 7946 0018"],
+    ["011442079460018", "us", "gb", "20 7946 0018"],
+    ["0015555555555", "gb", "us", "555-555-5555"],
+  ])("finds the country of %j with %s as the initial country", (value, initialCountry, iso2, shown) => {
+    const saved = mount({ initialCountry }, value)
+    expect([saved.country(), saved.input.value]).toEqual([iso2, shown])
+
+    const set = mount({ initialCountry })
+    const onCountryChange = jest.fn()
+    set.input.addEventListener("countrychange", onCountryChange)
+    set.phoneInput.setNumber(value)
+    expect([set.country(), set.input.value]).toEqual([iso2, shown])
+    expect(onCountryChange).toHaveBeenCalledTimes(1)
+  })
+
+  test("finds the country of a number with an international prefix once the utils load", () => {
+    const utils = phoneUtils.current
+    phoneUtils.current = null
+    const { country, input, phoneInput } = mount({}, "011442079460018")
+    const onCountryChange = jest.fn()
+    input.addEventListener("countrychange", onCountryChange)
+    expect([country(), input.value]).toEqual(["us", "011442079460018"])
+
+    phoneUtils.current = utils
+    phoneInput.handleUtils()
+    expect([country(), input.value]).toEqual(["gb", "20 7946 0018"])
+    expect(onCountryChange).toHaveBeenCalledTimes(1)
+  })
+
   test.each(["20 7946 0018", "20 7946 0099", ""])("keeps %j when created again on a saved number", (value) => {
     const { input, phoneInput } = mount({}, "+442079460018")
     phoneInput.destroy()
@@ -585,6 +615,23 @@ describe("React state", () => {
     fireEvent.click(document.querySelector(".iti__selected-country"))
     fireEvent.click(document.querySelector(`[data-country-code='${iso2}']`))
   }
+
+  test("keeps a saved dial code with no number out of the input", () => {
+    const { rerender } = render(
+      <PhoneNumberInput
+          id="code"
+          value="+44"
+      />
+    )
+    rerender(
+      <PhoneNumberInput
+          id="code"
+          label="Phone"
+          value="+44"
+      />
+    )
+    expect(document.querySelector("input[type=tel]").value).toBe("")
+  })
 
   test("checks the current value when the country changes", () => {
     const input = renderKit({ required: true })
