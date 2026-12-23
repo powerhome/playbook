@@ -1,0 +1,8 @@
+{
+  "NavItem": {
+    "shared": [
+      "iconLeft", "iconRight", "imageUrl", "target", "fontSize", "fontWeight", "disabled", "highlighted_border",
+      "collapsible", "collapsed", "collapsibleTrail", "margin", "marginY", "paddingY"
+    ]
+  }
+}
