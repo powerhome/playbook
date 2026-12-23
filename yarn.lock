@@ -3982,12 +3982,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-text-align@npm:3.35.2":
-  version: 3.35.2
-  resolution: "@tiptap/extension-text-align@npm:3.35.2"
+"@tiptap/extension-text-align@npm:3.35.3":
+  version: 3.35.3
+  resolution: "@tiptap/extension-text-align@npm:3.35.3"
   peerDependencies:
-    "@tiptap/core": 3.35.2
-  checksum: 10c0/9a524c63ba8fe283f3443ed3b38b30623933ef3fb123d52a811c7f01882747331611a4513980887864df4e708d3aa9376aa5c75a25124958c0b474e0505da035
+    "@tiptap/core": 3.35.3
+  checksum: 10c0/147be0f77effa50efdff981088e6469cc725513371a764f52e70fdf20996232a5a81eba6b678accfa72771a39f95c1d221f1addded5ff13e9fb25f2089b976aa
   languageName: node
   linkType: hard
 
@@ -10543,7 +10543,7 @@ __metadata:
     "@testing-library/react": "npm:11.2.7"
     "@tiptap/core": "npm:3.35.2"
     "@tiptap/extension-image": "npm:3.35.2"
-    "@tiptap/extension-text-align": "npm:3.35.2"
+    "@tiptap/extension-text-align": "npm:3.35.3"
     "@tiptap/extension-underline": "npm:3.35.2"
     "@tiptap/pm": "npm:3.35.2"
     "@tiptap/react": "npm:3.35.2"
