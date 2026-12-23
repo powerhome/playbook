@@ -409,6 +409,16 @@ describe("number and country", () => {
     expect(country()).toBe(iso2)
   })
 
+  test.each([
+    ["us", "011 44 20 7946 0018", "gb", "+44 20 7946 0018"],
+    ["gb", "0015555555555", "us", "+1 555-555-5555"],
+  ])("strict mode finds the country of a pasted number with an international prefix (%s)", (initialCountry, text, iso2, value) => {
+    const { country, input } = mount({ initialCountry, strictMode: true })
+
+    paste(input, text)
+    expect([country(), input.value]).toEqual([iso2, value])
+  })
+
   // Firefox and Safari put the pasted text in the event's data
   test("strict mode keeps formatting as you type after a paste", () => {
     const { input } = mount({ formatAsYouType: true, strictMode: true })
@@ -508,6 +518,16 @@ describe("strict mode paste in the kits", () => {
     expect(JSON.parse(input.dataset.phoneNumber).number).toBe("555-555-5555")
     kit.disconnect()
   })
+})
+
+test("Rails checks a strict mode paste after extra digits are cut off", () => {
+  const { input, kit } = mountRailsKit()
+  fireEvent.blur(input)
+
+  fireEvent.input(input, { inputType: "insertFromPaste", target: { value: "+442079460018999" } })
+  expect(input.value).toBe("+442079460018")
+  expect(document.querySelector(".pb_body_kit_negative")?.textContent).not.toMatch("too long")
+  kit.disconnect()
 })
 
 test.each([

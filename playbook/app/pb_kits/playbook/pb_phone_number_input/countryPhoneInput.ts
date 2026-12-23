@@ -487,11 +487,14 @@ export class CountryPhoneInput {
   // only shows its dial code once it's formatted
   private writeNumber(number: string) {
     const formatted = this.formatNumber(number, 'INTERNATIONAL')
-    const dialCode = this.findDialCode(formatted)
-    const isOtherCountry = Boolean(dialCode) && dialCode !== `+${this.selectedCountry.dialCode}`
-    const hasChanged = isOtherCountry && this.updateCountryFromNumber(formatted)
+    const hasChanged = this.hasOtherDialCode(formatted) && this.updateCountryFromNumber(formatted)
     this.input.value = this.withoutDialCode(formatted)
     return hasChanged
+  }
+
+  private hasOtherDialCode(number: string) {
+    const dialCode = this.findDialCode(number)
+    return Boolean(dialCode) && dialCode !== `+${this.selectedCountry.dialCode}`
   }
 
   // The dial code shows next to the flag, so leave it out of the input
@@ -555,10 +558,10 @@ export class CountryPhoneInput {
     }
 
     const isPaste = inputType === 'insertFromPaste'
-    // Keep pasted punctuation, so a valid number stays as it was pasted
-    if (isPaste && strictMode) this.replaceValue(this.input.value.replace(/[^()+\-. \d]/g, '').trim())
-    if (this.updateCountryFromNumber(this.input.value)) this.dispatch('countrychange')
+    if (isPaste && strictMode) this.replaceValue(this.cleanPasted(this.input.value))
+    const hasChanged = this.updateCountryFromNumber(this.input.value)
     if (isPaste && strictMode) this.replaceValue(this.capLength(this.input.value))
+    if (hasChanged) this.dispatch('countrychange')
 
     const hasTypedFormatting = !isPaste && Boolean(data && /[^+0-9]/.test(data))
     const hasPasted = isPaste && Boolean(this.input.value)
@@ -577,6 +580,14 @@ export class CountryPhoneInput {
     // Setting the value moves the cursor, so only do it when something changed
     if (value === this.input.value) return
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(this.input, value)
+  }
+
+  private cleanPasted(value: string) {
+    // Keep pasted punctuation, so a valid number stays as it was pasted
+    const number = value.replace(/[^()+\-. \d]/g, '').trim()
+    const formatted = this.formatNumber(number, 'INTERNATIONAL')
+    // Swap an international prefix, such as 011 or 00, for "+" so its digits aren't cut off as extra
+    return !number.startsWith('+') && this.hasOtherDialCode(formatted) ? formatted : number
   }
 
   private capLength(value: string) {
