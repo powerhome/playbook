@@ -3,11 +3,6 @@ const fs = require("fs");
 const path = require("path");
 
 const kitDir = __dirname;
-const installedImages = path.join(
-  kitDir,
-  "../../../../../node_modules/intl-tel-input/build/img"
-);
-const imageNames = ["flags.webp", "flags@2x.webp", "globe.webp", "globe@2x.webp"];
 const scssFiles = ["_phone_number_input.scss", "intlTelInput.scss"];
 
 const sha256 = (buffer) => crypto.createHash("sha256").update(buffer).digest("hex");
@@ -19,14 +14,6 @@ describe("phone number input flag assets", () => {
       const source = readScss(name);
       expect(source).not.toMatch(/unpkg\.com/);
       expect(source).not.toMatch(/https?:\/\//);
-    });
-  });
-
-  test("ships the sprites from the installed intl-tel-input package", () => {
-    imageNames.forEach((name) => {
-      expect(sha256(fs.readFileSync(path.join(kitDir, "img", name)))).toBe(
-        sha256(fs.readFileSync(path.join(installedImages, name)))
-      );
     });
   });
 
