@@ -1,30 +1,21 @@
 import React, { forwardRef, useEffect, useRef, useState, useImperativeHandle } from 'react'
 import classnames from 'classnames'
 
-import intlTelInput from 'intl-tel-input'
-
 import { buildAriaProps, buildCss, buildDataProps, buildHtmlProps } from '../utilities/props'
 import { globalProps } from '../utilities/globalProps'
 
 import TextInput from '../pb_text_input/_text_input'
 import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
+import createCountryPhoneInput, { CountryPhoneInput } from './countryPhoneInput'
 import {
   blockSubmitUntilUtilsLoad,
-  guardStrictModeUntilUtilsLoad,
-  ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
-  loadUtilsModule,
   UTILS_PENDING_MESSAGE,
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
-
-declare global {
-  interface Window {
-    intlTelInputGlobals: any
-  }
-}
+import { ValidationResult } from './validationResult'
 
 type PhoneNumberInputProps = {
   aria?: { [key: string]: string },
@@ -54,27 +45,6 @@ type PhoneNumberInputProps = {
   countrySearch?: boolean,
   showPlaceholder?: boolean,
 }
-
-enum ValidationError {
-  TooShort = 2,
-  TooLong = 3,
-  MissingAreaCode = 4,
-  SomethingWentWrong = -99
-}
-
-const formatToGlobalCountryName = (countryName: string) => {
-  return countryName.split("(")[0].trim()
-}
-
-const formatAllCountries = () => {
-  const countryData = intlTelInput.getCountryData()
-  for (let i = 0; i < countryData.length; i++) {
-    const country = countryData[i]
-    country.name = formatToGlobalCountryName(country.name)
-  }
-}
-
-formatAllCountries()
 
 const containOnlyNumbers = (value: string) => {
   // eslint-disable-next-line no-useless-escape
@@ -131,7 +101,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   )
 
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const itiRef = useRef<any>(null);
+  const phoneInputRef = useRef<CountryPhoneInput | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const hasBlurredRef = useRef<boolean>(false);
   const formSubmittedRef = useRef<boolean>(false);
@@ -247,30 +217,30 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   }
 
   const showFormattedError = (reason = '') => {
-    const countryName = itiRef.current.getSelectedCountryData().name
+    const countryName = phoneInputRef.current.getSelectedCountryData().name
     const reasonText = reason.length > 0 ? ` (${reason})` : ''
     setError(`Invalid ${countryName} phone number${reasonText}`)
     return true
   }
 
-  const validateTooLongNumber = (itiInit: any) => {
-    if (!itiInit) return
+  const validateTooLongNumber = (phoneInput: CountryPhoneInput | null) => {
+    if (!phoneInput) return
 
-    if (itiInit.getValidationError() === ValidationError.TooLong) {
+    if (phoneInput.getValidationError() === ValidationResult.TooLong) {
       return showFormattedError('too long')
     } else {
       setError('')
     }
   }
 
-  const validateTooShortNumber = (itiInit: any) => {
-    if (!itiInit) return
+  const validateTooShortNumber = (phoneInput: CountryPhoneInput | null) => {
+    if (!phoneInput) return
     // If field is empty, don't show "too short" error
     if (!inputValue || inputValue.trim() === '') {
       setError('')
       return false
     }
-    if (itiInit.getValidationError() === ValidationError.TooShort) {
+    if (phoneInput.getValidationError() === ValidationResult.TooShort) {
       return showFormattedError('too short')
     } else {
       if (inputValue.length === 1) {
@@ -281,16 +251,16 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     }
   }
 
-  const validateOnlyNumbers = (itiInit: any) => {
-    if (!itiInit) return
+  const validateOnlyNumbers = (phoneInput: CountryPhoneInput | null) => {
+    if (!phoneInput) return
     if (inputValue && !containOnlyNumbers(inputValue)) {
       return showFormattedError('enter numbers only')
     }
   }
 
-  const validateUnhandledError = (itiInit: any) => {
-    if (!required || !itiInit) return
-    if (itiInit.getValidationError() === ValidationError.SomethingWentWrong) {
+  const validateUnhandledError = (phoneInput: CountryPhoneInput | null) => {
+    if (!required || !phoneInput) return
+    if (phoneInput.getValidationError() === ValidationResult.NotANumber) {
       if (inputValue.length === 1) {
         return showFormattedError('too short')
       } else if (inputValue.length === 0) {
@@ -301,17 +271,17 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       }
     }
   }
-  const validateMissingAreaCode = (itiInit: any) => {
-    if (!itiInit) return
-    if (itiInit.getValidationError() === ValidationError.MissingAreaCode) {
+  const validateMissingAreaCode = (phoneInput: CountryPhoneInput | null) => {
+    if (!phoneInput) return
+    if (phoneInput.getValidationError() === ValidationResult.PossibleLocalOnly) {
       showFormattedError('missing area code')
       return true
     }
   }
 
-  const validateRepeatCountryCode = (itiInit: any) => {
-    if (!itiInit) return
-    const countryDialCode = itiRef.current.getSelectedCountryData().dialCode;
+  const validateRepeatCountryCode = (phoneInput: CountryPhoneInput | null) => {
+    if (!phoneInput) return
+    const countryDialCode = phoneInputRef.current.getSelectedCountryData().dialCode;
     if (unformatNumber(inputValue).startsWith(countryDialCode)) {
       return showFormattedError('repeat country code')
     }
@@ -348,11 +318,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
      // Use refs here since state updates are async and we need current values
      if (!afterWait && !hasBlurredRef.current && !formSubmittedRef.current) return
 
-    if (itiRef.current && !utilsLoaded()) {
+    if (phoneInputRef.current && !utilsLoaded()) {
       // These checks don't need the utils
-      if (validateOnlyNumbers(itiRef.current)) return
+      if (validateOnlyNumbers(phoneInputRef.current)) return
       if (utilsFailed) {
-        if (validateRepeatCountryCode(itiRef.current)) return
+        if (validateRepeatCountryCode(phoneInputRef.current)) return
         // The number can't be fully checked: keep an error passed in for the value it came with
         setError(props.error && inputValue === initialValueRef.current ? props.error : '')
         return
@@ -366,7 +336,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       // Block native submit now: the effect that syncs custom validity runs after paint, which can
       // be after a submit that follows this blur. The effect keeps it in sync from then on.
       inputRef.current?.setCustomValidity(error || UTILS_PENDING_MESSAGE)
-      whenUtilsReady(itiRef.current).then((ready) => {
+      whenUtilsReady().then((ready) => {
         // Skip if replaced, cancelled by clearField or unmounted
         if (pendingCheckRef.current !== check || resetCountRef.current !== resets) return
         // Validate first: on React 17 these updates aren't batched, and clearing the pending state
@@ -378,13 +348,13 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     }
 
     // Run validation checks
-    if (itiRef.current) isValid(itiRef.current.isValidNumber())
-    if (validateOnlyNumbers(itiRef.current)) return
-    if (validateTooLongNumber(itiRef.current)) return
-    if (validateTooShortNumber(itiRef.current)) return
-    if (validateUnhandledError(itiRef.current)) return
-    if (validateMissingAreaCode(itiRef.current)) return
-    if (validateRepeatCountryCode(itiRef.current)) return
+    if (phoneInputRef.current) isValid(phoneInputRef.current.isValidNumber())
+    if (validateOnlyNumbers(phoneInputRef.current)) return
+    if (validateTooLongNumber(phoneInputRef.current)) return
+    if (validateTooShortNumber(phoneInputRef.current)) return
+    if (validateUnhandledError(phoneInputRef.current)) return
+    if (validateMissingAreaCode(phoneInputRef.current)) return
+    if (validateRepeatCountryCode(phoneInputRef.current)) return
   }
 
   validateErrorsRef.current = validateErrors
@@ -439,14 +409,14 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         return required ? requiredFieldMessage : true
       }
 
-      if (!itiRef.current) {
+      if (!phoneInputRef.current) {
         return true
       }
 
       // Check for repeat country code first
-      const countryDialCode = itiRef.current.getSelectedCountryData().dialCode;
+      const countryDialCode = phoneInputRef.current.getSelectedCountryData().dialCode;
       if (unformatNumber(inputValue).startsWith(countryDialCode)) {
-        const countryName = itiRef.current.getSelectedCountryData().name
+        const countryName = phoneInputRef.current.getSelectedCountryData().name
         const errorMessage = `Invalid ${countryName} phone number (repeat country code)`
         setError(errorMessage)
         setFormSubmitted(true)
@@ -456,7 +426,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
       // Check if it only contains valid characters
       if (!containOnlyNumbers(inputValue)) {
-        const countryName = itiRef.current.getSelectedCountryData().name
+        const countryName = phoneInputRef.current.getSelectedCountryData().name
         const errorMessage = `Invalid ${countryName} phone number (enter numbers only)`
         setError(errorMessage)
         setFormSubmitted(true)
@@ -475,22 +445,22 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         }
         // Resolves true if clearField() or unmount happens first
         const resets = resetCountRef.current
-        return Promise.race([whenUtilsReady(itiRef.current), unmountedRef.current]).then((ready) => (
+        return Promise.race([whenUtilsReady(), unmountedRef.current]).then((ready) => (
           resetCountRef.current === resets ? validateRef.current(!ready) : true
         ))
       }
 
       // Check if valid number
-      if (!itiRef.current.isValidNumber()) {
-        const countryName = itiRef.current.getSelectedCountryData().name
-        const validationError = itiRef.current.getValidationError()
+      if (!phoneInputRef.current.isValidNumber()) {
+        const countryName = phoneInputRef.current.getSelectedCountryData().name
+        const validationError = phoneInputRef.current.getValidationError()
         let errorMessage = ''
 
-        if (validationError === ValidationError.TooShort) {
+        if (validationError === ValidationResult.TooShort) {
           errorMessage = `Invalid ${countryName} phone number (too short)`
-        } else if (validationError === ValidationError.TooLong) {
+        } else if (validationError === ValidationResult.TooLong) {
           errorMessage = `Invalid ${countryName} phone number (too long)`
-        } else if (validationError === ValidationError.MissingAreaCode) {
+        } else if (validationError === ValidationResult.PossibleLocalOnly) {
           errorMessage = `Invalid ${countryName} phone number (missing area code)`
         } else {
           errorMessage = `Invalid ${countryName} phone number`
@@ -539,8 +509,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     return handle
   })
 
-  const getCurrentSelectedData = (itiInit: any, inputValue: string) => {
-    return { ...itiInit.getSelectedCountryData(), number: inputValue }
+  // onChange's prop type says FormEvent, but it receives this data
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const getCurrentSelectedData = (phoneInput: CountryPhoneInput | null, inputValue: string): any => {
+    return { ...phoneInput.getSelectedCountryData(), number: inputValue }
   }
 
   const handleOnChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -557,10 +529,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     // Handle formatAsYouType with input event
     if (formatAsYouType) {
-      const formattedPhoneNumberData = getCurrentSelectedData(itiRef.current, evt.target.value)
+      const formattedPhoneNumberData = getCurrentSelectedData(phoneInputRef.current, evt.target.value)
       phoneNumberData = {...formattedPhoneNumberData, number: unformatNumber(formattedPhoneNumberData.number)}
     } else {
-      phoneNumberData = getCurrentSelectedData(itiRef.current, evt.target.value)
+      phoneNumberData = getCurrentSelectedData(phoneInputRef.current, evt.target.value)
     }
 
     setSelectedData(phoneNumberData)
@@ -570,15 +542,12 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     // This prevents triggering validation while typing
     // Use refs to get current values in case this is called from event listener
     if ((hasBlurredRef.current || formSubmittedRef.current) && utilsLoaded()) {
-      isValid(itiRef.current.isValidNumber())
+      isValid(phoneInputRef.current.isValidNumber())
     }
 
     // Don't validate on change - only validate on blur or form submission
   }
 
-  // Separating Concerns as React Docs Recommend
-  // This also Fixes things for our react_component rendering on the Rails Side
-  useEffect(formatAllCountries, [])
   // If an initial country is not specified, the "globe" icon will show
   // Always set a country
   const fallbackCountry =
@@ -588,32 +557,25 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         "af";
 
   useEffect(() => {
-    const removeStrictModeGuard = strictMode && inputRef.current
-      ? guardStrictModeUntilUtilsLoad(inputRef.current, { plusOpensCountrySearch: countrySearch && !disabled })
-      : undefined
     loadPhoneNumberUtils()
 
-    const telInputInit = intlTelInput(inputRef.current, {
-      separateDialCode: true,
-      countryOrder: preferredCountries,
+    const phoneInput = createCountryPhoneInput(inputRef.current, {
       allowDropdown: !disabled,
-      autoPlaceholder: showPlaceholderRef.current ? "polite" : "off",
+      countryOrder: preferredCountries,
+      countrySearch,
+      excludeCountries,
+      formatAsYouType,
+      hiddenInputNames: hiddenInputs ? {
+        country: `${name}_country_code`,
+        phone: `${name}_full`,
+      } : null,
       initialCountry: initialCountry || fallbackCountry,
       onlyCountries,
-      excludeCountries,
-      countrySearch: countrySearch,
-      fixDropdownWidth: false,
-      formatAsYouType: formatAsYouType,
-      strictMode: strictMode,
-      hiddenInput: hiddenInputs ? () => ({
-        phone: `${name}_full`,
-        country: `${name}_country_code`,
-      }) : null,
-      loadUtilsOnInit: loadUtilsModule,
+      showPlaceholder: showPlaceholderRef.current,
+      strictMode,
     })
 
-    itiRef.current = telInputInit;
-    ignoreUtilsLoadFailure(telInputInit)
+    phoneInputRef.current = phoneInput
     const removeSubmitBlock = hiddenInputs && inputRef.current && !utilsLoaded()
       ? blockSubmitUntilUtilsLoad(inputRef.current)
       : undefined
@@ -630,7 +592,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     if (inputRef.current) {
       listen("countrychange", (evt: Event) => {
-        const phoneNumberData = getCurrentSelectedData(telInputInit, (evt.target as HTMLInputElement).value)
+        const phoneNumberData = getCurrentSelectedData(phoneInput, (evt.target as HTMLInputElement).value)
         setSelectedData(phoneNumberData)
         onChange(phoneNumberData)
         validateErrors()
@@ -645,8 +607,8 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
             restorePlaceholderIfEmpty(el)
           }
 
-          // Run immediately, then once on the next tick in case intl-tel-input
-          // updates the placeholder asynchronously after countrychange.
+          // Run immediately, then once on the next tick in case the
+          // placeholder is updated after countrychange.
           syncPlaceholderState()
           setTimeout(syncPlaceholderState, 0)
         }
@@ -666,7 +628,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
           setHasTyped(true)
 
           // Get phone number data with unformatted number
-          const formattedPhoneNumberData = getCurrentSelectedData(telInputInit, formattedValue)
+          const formattedPhoneNumberData = getCurrentSelectedData(phoneInput, formattedValue)
           const phoneNumberData = {...formattedPhoneNumberData, number: unformatNumber(formattedPhoneNumberData.number)}
 
           setSelectedData(phoneNumberData)
@@ -675,23 +637,22 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
           // Don't call isValid callback on change - only on blur or form submission
           // Use refs to check current blur state in the event listener (closure issue)
           if ((hasBlurredRef.current || formSubmittedRef.current) && utilsLoaded()) {
-            isValid(telInputInit.isValidNumber())
+            isValid(phoneInput.isValidNumber())
           }
         })
       }
     }
 
     // Tear down fully so a remount (React 18 StrictMode, hot reload) starts clean instead of adding a
-    // second intl-tel-input instance to the same input
+    // second country picker to the same input
     const input = inputRef.current
     return () => {
-      removeStrictModeGuard?.()
       removeSubmitBlock?.()
       listeners.forEach(([type, handler]) => input?.removeEventListener(type, handler))
       resetCountRef.current += 1
       markUnmounted()
-      telInputInit.destroy()
-      itiRef.current = null
+      phoneInput.destroy()
+      phoneInputRef.current = null
     }
   }, [])
   let textInputProps: {[key: string]: any} = {

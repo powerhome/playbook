@@ -1,82 +1,63 @@
 import React from "react";
 import { render, screen, act, within, waitFor, fireEvent } from "../utilities/test-utils";
-import intlTelInput from "intl-tel-input";
+import createCountryPhoneInput from "./countryPhoneInput";
 import PhoneNumberInput from "./_phone_number_input";
 import PbPhoneNumberInput from "./index";
-import {
-  loadPhoneNumberUtils,
-  loadUtilsModule,
-  trackUtilsLoad,
-  UTILS_PENDING_MESSAGE,
-} from "./phoneNumberUtils";
+import * as phoneNumbers from "./phoneNumbers";
+import { loadPhoneNumberUtils, phoneUtils, UTILS_PENDING_MESSAGE, whenUtilsReady } from "./phoneNumberUtils";
 
-jest.mock("intl-tel-input", () => {
-  const actual = jest.requireActual("intl-tel-input")
-  const actualDefault = actual.default || actual
-  const fn = jest.fn((input, options) => {
-    const instance = actualDefault(input, options)
+jest.mock("./countryPhoneInput", () => {
+  const actual = jest.requireActual("./countryPhoneInput")
+  const create = jest.fn((input, options) => {
+    const instance = actual.default(input, options)
     jest.spyOn(instance, "destroy")
     jest.spyOn(instance, "getSelectedCountryData")
     jest.spyOn(instance, "getValidationError")
     jest.spyOn(instance, "isValidNumber")
     return instance
   })
-  fn.getCountryData = actualDefault.getCountryData.bind(actualDefault)
-  fn.loadUtils = actualDefault.loadUtils
-  for (const key of ["instances", "startedLoadingUtilsScript", "utils"]) {
-    Object.defineProperty(fn, key, {
-      get: () => actualDefault[key],
-      set: (value) => { actualDefault[key] = value },
-    })
-  }
-  return { __esModule: true, default: fn }
+  return { ...actual, __esModule: true, default: create }
 })
-
-// Jest cannot load the ESM utils build from node_modules; reuse the copy bundled in intlTelInputWithUtils.
-jest.mock("intl-tel-input/utils", () => {
-  const withUtils = jest.requireActual("intl-tel-input/build/js/intlTelInputWithUtils.js")
-  return { __esModule: true, default: (withUtils.default || withUtils).utils }
-})
-
-let loadedUtils
 
 // Most tests expect the utils to be ready, as they are once the lazy chunk has loaded.
 beforeAll(async () => {
-  await loadPhoneNumberUtils()
-  loadedUtils = intlTelInput.utils
+  loadPhoneNumberUtils()
+  await whenUtilsReady()
 })
 
-// Puts intl-tel-input back in its "utils still downloading" state. Call the returned function to
-// finish loading, or its .fail() to simulate the chunk failing to load.
-const holdUtilsLoading = () => {
-  const loadUtils = intlTelInput.loadUtils
+// Makes the next load wait for the test. Call the returned function to finish loading, or its
+// .fail() to simulate the chunk failing to load.
+const holdNextLoad = () => {
   let resolveUtils
   let rejectUtils
   const pendingUtils = new Promise((resolve, reject) => {
     resolveUtils = resolve
     rejectUtils = reject
   })
-
-  intlTelInput.utils = undefined
-  intlTelInput.startedLoadingUtilsScript = false
-  // Same wrapper as the real loader, around a download the test controls
-  jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(trackUtilsLoad(() => pendingUtils)))
+  phoneUtils.load = jest.fn(() => pendingUtils)
 
   const finish = () => act(async () => {
-    resolveUtils({ default: loadedUtils })
-    await pendingUtils
+    resolveUtils(phoneNumbers)
+    await whenUtilsReady()
   })
   finish.fail = () => act(async () => {
     rejectUtils(new Error("chunk failed"))
-    await pendingUtils.catch(() => undefined)
+    await whenUtilsReady()
   })
   return finish
 }
 
+// Puts the kits back in their "utils still downloading" state
+const holdUtilsLoading = () => {
+  phoneUtils.current = null
+  phoneUtils.pending = null
+  return holdNextLoad()
+}
+
 const restoreLoadedUtils = () => {
   jest.restoreAllMocks()
-  intlTelInput.utils = loadedUtils
-  intlTelInput.startedLoadingUtilsScript = true
+  phoneUtils.current = phoneNumbers
+  phoneUtils.pending = null
 }
 
 const testId = "phoneNumberInput";
@@ -218,7 +199,7 @@ test("should format phone number as '555-555-5555' with formatAsYouType and 'us'
 });
 
 test("should pass countrySearch prop to component", () => {
-    window.intlTelInput = jest.fn(() => ({
+    window.createCountryPhoneInput = jest.fn(() => ({
       getSelectedCountryData: jest.fn(() => ({})),
       isValidNumber: jest.fn(() => true),
       getValidationError: jest.fn(() => 0),
@@ -267,7 +248,7 @@ test("does not render required indicator asterisk when requiredIndicator is fals
     expect(kit).not.toHaveTextContent("*");
 });
 
-test("has no intl-tel example placeholder by default (showPlaceholder false)", async () => {
+test("has no example placeholder by default (showPlaceholder false)", async () => {
     const props = {
         id: testId,
         initialCountry: "us",
@@ -673,21 +654,14 @@ describe("before the phone number utils load", () => {
     await finishLoadingUtils.fail()
 
     // The retry the blocked submit starts succeeds
-    let finishRetry
-    const retry = new Promise((resolve) => { finishRetry = resolve })
-    intlTelInput.loadUtils.mockRestore()
-    const loadUtils = intlTelInput.loadUtils
-    jest.spyOn(intlTelInput, "loadUtils").mockImplementation(() => loadUtils(trackUtilsLoad(() => retry)))
+    const finishRetry = holdNextLoad()
 
     const input = screen.getByRole("textbox")
     fireEvent.change(input, { target: { value: "555" } })
     fireEvent.submit(container.querySelector("form"))
 
     expect(input.validationMessage).toBe(UTILS_PENDING_MESSAGE)
-    await act(async () => {
-      finishRetry({ default: loadedUtils })
-      await retry
-    })
+    await finishRetry()
 
     expect(input.validationMessage).toMatch(/Invalid United States phone number/)
   })
@@ -803,7 +777,7 @@ describe("before the phone number utils load", () => {
     await expect(result).resolves.toBe(true)
   })
 
-  test("destroys intl-tel-input and its listeners on unmount", () => {
+  test("destroys the country picker and its listeners on unmount", () => {
     const onChange = jest.fn()
     const { unmount } = render(
       <PhoneNumberInput
@@ -813,17 +787,17 @@ describe("before the phone number utils load", () => {
       />
     )
     const input = screen.getByRole("textbox")
-    const iti = intlTelInput.mock.results[intlTelInput.mock.results.length - 1].value
+    const phoneInput = createCountryPhoneInput.mock.results[createCountryPhoneInput.mock.results.length - 1].value
 
     unmount()
 
-    expect(iti.destroy).toHaveBeenCalled()
+    expect(phoneInput.destroy).toHaveBeenCalled()
     expect(input.closest(".iti")).toBeNull()
     input.dispatchEvent(new Event("countrychange"))
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  test("sets up a single intl-tel-input instance under React StrictMode", () => {
+  test("sets up a single country picker under React StrictMode", () => {
     const { container } = render(
       <React.StrictMode>
         <PhoneNumberInput
@@ -943,7 +917,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
     strictMode: false,
   }
 
-  const lastIti = () => intlTelInput.mock.results[intlTelInput.mock.results.length - 1].value
+  const lastPhoneInput = () => createCountryPhoneInput.mock.results[createCountryPhoneInput.mock.results.length - 1].value
 
   const mountKit = (config = {}, inputAttrs = "") => {
     const mergedConfig = { ...defaultConfig, ...config }
@@ -970,14 +944,14 @@ describe("PbPhoneNumberInput enhanced element", () => {
   }
 
   beforeEach(() => {
-    intlTelInput.mockClear()
+    createCountryPhoneInput.mockClear()
   })
 
   afterEach(() => {
     document.body.innerHTML = ""
   })
 
-  test("initializes intl-tel-input with kit options", () => {
+  test("initializes the phone input with kit options", () => {
     const { input } = mountKit({
       countrySearch: true,
       formatAsYouType: true,
@@ -987,16 +961,15 @@ describe("PbPhoneNumberInput enhanced element", () => {
       strictMode: true,
     })
 
-    expect(intlTelInput).toHaveBeenCalledWith(input, expect.objectContaining({
+    expect(createCountryPhoneInput).toHaveBeenCalledWith(input, expect.objectContaining({
       allowDropdown: true,
-      autoPlaceholder: "off",
       countrySearch: true,
       excludeCountries: [],
       formatAsYouType: true,
       initialCountry: "br",
       onlyCountries: ["br", "us"],
       countryOrder: ["br"],
-      separateDialCode: true,
+      showPlaceholder: false,
       strictMode: true,
     }))
   })
@@ -1004,8 +977,8 @@ describe("PbPhoneNumberInput enhanced element", () => {
   test("passes hiddenInput names when hiddenInputs is true", () => {
     mountKit({ hiddenInputs: true, name: "mobile" })
 
-    const options = intlTelInput.mock.calls[0][1]
-    expect(options.hiddenInput()).toEqual({
+    const options = createCountryPhoneInput.mock.calls[0][1]
+    expect(options.hiddenInputNames).toEqual({
       country: "mobile_country_code",
       phone: "mobile_full",
     })
@@ -1014,13 +987,13 @@ describe("PbPhoneNumberInput enhanced element", () => {
   test("does not pass hiddenInput when hiddenInputs is false", () => {
     mountKit({ hiddenInputs: false })
 
-    const options = intlTelInput.mock.calls[0][1]
-    expect(options.hiddenInput).toBeNull()
+    const options = createCountryPhoneInput.mock.calls[0][1]
+    expect(options.hiddenInputNames).toBeNull()
   })
 
   test("shows formatted error on blur when the number is too short", () => {
     const { element, input } = mountKit()
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1033,7 +1006,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
 
   test("sets aria-invalid and aria-describedby when a validation error is shown", () => {
     const { element, input } = mountKit()
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1046,13 +1019,13 @@ describe("PbPhoneNumberInput enhanced element", () => {
 
   test("clears aria-invalid and aria-describedby when the error is removed", () => {
     const { element, input } = mountKit()
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
     expect(input).toHaveAttribute("aria-invalid", "true")
 
-    lastIti().getValidationError.mockReturnValue(0)
+    lastPhoneInput().getValidationError.mockReturnValue(0)
     input.value = "5555555555"
     input.dispatchEvent(new Event("blur"))
 
@@ -1063,7 +1036,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
 
   test("sets data-pb-phone-validation-error when required field is invalid", () => {
     const { element, input } = mountKit({ required: true }, "required")
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1075,7 +1048,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
   test("clears error when Default assigns an empty data-default-value", () => {
     const { element, input } = mountKit({ required: false })
     input.setAttribute("data-default-value", "")
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1091,7 +1064,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
 
   test("clears error when Default sets the value empty without an input event", async () => {
     const { element, input } = mountKit({ required: false })
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1106,24 +1079,24 @@ describe("PbPhoneNumberInput enhanced element", () => {
     expect(input.validity.customError).toBe(false)
   })
 
-  test("syncs intl-tel-input for a non-empty programmatic set after typing", async () => {
+  test("syncs the phone input for a non-empty programmatic set after typing", async () => {
     const { input } = mountKit()
-    const iti = lastIti()
-    jest.spyOn(iti, "setNumber")
+    const phoneInput = lastPhoneInput()
+    jest.spyOn(phoneInput, "setNumber")
 
     input.value = "12"
     input.dispatchEvent(new Event("input", { bubbles: true }))
     await Promise.resolve()
 
-    iti.setNumber.mockClear()
+    phoneInput.setNumber.mockClear()
     input.value = "(555) 555-5555"
 
-    expect(iti.setNumber).toHaveBeenCalledWith("(555) 555-5555")
+    expect(phoneInput.setNumber).toHaveBeenCalledWith("(555) 555-5555")
   })
 
   test("clears stale error UI when the value is reset to empty", () => {
     const { element, input } = mountKit({ required: true }, "required")
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1140,7 +1113,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
 
   test("shows missing phone number on submit after the value was cleared", () => {
     const { element, input } = mountKit({ required: true, name: "phone" }, "required")
-    lastIti().getValidationError.mockReturnValue(2)
+    lastPhoneInput().getValidationError.mockReturnValue(2)
 
     input.value = "12"
     input.dispatchEvent(new Event("blur"))
@@ -1353,7 +1326,7 @@ describe("PbPhoneNumberInput enhanced element", () => {
       await finishLoadingUtils.fail()
 
       // A later input, e.g. in a modal or after a Turbo navigation, retries the load
-      expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
+      expect(phoneUtils.pending).toBeNull()
       const { input } = mountKit()
 
       input.value = "5555555555"
@@ -1364,20 +1337,6 @@ describe("PbPhoneNumberInput enhanced element", () => {
       await waitFor(() => {
         expect(input.validationMessage).toBe("")
       })
-    })
-
-    test("settles validation after intl-tel-input's own retry also fails", async () => {
-      const finishLoadingUtils = holdUtilsLoading()
-      mountKit()
-      await finishLoadingUtils.fail()
-
-      // intl-tel-input retries at window "load" with the loader passed in loadUtilsOnInit
-      expect(intlTelInput.mock.calls[0][1].loadUtilsOnInit).toBe(loadUtilsModule)
-      intlTelInput.loadUtils.mockRestore()
-      const retry = intlTelInput.loadUtils(trackUtilsLoad(() => Promise.reject(new Error("offline"))))
-      await act(async () => { await retry.catch(() => undefined) })
-
-      expect(intlTelInput.startedLoadingUtilsScript).toBe(false)
     })
 
     const mountInForm = (config) => {
@@ -1437,12 +1396,12 @@ describe("PbPhoneNumberInput enhanced element", () => {
       const finishLoadingUtils = holdUtilsLoading()
       const { input, submit } = mountInForm()
       await finishLoadingUtils.fail()
-      const attempts = intlTelInput.loadUtils.mock.calls.length
+      const attempts = phoneUtils.load.mock.calls.length
 
       input.value = "(555) 555-5555"
 
       expect(submit()).toBe(false)
-      expect(intlTelInput.loadUtils.mock.calls.length).toBe(attempts + 1)
+      expect(phoneUtils.load.mock.calls.length).toBe(attempts + 1)
     })
 
     test("does not block a hidden-input submit with an empty field", () => {
@@ -1533,10 +1492,10 @@ describe("PbPhoneNumberInput enhanced element", () => {
     })
   })
 
-  test("destroys intl-tel-input on disconnect", () => {
+  test("destroys the phone input on disconnect", () => {
     const { kit } = mountKit()
-    const iti = lastIti()
+    const phoneInput = lastPhoneInput()
     kit.disconnect()
-    expect(iti.destroy).toHaveBeenCalled()
+    expect(phoneInput.destroy).toHaveBeenCalled()
   })
 })
