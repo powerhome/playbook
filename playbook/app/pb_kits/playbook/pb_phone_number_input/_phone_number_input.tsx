@@ -16,7 +16,7 @@ import {
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
-import { ValidationResult } from './validationResult'
+import { invalidNumberMessage, ValidationResult } from './validationResult'
 
 type PhoneNumberInputProps = {
   aria?: { [key: string]: string },
@@ -220,8 +220,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
   const showFormattedError = (reason = '') => {
     const countryName = phoneInputRef.current.getSelectedCountryData().name
-    const reasonText = reason.length > 0 ? ` (${reason})` : ''
-    setError(`Invalid ${countryName} phone number${reasonText}`)
+    setError(invalidNumberMessage(countryName, reason))
     return true
   }
 
@@ -424,7 +423,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       const countryDialCode = phoneInputRef.current.getSelectedCountryData().dialCode;
       if (unformatNumber(inputValue).startsWith(countryDialCode)) {
         const countryName = phoneInputRef.current.getSelectedCountryData().name
-        const errorMessage = `Invalid ${countryName} phone number (repeat country code)`
+        const errorMessage = invalidNumberMessage(countryName, 'repeat country code')
         setError(errorMessage)
         setFormSubmitted(true)
         setHasTyped(true)
@@ -434,7 +433,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
       // Check if it only contains valid characters
       if (!containOnlyNumbers(inputValue)) {
         const countryName = phoneInputRef.current.getSelectedCountryData().name
-        const errorMessage = `Invalid ${countryName} phone number (enter numbers only)`
+        const errorMessage = invalidNumberMessage(countryName, 'enter numbers only')
         setError(errorMessage)
         setFormSubmitted(true)
         setHasTyped(true)
@@ -464,13 +463,13 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         let errorMessage = ''
 
         if (validationError === ValidationResult.TooShort) {
-          errorMessage = `Invalid ${countryName} phone number (too short)`
+          errorMessage = invalidNumberMessage(countryName, 'too short')
         } else if (validationError === ValidationResult.TooLong) {
-          errorMessage = `Invalid ${countryName} phone number (too long)`
+          errorMessage = invalidNumberMessage(countryName, 'too long')
         } else if (validationError === ValidationResult.PossibleLocalOnly) {
-          errorMessage = `Invalid ${countryName} phone number (missing area code)`
+          errorMessage = invalidNumberMessage(countryName, 'missing area code')
         } else {
-          errorMessage = `Invalid ${countryName} phone number`
+          errorMessage = invalidNumberMessage(countryName)
         }
 
         // Set the error state so the validation attribute gets added
@@ -587,10 +586,10 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     }
     syncFormattedValue()
     if (value) initialValueRef.current = inputRef.current?.value
-    if (!utilsLoaded()) {
-      whenUtilsReady().then((ready) => {
-        if (ready && phoneInputRef.current === phoneInput) syncFormattedValue()
-      })
+    const handleUtils = phoneInput.handleUtils.bind(phoneInput)
+    phoneInput.handleUtils = () => {
+      handleUtils()
+      syncFormattedValue()
     }
 
     const removeSubmitBlock = hiddenInputs && inputRef.current && !utilsLoaded()

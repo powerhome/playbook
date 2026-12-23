@@ -8,7 +8,7 @@ import {
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
-import { ValidationResult } from './validationResult'
+import { invalidNumberMessage, ValidationResult } from './validationResult'
 
 const PHONE_NUMBER_INPUT_SELECTOR = '[data-pb-phone-number-input]'
 const TEXT_INPUT_KIT_SELECTOR = '.pb_text_input_kit'
@@ -453,8 +453,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
   private showFormattedError(reason = "") {
     const countryName = this.phoneInput.getSelectedCountryData().name
-    const reasonText = reason.length > 0 ? ` (${reason})` : ""
-    this.setError(`Invalid ${countryName} phone number${reasonText}`)
+    this.setError(invalidNumberMessage(countryName, reason))
     return true
   }
 

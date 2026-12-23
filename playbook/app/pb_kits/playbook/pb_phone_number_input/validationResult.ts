@@ -9,3 +9,8 @@ export enum ValidationResult {
   InvalidLength = 5,
   NotANumber = -99
 }
+
+// The country is unknown when no listed country has the number's dial code
+export const invalidNumberMessage = (countryName: string | undefined, reason = ''): string => (
+  `Invalid ${countryName ? `${countryName} ` : ''}phone number${reason ? ` (${reason})` : ''}`
+)

@@ -667,6 +667,18 @@ describe("React state", () => {
     expect(input.value).toBe("20 7946 0018")
   })
 
+  test("keeps the value formatted after a failed utils download is retried", async () => {
+    const utils = phoneUtils.current
+    phoneUtils.current = null
+    phoneUtils.load = jest.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(utils)
+    const input = renderKit({ value: "+442079460018" })
+    await act(async () => { await whenUtilsReady() })
+    if (!phoneUtils.current) await act(async () => { await whenUtilsReady() })
+
+    fireEvent.click(document.querySelector(".iti__selected-country"))
+    expect(input.value).toBe("20 7946 0018")
+  })
+
   // Dispatched outside act, as in a browser, so React 17 renders on every state update
   test.each([
     [false, "204555"],
@@ -684,6 +696,26 @@ describe("React state", () => {
     expect(onChange.mock.lastCall[0]).toMatchObject({ iso2: "ca", number: "204555" })
     console.error.mockRestore()
   })
+})
+
+test("both kits leave the country out of the error when no country matches", () => {
+  const { input, kit } = mountRailsKit({ strictMode: false })
+  type(input, "+999123a")
+  fireEvent.blur(input)
+  expect(document.querySelector(".pb_body_kit_negative").textContent).toBe("Invalid phone number (enter numbers only)")
+  kit.disconnect()
+
+  document.body.innerHTML = ""
+  render(
+    <PhoneNumberInput
+        id="unknown"
+        initialCountry="us"
+    />
+  )
+  const reactInput = document.querySelector("input[type=tel]")
+  fireEvent.input(reactInput, { target: { value: "+999123a" } })
+  fireEvent.blur(reactInput)
+  expect(document.querySelector(".pb_body_kit_negative").textContent).toBe("Invalid phone number (enter numbers only)")
 })
 
 test("a failed utils download is retried by the next check", async () => {
