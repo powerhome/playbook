@@ -9,6 +9,9 @@ class PagesController < ApplicationController
   include ::ViteRails::TagHelpers
   rescue_from ActionView::MissingTemplate, :with => :page_not_found
 
+  # Query params read by kit docs examples (e.g. pb_table sort links, pb_filter interactive).
+  EXAMPLE_QUERY_PARAMS = %w[example page selected_value sort].freeze
+
   def application
     @kits = MENU["kits"]
     @dark = cookies[:dark_mode] == "true"
@@ -301,7 +304,7 @@ class PagesController < ApplicationController
     return nil unless example_path.exist?
 
     erb_content = example_path.read
-    html = view_context.render(inline: erb_content)
+    html = with_example_params { view_context.render(inline: erb_content) }
     rewrite_prerendered_example_urls(html)
   rescue => e
     Rails.logger.error("Error rendering Rails example #{example_key}: #{e.message}")
@@ -311,11 +314,11 @@ class PagesController < ApplicationController
   # Examples are prerendered into the SPA JSON payload. Helpers like
   # will_paginate inherit format=json into hrefs. We must strip it so clicks stay on
   # the HTML docs page (ComponentShowLoader already forwards query params).
-  # Mostly for pagination docs examples.
+  # Mostly for pagination docs examples. Keeps any #anchor.
   def rewrite_prerendered_example_urls(html)
     return html if html.blank?
 
-    html.to_s.gsub(/(href=["'])([^"']+)\.json(\?[^"']*)?(["'])/, '\1\2\3\4')
+    html.to_s.gsub(/(href=["'])([^"']+)\.json(\?[^"'#]*)?(#[^"']*)?(["'])/, '\1\2\3\4\5')
   end
 
   def get_description(example)
@@ -337,6 +340,16 @@ private
     return 1 if p.blank?
 
     p.to_s.match?(/\A\d+\z/) ? p.to_i : 1
+  end
+
+  # Helpers like will_paginate copy every GET param into each link they build,
+  # so examples only see route params plus the query params they actually read.
+  def with_example_params
+    request_params = params
+    self.params = params.slice(*request.path_parameters.keys, *EXAMPLE_QUERY_PARAMS)
+    yield
+  ensure
+    self.params = request_params
   end
 
   def aggregate_kits
@@ -507,11 +520,13 @@ private
     return nil unless config_path.exist? || override_path.exist?
 
     begin
-      config = config_path.exist? ? parse_playground_config_file(config_path) : {}
-      overrides = override_path.exist? ? parse_playground_config_file(override_path) : {}
+      # _playground.json is generated from the overrides (and kept current by pre-commit), so it is
+      # served as is. Merging the overrides again would replace generated arrays such as `groups`.
+      # Run `yarn generate:docs-metadata` after editing an overrides file.
+      config = parse_playground_config_file(config_path.exist? ? config_path : override_path)
       docs_dir = ::Playbook.kit_path(kit_name, "docs", "")
 
-      resolve_playground_file_refs(config.deep_merge(overrides), docs_dir)
+      resolve_playground_file_refs(config, docs_dir)
     rescue => e
       Rails.logger.error("Error reading playground config: #{e.message}")
       nil

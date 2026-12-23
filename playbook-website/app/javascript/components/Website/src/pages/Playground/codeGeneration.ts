@@ -12,6 +12,7 @@ import {
   getStructureModeProps,
   displayPropType,
 } from "./kitUtils";
+import { isSubcomponentControl } from "../KitShow/Tabs/Playground/subcomponentControls";
 import type { BuilderInstance, PlaygroundKit, PropDefinition } from "./types";
 
 const formatJsObjectKey = (key: string) =>
@@ -210,7 +211,8 @@ export const getRuntimeScope = (
   const statefulPropNames = new Set(getActiveStatefulProps(instance, kit));
   const scope = Object.entries(ownScope).reduce<Record<string, any>>(
     (scopedValues, [name, value]) => {
-      if (statefulPropNames.has(name)) return scopedValues;
+      // Scope keys become react-live parameter names; `Card.Header:padding` is not an identifier.
+      if (statefulPropNames.has(name) || isSubcomponentControl(name)) return scopedValues;
       scopedValues[name] = instance.props[name] ?? propValues[name]?.value ?? value;
       return scopedValues;
     },

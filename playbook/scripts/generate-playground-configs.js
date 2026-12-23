@@ -158,6 +158,183 @@ function generateBaseConfig(schema, kitName) {
   return config;
 }
 
+/**
+ * A prop that `propTargets` routes to a subcomponent (Card `headerColor` → `Card.Header.props`)
+ * is documented under the schema's `subcomponents`, not the root `props`. Copy its definition
+ * into `customProps` (and its default into `defaults`) so the control keeps working, and hide it
+ * on the Rails tab since subcomponent props are React-only. Kit-authored `customProps` win.
+ */
+function addSubcomponentTargetProps(config, schema) {
+  const subcomponents = schema.subcomponents || {};
+  const added = {};
+  for (const [name, target] of Object.entries(config?.propTargets || {})) {
+    if (schema.props?.[name] || config.customProps?.[name] || typeof target !== 'string') continue;
+    const sub = target.replace(/\.props$/, '');
+    const definition = (subcomponents[sub] || subcomponents[`${schema.name}.${sub}`])?.props?.[name];
+    if (definition) added[name] = definition;
+  }
+  if (!Object.keys(added).length) return;
+
+  config.customProps = { ...added, ...config.customProps };
+  for (const [name, definition] of Object.entries(added)) {
+    if (definition.default !== undefined && config.defaults?.[name] === undefined) {
+      config.defaults = { ...config.defaults, [name]: definition.default };
+    }
+  }
+  const hiddenOnRails = config.hiddenPropsByPlatform?.rails || [];
+  config.hiddenPropsByPlatform = {
+    ...config.hiddenPropsByPlatform,
+    rails: [...hiddenOnRails, ...Object.keys(added).filter((name) => !hiddenOnRails.includes(name))],
+  };
+}
+
+// ============================================================================
+// Subcomponent Controls (`subcomponentProps`)
+// ============================================================================
+
+const UTILITIES_DIR = path.join(KITS_DIR, 'utilities');
+const SUBCOMPONENT_PROPS_KEYS = new Set(['target', 'include', 'structureModes', 'note', 'rails']);
+const PROP_INJECTION_TARGET = 'propInjection';
+
+function readJson(file) {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
+
+let globalSchemas;
+/** Global props and global event props a subcomponent can opt into, read once. */
+function loadGlobalSchemas() {
+  globalSchemas ??= {
+    globalProps: readJson(path.join(UTILITIES_DIR, 'global-props.schema.json'))?.props || {},
+    globalEventProps: readJson(path.join(UTILITIES_DIR, 'global-event-props.schema.json'))?.props || {},
+  };
+  return globalSchemas;
+}
+
+/** Key for a subcomponent control: `Timeline.Item:iconColor`. The website emits the part after the colon. */
+function subcomponentControlKey(subcomponent, prop) {
+  return `${subcomponent}:${prop}`;
+}
+
+/** The schema entry `name` refers to, by key (`Table.Row`) or alias (`TableRow`). */
+function findSubcomponent(schema, name) {
+  const subcomponents = schema.subcomponents || {};
+  if (subcomponents[name]) return subcomponents[name];
+  return Object.values(subcomponents).find((sub) => (sub.aliases || []).includes(name)) || null;
+}
+
+/** Definitions a subcomponent accepts: its own props, plus global and global event props it opts into. */
+function subcomponentDefinitions(sub, globals) {
+  return {
+    ...(sub.globalProps ? globals.globalProps : {}),
+    ...(sub.globalEventProps ? globals.globalEventProps : {}),
+    ...sub.props,
+  };
+}
+
+function templatesOf(config) {
+  return [config.template, ...Object.values(config.structureModes?.modes || {}).map((mode) => mode.template)]
+    .filter(Boolean);
+}
+
+/**
+ * Generate controls for subcomponent props from `schema.subcomponents`. Overrides only say where
+ * each subcomponent's props go:
+ *
+ *   "subcomponentProps": {
+ *     "Card.Header": { "target": "Card.Header.props" },
+ *     "Timeline.Item": { "target": "propInjection", "structureModes": ["standard"] }
+ *   }
+ *
+ * `target` is a template marker (`<Card.Header{{Card.Header.props}}>`) or `propInjection` (merged
+ * into every matching tag in children). `include` limits which props become controls. Injected into a
+ * subcomponent that repeats (`count: "many"`), only props listed as `shared` in
+ * docs/_subcomponents.json get controls, because one value is applied to every item; per-item props
+ * stay in children, and the control group gets a note naming them (`note` replaces it, `false` drops
+ * it). A marker sits on one tag, so any prop can be a control there. Controls are React-only
+ * (hidden on the Rails tab) unless listed in `rails`, for the few kits whose Rails playground
+ * renders that subcomponent's props.
+ * Controls are keyed `Sub:prop` so they never clash with the parent kit's props.
+ */
+function applySubcomponentProps(config, schema, subcomponentOverrides = {}, globals = loadGlobalSchemas()) {
+  const entries = Object.entries(config?.subcomponentProps || {});
+  if (config) delete config.subcomponentProps;
+  if (!entries.length) return;
+
+  const templates = templatesOf(config);
+  const authoredGroupProps = new Set((config.groups || []).flatMap((group) => group.props));
+  const injections = [].concat(config.children?.propInjection || []);
+  const customProps = {};
+  const reactOnlyKeys = [];
+
+  for (const [name, spec] of entries) {
+    const sub = findSubcomponent(schema, name);
+    if (!sub) throw new Error(`subcomponentProps: "${name}" is not in kit.schema.json subcomponents`);
+    const unknown = Object.keys(spec).filter((key) => !SUBCOMPONENT_PROPS_KEYS.has(key));
+    if (unknown.length) throw new Error(`subcomponentProps: unknown key "${unknown[0]}" on "${name}"`);
+    if (!spec.target) throw new Error(`subcomponentProps: "${name}" needs a target`);
+
+    const definitions = subcomponentDefinitions(sub, globals);
+    const shared = subcomponentOverrides[name]?.shared || [];
+    const badShared = shared.find((prop) => !definitions[prop]);
+    if (badShared) throw new Error(`_subcomponents.json: "${name}" has no prop "${badShared}" to share`);
+
+    const injected = spec.target === PROP_INJECTION_TARGET;
+    const sharedOnly = injected && sub.count === 'many';
+    const include = spec.include || (sharedOnly ? shared : Object.keys(sub.props));
+    for (const prop of include) {
+      if (!definitions[prop]) throw new Error(`subcomponentProps: "${name}" has no prop "${prop}"`);
+      if (sharedOnly && !shared.includes(prop)) {
+        throw new Error(`subcomponentProps: "${name}" repeats, so "${prop}" must be listed as shared in docs/_subcomponents.json to be injected`);
+      }
+    }
+
+    const rails = spec.rails || [];
+    const notIncluded = rails.find((prop) => !include.includes(prop));
+    if (notIncluded) throw new Error(`subcomponentProps: "${name}" lists "${notIncluded}" in rails, but it is not one of its controls`);
+
+    const marker = injected ? `${name}.props` : spec.target.replace(/^\{\{|\}\}$/g, '');
+    if (injected) {
+      if (!templates.some((template) => template.includes('{{children}}'))) {
+        throw new Error(`subcomponentProps: "${name}" uses propInjection, but no template has {{children}}`);
+      }
+      if (!injections.some((injection) => injection.propTarget === marker)) {
+        injections.push({ component: name, propTarget: marker, ...(spec.structureModes && { structureModes: spec.structureModes }) });
+      }
+    } else if (!templates.some((template) => template.includes(`{{${marker}}}`))) {
+      throw new Error(`subcomponentProps: no template has the {{${marker}}} marker for "${name}"`);
+    }
+
+    const subKeys = include.map((prop) => subcomponentControlKey(name, prop));
+    include.forEach((prop, index) => {
+      const key = subKeys[index];
+      customProps[key] = { ...definitions[prop], platforms: rails.includes(prop) ? ['react', 'rails'] : ['react'] };
+      config.propTargets = { ...config.propTargets, [key]: marker };
+      if (definitions[prop].default !== undefined && config.defaults?.[key] === undefined) {
+        config.defaults = { ...config.defaults, [key]: definitions[prop].default };
+      }
+    });
+    reactOnlyKeys.push(...subKeys.filter((key, index) => !rails.includes(include[index])));
+
+    if (subKeys.length && !subKeys.some((key) => authoredGroupProps.has(key))) {
+      const perItem = sharedOnly ? Object.keys(sub.props).filter((prop) => !include.includes(prop)) : [];
+      const note = spec.note ?? (perItem.length ? `Set ${perItem.join(', ')} on each ${name} in Children.` : false);
+      config.groups = [...(config.groups || []), { name: `${name} props`, props: subKeys, ...(note && { note }) }];
+    }
+  }
+
+  // Authored customProps fields win, so a kit can adjust one control (a description, a value list).
+  for (const [key, authored] of Object.entries(config.customProps || {})) {
+    if (customProps[key]) customProps[key] = { ...customProps[key], ...authored };
+  }
+  config.customProps = { ...config.customProps, ...customProps };
+  if (injections.length) config.children = { ...config.children, propInjection: injections };
+  const hiddenOnRails = config.hiddenPropsByPlatform?.rails || [];
+  config.hiddenPropsByPlatform = {
+    ...config.hiddenPropsByPlatform,
+    rails: [...hiddenOnRails, ...reactOnlyKeys.filter((key) => !hiddenOnRails.includes(key))],
+  };
+}
+
 // ============================================================================
 // Override Loading
 // ============================================================================
@@ -235,6 +412,8 @@ function resolveDataPresetsFileRefs(dataPresets, docsDir) {
       continue;
     }
     const next = { label: preset.label };
+    if (preset.platforms) next.platforms = preset.platforms;
+    if (preset.railsTableData) next.railsTableData = preset.railsTableData;
     if (preset.columnDefinitionsFile) {
       next.columnDefinitions = loadJsonFromDocs(docsDir, preset.columnDefinitionsFile);
     } else if (preset.columnDefinitions !== undefined) {
@@ -303,7 +482,9 @@ function processKit(kitDir, options = {}) {
     
     // 3. Merge overrides on top of base
     const finalConfig = deepMerge(baseConfig, overrides);
-    
+    applySubcomponentProps(finalConfig, schema, readJson(path.join(docsDir, '_subcomponents.json')) || {});
+    addSubcomponentTargetProps(finalConfig, schema);
+
     // 4. Write output
     fs.writeFileSync(playgroundPath, JSON.stringify(finalConfig, null, 2) + '\n');
     
@@ -352,6 +533,9 @@ function main() {
   
   console.log('');
   console.log(`Done. Generated: ${stats.generated}, Skipped: ${stats.skipped}, Errors: ${stats.errors}`);
+  if (stats.errors) process.exitCode = 1;
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { applySubcomponentProps, subcomponentControlKey };

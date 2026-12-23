@@ -41,6 +41,83 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "SelectableList.Item": {
+      "aliases": [
+        "SelectableListItem"
+      ],
+      "count": "many",
+      "props": {
+        "checked": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "defaultChecked": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dragId": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dragHandle": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "label": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "name": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "value": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": ""
+        },
+        "variant": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "checkbox"
+        },
+        "onChange": {
+          "type": "(arg: React.ChangeEvent<HTMLInputElement> | null) => void",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { SelectableList } from 'playbook-ui'",

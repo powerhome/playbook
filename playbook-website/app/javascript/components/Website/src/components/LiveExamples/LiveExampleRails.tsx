@@ -2,7 +2,9 @@ import React, { useLayoutEffect, useRef } from "react";
 import { Card } from "playbook-ui";
 import PbKitRegistry from "kits/pb_kit_registry";
 import { mountComponents } from "../../../../../utilities/mountComponent";
+import ComponentRegistry from "../../../../../utilities/componentRegistry";
 import { useDarkMode } from "../../contexts/DarkModeContext";
+import { handleAdvancedTableAction } from "../../pages/KitShow/Tabs/Playground/railsAdvancedTable";
 
 type LiveExampleRailsProps = {
   html: string;
@@ -186,6 +188,91 @@ const reinitializeRailsKits = (container: HTMLElement): void => {
   mountComponents(container);
 };
 
+type DatePickerHelper = (config: Record<string, unknown>, scrollContainer: string) => void;
+
+// Same rule as Playground::RailsRenderer::PLAIN_ELEMENT_ID.
+const PLAIN_ELEMENT_ID = /^[A-Za-z][\w-]{0,99}$/;
+
+// Same keys as Playground::RailsRenderer::DATE_PICKER_CONFIG_KEYS. Never pass
+// customQuickPickDates (labels become HTML) or the selector/id options.
+const DATE_PICKER_CONFIG_KEYS = [
+  "allowInput", "closeOnSelect", "defaultDate", "disableDate", "disableRange", "disableWeekdays",
+  "enableTime", "format", "hideIcon", "inline", "maxDate", "minDate", "mode", "pickerId", "plugins",
+  "position", "required", "requiredIndicator", "selectionType", "showTimezone", "staticPosition",
+  "thisRangesEndToday", "yearAscending", "yearRange",
+];
+
+const pickDatePickerConfig = (raw: unknown): Record<string, unknown> | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const source = raw as Record<string, unknown>;
+  const config: Record<string, unknown> = {};
+  DATE_PICKER_CONFIG_KEYS.forEach((key) => {
+    if (key in source) config[key] = source[key];
+  });
+  // The helper writes the year list as HTML, so only two integers get through.
+  const { yearRange } = config;
+  const validYears = Array.isArray(yearRange) && yearRange.length === 2 && yearRange.every(Number.isInteger);
+  if (!validYears || typeof config.pickerId !== "string" || !PLAIN_ELEMENT_ID.test(config.pickerId)) return null;
+  return config;
+};
+
+// Playground previews strip inline scripts, so the Rails Date Picker's own
+// flatpickr setup never runs. The preview endpoint sends the same config as
+// JSON data; start it with the global helper. The helper looks the input up by
+// pickerId across the document, so only start it when that resolves to the
+// input inside this preview (never to another element on the docs page).
+const initPlaygroundDatePickers = (container: HTMLElement): void => {
+  const datePickerHelper = (window as Window & { datePickerHelper?: DatePickerHelper }).datePickerHelper;
+  if (typeof datePickerHelper !== "function") return;
+
+  container
+    .querySelectorAll<HTMLElement>("[data-rails-playground-date-picker]")
+    .forEach((wrapper) => {
+      try {
+        // The helper builds selectors and HTML from pickerId; accept plain ids only.
+        const config = pickDatePickerConfig(JSON.parse(wrapper.dataset.railsPlaygroundDatePicker ?? ""));
+        const input = config ? document.getElementById(config.pickerId as string) : null;
+        if (!config || !input || !wrapper.contains(input) || "_flatpickr" in input) return;
+
+        datePickerHelper(config, "");
+      } catch {
+        // Leave the plain input when the config cannot start flatpickr.
+      }
+    });
+};
+
+// Playground previews also strip the inline scripts of Selectable Card (display_input)
+// and Selectable List. Do the same work here, inside this preview only: keep the
+// card's visible input in step with its hidden one, and mark the list's checked rows.
+const initPlaygroundSelectionKits = (container: HTMLElement): void => {
+  container
+    .querySelectorAll<HTMLElement>('.display_input[class*="pb_selectable_card_kit"]')
+    .forEach((card) => {
+      const cardInput = card.querySelector<HTMLInputElement>(":scope > input");
+      const visibleInput = card.querySelector<HTMLInputElement>("input#checkbox-styled");
+      if (!cardInput || !visibleInput) return;
+
+      cardInput.addEventListener("change", () => { visibleInput.checked = cardInput.checked; });
+      visibleInput.addEventListener("change", () => { cardInput.checked = visibleInput.checked; });
+    });
+
+  container.querySelectorAll<HTMLElement>(".pb_selectable_list_kit").forEach((list) => {
+    list.addEventListener("change", () => {
+      list.querySelectorAll("li").forEach((item) => {
+        const input = item.querySelector<HTMLInputElement>("input[type=checkbox], input[type=radio]");
+        if (input) item.classList.toggle("checked_item", input.checked);
+      });
+    });
+  });
+};
+
+// The Advanced Table's example action buttons, which the copied ERB wires with a script.
+const initPlaygroundAdvancedTableActions = (container: HTMLElement): void => {
+  container
+    .querySelectorAll<HTMLElement>(".pb_advanced_table")
+    .forEach((table) => table.addEventListener("click", handleAdvancedTableAction));
+};
+
 const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
   html,
   executeScripts = true,
@@ -246,6 +333,12 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     removePortaledPopovers(container, portaledTooltipIds);
     closeOpenDialogs(container);
 
+    // React-rendered Rails kits (charts) mount their own roots. Keep the mount
+    // points now: React swaps the HTML before this effect's cleanup runs.
+    const reactMountPoints = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-pb-react-component]"),
+    );
+
     // Playground previews never navigate: their links point at user-typed URLs
     // (or the preview endpoint, for Pagination) and leaving the page drops the playground.
     const anchorSelector = executeScripts ? 'a[href="#"]' : "a[href]";
@@ -262,6 +355,11 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
     const initFrame = requestAnimationFrame(() => {
       const needsDeferredFollowUp = executeInlineScripts(container, scriptsToExecute);
       reinitializeRailsKits(container);
+      if (!executeScripts) {
+        initPlaygroundDatePickers(container);
+        initPlaygroundSelectionKits(container);
+        initPlaygroundAdvancedTableActions(container);
+      }
 
       if (!needsDeferredFollowUp) return;
 
@@ -285,6 +383,9 @@ const LiveExampleRails: React.FC<LiveExampleRailsProps> = ({
       // before the React tree drops this live example.
       destroyFlatpickrInstances(container);
       removePortaledPopovers(container, portaledTooltipIds);
+      // Unmount by element, since the mount points may already be detached.
+      // Otherwise each preview update leaves a Highcharts instance behind.
+      reactMountPoints.forEach((mountPoint) => ComponentRegistry.unmountWithin(mountPoint));
       container.removeEventListener('click', preventHashNavigation);
     };
   }, [html, executeScripts]);

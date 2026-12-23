@@ -41,8 +41,8 @@ const Game = (props: LayoutGameProps) => {
   if (numberOfChildren === 2) {
     const [firstChildWithoutProps, secondChildWithoutProps] = React.Children.toArray(children)
 
-    const firstChild = React.isValidElement(firstChildWithoutProps) ? React.cloneElement(firstChildWithoutProps, { hasLastWinnerAndSelf }) : firstChildWithoutProps
-    const secondChild = React.isValidElement(secondChildWithoutProps) ? React.cloneElement(secondChildWithoutProps, { hasLastWinnerAndSelf }) : secondChildWithoutProps
+    const firstChild = React.isValidElement<{ hasLastWinnerAndSelf?: boolean }>(firstChildWithoutProps) ? React.cloneElement(firstChildWithoutProps, { hasLastWinnerAndSelf }) : firstChildWithoutProps
+    const secondChild = React.isValidElement<{ hasLastWinnerAndSelf?: boolean }>(secondChildWithoutProps) ? React.cloneElement(secondChildWithoutProps, { hasLastWinnerAndSelf }) : secondChildWithoutProps
 
     if (React.isValidElement(firstChild) && React.isValidElement(secondChild)) {
       if (

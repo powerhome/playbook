@@ -1,7 +1,8 @@
 @import "../tokens/colors";
 @import "../utilities/colors";
 @import "../tokens/opacity";
-@import "../pb_avatar/avatar";
+@import "../tokens/typography";
+@import "../pb_avatar/avatar_variables";
 
 $pb_multiple_users_overlap: -9px;
 $pb_multiple_users_border_size: 1px;

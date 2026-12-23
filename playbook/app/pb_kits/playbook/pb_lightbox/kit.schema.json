@@ -76,6 +76,58 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Lightbox.Header": {
+      "count": "one",
+      "props": {
+        "closeable": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "icon": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "times"
+        },
+        "onClickRight": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onClose": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "navRight": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Lightbox } from 'playbook-ui'"

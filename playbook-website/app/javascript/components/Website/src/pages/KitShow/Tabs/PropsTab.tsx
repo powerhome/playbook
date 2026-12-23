@@ -3,12 +3,16 @@ import { Body, Card, Flex, Nav, NavItem, SectionSeparator } from "playbook-ui";
 import KitProps from "../../../components/AvailableProps/kitProps";
 import GlobalProps from "../../../components/AvailableProps/globalProps";
 import GlobalEventProps from "../../../components/AvailableProps/globalEventProps";
+import SubcomponentLinks from "../../../components/AvailableProps/subcomponentLinks";
+import SubcomponentProps from "../../../components/AvailableProps/subcomponentProps";
 import globalPropsValues from "../../../components/AvailableProps/globalPropsValues";
 import globalEventPropsValues from "../../../components/AvailableProps/globalEventPropsValues";
 import {
   filterKitPropsForPropsTab,
+  globalEventPropsComponents,
   PropsTabId,
   shouldShowGlobalEventPropsTab,
+  subcomponentsForPropsTab,
 } from "../../../components/AvailableProps/propsTabHelpers";
 import { useDarkMode } from "../../../contexts/DarkModeContext";
 import { formatPropNameForPlatform } from "../../../helpers/platform";
@@ -35,13 +39,16 @@ export const PropsTab = ({ availableProps, platform = "react" }: PropsTabProps) 
   const globalPropsNames = globalPropsValues.map((prop) => prop.prop);
   const globalEventPropsNames = globalEventPropsValues.map((prop) => prop.prop);
   const showGlobalEventPropsTab = shouldShowGlobalEventPropsTab(schema, platform);
+  const subcomponents = subcomponentsForPropsTab(schema, platform);
+  const globalEventComponents = globalEventPropsComponents(schema);
+  const showGlobalEventAcceptedBy = globalEventComponents.some((name) => name !== schema.name);
 
   const filteredKitProps = filterKitPropsForPropsTab(
     props,
     globalPropsNames,
     globalEventPropsNames,
     platform,
-    showGlobalEventPropsTab
+    Boolean(schema.globalEventProps)
   );
 
   const kitProps: Record<string, any> = {};
@@ -84,13 +91,29 @@ export const PropsTab = ({ availableProps, platform = "react" }: PropsTabProps) 
         </Card.Body>
         <SectionSeparator dark={darkMode} />
         {resolvedTab === "kit" && (
-          <KitProps kitPropsValues={kitProps} darkMode={darkMode} platform={platform} />
+          <>
+            <SubcomponentLinks darkMode={darkMode} subcomponents={subcomponents} />
+            <KitProps kitPropsValues={kitProps} darkMode={darkMode} platform={platform} />
+            {subcomponents.length > 0 && (
+              <SubcomponentProps
+                darkMode={darkMode}
+                globalEventPropsNames={globalEventPropsNames}
+                globalPropsNames={globalPropsNames}
+                kitName={schema.name}
+                subcomponents={subcomponents}
+              />
+            )}
+          </>
         )}
         {resolvedTab === "global" && (
           <GlobalProps darkMode={darkMode} platform={platform} />
         )}
         {resolvedTab === "globalEvent" && showGlobalEventPropsTab && (
-          <GlobalEventProps darkMode={darkMode} platform={platform} />
+          <GlobalEventProps
+            acceptedBy={showGlobalEventAcceptedBy ? globalEventComponents : undefined}
+            darkMode={darkMode}
+            platform={platform}
+          />
         )}
       </Card>
     </Flex>

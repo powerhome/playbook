@@ -1,3 +1,5 @@
+import type { PlaygroundChildrenPropInjection } from "../KitShow/Tabs/Playground/types";
+
 export type PropDefinition = {
   type?: string;
   platforms?: string[];
@@ -23,6 +25,7 @@ export type PlaygroundKit = {
     children?: {
       editable?: boolean;
       default?: string;
+      propInjection?: PlaygroundChildrenPropInjection | PlaygroundChildrenPropInjection[];
     };
     dataPresets?: {
       presets?: Record<string, {
@@ -34,8 +37,10 @@ export type PlaygroundKit = {
     groups?: Array<{
       name: string;
       props: string[];
+      note?: string;
     }>;
     hiddenProps?: string[];
+    hiddenPropsByPlatform?: Partial<Record<"react" | "rails", string[]>>;
     conditionals?: Record<
       string,
       {

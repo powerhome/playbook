@@ -3,10 +3,9 @@
 import PbEnhancedElement from "../pb_enhanced_element";
 import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import flatpickr from "flatpickr";
-import { getAllIcons } from "../utilities/icons/allicons";
+import { angleLeftString, angleRightString } from "../utilities/icons/iconStrings";
 import selectionTypePlugins from "../pb_date_picker/selection_type_plugins";
-
-const { angleLeft, angleRight } = getAllIcons();
+import { formatDatesFor, parseDatesFor } from "../pb_date_picker/date_picker_format";
 
 const INTERACTIVE_FILTER_SELECTOR = "[data-pb-interactive-filter]";
 
@@ -29,12 +28,16 @@ export default class PbFilter extends PbEnhancedElement {
   _tooltip: HTMLElement | null = null;
   _bodyClickHandler: ((e: MouseEvent) => void) | null = null;
   _optionClickHandler: ((e: MouseEvent) => void) | null = null;
+  _targetSyncHandler: ((e: Event) => void) | null = null;
+  _formResetHandler: ((e: Event) => void) | null = null;
   _isOpen = false;
+  _isApplying = false;
 
   _type: string | undefined;
   _popoverId: string | undefined;
   _targetInputId: string | undefined;
   _autoSubmit = false;
+  _pendingSubmitInput: HTMLElement | null = null;
 
   static get selector() {
     return INTERACTIVE_FILTER_SELECTOR;
@@ -57,6 +60,8 @@ export default class PbFilter extends PbEnhancedElement {
       this.bindOptionClicks();
     }
 
+    this.bindTargetSync();
+
     const tooltip = this.tooltip;
     if (tooltip && tooltip.parentElement !== document.body) {
       document.body.appendChild(tooltip);
@@ -73,6 +78,7 @@ export default class PbFilter extends PbEnhancedElement {
 
     this._picker?.destroy();
     this._picker = null;
+    this._pendingSubmitInput = null;
 
     if (this._bodyClickHandler) {
       document.removeEventListener("click", this._bodyClickHandler, true);
@@ -82,6 +88,17 @@ export default class PbFilter extends PbEnhancedElement {
     if (this._optionClickHandler) {
       document.removeEventListener("click", this._optionClickHandler);
       this._optionClickHandler = null;
+    }
+
+    if (this._targetSyncHandler) {
+      document.removeEventListener("pb:dropdown:selected", this._targetSyncHandler);
+      document.removeEventListener("change", this._targetSyncHandler);
+      this._targetSyncHandler = null;
+    }
+
+    if (this._formResetHandler) {
+      document.removeEventListener("reset", this._formResetHandler);
+      this._formResetHandler = null;
     }
 
     if (this._tooltip && this._tooltip.parentElement === document.body) {
@@ -145,6 +162,32 @@ export default class PbFilter extends PbEnhancedElement {
       document.removeEventListener("click", this._bodyClickHandler, true);
       this._bodyClickHandler = null;
     }
+
+    this.resetIncompleteRange();
+    this.submitPendingDates();
+  }
+
+  // A range closed before its end date goes back to the chip's current value
+  resetIncompleteRange() {
+    const picker = this._picker;
+    if (picker?.config.mode !== "range" || picker.selectedDates.length !== 1) return;
+    picker.setDate(this.targetDates() ?? (this.element.dataset.pbFilterValue || []), false);
+  }
+
+  // Multiple date chips submit when the popover closes, not on every click
+  submitPendingDates() {
+    const input = this._pendingSubmitInput;
+    if (!input) return;
+    this._pendingSubmitInput = null;
+    this.maybeAutoSubmit(input);
+  }
+
+  // Apply (or another submit button of the same form) submits the pending dates itself
+  isSubmitterForPendingForm(target: HTMLElement): boolean {
+    const form = this._pendingSubmitInput?.closest("form");
+    if (!form) return false;
+    const submitter = target.closest("button, input") as HTMLButtonElement | HTMLInputElement | null;
+    return submitter?.type === "submit" && submitter.form === form;
   }
 
   bindBodyClickToClose() {
@@ -154,6 +197,7 @@ export default class PbFilter extends PbEnhancedElement {
       const target = event.target as HTMLElement;
       if (this.element.contains(target)) return;
       if (this.tooltip && this.tooltip.contains(target)) return;
+      if (this.isSubmitterForPendingForm(target)) this._pendingSubmitInput = null;
       this.hide();
     };
 
@@ -206,24 +250,138 @@ export default class PbFilter extends PbEnhancedElement {
 
     this._picker = flatpickr(mount, {
       inline: true,
-      defaultDate: dataset.pbFilterValue || undefined,
+      defaultDate: this.targetDates() ?? (dataset.pbFilterValue || undefined),
       mode,
       // Keep before minDate/maxDate: flatpickr parses them with this format before plugins (e.g. month's F Y) run.
       dateFormat: dataset.pbFilterDateFormat || "m/d/Y",
       plugins: selectionTypePlugins(dataset.pbFilterDateSelectionType),
       minDate: dataset.pbFilterDateMin || undefined,
       maxDate: dataset.pbFilterDateMax || undefined,
-      nextArrow: `<div style="height: 14px;">${angleRight.string}</div>`,
-      prevArrow: `<div style="height: 14px;">${angleLeft.string}</div>`,
-      onChange: (_dates: Date[], dateStr: string, instance) => {
-        this.applyChange(dateStr, dateStr);
+      nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
+      prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
+      onChange: (dates: Date[], dateStr: string, instance) => {
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
-        if (instance.config.mode === "single") this.hide();
+        const pickerMode = instance.config.mode;
+        // Wait for a range's end date, so a half-picked range never reaches the form
+        if (pickerMode === "range" && dates.length < 2) return;
+        this.applyChange(dateStr, dateStr, dates, pickerMode === "multiple");
+        if (pickerMode !== "multiple") this.hide();
       },
     });
   }
 
-  applyChange(value: string, label: string) {
+  // Keep the chip in sync with its target_input when it changes some other way
+  // (a linked quickpick, another chip, or the form inside the filter popover).
+  bindTargetSync() {
+    if (this._targetSyncHandler || !this._targetInputId) return;
+    const targetId = this._targetInputId;
+
+    this._targetSyncHandler = (event: Event) => {
+      if (this._isApplying) return;
+      const target = document.getElementById(targetId);
+      if (!target) return;
+
+      if (this._type === "dropdown") {
+        const dropdownRoot = this.resolveDropdownRoot(target);
+        if (!dropdownRoot || event.target !== dropdownRoot) return;
+        this.syncFromDropdownOption(dropdownRoot, (event as CustomEvent).detail);
+        return;
+      }
+
+      if (event.target !== target) return;
+      this.syncFromTargetState();
+    };
+
+    const eventName = this._type === "dropdown" ? "pb:dropdown:selected" : "change";
+    document.addEventListener(eventName, this._targetSyncHandler);
+
+    // Form reset restores controls without change or pb:dropdown:selected events
+    this._formResetHandler = (event: Event) => {
+      const form = document.getElementById(targetId)?.closest("form");
+      if (!form || event.target !== form) return;
+      // Wait for the native reset, then for kit reset handlers that also defer (e.g. Date Picker restoring default_date)
+      setTimeout(() => setTimeout(() => this.syncFromTargetState(), 0), 0);
+    };
+    document.addEventListener("reset", this._formResetHandler);
+  }
+
+  syncFromTargetState() {
+    const target = this._targetInputId && document.getElementById(this._targetInputId);
+    if (!target) return;
+
+    if (this._type === "dropdown") {
+      const dropdownRoot = this.resolveDropdownRoot(target) as
+        | (HTMLElement & { _pbDropdownInstance?: { selectedOptionJson?: string | null, isMultiSelect?: boolean } })
+        | null;
+      // Chips hold one value, so multi-select dropdowns aren't synced
+      if (!dropdownRoot || dropdownRoot._pbDropdownInstance?.isMultiSelect) return;
+      const json = dropdownRoot._pbDropdownInstance?.selectedOptionJson;
+      this.syncFromDropdownOption(dropdownRoot, json ? JSON.parse(json) : null);
+      return;
+    }
+
+    const value = (target as HTMLInputElement).value;
+    this.syncFromTarget(value, this.optionLabelFor(value) ?? value, this.targetDates() ?? undefined);
+  }
+
+  // A date-picker chip's target dates. Read as dates, not the input's string: the chip calendar's
+  // format may differ from its Date Picker's. Null when they can't be read.
+  targetDates(): Date[] | null {
+    if (this._type !== "date-picker" || !this._targetInputId) return null;
+    const input = document.getElementById(this._targetInputId) as
+      | (HTMLInputElement & { _flatpickr?: { selectedDates: Date[] } })
+      | null;
+    if (!input) return null;
+    return input._flatpickr?.selectedDates ?? parseDatesFor(input, input.value);
+  }
+
+  syncFromDropdownOption(dropdownRoot: HTMLElement, option: { id?: unknown, value?: unknown, label?: string } | null) {
+    // Chips hold one value; multi-select dropdowns send an array
+    if (Array.isArray(option)) return;
+    if (option) {
+      this.syncFromTarget(String(option.id ?? option.value ?? option.label), option.label);
+      return;
+    }
+    // A blank quickpick selection clears its linked dates after its selected event, so check them once it's done
+    queueMicrotask(() =>
+      this.syncFromTarget("", this.hasLinkedDates(dropdownRoot) ? "Custom" : "")
+    );
+  }
+
+  syncFromTarget(value: string, label: string, dates?: Date[]) {
+    if (value === (this.element.dataset.pbFilterValue || "") && label === this.displayText) return;
+    this.updateChipDisplay(value, label);
+    this._picker?.setDate(dates?.length ? dates : value, false);
+  }
+
+  get displayText(): string {
+    return this.element.querySelector("[data-pb-filter-value-display]")?.textContent ?? "";
+  }
+
+  optionLabelFor(value: string): string | undefined {
+    const option = Array.from(
+      this.tooltip?.querySelectorAll<HTMLElement>("[data-pb-filter-option-value]") ?? []
+    ).find((el) => el.dataset.pbFilterOptionValue === value);
+    return option?.dataset.pbFilterOptionLabel;
+  }
+
+  hasLinkedDates(dropdownRoot: HTMLElement): boolean {
+    const { controlsStartId, controlsEndId } = dropdownRoot.dataset;
+    return [controlsStartId, controlsEndId].some(
+      (id) => id && (document.getElementById(id) as HTMLInputElement | null)?.value
+    );
+  }
+
+  // A date picked from a chip makes the range custom, as picking it in the form does.
+  clearLinkedQuickpick(dateInputId: string) {
+    const id = CSS.escape(dateInputId);
+    const quickpick = document.querySelector(
+      `[data-pb-dropdown][data-controls-start-id="${id}"], [data-pb-dropdown][data-controls-end-id="${id}"]`
+    ) as (HTMLElement & { _pbDropdownInstance?: { clearSelected: () => void } }) | null;
+    quickpick?._pbDropdownInstance?.clearSelected();
+  }
+
+  updateChipDisplay(value: string, label: string) {
     const display = this.element.querySelector(
       "[data-pb-filter-value-display]"
     ) as HTMLElement | null;
@@ -231,6 +389,10 @@ export default class PbFilter extends PbEnhancedElement {
 
     this.element.dataset.pbFilterValue = value;
     this.updateChipOptionActiveStates(value);
+  }
+
+  applyChange(value: string, label: string, dates?: Date[], deferSubmit = false) {
+    this.updateChipDisplay(value, label);
 
     if (!this._targetInputId) return;
 
@@ -249,21 +411,39 @@ export default class PbFilter extends PbEnhancedElement {
         ? this.resolveDropdownRoot(target) || target
         : target;
 
-    if (this.syncDropdownTarget(syncTarget, value)) {
-      if (this._autoSubmit) this.maybeAutoSubmit(target);
-      return;
+    this._isApplying = true;
+    try {
+      if (this.syncDropdownTarget(syncTarget, value)) {
+        if (this._autoSubmit) this.maybeAutoSubmit(target);
+        return;
+      }
+
+      const input = target as HTMLInputElement | HTMLSelectElement;
+      const fpHost = input as HTMLInputElement & { _flatpickr?: any, _pbPendingDates?: { value: string, dates: Date[] } };
+      // The chip's format may differ from the target Date Picker's, so write its dates in the picker's format
+      if (fpHost._flatpickr?.setDate) {
+        fpHost._flatpickr.setDate(dates ?? value, false);
+      } else if (dates) {
+        // The date picker hasn't initialized yet (deferred inside the filter popover). Keep the
+        // parsed dates so it starts with them.
+        input.value = formatDatesFor(input, dates) ?? value;
+        fpHost._pbPendingDates = { value: input.value, dates };
+      } else {
+        input.value = value;
+      }
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+
+      if (this._type === "date-picker") this.clearLinkedQuickpick(input.id);
+
+      if (!this._autoSubmit) return;
+      if (deferSubmit) {
+        this._pendingSubmitInput = input;
+      } else {
+        this.maybeAutoSubmit(input);
+      }
+    } finally {
+      this._isApplying = false;
     }
-
-    const input = target as HTMLInputElement | HTMLSelectElement;
-    input.value = value;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-
-    const fpHost = input as HTMLInputElement & { _flatpickr?: any };
-    if (fpHost._flatpickr?.setDate) {
-      fpHost._flatpickr.setDate(value, false);
-    }
-
-    if (this._autoSubmit) this.maybeAutoSubmit(input);
   }
 
   updateChipOptionActiveStates(value: string) {

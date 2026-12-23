@@ -1,6 +1,9 @@
 {
   "template": "<List{{props}}>{{children}}</List>",
-  "propTargets": {},
+  "propTargets": {
+    "ListItem:tabIndex": "ListItem.props",
+    "ListItem:onClick": "ListItem.props"
+  },
   "defaults": {
     "borderless": false,
     "dark": false,
@@ -13,7 +16,16 @@
   "children": {
     "editable": true,
     "default": "<ListItem>Item 1</ListItem>\n<ListItem>Item 2</ListItem>\n<ListItem>Item 3</ListItem>",
-    "hideWhenPropSet": []
+    "hideWhenPropSet": [],
+    "propInjection": [
+      {
+        "component": "ListItem",
+        "propTarget": "ListItem.props",
+        "structureModes": [
+          "default"
+        ]
+      }
+    ]
   },
   "groups": [
     {
@@ -43,6 +55,13 @@
       "props": [
         "role",
         "tabIndex"
+      ]
+    },
+    {
+      "name": "ListItem props",
+      "props": [
+        "ListItem:tabIndex",
+        "ListItem:onClick"
       ]
     }
   ],
@@ -165,7 +184,7 @@
         "platforms": [
           "react"
         ],
-        "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}\n>\n  <List{{props}}>\n    {items.map(({ id, text }) => (\n      <ListItem\n          dragId={id}\n          key={id}\n      >\n        {text}\n      </ListItem>\n    ))}\n  </List>\n</DraggableProvider>",
+        "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}\n>\n  <List{{props}}>\n    {items.map(({ id, text }) => (\n      <ListItem{{ListItem.props}} dragId={id} key={id}>\n        {text}\n      </ListItem>\n    ))}\n  </List>\n</DraggableProvider>",
         "children": "",
         "props": {
           "enableDrag": true
@@ -181,7 +200,9 @@
   "hiddenPropsByPlatform": {
     "rails": [
       "enableDrag",
-      "items"
+      "items",
+      "ListItem:tabIndex",
+      "ListItem:onClick"
     ]
   },
   "customProps": {
@@ -193,6 +214,20 @@
       "values": [
         "large"
       ]
+    },
+    "ListItem:tabIndex": {
+      "type": "number",
+      "platforms": [
+        "react"
+      ]
+    },
+    "ListItem:onClick": {
+      "type": "function",
+      "platforms": [
+        "react"
+      ],
+      "description": "Mouse click handler attached to the kit root element. React only; not available on Rails kits.",
+      "example": "onClick={() => console.log(\"clicked\")}"
     }
   },
   "propSyncOnEnable": {

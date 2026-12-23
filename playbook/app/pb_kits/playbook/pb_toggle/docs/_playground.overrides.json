@@ -1,9 +1,10 @@
 {
-  "hiddenProps": ["inputOptions", "onChange"],
+  "hiddenProps": ["onChange"],
+  "generatedRailsDefault": true,
   "groups": [
     {
       "name": "Content",
-      "props": ["name", "value"]
+      "props": ["name", "value", "inputOptions"]
     },
     {
       "name": "State",

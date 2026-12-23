@@ -53,6 +53,142 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "Draggable.Container": {
+      "count": "many",
+      "props": {
+        "container": {
+          "type": "any",
+          "platforms": [
+            "react"
+          ]
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "p",
+            "span",
+            "div",
+            "tr",
+            "th",
+            "td",
+            "thead",
+            "col",
+            "tbody"
+          ],
+          "default": "div"
+        }
+      },
+      "globalProps": true
+    },
+    "Draggable.Item": {
+      "count": "many",
+      "props": {
+        "container": {
+          "type": "any",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDrag": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDragEnd": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDragEnter": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDragLeave": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDragOver": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDragStart": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "onDrop": {
+          "type": "function",
+          "platforms": [
+            "react"
+          ]
+        },
+        "dragId": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "pointerDrag": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "handlePointerDrag": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "tag": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "p",
+            "span",
+            "div",
+            "tr",
+            "th",
+            "td",
+            "thead",
+            "col",
+            "tbody"
+          ],
+          "default": "div"
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Draggable } from 'playbook-ui'",

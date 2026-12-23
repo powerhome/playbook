@@ -13,11 +13,11 @@ export default class PbDatePicker extends PbEnhancedElement {
   }
 
   setValidationMessage() {
-    const validationMessage = this.element.dataset?.validationMessage;
+    const validationMessage = (this.element as HTMLElement).dataset?.validationMessage;
     const inputElement = this.element.querySelector("input");
 
     if (validationMessage) {
-      const setErrorTextContent = (text, timeout) => {
+      const setErrorTextContent = (text: string, timeout: number) => {
         setTimeout(() => {
           const errorMessageElement = this.element.querySelector(SELECT_VALIDATION_MESSAGE_CLASS);
           if (errorMessageElement) {
@@ -29,7 +29,7 @@ export default class PbDatePicker extends PbEnhancedElement {
       };
 
       inputElement.addEventListener("change", (e) => {
-        if (!e.target.checkValidity()) {
+        if (!(e.target as HTMLInputElement).checkValidity()) {
           setErrorTextContent(validationMessage, 300);
         }
       });

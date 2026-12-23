@@ -19,7 +19,7 @@ type SelectOption = {
 type SelectProps = {
   aria?: { [key: string]: string },
   blankSelection?: string,
-  children?: Node,
+  children?: React.ReactNode,
   className?: string,
   compact?: boolean,
   data?: { [key: string]: string },

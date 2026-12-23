@@ -1,22 +1,20 @@
 {
   "template": "<Nav{{props}}>{{children}}</Nav>",
   "propTargets": {
-    "text": "NavItem.props",
-    "active": "NavItem.props",
-    "disabled": "NavItem.props",
-    "iconLeft": "NavItem.props",
-    "iconRight": "NavItem.props",
-    "imageUrl": "NavItem.props",
-    "target": "NavItem.props",
-    "fontSize": "NavItem.props",
-    "fontWeight": "NavItem.props",
-    "collapsible": "NavItem.props",
-    "collapsed": "NavItem.props",
-    "collapsibleTrail": "NavItem.props",
-    "highlighted_border": "NavItem.props",
-    "margin": "NavItem.props",
-    "marginY": "NavItem.props",
-    "paddingY": "NavItem.props"
+    "NavItem:iconLeft": "NavItem.props",
+    "NavItem:iconRight": "NavItem.props",
+    "NavItem:imageUrl": "NavItem.props",
+    "NavItem:target": "NavItem.props",
+    "NavItem:fontSize": "NavItem.props",
+    "NavItem:fontWeight": "NavItem.props",
+    "NavItem:disabled": "NavItem.props",
+    "NavItem:highlighted_border": "NavItem.props",
+    "NavItem:collapsible": "NavItem.props",
+    "NavItem:collapsed": "NavItem.props",
+    "NavItem:collapsibleTrail": "NavItem.props",
+    "NavItem:margin": "NavItem.props",
+    "NavItem:marginY": "NavItem.props",
+    "NavItem:paddingY": "NavItem.props"
   },
   "defaults": {
     "borderless": false,
@@ -27,23 +25,24 @@
     "link": "#",
     "title": "",
     "variant": "normal",
-    "active": false,
-    "disabled": false,
-    "collapsible": false,
-    "collapsed": true,
-    "collapsibleTrail": false,
-    "highlighted_border": true
+    "NavItem:collapsed": true,
+    "NavItem:target": "_self",
+    "NavItem:fontSize": "normal",
+    "NavItem:disabled": false,
+    "NavItem:highlighted_border": true
   },
   "children": {
     "editable": true,
     "default": "<NavItem link=\"#\" text=\"Photos\" />\n<NavItem link=\"#\" text=\"Music\" />\n<NavItem active link=\"#\" text=\"Video\" />\n<NavItem link=\"#\" text=\"Files\" />",
-    "propInjection": {
-      "component": "NavItem",
-      "propTarget": "NavItem.props",
-      "structureModes": [
-        "standard"
-      ]
-    }
+    "propInjection": [
+      {
+        "component": "NavItem",
+        "propTarget": "NavItem.props",
+        "structureModes": [
+          "standard"
+        ]
+      }
+    ]
   },
   "groups": [
     {
@@ -73,42 +72,40 @@
     {
       "name": "NavItem Content",
       "props": [
-        "text",
-        "iconLeft",
-        "iconRight",
-        "imageUrl",
-        "target"
+        "NavItem:iconLeft",
+        "NavItem:iconRight",
+        "NavItem:imageUrl",
+        "NavItem:target"
       ]
     },
     {
       "name": "NavItem State",
       "props": [
-        "active",
-        "disabled",
-        "highlighted_border"
+        "NavItem:disabled",
+        "NavItem:highlighted_border"
       ]
     },
     {
       "name": "NavItem Typography",
       "props": [
-        "fontSize",
-        "fontWeight"
+        "NavItem:fontSize",
+        "NavItem:fontWeight"
       ]
     },
     {
       "name": "NavItem Collapsible",
       "props": [
-        "collapsible",
-        "collapsed",
-        "collapsibleTrail"
+        "NavItem:collapsible",
+        "NavItem:collapsed",
+        "NavItem:collapsibleTrail"
       ]
     },
     {
       "name": "NavItem Spacing",
       "props": [
-        "margin",
-        "marginY",
-        "paddingY"
+        "NavItem:margin",
+        "NavItem:marginY",
+        "NavItem:paddingY"
       ]
     }
   ],
@@ -177,9 +174,8 @@
       "structureMode": "standard",
       "props": {
         "title": "Browse",
-        "active": true,
-        "iconLeft": "comments-alt",
-        "iconRight": "angle-down"
+        "NavItem:iconLeft": "comments-alt",
+        "NavItem:iconRight": "angle-down"
       },
       "children": "<NavItem link=\"#\" text=\"Messages\" />\n<NavItem link=\"#\" text=\"Music\" />\n<NavItem link=\"#\" text=\"Video\" />\n<NavItem link=\"#\" text=\"Files\" />"
     },
@@ -187,7 +183,7 @@
       "name": "NavItem Disabled",
       "structureMode": "standard",
       "props": {
-        "disabled": true
+        "NavItem:disabled": true
       },
       "children": "<NavItem link=\"#\" text=\"Disabled item\" />\n<NavItem link=\"#\" text=\"Music\" />\n<NavItem link=\"#\" text=\"Video\" />\n<NavItem link=\"#\" text=\"Files\" />"
     },
@@ -195,8 +191,8 @@
       "name": "NavItem Typography",
       "structureMode": "standard",
       "props": {
-        "fontSize": "small",
-        "fontWeight": "bolder"
+        "NavItem:fontSize": "small",
+        "NavItem:fontWeight": "bolder"
       },
       "children": "<NavItem link=\"#\" text=\"Small bolder item\" />\n<NavItem link=\"#\" text=\"Music\" />\n<NavItem link=\"#\" text=\"Video\" />\n<NavItem link=\"#\" text=\"Files\" />"
     },
@@ -207,8 +203,8 @@
       ],
       "structureMode": "standard",
       "props": {
-        "margin": "none",
-        "paddingY": "xxs"
+        "NavItem:margin": "none",
+        "NavItem:paddingY": "xxs"
       },
       "children": "<NavItem link=\"#\" text=\"Tight item\" />\n<NavItem link=\"#\" text=\"Music\" />\n<NavItem link=\"#\" text=\"Video\" />\n<NavItem link=\"#\" text=\"Files\" />"
     },
@@ -216,24 +212,21 @@
       "name": "Collapsible",
       "structureMode": "collapsible",
       "props": {
-        "active": true,
-        "collapsed": false,
-        "collapsible": true,
-        "iconLeft": "city",
-        "iconRight": "angle-down",
-        "text": "Overview"
+        "NavItem:collapsed": false,
+        "NavItem:collapsible": true,
+        "NavItem:iconLeft": "city",
+        "NavItem:iconRight": "angle-down"
       }
     },
     {
       "name": "Collapsible Trail",
       "structureMode": "collapsible",
       "props": {
-        "collapsible": true,
-        "collapsibleTrail": true,
-        "fontWeight": "bolder",
-        "iconLeft": "city",
-        "iconRight": "angle-down",
-        "text": "Overview"
+        "NavItem:collapsible": true,
+        "NavItem:collapsibleTrail": true,
+        "NavItem:fontWeight": "bolder",
+        "NavItem:iconLeft": "city",
+        "NavItem:iconRight": "angle-down"
       }
     },
     {
@@ -255,12 +248,12 @@
         "variant": "normal"
       }
     },
-    "collapsed": {
-      "requires": "collapsible",
+    "NavItem:collapsed": {
+      "requires": "NavItem:collapsible",
       "structureMode": "collapsible"
     },
-    "collapsibleTrail": {
-      "requires": "collapsible",
+    "NavItem:collapsibleTrail": {
+      "requires": "NavItem:collapsible",
       "structureMode": "collapsible"
     }
   },
@@ -358,16 +351,14 @@
         "platforms": [
           "react"
         ],
-        "template": "<Nav{{props}}>\n  <NavItem{{NavItem.props}}>\n    {{children}}\n  </NavItem>\n</Nav>",
+        "template": "<Nav{{props}}>\n  <NavItem{{NavItem.props}} text=\"Overview\">\n    {{children}}\n  </NavItem>\n</Nav>",
         "children": "<NavItem link=\"#\" text=\"City\" />\n<NavItem link=\"#\" text=\"People\" />\n<NavItem link=\"#\" text=\"Business\" />",
         "props": {
-          "active": true,
-          "collapsed": false,
-          "collapsible": true,
-          "iconLeft": "city",
-          "iconRight": "angle-down",
-          "link": "#",
-          "text": "Overview"
+          "NavItem:collapsed": false,
+          "NavItem:collapsible": true,
+          "NavItem:iconLeft": "city",
+          "NavItem:iconRight": "angle-down",
+          "link": "#"
         },
         "propTargets": {
           "link": "NavItem.props"
@@ -376,45 +367,55 @@
     }
   },
   "customProps": {
-    "text": {
+    "NavItem:iconRight": {
       "type": "string",
       "platforms": [
         "react"
       ]
     },
-    "active": {
-      "type": "boolean",
+    "NavItem:margin": {
+      "type": "enum",
       "platforms": [
         "react"
       ],
-      "default": false
+      "values": [
+        "none",
+        "xxs",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
     },
-    "disabled": {
-      "type": "boolean",
+    "NavItem:marginY": {
+      "type": "enum",
       "platforms": [
         "react"
       ],
-      "default": false
+      "values": [
+        "none",
+        "xxs",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
     },
-    "iconLeft": {
+    "NavItem:iconLeft": {
       "type": "string",
       "platforms": [
         "react"
       ]
     },
-    "iconRight": {
+    "NavItem:imageUrl": {
       "type": "string",
       "platforms": [
         "react"
       ]
     },
-    "imageUrl": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "target": {
+    "NavItem:target": {
       "type": "enum",
       "platforms": [
         "react"
@@ -424,9 +425,10 @@
         "_self",
         "_parent",
         "_top"
-      ]
+      ],
+      "default": "_self"
     },
-    "fontSize": {
+    "NavItem:fontSize": {
       "type": "enum",
       "platforms": [
         "react"
@@ -434,9 +436,10 @@
       "values": [
         "normal",
         "small"
-      ]
+      ],
+      "default": "normal"
     },
-    "fontWeight": {
+    "NavItem:fontWeight": {
       "type": "enum",
       "platforms": [
         "react"
@@ -447,36 +450,40 @@
         "bolder"
       ]
     },
-    "collapsible": {
+    "NavItem:disabled": {
       "type": "boolean",
       "platforms": [
         "react"
       ],
       "default": false
     },
-    "collapsed": {
+    "NavItem:highlighted_border": {
       "type": "boolean",
       "platforms": [
         "react"
       ],
       "default": true
     },
-    "collapsibleTrail": {
+    "NavItem:collapsible": {
       "type": "boolean",
       "platforms": [
         "react"
-      ],
-      "default": false
+      ]
     },
-    "highlighted_border": {
+    "NavItem:collapsed": {
       "type": "boolean",
       "platforms": [
         "react"
-      ],
-      "default": true
+      ]
     },
-    "margin": {
-      "type": "enum",
+    "NavItem:collapsibleTrail": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ]
+    },
+    "NavItem:paddingY": {
+      "type": "enum | responsive",
       "platforms": [
         "react"
       ],
@@ -487,69 +494,44 @@
         "sm",
         "md",
         "lg",
-        "xl"
-      ]
-    },
-    "marginY": {
-      "type": "enum",
-      "platforms": [
-        "react"
+        "xl",
+        "xxl",
+        "auto",
+        "initial",
+        "inherit"
       ],
-      "values": [
-        "none",
-        "xxs",
-        "xs",
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ]
+      "responsive": true,
+      "description": "Vertical padding (top + bottom).",
+      "example": "paddingY=\"none\" or paddingY={{ default: \"none\", md: \"xxs\" }}"
+    }
+  },
+  "propSyncOnEnable": {
+    "NavItem:collapsible": {
+      "structureMode": "collapsible"
     },
-    "paddingY": {
-      "type": "enum",
-      "platforms": [
-        "react"
-      ],
-      "values": [
-        "none",
-        "xxs",
-        "xs",
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ]
+    "NavItem:collapsed": {
+      "structureMode": "collapsible"
+    },
+    "NavItem:collapsibleTrail": {
+      "structureMode": "collapsible"
     }
   },
   "hiddenPropsByPlatform": {
     "rails": [
-      "text",
-      "active",
-      "disabled",
-      "iconLeft",
-      "iconRight",
-      "imageUrl",
-      "target",
-      "fontSize",
-      "fontWeight",
-      "collapsible",
-      "collapsed",
-      "collapsibleTrail",
-      "highlighted_border",
-      "margin",
-      "marginY",
-      "paddingY"
+      "NavItem:iconLeft",
+      "NavItem:iconRight",
+      "NavItem:imageUrl",
+      "NavItem:target",
+      "NavItem:fontSize",
+      "NavItem:fontWeight",
+      "NavItem:disabled",
+      "NavItem:highlighted_border",
+      "NavItem:collapsible",
+      "NavItem:collapsed",
+      "NavItem:collapsibleTrail",
+      "NavItem:margin",
+      "NavItem:marginY",
+      "NavItem:paddingY"
     ]
-  },
-  "propSyncOnEnable": {
-    "collapsible": {
-      "structureMode": "collapsible"
-    },
-    "collapsed": {
-      "structureMode": "collapsible"
-    },
-    "collapsibleTrail": {
-      "structureMode": "collapsible"
-    }
   }
 }

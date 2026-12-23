@@ -1,17 +1,19 @@
+// Kit order matters: rules that tie on specificity resolve by source order.
+// Kits once pulled in each other's full stylesheets, and the minifier kept the
+// last copy of each repeated block, so a shared kit's CSS landed after the last
+// kit that imported it (for example Body, Title and Avatar just before User).
+// Kits now import only mixins and tokens, and this list keeps that same order
+// so dist/playbook.css is unchanged. Keep a kit below the kits that used to
+// import it when reordering or adding kits.
 @import 'kits/pb_advanced_table/advanced_table';
-@import 'kits/pb_avatar/avatar';
 @import 'kits/pb_background/background';
 @import 'kits/pb_badge/badge';
-@import 'kits/pb_body/body';
 @import 'kits/pb_bread_crumbs/bread_crumbs';
-@import 'kits/pb_button/button';
 @import 'kits/pb_button_toolbar/button_toolbar';
-@import 'kits/pb_caption/caption';
-@import 'kits/pb_card/card';
 @import 'kits/pb_checkbox/checkbox';
+@import 'kits/pb_button/button';
 @import 'kits/pb_circle_icon_button/circle_icon_button';
 @import 'kits/pb_collapsible/collapsible';
-@import 'kits/pb_contact/contact';
 @import 'kits/pb_container/container';
 @import 'kits/pb_copy_button/copy_button';
 @import 'kits/pb_currency/currency';
@@ -41,7 +43,6 @@
 @import 'kits/pb_hashtag/hashtag';
 @import 'kits/pb_highlight/highlight';
 @import 'kits/pb_home_address_street/home_address_street';
-@import 'kits/pb_icon/icon';
 @import 'kits/pb_icon_circle/icon_circle';
 @import 'kits/pb_icon_stat_value/icon_stat_value';
 @import 'kits/pb_icon_value/icon_value';
@@ -69,6 +70,7 @@
 @import 'kits/pb_pb_circle_chart/pb_circle_chart';
 @import 'kits/pb_pb_gauge_chart/pb_gauge_chart';
 @import 'kits/pb_pb_line_graph/pb_line_graph';
+@import 'kits/pb_contact/contact';
 @import 'kits/pb_person/person';
 @import 'kits/pb_person_contact/person_contact';
 @import 'kits/pb_phone_number_input/phone_number_input';
@@ -81,6 +83,7 @@
 @import 'kits/pb_rich_text_editor/rich_text_editor';
 @import 'kits/pb_section_separator/section_separator';
 @import 'kits/pb_select/select';
+@import 'kits/pb_card/card';
 @import 'kits/pb_selectable_card/selectable_card';
 @import 'kits/pb_selectable_card_icon/selectable_card_icon';
 @import 'kits/pb_selectable_icon/selectable_icon';
@@ -93,18 +96,22 @@
 @import 'kits/pb_table/table';
 @import 'kits/pb_text_input/text_input';
 @import 'kits/pb_textarea/textarea';
+@import 'kits/pb_icon/icon';
 @import 'kits/pb_time/time';
 @import 'kits/pb_time_picker/time_picker';
 @import 'kits/pb_time_range_inline/time_range_inline';
+@import 'kits/pb_caption/caption';
 @import 'kits/pb_time_stacked/time_stacked';
 @import 'kits/pb_timeline/timeline';
 @import 'kits/pb_timestamp/timestamp';
-@import 'kits/pb_title/title';
 @import 'kits/pb_title_count/title_count';
 @import 'kits/pb_title_detail/title_detail';
 @import 'kits/pb_toggle/toggle';
 @import 'kits/pb_tooltip/tooltip';
 @import 'kits/pb_typeahead/typeahead';
+@import 'kits/pb_title/title';
+@import 'kits/pb_body/body';
+@import 'kits/pb_avatar/avatar';
 @import 'kits/pb_user/user';
 @import 'kits/pb_user_badge/user_badge';
 @import 'kits/pb_weekday_stacked/weekday_stacked';

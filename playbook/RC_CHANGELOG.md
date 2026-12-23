@@ -1,3 +1,119 @@
+# ✨ 18.7.0.pre.rc.2
+
+##### December 22, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.2](https://github.com/powerhome/playbook/tree/18.7.0-rc.2) full list of changes:
+
+**Enhancement:**
+
+- Kits: **Import Only Mixins and Tokens Across Kits** [\#7136](https://github.com/powerhome/playbook/pull/7136) ([nidaqg](https://github.com/nidaqg))
+- Ai Metadata: **Add Subcomponent Props to Kit Schemas and Props Tab** [\#7128](https://github.com/powerhome/playbook/pull/7128) ([kangaree](https://github.com/kangaree))
+
+**Bug Fixes:**
+
+- Filter: **Rails Interactive Applied Filters Default to Auto_submit: True** [\#7135](https://github.com/powerhome/playbook/pull/7135) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Background: **Validate Inline Css Values In Rails Background** [\#7127](https://github.com/powerhome/playbook/pull/7127) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Documentation:**
+
+- Website: **2026 Is a Wrap** [\#7142](https://github.com/powerhome/playbook/pull/7142) ([nidaqg](https://github.com/nidaqg))
+- Playground: **Playbook Website: Add a Rails Playground for Advanced Table** [\#7137](https://github.com/powerhome/playbook/pull/7137) ([nickamantia](https://github.com/nickamantia))
+- Changelog for Rc 18.7.0-rc.1 [\#7134](https://github.com/powerhome/playbook/pull/7134) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Dependencies:**
+
+- Upgrade Ruby from 3.4.10 to 3.4.13 [\#7141](https://github.com/powerhome/playbook/pull/7141) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.7.0-rc.1...18.7.0-rc.2)
+
+# ✨ 18.7.0.pre.rc.1
+
+##### December 21, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.1](https://github.com/powerhome/playbook/tree/18.7.0-rc.1) full list of changes:
+
+**Enhancement:**
+
+- Section Separator,overlay,timeline: **Reduce Compiled Css** [\#7120](https://github.com/powerhome/playbook/pull/7120) ([nidaqg](https://github.com/nidaqg))
+- Phone Number Input: **Lazy-load Intl-tel-input Utils** [\#7099](https://github.com/powerhome/playbook/pull/7099) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Table, Dropdown, Currency: **Collapse Multiplied Selectors** [\#7093](https://github.com/powerhome/playbook/pull/7093) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Rich Text Editor: **Validate Class and Link Target Values In Content Sanitizer** [\#7092](https://github.com/powerhome/playbook/pull/7092) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Playground: **Add Rails Playground for 12 Form Input Kits** [\#7121](https://github.com/powerhome/playbook/pull/7121) ([kangaree](https://github.com/kangaree))
+- Website: **Remove Legacy Building Blocks and Beta Redirect** [\#7119](https://github.com/powerhome/playbook/pull/7119) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Changelog for Rc 18.7.0-rc.0 [\#7113](https://github.com/powerhome/playbook/pull/7113) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Dependencies:**
+
+- Rich Text Editor: **Upgrade @tiptap/* to 3.35.2** [\#7112](https://github.com/powerhome/playbook/pull/7112) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.7.0-rc.0...18.7.0-rc.1)
+
+# ✨ 18.7.0.pre.rc.0
+
+##### December 16, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.0](https://github.com/powerhome/playbook/tree/18.7.0-rc.0) full list of changes:
+
+**Enhancement:**
+
+- React: **Mount Rails Kits With Createroot on React 18, Keep React 17 Support** [\#7082](https://github.com/powerhome/playbook/pull/7082) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Website: **Encode Route Params In Docs Loader Fetch Urls** [\#7110](https://github.com/powerhome/playbook/pull/7110) ([nidaqg](https://github.com/nidaqg))
+- Title Count: **Format Large Counts In Linear Time** [\#7102](https://github.com/powerhome/playbook/pull/7102) ([nidaqg](https://github.com/nidaqg))
+- Filter,dropdown,date Picker: **Sync Quickpick, Date Pickers and Interactive Applied Filters** [\#7098](https://github.com/powerhome/playbook/pull/7098) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Add Happy Holidays Page [\#7109](https://github.com/powerhome/playbook/pull/7109) ([kangaree](https://github.com/kangaree))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.6.0...18.7.0-rc.0)
+
+# ✨ 18.6.0.pre.rc.2
+
+##### December 10, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.6.0-rc.2](https://github.com/powerhome/playbook/tree/18.6.0-rc.2) full list of changes:
+
+**Bug Fixes:**
+
+- Docs: **Limit Request Params Passed to Prerendered Rails Examples** [\#7070](https://github.com/powerhome/playbook/pull/7070) ([nidaqg](https://github.com/nidaqg))
+- Icons: **Remove React-dom/server from Allicons** [\#7063](https://github.com/powerhome/playbook/pull/7063) ([nidaqg](https://github.com/nidaqg))
+- Pagination: **List Only Nearby Pages In Long Rails Mobile Dropdowns** [\#7054](https://github.com/powerhome/playbook/pull/7054) ([osxi](https://github.com/osxi))
+- Selectable Card: **Fix Global Props Applied Label Instead Of Wrapper** [\#7011](https://github.com/powerhome/playbook/pull/7011) ([nickamantia](https://github.com/nickamantia))
+
+**Documentation:**
+
+- Changelog for Rc 18.6.0-rc.1 [\#7059](https://github.com/powerhome/playbook/pull/7059) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+**Improvement:**
+
+- Css: **Halve Playbook.css by Collapsing Repeated Selector Lists With :is()** [\#7053](https://github.com/powerhome/playbook/pull/7053) ([nidaqg](https://github.com/nidaqg))
+
+**Dependencies:**
+
+- Deps: **Update Node-gyp to Resolve Tar Security Alerts** [\#7062](https://github.com/powerhome/playbook/pull/7062) ([nidaqg](https://github.com/nidaqg))
+- Deps: **Upgrades Playbook Icons** [\#7058](https://github.com/powerhome/playbook/pull/7058) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Dependencies: **Upgrade Typescript to 4.9.5 and Eslint from V7 to V10 With Flat Config** [\#7048](https://github.com/powerhome/playbook/pull/7048) ([nidaqg](https://github.com/nidaqg))
+- Dep: **Upgrade Vite from 7.3.7 to 8.3.8** [\#7021](https://github.com/powerhome/playbook/pull/7021) ([nidaqg](https://github.com/nidaqg))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.6.0-rc.1...18.6.0-rc.2)
+
 # ✨ 18.6.0.pre.rc.1
 
 ##### December 08, 2026

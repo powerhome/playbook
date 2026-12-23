@@ -36,7 +36,7 @@
                     "pb-filter-popover-id"  => popover_id,
                     "pb-filter-target"      => object.interactive_value(interactive_config, :target_input),
                     "pb-filter-value"       => filter[:value],
-                    "pb-filter-auto-submit" => object.interactive_value(interactive_config, :auto_submit),
+                    "pb-filter-auto-submit" => object.interactive_auto_submit?(interactive_config).to_s,
                   }
                   if is_date_picker
                     chip_data_attrs.merge!(

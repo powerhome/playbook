@@ -4,7 +4,9 @@ import { BaseOptions } from 'flatpickr/dist/types/options'
 import selectionTypePlugins from './selection_type_plugins'
 import timeSelectPlugin from './plugins/timeSelect'
 import quickPickPlugin from './plugins/quickPick'
-import { getAllIcons } from '../utilities/icons/allicons';
+import { DEFAULT_TIME_FORMAT } from './date_picker_format'
+import { applyPendingQuickPickDate, hasPendingQuickPickDate } from '../pb_dropdown/utilities/quickpickDateSync'
+import { angleDownString, angleLeftString, angleRightString } from '../utilities/icons/iconStrings';
 import {
   announceFloatingKitOpen,
   nextPortaledFloatingZIndex,
@@ -18,10 +20,16 @@ import {
   subscribeFloatingKitReposition,
 } from '../utilities/floatingPortalHosts'
 
-const { angleDown, angleLeft, angleRight } = getAllIcons()
-const angleDownString = angleDown.string
-const angleLeftString = angleLeft.string
-const angleRightString = angleRight.string
+type PendingChipDatesInput = HTMLElement & { _pbPendingDates?: { value: string, dates: Date[] } }
+
+// Set by a Rails interactive filter chip on a picker that hasn't initialized (e.g. inside a closed popover)
+const takePendingChipDates = (input: HTMLElement | null, preInitValue: string): Date[] | null => {
+  const target = input as PendingChipDatesInput | null
+  const pending = target?._pbPendingDates
+  if (!pending) return null
+  delete target._pbPendingDates
+  return pending.value === preInitValue ? pending.dates : null
+}
 
 const getPositionElement = (element: string | Element) => {
   return (typeof element === 'string') ? document.querySelectorAll(element)[0] : element
@@ -143,7 +151,7 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
     staticPosition = true,
     thisRangesEndToday = false,
     timeCaption = 'Select Time',
-    timeFormat = 'at h:i K',
+    timeFormat = DEFAULT_TIME_FORMAT,
     yearAscending,
     yearRange,
     controlsStartId,
@@ -512,9 +520,15 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   }
 
   const defaultDateValue: any = defaultDateGetter()
+  // Read before flatpickr overwrites the input with defaultDate
+  const preInitValue = existingInput instanceof HTMLInputElement ? existingInput.value : ''
+  // Dates a Rails interactive filter chip picked before this picker initialized, unless the input changed since
+  const pendingChipDates = takePendingChipDates(existingInput, preInitValue)
+  // A pending quickpick or chip date replaces defaultDate, so don't keep or restore an out-of-range default
+  const pendingReplacesDefault = Boolean(pendingChipDates) || hasPendingQuickPickDate(existingInput, preInitValue)
   // Only check for and out-of-range if user actually provided minDate/maxDate constraints
-  const isBeforeMin = minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
-  const isAfterMax = maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
+  const isBeforeMin = !pendingReplacesDefault && minDate && isDefaultDateBeforeMinDate(defaultDateValue, setMinDate)
+  const isAfterMax = !pendingReplacesDefault && maxDate && isDefaultDateAfterMaxDate(defaultDateValue, setMaxDate)
   
   // Store these values for use in onClose handler
   const hasOutOfRangeDefault = (isBeforeMin || isAfterMax) && defaultDateValue
@@ -594,6 +608,9 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
           if (defaultDate) {
             fp.setDate(defaultDate)
             yearChangeHook(fp)
+          } else {
+            // The native reset only empties the input; clear the calendar's selection too
+            fp.clear(false)
           }
         }, 0)
       })
@@ -823,6 +840,11 @@ const datePickerHelper = (config: DatePickerConfig, scrollContainer: string | HT
   }
 
   setupYearMonthDropdowns(picker)
+
+  // A linked Rails quickpick may have set this picker's date before it initialized (e.g. inside a closed popover)
+  applyPendingQuickPickDate(picker.input, preInitValue)
+  // Applied after init, so a form reset still restores defaultDate
+  if (pendingChipDates) picker.setDate(pendingChipDates, false)
 
   // === Automatic Sync Logic for 3 input range pattern===
 

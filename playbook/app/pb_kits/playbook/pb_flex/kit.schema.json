@@ -175,6 +175,81 @@
   },
   "globalProps": true,
   "globalEventProps": true,
+  "subcomponents": {
+    "FlexItem": {
+      "count": "many",
+      "props": {
+        "fixedSize": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ]
+        },
+        "grow": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "shrink": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        },
+        "flex": {
+          "type": "string | number",
+          "platforms": [
+            "react"
+          ],
+          "default": "none"
+        },
+        "order": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            "first",
+            "none"
+          ],
+          "default": "none"
+        },
+        "alignSelf": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "start",
+            "end",
+            "center",
+            "stretch"
+          ]
+        },
+        "displayFlex": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { Flex } from 'playbook-ui'",

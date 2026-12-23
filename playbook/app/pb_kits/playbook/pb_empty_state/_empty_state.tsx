@@ -1,6 +1,5 @@
 
 import React from "react"
-import ReactDOMServer from "react-dom/server"
 import classnames from "classnames"
 import { buildAriaProps, buildCss, buildDataProps, buildHtmlProps } from "../utilities/props"
 import { globalProps } from "../utilities/globalProps"
@@ -11,7 +10,7 @@ import Detail from "../pb_detail/_detail"
 import Flex from "../pb_flex/_flex"
 import FlexItem from "../pb_flex/_flex_item"
 import Image from "../pb_image/_image"
-import computer from "./docs/default_image/utils"
+import computer from "./utilities/computer_fly_no_branding.svg?raw"
 
 type EventHandler = (React.MouseEventHandler<HTMLElement>)
 
@@ -132,8 +131,7 @@ const EmptyState = (props: EmptyStateProps) => {
     const alignText = alignment === "center" ? "center" : alignment === "right" ? "right" : undefined
 
     const getSvgAsDataUrl = () => {
-      const svgString = ReactDOMServer.renderToStaticMarkup(computer)
-      const encodedSvg = encodeURIComponent(svgString)
+      const encodedSvg = encodeURIComponent(computer)
       return `data:image/svg+xml,${encodedSvg}`
     }
 

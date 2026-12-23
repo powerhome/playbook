@@ -7,23 +7,18 @@
     "modes": {
       "implicit": {
         "label": "Default",
-        "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}\n{{props}}\n/>",
-        "propTargets": {
-          "collapsibleTrail": "props",
-          "subRowHeaders": "props"
-        }
+        "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}\n{{props}}\n/>"
       },
       "explicit": {
         "label": "Subcomponent Structure",
+        "platforms": ["react"],
         "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}{{props}}\n>\n  <AdvancedTable.Header{{AdvancedTable.Header.props}} />\n  <AdvancedTable.Body\n{{AdvancedTable.Body.props}}\n  />\n</AdvancedTable>"
       }
     }
   },
-  "propTargets": {
-    "enableSorting": "AdvancedTable.Header.props",
-    "sortIcon": "AdvancedTable.Header.props",
-    "collapsibleTrail": "AdvancedTable.Body.props",
-    "subRowHeaders": "AdvancedTable.Body.props"
+  "subcomponentProps": {
+    "AdvancedTable.Header": { "target": "AdvancedTable.Header.props", "include": ["enableSorting", "sortIcon"] },
+    "AdvancedTable.Body": { "target": "AdvancedTable.Body.props", "include": ["collapsibleTrail", "subRowHeaders"] }
   },
   "dataPresets": {
     "presets": {
@@ -35,17 +30,20 @@
       "flat_no_subrows": {
         "label": "Flat rows (no sub-rows)",
         "columnDefinitionsFile": "advanced_table_column_definitions_standard.json",
-        "tableDataFile": "advanced_table_mock_data_no_subrows.json"
+        "tableDataFile": "advanced_table_mock_data_no_subrows.json",
+        "railsTableData": "@table_data_no_subrows"
       },
       "with_ids": {
         "label": "Data with row IDs",
         "columnDefinitionsFile": "advanced_table_column_definitions_standard.json",
-        "tableDataFile": "advanced_table_mock_data_with_id.json"
+        "tableDataFile": "advanced_table_mock_data_with_id.json",
+        "railsTableData": "@table_data_with_id"
       },
       "inline_loading": {
         "label": "Inline row loading",
         "columnDefinitionsFile": "advanced_table_column_definitions_standard.json",
-        "tableDataFile": "advanced_table_mock_data_inline_loading.json"
+        "tableDataFile": "advanced_table_mock_data_inline_loading.json",
+        "railsTableData": "@table_data_inline_loading"
       },
       "grouped_headers": {
         "label": "Grouped headers (nested columns)",
@@ -64,12 +62,56 @@
       },
       "column_sort": {
         "label": "Column Definitions with Sorting",
+        "platforms": ["react"],
         "columnDefinitionsFile": "advanced_table_column_definitions_standard_sort.json",
         "tableDataFile": "advanced_table_mock_data.json"
       },
       "column_styling": {
         "label": "Column Styling",
+        "platforms": ["react"],
         "columnDefinitionsFile": "advanced_table_column_definitions_styling.json",
+        "tableDataFile": "advanced_table_mock_data.json"
+      },
+      "sorting_rails": {
+        "label": "Default with Sorting",
+        "platforms": ["rails"],
+        "columnDefinitions": [
+          { "accessor": "year", "label": "Year", "cellAccessors": ["quarter", "month", "day"], "sort_menu": [{ "item": "Year", "link": "#", "active": false, "direction": "asc" }, { "item": "Year", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "newEnrollments", "label": "New Enrollments" },
+          { "accessor": "scheduledMeetings", "label": "Scheduled Meetings" },
+          { "accessor": "attendanceRate", "label": "Attendance Rate" },
+          { "accessor": "completedClasses", "label": "Completed Classes" },
+          { "accessor": "classCompletionRate", "label": "Class Completion Rate" },
+          { "accessor": "graduatedStudents", "label": "Graduated Students" }
+        ],
+        "tableDataFile": "advanced_table_mock_data.json"
+      },
+      "column_sort_rails": {
+        "label": "Column Definitions with Sorting",
+        "platforms": ["rails"],
+        "columnDefinitions": [
+          { "accessor": "year", "label": "Year", "cellAccessors": ["quarter", "month", "day"] },
+          { "accessor": "newEnrollments", "label": "New Enrollments", "sort_menu": [{ "item": "New Enrollments", "link": "#", "active": false, "direction": "asc" }, { "item": "New Enrollments", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "scheduledMeetings", "label": "Scheduled Meetings", "sort_menu": [{ "item": "Scheduled Meetings", "link": "#", "active": false, "direction": "asc" }, { "item": "Scheduled Meetings", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "attendanceRate", "label": "Attendance Rate", "sort_menu": [{ "item": "Attendance Rate", "link": "#", "active": false, "direction": "asc" }, { "item": "Attendance Rate", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "completedClasses", "label": "Completed Classes", "sort_menu": [{ "item": "Completed Classes", "link": "#", "active": false, "direction": "asc" }, { "item": "Completed Classes", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "classCompletionRate", "label": "Class Completion Rate", "sort_menu": [{ "item": "Class Completion Rate", "link": "#", "active": false, "direction": "asc" }, { "item": "Class Completion Rate", "link": "#", "active": false, "direction": "desc" }] },
+          { "accessor": "graduatedStudents", "label": "Graduated Students", "sort_menu": [{ "item": "Graduated Students", "link": "#", "active": false, "direction": "asc" }, { "item": "Graduated Students", "link": "#", "active": false, "direction": "desc" }] }
+        ],
+        "tableDataFile": "advanced_table_mock_data.json"
+      },
+      "column_styling_rails": {
+        "label": "Column Styling",
+        "platforms": ["rails"],
+        "columnDefinitions": [
+          { "accessor": "year", "label": "Year", "cellAccessors": ["quarter", "month", "day"], "columnStyling": { "width": 124 } },
+          { "accessor": "newEnrollments", "label": "New Enrollments", "columnStyling": { "headerAlignment": "left", "cellAlignment": "left" } },
+          { "accessor": "scheduledMeetings", "label": "Scheduled Meetings", "columnStyling": { "headerAlignment": "center", "cellAlignment": "center" } },
+          { "accessor": "attendanceRate", "label": "Attendance Rate", "columnStyling": { "cellBackgroundColor": "category_1", "headerBackgroundColor": "category_1", "fontColor": "white" } },
+          { "accessor": "completedClasses", "label": "Completed Classes" },
+          { "accessor": "classCompletionRate", "label": "Class Completion Rate" },
+          { "accessor": "graduatedStudents", "label": "Graduated Students", "columnStyling": { "fontColor": "red" } }
+        ],
         "tableDataFile": "advanced_table_mock_data.json"
       }
     }
@@ -80,6 +122,9 @@
     "pagination",
     "paginationProps"
   ],
+  "hiddenPropsByPlatform": {
+    "rails": ["tableData", "actions"]
+  },
   "requiredProps": {
     "columnDefinitionsFile": "advanced_table_column_definitions_standard.json",
     "tableDataFile": "advanced_table_mock_data.json"
@@ -88,10 +133,10 @@
     "inlineRowLoading": { "dataPreset": "inline_loading" },
     "selectableRows": { "dataPreset": "with_ids" },
     "onRowSelectionChange": { "dataPreset": "with_ids" },
-    "enableSorting": { "structureMode": "explicit" },
-    "sortIcon": { "structureMode": "explicit" },
-    "collapsibleTrail": { "structureMode": "explicit" },
-    "subRowHeaders": { "structureMode": "explicit" },
+    "AdvancedTable.Header:enableSorting": { "structureMode": "explicit" },
+    "AdvancedTable.Header:sortIcon": { "structureMode": "explicit" },
+    "AdvancedTable.Body:collapsibleTrail": { "structureMode": "explicit" },
+    "AdvancedTable.Body:subRowHeaders": { "structureMode": "explicit" },
     "columnVisibilityControl": { "dataPreset": "with_ids_standard" },
     "rowStyling": { "dataPreset": "with_ids" }
   },
@@ -100,7 +145,7 @@
     "default": ""
   },
   "defaults": {
-    "collapsibleTrail": true,
+    "AdvancedTable.Body:collapsibleTrail": true,
     "columnVisibilityControl": {
       "default": true
     },
@@ -131,12 +176,12 @@
     {
       "name": "Sorting",
       "props": [
-        "enableSorting",
+        "AdvancedTable.Header:enableSorting",
         "enableSortingRemoval",
         "sortParentOnly",
         "customSort",
         "onCustomSortClick",
-        "sortIcon"
+        "AdvancedTable.Header:sortIcon"
       ]
     },
     {
@@ -193,7 +238,7 @@
     },
     {
       "name": "AdvancedTable.Body",
-      "props": ["collapsibleTrail", "subRowHeaders"]
+      "props": ["AdvancedTable.Body:collapsibleTrail", "AdvancedTable.Body:subRowHeaders"]
     }
   ],
   "presets": [
@@ -204,10 +249,17 @@
     },
     {
       "name": "With Sorting",
+      "platforms": ["react"],
       "dataPreset": "default",
       "props": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
+    },
+    {
+      "name": "With Sorting",
+      "platforms": ["rails"],
+      "dataPreset": "sorting_rails",
+      "props": {}
     },
     {
       "name": "Selectable Rows",
@@ -221,11 +273,12 @@
       "structureMode": "explicit",
       "dataPreset": "default",
       "props": {
-        "subRowHeaders": ["Quarter", "Month", "Day"]
+        "AdvancedTable.Body:subRowHeaders": ["Quarter", "Month", "Day"]
       }
     },
     {
       "name": "Loading State",
+      "platforms": ["react"],
       "dataPreset": "default",
       "props": {
         "loading": true,
@@ -233,17 +286,37 @@
       }
     },
     {
+      "name": "Loading State",
+      "platforms": ["rails"],
+      "dataPreset": "default",
+      "props": {
+        "loading": true
+      }
+    },
+    {
       "name": "Sorting by Column",
       "structureMode": "explicit",
       "dataPreset": "column_sort",
       "props": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
+    },
+    {
+      "name": "Sorting by Column",
+      "platforms": ["rails"],
+      "dataPreset": "column_sort_rails",
+      "props": {}
     },
     {
       "name": "Column Styling",
       "structureMode": "explicit",
       "dataPreset": "column_styling",
+      "props": {}
+    },
+    {
+      "name": "Column Styling",
+      "platforms": ["rails"],
+      "dataPreset": "column_styling_rails",
       "props": {}
     }
   ],
@@ -269,19 +342,19 @@
         "showActionsBar": true
       }
     },
-    "enableSorting": {
+    "AdvancedTable.Header:enableSorting": {
       "structureMode": "explicit"
     },
-    "sortIcon": {
+    "AdvancedTable.Header:sortIcon": {
       "structureMode": "explicit",
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
-    "collapsibleTrail": {
+    "AdvancedTable.Body:collapsibleTrail": {
       "structureMode": "explicit"
     },
-    "subRowHeaders": {
+    "AdvancedTable.Body:subRowHeaders": {
       "structureMode": "explicit"
     },
     "onExpandByDepthClick": {
@@ -294,22 +367,22 @@
     },
     "enableSortingRemoval": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "sortControl": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "customSort": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "sortParentOnly": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     }
   },
@@ -317,7 +390,14 @@
     "advanced_table_import": {
       "when": {},
       "message": "AdvancedTable is imported from playbook-ui/advanced-table so apps can keep TanStack out of the main playbook-ui bundle until this kit is used.",
-      "type": "info"
+      "type": "info",
+      "platforms": ["react"]
+    },
+    "rails_table_data": {
+      "when": {},
+      "message": "table_data is your array of row hashes (nested rows go in children). The copied ERB uses the docs mock data variable, so swap it for your own data. Edit columnDefinitions to change the columns.",
+      "type": "info",
+      "platforms": ["rails"]
     },
     "sorting_info": {
       "when": {
@@ -328,12 +408,21 @@
     },
     "header_sorting_info": {
       "when": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       },
       "message": "Header sorting UI is only applied in \"Subcomponent Structure\" mode (explicit Header and Body). For sorting by column, pass columnDefinitions with enableSort: true to the columnDefinitions array. Click 'sorting by column' to see an example.",
       "type": "info"
     },
+    "selectable_info_rails": {
+      "platforms": ["rails"],
+      "when": {
+        "selectableRows": true
+      },
+      "message": "Select a row to show the action bar. It is on by default; turn showActionsBar off to remove it. The export and delete buttons are examples passed to actions, and the script in the copied ERB handles their clicks.",
+      "type": "info"
+    },
     "selectable_info": {
+      "platforms": ["react"],
       "when": {
         "selectableRows": true
       },

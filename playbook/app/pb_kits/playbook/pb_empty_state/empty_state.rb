@@ -98,7 +98,7 @@ module Playbook
       end
 
       def default_image_data_uri
-        svg_path = __dir__.then { |d| File.join(d, "docs", "default_image", "computer_fly_no_branding.svg") }
+        svg_path = __dir__.then { |d| File.join(d, "utilities", "computer_fly_no_branding.svg") }
         svg      = File.read(svg_path)
         encoded  = ERB::Util.url_encode(svg)
         "data:image/svg+xml,#{encoded}"

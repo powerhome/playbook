@@ -33,6 +33,7 @@ import {
 import { generateRailsCode } from "../RailsCodeGenerator";
 import { formatChildrenForRailsEditor } from "../jsxChildrenToRails";
 import { EXCLUDED_PROPS, GLOBAL_PROP_GROUPS } from "../constants";
+import { isSubcomponentControlAvailable } from "../subcomponentControls";
 
 interface Example {
   example_key: string;
@@ -83,8 +84,11 @@ export const usePlaygroundState = ({
       presetIndex != null && playgroundConfig?.presets?.[presetIndex]
         ? playgroundConfig.presets[presetIndex]
         : null;
-    return preset?.structureMode ?? fallback;
-  }, [playgroundConfig]);
+    const modeKey = preset?.structureMode ?? fallback;
+    // A mode tagged for another tab (e.g. Filter's React-only default) must not
+    // add its props here, or they end up in this tab's code.
+    return modeFitsPlatform(modeKey) ? modeKey : null;
+  }, [playgroundConfig, modeFitsPlatform]);
 
   const getDataPresetForPreset = useCallback((presetIndex: number | null, fallback: string | null): string | null => {
     const preset =
@@ -286,11 +290,13 @@ export const usePlaygroundState = ({
   const availableDataPresets = useMemo(() => {
     const presets = playgroundConfig?.dataPresets?.presets;
     if (!presets) return [];
-    return Object.entries(presets).map(([key, preset]) => ({
-      key,
-      label: preset.label,
-    }));
-  }, [playgroundConfig]);
+    return Object.entries(presets)
+      .filter(([, preset]) => !preset.platforms || preset.platforms.includes(platform))
+      .map(([key, preset]) => ({
+        key,
+        label: preset.label,
+      }));
+  }, [playgroundConfig, platform]);
 
   // Handlers
   const handlePropChange = useCallback(
@@ -298,9 +304,11 @@ export const usePlaygroundState = ({
       if (requiredPropNames.has(name) && !value.enabled) {
         return;
       }
+      // The Rails preview and copied ERB take their rows from the data preset, so
+      // a column edit there must keep it. An edited value still counts as modified.
       if (
         playgroundConfig?.dataPresets &&
-        (name === "columnDefinitions" || name === "tableData")
+        (name === "tableData" || (name === "columnDefinitions" && platform !== "rails"))
       ) {
         setActiveDataPresetKey(null);
       }
@@ -349,6 +357,7 @@ export const usePlaygroundState = ({
       activeDataPresetKey,
       activeStructureMode,
       getChildrenForState,
+      platform,
     ]
   );
 
@@ -450,8 +459,8 @@ export const usePlaygroundState = ({
   const activePlatformPresetIndex = useMemo(() => {
     if (activePresetIndex == null || !playgroundConfig?.presets) return null;
 
-    const activeName = playgroundConfig.presets[activePresetIndex]?.name;
-    const idx = platformPresets.findIndex((preset) => preset.name === activeName);
+    // Match by object, not name: React and Rails presets can share a name.
+    const idx = platformPresets.indexOf(playgroundConfig.presets[activePresetIndex]);
     return idx >= 0 ? idx : null;
   }, [activePresetIndex, playgroundConfig?.presets, platformPresets]);
 
@@ -460,9 +469,7 @@ export const usePlaygroundState = ({
       const preset = platformPresets[platformIndex];
       if (!preset || !playgroundConfig?.presets) return;
 
-      const originalIndex = playgroundConfig.presets.findIndex(
-        (candidate) => candidate.name === preset.name,
-      );
+      const originalIndex = playgroundConfig.presets.indexOf(preset);
       if (originalIndex >= 0) {
         applyPreset(originalIndex);
       }
@@ -473,17 +480,15 @@ export const usePlaygroundState = ({
   useEffect(() => {
     if (platform !== "rails" || activePresetIndex == null) return;
 
-    const activeName = playgroundConfig?.presets?.[activePresetIndex]?.name;
-    if (!activeName || platformPresets.some((preset) => preset.name === activeName)) {
+    const activePreset = playgroundConfig?.presets?.[activePresetIndex];
+    if (!activePreset || platformPresets.includes(activePreset)) {
       return;
     }
 
     const fallbackPreset = platformPresets[0];
     if (!fallbackPreset || !playgroundConfig?.presets) return;
 
-    const fallbackIndex = playgroundConfig.presets.findIndex(
-      (preset) => preset.name === fallbackPreset.name,
-    );
+    const fallbackIndex = playgroundConfig.presets.indexOf(fallbackPreset);
     if (fallbackIndex >= 0) {
       applyPreset(fallbackIndex);
     }
@@ -528,8 +533,7 @@ export const usePlaygroundState = ({
     Object.entries(hintConfig).forEach(([id, hint]) => {
       if (hint.platforms && !hint.platforms.includes(platform)) return;
       if (hint.presetName != null) {
-        const idx = presets.findIndex((p) => p.name === hint.presetName);
-        if (idx < 0 || activePresetIndex !== idx) {
+        if (activePresetIndex == null || presets[activePresetIndex]?.name !== hint.presetName) {
           return;
         }
       } else if (hint.presetIndex != null) {
@@ -561,19 +565,37 @@ export const usePlaygroundState = ({
     [resolveChildren, activePresetIndex, activeStructureMode]
   );
 
+  // Required props are always on, so only an edited value (e.g. a column
+  // label in columnDefinitions) counts as modified.
+  const baselineRequiredValues = useMemo(
+    () => buildPlaygroundPropValues(playgroundConfig, requiredProps, activeDataPresetKey, activeStructureMode, activePresetIndex),
+    [playgroundConfig, requiredProps, activeDataPresetKey, activeStructureMode, activePresetIndex]
+  );
+
   const hasModifiedProps = useMemo(
     () =>
-      Object.entries(propValues).some(
-        ([name, p]) => p.enabled && !requiredPropNames.has(name)
-      ) || children !== baselineChildren,
-    [propValues, requiredPropNames, children, baselineChildren]
+      Object.entries(propValues).some(([name, p]) =>
+        requiredPropNames.has(name)
+          ? JSON.stringify(p.value) !== JSON.stringify(baselineRequiredValues[name]?.value)
+          : p.enabled
+      ) ||
+      children !== baselineChildren ||
+      // Other sample data no longer matches the default example's source.
+      activeDataPresetKey !== initialDataPresetKey ||
+      // A children-only Rails preset (e.g. Form Group) enables no props, but it is
+      // still not the default example, so it needs the Reset button.
+      (platform === "rails" && activePresetIndex !== firstPresetIndex),
+    [propValues, requiredPropNames, baselineRequiredValues, children, baselineChildren, activeDataPresetKey, initialDataPresetKey, platform, activePresetIndex, firstPresetIndex]
   );
 
   const showChildren = useMemo(() => {
     const template = currentStructureMode?.template ?? playgroundConfig?.template;
 
     if (playgroundConfig?.children) {
-      if (template && !template.includes("{{children}}")) return false;
+      // A tab listed in editablePlatforms opts in on purpose. Filter's Rails tab has
+      // no structure mode, so its base template (`<Filter{{props}} />`) has no slot.
+      const platformOptIn = Boolean(playgroundConfig.children.editablePlatforms?.includes(platform));
+      if (!platformOptIn && template && !template.includes("{{children}}")) return false;
 
       if (playgroundConfig.children.hideWhenPropSet) {
         const shouldHide = playgroundConfig.children.hideWhenPropSet.some(
@@ -581,19 +603,10 @@ export const usePlaygroundState = ({
         );
         if (shouldHide) return false;
       }
-      return playgroundConfig.children.editable;
+      return playgroundConfig.children.editable || platformOptIn;
     }
     return needsChildren(kitName);
-  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template]);
-
-  // Grouped props
-  const groupedProps = useMemo(() => {
-    const groups = playgroundConfig?.groups;
-    if (!groups || groups.length === 0) {
-      return [{ name: "", props: Object.entries(playgroundProps) }];
-    }
-    return groupPropDefinitions(playgroundProps, groups);
-  }, [playgroundProps, playgroundConfig?.groups]);
+  }, [kitName, playgroundConfig, propValues, currentStructureMode?.template, platform]);
 
   const groupedGlobalProps = useMemo(
     () => groupPropDefinitions(globalProps, GLOBAL_PROP_GROUPS),
@@ -610,6 +623,26 @@ export const usePlaygroundState = ({
     const modeTargets = currentStructureMode?.propTargets ?? {};
     return { ...base, ...modeTargets };
   }, [playgroundConfig?.propTargets, currentStructureMode?.propTargets]);
+
+  // Grouped props. Subcomponent controls with nowhere to go in this structure mode are hidden.
+  const groupedProps = useMemo(() => {
+    const available = Object.fromEntries(
+      Object.entries(playgroundProps).filter(([name]) =>
+        isSubcomponentControlAvailable(name, {
+          template: activeTemplate,
+          propTargets: activePropTargets,
+          propInjection: playgroundConfig?.children?.propInjection,
+          structureMode: activeStructureMode,
+          propSyncOnEnable: playgroundConfig?.propSyncOnEnable,
+        })
+      )
+    );
+    const groups = playgroundConfig?.groups;
+    if (!groups || groups.length === 0) {
+      return [{ name: "", props: Object.entries(available) }];
+    }
+    return groupPropDefinitions(available, groups);
+  }, [playgroundProps, playgroundConfig?.groups, playgroundConfig?.children?.propInjection, playgroundConfig?.propSyncOnEnable, activeTemplate, activePropTargets, activeStructureMode]);
 
   const activePropAliases = useMemo(() => {
     const base = playgroundConfig?.propAliases ?? {};
@@ -644,8 +677,12 @@ export const usePlaygroundState = ({
       // Match railsPreviewPayload so copied ERB renders what the preview shows.
       children: showChildren ? children : undefined,
       structureMode: activeStructureMode,
+      tableDataVariable: activeDataPresetKey
+        ? playgroundConfig?.dataPresets?.presets?.[activeDataPresetKey]?.railsTableData
+        : undefined,
+      presetColumnDefinitions: baselineRequiredValues.columnDefinitions?.value,
     });
-  }, [platform, kitName, propValuesForCodegen, allPropDefinitions, children, showChildren, activeStructureMode]);
+  }, [platform, kitName, propValuesForCodegen, allPropDefinitions, children, showChildren, activeStructureMode, activeDataPresetKey, playgroundConfig?.dataPresets, baselineRequiredValues]);
 
   // Code generation
   const generatedDisplayCode = useMemo(() => {
@@ -741,6 +778,8 @@ export const usePlaygroundState = ({
 
     Object.entries(propValuesForCodegen).forEach(([name, propValue]) => {
       if (!propValue.enabled) return;
+      // The server renders table data from data_preset, not from sent rows.
+      if (name === "tableData" && playgroundConfig?.dataPresets) return;
 
       if (globalProps[name]) {
         global_props[name] = propValue.value;
@@ -754,8 +793,9 @@ export const usePlaygroundState = ({
       global_props,
       children: showChildren && children.trim() ? children : undefined,
       structure_mode: activeStructureMode,
+      ...(playgroundConfig?.dataPresets ? { data_preset: activeDataPresetKey } : {}),
     };
-  }, [propValuesForCodegen, globalProps, showChildren, children, activeStructureMode]);
+  }, [propValuesForCodegen, globalProps, showChildren, children, activeStructureMode, playgroundConfig?.dataPresets, activeDataPresetKey]);
 
   const handleStructureModeChange = useCallback(
     (modeKey: string) => {

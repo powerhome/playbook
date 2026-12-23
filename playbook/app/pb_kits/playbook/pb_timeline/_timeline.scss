@@ -189,16 +189,12 @@ $gap_lg: $height_from_top + $space_lg;
     }
 }
 
-.pb_timeline_kit_vertical,
-.pb_timeline_kit_vertical_with_date,
-.pb_timeline_kit_vertical_gap_xs,
-.pb_timeline_kit_vertical_gap_sm,
-.pb_timeline_kit_vertical_gap_md,
-.pb_timeline_kit_vertical_gap_lg,
-.pb_timeline_kit_vertical_with_date_gap_xs,
-.pb_timeline_kit_vertical_with_date_gap_sm,
-.pb_timeline_kit_vertical_with_date_gap_md,
-.pb_timeline_kit_vertical_with_date_gap_lg {
+// A timeline has exactly one of these classes. The with-date classes are
+// doubled to keep the specificity their rules had when they were nested here.
+$timeline_vertical: ":is(.pb_timeline_kit_vertical, .pb_timeline_kit_vertical_with_date, .pb_timeline_kit_vertical_gap_xs, .pb_timeline_kit_vertical_gap_sm, .pb_timeline_kit_vertical_gap_md, .pb_timeline_kit_vertical_gap_lg, .pb_timeline_kit_vertical_with_date_gap_xs, .pb_timeline_kit_vertical_with_date_gap_sm, .pb_timeline_kit_vertical_with_date_gap_md, .pb_timeline_kit_vertical_with_date_gap_lg)";
+$timeline_vertical_with_date: ":is(.pb_timeline_kit_vertical_with_date.pb_timeline_kit_vertical_with_date, .pb_timeline_kit_vertical_with_date_gap_xs.pb_timeline_kit_vertical_with_date_gap_xs, .pb_timeline_kit_vertical_with_date_gap_sm.pb_timeline_kit_vertical_with_date_gap_sm, .pb_timeline_kit_vertical_with_date_gap_md.pb_timeline_kit_vertical_with_date_gap_md, .pb_timeline_kit_vertical_with_date_gap_lg.pb_timeline_kit_vertical_with_date_gap_lg)";
+
+#{$timeline_vertical} {
     @include flex_wrapper(column);
     align-items: flex-start;
     align-self: auto;
@@ -249,60 +245,56 @@ $gap_lg: $height_from_top + $space_lg;
         @include timeline_left_block($space_lg, 0px);
         @include timeline_right_block($space_lg);
     }
+}
 
-    &.pb_timeline_kit_vertical_with_date,
-    &.pb_timeline_kit_vertical_with_date_gap_xs,
-    &.pb_timeline_kit_vertical_with_date_gap_sm,
-    &.pb_timeline_kit_vertical_with_date_gap_md,
-    &.pb_timeline_kit_vertical_with_date_gap_lg {
-        @include flex_wrapper(column);
-        align-items: flex-start;
-        align-self: auto;
+#{$timeline_vertical_with_date} {
+    @include flex_wrapper(column);
+    align-items: flex-start;
+    align-self: auto;
 
-        >div:last-child {
-            .pb_timeline_item_step {
-                .pb_timeline_item_connector {
-                    opacity: 0;
-                }
+    >div:last-child {
+        .pb_timeline_item_step {
+            .pb_timeline_item_connector {
+                opacity: 0;
+            }
+        }
+    }
+
+    .pb_timeline_item_kit_solid {
+        @include flex_wrapper(row);
+
+        flex-basis: 100%;
+
+        .pb_timeline_item_step {
+            @include timeline_item_step_base(column, center, 0, $space_sm);
+            align-content: flex-start;
+
+            .pb_timeline_item_connector {
+                @include pb_timeline_line_solid($connector_width,
+                    $connector_width,
+                    $icon_margin 0 $icon_margin 0);
             }
         }
 
-        .pb_timeline_item_kit_solid {
-            @include flex_wrapper(row);
+        @include timeline_left_block($space_lg, auto, $space_lg);
+        @include timeline_right_block($space_lg);
+    }
 
-            flex-basis: 100%;
+    .pb_timeline_item_kit_dotted {
+        flex-basis: 100%;
 
-            .pb_timeline_item_step {
-                @include timeline_item_step_base(column, center, 0, $space_sm);
-                align-content: flex-start;
+        .pb_timeline_item_step {
+            @include timeline_item_step_base(column, center, 0, $space_sm);
 
-                .pb_timeline_item_connector {
-                    @include pb_timeline_line_solid($connector_width,
-                        $connector_width,
-                        $icon_margin 0 $icon_margin 0);
-                }
+            .pb_timeline_item_connector {
+                @include pb_timeline_line_dotted_vertical($connector_width,
+                    $connector_width,
+                    $icon_margin 0 $icon_margin 0);
             }
-
-            @include timeline_left_block($space_lg, auto, $space_lg);
-            @include timeline_right_block($space_lg);
         }
 
-        .pb_timeline_item_kit_dotted {
-            flex-basis: 100%;
-
-            .pb_timeline_item_step {
-                @include timeline_item_step_base(column, center, 0, $space_sm);
-
-                .pb_timeline_item_connector {
-                    @include pb_timeline_line_dotted_vertical($connector_width,
-                        $connector_width,
-                        $icon_margin 0 $icon_margin 0);
-                }
-            }
-
-            @include timeline_left_block($space_lg, auto, $space_lg);
-            @include timeline_right_block($space_lg);
-        }
+        @include timeline_left_block($space_lg, auto, $space_lg);
+        @include timeline_right_block($space_lg);
     }
 }
 

@@ -133,8 +133,8 @@ const MultiLevelSelect = forwardRef<HTMLInputElement, MultiLevelSelectProps>(
       returnAllSelected = false,
       showCheckedChildren = true,
       treeData,
-      onChange = () => null,
-      onSelect = () => null,
+      onChange = () => undefined as void,
+      onSelect = () => undefined as void,
       placeholder: placeholderText = "Start typing...",
       selectedIds,
       variant = "multi",
@@ -640,7 +640,7 @@ const MultiLevelSelect = forwardRef<HTMLInputElement, MultiLevelSelectProps>(
       if (hasOptionsChild) {
         return React.Children.map(props.children, (child) => {
           if (
-            React.isValidElement(child) &&
+            React.isValidElement<{ items?: typeof items }>(child) &&
             child.type === MultiLevelSelect.Options
           ) {
             return React.cloneElement(child, { items });

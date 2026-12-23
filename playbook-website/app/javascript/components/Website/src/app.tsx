@@ -78,8 +78,14 @@ function IconsPage() {
   )
 }
 
-const router = createBrowserRouter(
-  createRoutesFromElements(
+const router = createBrowserRouter([
+  // Full screen, so it sits outside <App /> and its header and sidebar.
+  {
+    errorElement: <Error />,
+    lazy: () => import('./pages/Wrapped').then((mod) => ({ Component: mod.default })),
+    path: '/wrapped',
+  },
+  ...createRoutesFromElements(
     <Route
       element={<App />}
       errorElement={<Error />}
@@ -161,6 +167,10 @@ const router = createBrowserRouter(
         path="worldcup"
       />
       <Route
+        lazy={() => import('./pages/HappyHolidays').then((mod) => ({ Component: mod.default }))}
+        path="happyholidays"
+      />
+      <Route
         lazy={() => import('./pages/Changelog').then((mod) => ({ Component: mod.default }))}
         loader={ComponentsLoader}
         path="changelog"
@@ -210,7 +220,7 @@ const router = createBrowserRouter(
         path="*"
       />
     </Route>
-  )
-)
+  ),
+])
 
 export const Website = () => <RouterProvider router={router} />

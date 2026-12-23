@@ -71,6 +71,35 @@
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "ProgressStepItem": {
+      "count": "many",
+      "props": {
+        "status": {
+          "type": "enum",
+          "platforms": [
+            "react"
+          ],
+          "values": [
+            "complete",
+            "active",
+            "inactive",
+            "hidden"
+          ],
+          "default": "inactive"
+        },
+        "icon": {
+          "type": "string",
+          "platforms": [
+            "react"
+          ],
+          "default": "check"
+        }
+      },
+      "globalProps": true,
+      "globalEventProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { ProgressStep } from 'playbook-ui'",

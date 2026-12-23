@@ -1,5 +1,5 @@
 # syntax = docker/dockerfile:1.8.1
-FROM --platform=linux/amd64 ruby:3.4.10-bookworm@sha256:12d05ecb31a5704f02a6a7df77dab6dcae4be62efa09ef003ea36a307685b9bc AS base
+FROM --platform=linux/amd64 ruby:3.4.13-bookworm@sha256:5512629fe8166be5d6eef76af77e9cf64b035e8c2e0fd19b37364ce55c78738a AS base
 
 ENV TZ=America/New_York
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
@@ -85,7 +85,7 @@ RUN --mount=type=cache,id=playbook-bundler-gem-cache,uid=9999,gid=9999,target=/h
 
 FROM base as jsdeps
 
-COPY --link package.json .rubocop.yml .eslintrc.json .yarnrc.yml yarn.lock ./
+COPY --link package.json .rubocop.yml eslint.config.js .yarnrc.yml yarn.lock ./
 COPY --link .yarn ./.yarn
 COPY --link --chown=9999:9999 --from=jspackages /home/app/src /home/app/src
 COPY --link --chown=9999:9999 playbook-website/scripts/generate-icon-list.mjs /home/app/src/playbook-website/scripts/generate-icon-list.mjs

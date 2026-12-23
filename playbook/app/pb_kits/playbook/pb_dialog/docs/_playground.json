@@ -1,6 +1,15 @@
 {
   "template": "<Dialog{{props}}>{{children}}</Dialog>",
-  "propTargets": {},
+  "propTargets": {
+    "Dialog.Header:closeable": "Dialog.Header.props",
+    "Dialog.Header:separator": "Dialog.Header.props",
+    "Dialog.Header:spacing": "Dialog.Header.props",
+    "Dialog.Header:padding": "Dialog.Header.props",
+    "Dialog.Body:padding": "Dialog.Body.props",
+    "Dialog.Footer:separator": "Dialog.Footer.props",
+    "Dialog.Footer:spacing": "Dialog.Footer.props",
+    "Dialog.Footer:padding": "Dialog.Footer.props"
+  },
   "defaults": {
     "closeable": true,
     "fullHeight": false,
@@ -9,7 +18,12 @@
     "shouldCloseOnOverlayClick": true,
     "size": "md",
     "title": "Header Title is the Title Prop",
-    "text": "Hello Body Text, Nice to meet ya."
+    "text": "Hello Body Text, Nice to meet ya.",
+    "Dialog.Header:closeable": true,
+    "Dialog.Header:separator": true,
+    "Dialog.Header:spacing": "between",
+    "Dialog.Footer:separator": false,
+    "Dialog.Footer:spacing": "between"
   },
   "children": {
     "editable": true,
@@ -48,6 +62,29 @@
         "size",
         "status",
         "fullHeight"
+      ]
+    },
+    {
+      "name": "Dialog.Header props",
+      "props": [
+        "Dialog.Header:closeable",
+        "Dialog.Header:separator",
+        "Dialog.Header:spacing",
+        "Dialog.Header:padding"
+      ]
+    },
+    {
+      "name": "Dialog.Body props",
+      "props": [
+        "Dialog.Body:padding"
+      ]
+    },
+    {
+      "name": "Dialog.Footer props",
+      "props": [
+        "Dialog.Footer:separator",
+        "Dialog.Footer:spacing",
+        "Dialog.Footer:padding"
       ]
     }
   ],
@@ -171,7 +208,7 @@
       },
       "subcomponents": {
         "label": "Compound Components",
-        "template": "<Dialog opened={dialogOpen} onClose={closeDialog}{{props}}>\n  <Dialog.Header>Header Title inside Dialog.Header</Dialog.Header>\n  <Dialog.Body>{{children}}</Dialog.Body>\n  <Dialog.Footer>\n    <Button onClick={closeDialog}>Okay</Button>\n    <Button onClick={closeDialog} variant=\"link\">Cancel Button</Button>\n  </Dialog.Footer>\n</Dialog>",
+        "template": "<Dialog opened={dialogOpen} onClose={closeDialog}{{props}}>\n  <Dialog.Header{{Dialog.Header.props}}>Header Title inside Dialog.Header</Dialog.Header>\n  <Dialog.Body{{Dialog.Body.props}}>{{children}}</Dialog.Body>\n  <Dialog.Footer{{Dialog.Footer.props}}>\n    <Button onClick={closeDialog}>Okay</Button>\n    <Button onClick={closeDialog} variant=\"link\">Cancel Button</Button>\n  </Dialog.Footer>\n</Dialog>",
         "children": "Hello Body Text, Nice to meet ya.",
         "imports": [
           "Button"
@@ -183,5 +220,92 @@
   "hiddenProps": [
     "trigger",
     "portalClassName"
-  ]
+  ],
+  "customProps": {
+    "Dialog.Header:closeable": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
+    },
+    "Dialog.Header:separator": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
+    },
+    "Dialog.Header:spacing": {
+      "type": "enum",
+      "platforms": [
+        "react"
+      ],
+      "values": [
+        "none",
+        "between",
+        "around",
+        "evenly"
+      ],
+      "default": "between"
+    },
+    "Dialog.Header:padding": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
+    },
+    "Dialog.Body:padding": {
+      "type": "enum",
+      "platforms": [
+        "react"
+      ],
+      "values": [
+        "xxs",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "Dialog.Footer:separator": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": false
+    },
+    "Dialog.Footer:spacing": {
+      "type": "enum",
+      "platforms": [
+        "react"
+      ],
+      "values": [
+        "none",
+        "between",
+        "around",
+        "evenly"
+      ],
+      "default": "between"
+    },
+    "Dialog.Footer:padding": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "Dialog.Header:closeable",
+      "Dialog.Header:separator",
+      "Dialog.Header:spacing",
+      "Dialog.Header:padding",
+      "Dialog.Body:padding",
+      "Dialog.Footer:separator",
+      "Dialog.Footer:spacing",
+      "Dialog.Footer:padding"
+    ]
+  }
 }

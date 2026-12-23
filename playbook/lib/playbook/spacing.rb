@@ -123,9 +123,9 @@ module Playbook
       BREAK_METHOD_VALUES
     end
 
-    def spacing_props
+    def spacing_props(prop_map = SPACING_PROP_MAP)
       css = +""
-      SPACING_PROP_MAP.each do |prop_name, prefix|
+      prop_map.each do |prop_name, prefix|
         spacing_value = send(prop_name)
         next unless spacing_value
 

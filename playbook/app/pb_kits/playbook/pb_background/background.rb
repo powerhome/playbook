@@ -126,21 +126,73 @@ module Playbook
       prop :custom_color, type: Playbook::Props::String,
                           default: nil
 
+      # Plain color values only: hex, rgb()/rgba(), hsl()/hsla() or a named color.
+      SAFE_CSS_COLOR = %r{\A[#a-zA-Z0-9(),.%/ ]+\z}
+      # Keywords, lengths, percentages and calc(); nothing that can end the declaration.
+      SAFE_CSS_POSITION = %r{\A[a-zA-Z0-9(),.%+\-*/ ]+\z}
+      CSS_URL_SCHEME = /\A([a-z][a-z0-9+.-]*):/i
+      SAFE_CSS_URL_SCHEMES = %w[http https].freeze
+      # Characters that would end the quoted url('...') value.
+      CSS_URL_BREAKOUT = /['"()\\[:cntrl:]]/
+
       def classname
         generate_classname("pb_background_kit", image_classname, separator: " ")
       end
 
+      def background_style
+        declarations = []
+        if safe_image_url
+          declarations << "background-image: url('#{safe_image_url}')"
+          declarations << "background-repeat: #{background_repeat}"
+          declarations << "background-size: #{background_size}"
+        end
+        declarations << custom_background_color
+        declarations << html_options_style
+        declarations.compact_blank.join("; ").presence
+      end
+
       def custom_background_color
-        "background-color: #{custom_color};
-        background-position: #{background_position}"
+        declarations = []
+        declarations << "background-color: #{safe_custom_color}" if safe_custom_color
+        declarations << "background-position: #{safe_background_position}" if safe_background_position
+        declarations.join("; ")
       end
 
     private
 
       def image_classname
-        background_class = custom_color.present? ? "pb_background_custom_color" : "pb_background_color_#{background_color}"
-        background_class_lazy = image_url.present? && transition.present? ? " #{transition}" : ""
+        background_class = safe_custom_color ? "pb_background_custom_color" : "pb_background_color_#{background_color}"
+        background_class_lazy = safe_image_url && transition.present? ? " #{transition}" : ""
         "#{background_class}#{background_class_lazy}"
+      end
+
+      def safe_custom_color
+        css_value_matching(custom_color, SAFE_CSS_COLOR)
+      end
+
+      def safe_background_position
+        css_value_matching(background_position, SAFE_CSS_POSITION)
+      end
+
+      def css_value_matching(value, pattern)
+        value = value.to_s.strip
+        value if value.match?(pattern)
+      end
+
+      # Relative paths, http(s) and data:image/ URLs, with breakout characters percent-encoded.
+      def safe_image_url
+        url = image_url.to_s.strip
+        return if url.empty?
+
+        scheme = url[CSS_URL_SCHEME, 1]&.downcase
+        return unless scheme.nil? || SAFE_CSS_URL_SCHEMES.include?(scheme) || url.match?(%r{\Adata:image/}i)
+
+        url.gsub(CSS_URL_BREAKOUT) { |char| ERB::Util.url_encode(char) }
+      end
+
+      def html_options_style
+        style = html_options[:style]
+        style.is_a?(Hash) ? style.map { |key, value| "#{key.to_s.tr('_', '-')}: #{value}" }.join("; ") : style.to_s
       end
     end
   end

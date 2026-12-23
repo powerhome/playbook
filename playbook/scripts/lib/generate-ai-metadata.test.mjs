@@ -123,3 +123,177 @@ test('inline literal unions are unchanged', (t) => {
   });
   assert.deepEqual(tone.values, { react: ['a', 'b'], rails: ['a', 'b', 'c'] });
 });
+
+// =============================================================================
+// Subcomponents
+// =============================================================================
+
+const ROOT_TSX = `import { GlobalProps } from '../utilities/globalProps'
+import SampleItem from './_item'
+import { SampleHeader } from './subcomponents'
+
+type SampleHeaderLocalProps = {
+  striped?: boolean,
+} & GlobalProps
+
+const Title = (props: SampleHeaderLocalProps) => {
+  const { striped = false } = props
+  return null
+}
+
+type SampleProps = {
+  size?: "sm" | "lg",
+} & GlobalProps
+
+const Sample = (props: SampleProps) => {
+  const { size = "sm" } = props
+  return null
+}
+
+Sample.Item = SampleItem
+Sample.Header = SampleHeader
+Sample.Title = Title
+
+export default Sample
+`;
+
+const ITEM_TSX = `import { GlobalProps } from '../utilities/globalProps'
+import { GlobalEventProps } from '../utilities/globalEventProps'
+
+type SampleItemProps = {
+  size?: "xs" | "md",
+  label?: string,
+} & GlobalProps & GlobalEventProps
+
+const SampleItem = ({ size = "md", label }: SampleItemProps) => null
+
+export default SampleItem
+`;
+
+/** Writes a kit with subcomponents and returns its generated schema. `files` adds or replaces files. */
+function subcomponentSchema(t, { files = {}, kitsJs = '' } = {}) {
+  const kitsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'playbook-ai-metadata-'));
+  t.after(() => fs.rmSync(kitsDir, { recursive: true, force: true }));
+  const all = {
+    'pb_sample/_sample.tsx': ROOT_TSX,
+    'pb_sample/_item.tsx': ITEM_TSX,
+    'pb_sample/subcomponents/index.tsx': "export { default as SampleHeader } from './Header'\n",
+    'pb_sample/subcomponents/Header.tsx': 'type HeaderProps = {\n  sticky?: boolean,\n}\n\nconst Header: React.FC<HeaderProps> = ({ sticky }) => null\n\nexport default Header\n',
+    'pb_sample/_standalone_row.tsx': 'type RowProps = {\n  open?: boolean,\n}\n\nconst SampleRow = (props: RowProps) => null\n\nexport default SampleRow\n',
+    ...files,
+  };
+  for (const [file, content] of Object.entries(all)) {
+    fs.mkdirSync(path.dirname(path.join(kitsDir, file)), { recursive: true });
+    fs.writeFileSync(path.join(kitsDir, file), content);
+  }
+  const kitsJsFile = path.join(kitsDir, 'kits.js');
+  fs.writeFileSync(kitsJsFile, kitsJs);
+  return generateSchema('sample', { kitsDir, kitsJsFile });
+}
+
+test('subcomponents are keyed by the name developers write, with their own props', (t) => {
+  const schema = subcomponentSchema(t, {
+    kitsJs: "export { default as SampleRow } from '../pb_kits/playbook/pb_sample/_standalone_row'\n",
+  });
+
+  assert.deepEqual(Object.keys(schema.subcomponents), ['Sample.Item', 'Sample.Header', 'Sample.Title', 'SampleRow']);
+  assert.deepEqual(schema.subcomponents['Sample.Item'], {
+    count: 'many',
+    props: {
+      size: { type: 'enum', platforms: ['react'], values: ['xs', 'md'], default: 'md' },
+      label: { type: 'string', platforms: ['react'] },
+    },
+    globalProps: true,
+    globalEventProps: true,
+  });
+  assert.deepEqual(schema.subcomponents['Sample.Header'].props, { sticky: { type: 'boolean', platforms: ['react'] } });
+  assert.equal(schema.subcomponents['Sample.Header'].globalProps, false);
+  assert.equal(schema.subcomponents['Sample.Title'].props.striped.default, false);
+  assert.equal(schema.subcomponents.SampleRow.count, 'many');
+});
+
+test('a standalone export of an assigned subcomponent is recorded as an alias', (t) => {
+  const schema = subcomponentSchema(t, {
+    kitsJs: "export { default as SampleItem } from '../pb_kits/playbook/pb_sample/_item'\n",
+  });
+  assert.equal(schema.subcomponents.SampleItem, undefined);
+  assert.deepEqual(schema.subcomponents['Sample.Item'].aliases, ['SampleItem']);
+  assert.equal(schema.subcomponents['Sample.Header'].aliases, undefined);
+});
+
+test('root props only come from the root type; a subcomponent opting into GlobalEventProps does not opt in the kit', (t) => {
+  const schema = subcomponentSchema(t);
+  assert.deepEqual(Object.keys(schema.props), ['size']);
+  assert.deepEqual(schema.props.size.values, ['sm', 'lg']);
+  assert.equal(schema.props.size.default, 'sm');
+  assert.equal(schema.globalEventProps, undefined);
+});
+
+test('Object.assign and cast assignments are discovered', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: {
+      'pb_sample/_sample.tsx': ROOT_TSX
+        .replace(/Sample\.(Item|Header|Title) = \w+\n/g, '')
+        .replace('export default Sample', '(Sample as any).Item = SampleItem\nexport default Object.assign(Sample, { Header: SampleHeader })'),
+    },
+  });
+  assert.deepEqual(Object.keys(schema.subcomponents), ['Sample.Item', 'Sample.Header']);
+});
+
+test('assignments are found in the implementation file when the root file re-exports it', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: {
+      'pb_sample/_sample.tsx': "export type SampleProps = {\n  size?: \"sm\" | \"lg\",\n}\n\nexport { default } from './_impl'\n",
+      'pb_sample/_impl.tsx': ROOT_TSX,
+    },
+  });
+  assert.deepEqual(Object.keys(schema.subcomponents), ['Sample.Item', 'Sample.Header', 'Sample.Title']);
+});
+
+test('docs/_subcomponents.json overrides count and hides subcomponents', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: { 'pb_sample/docs/_subcomponents.json': JSON.stringify({ 'Sample.Header': { count: 'many' }, 'Sample.Title': { hidden: true } }) },
+  });
+  assert.equal(schema.subcomponents['Sample.Header'].count, 'many');
+  assert.equal(schema.subcomponents['Sample.Title'], undefined);
+});
+
+test('a typo in docs/_subcomponents.json fails', (t) => {
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Heading": { "count": "many" } }' } }),
+    /unknown subcomponent "Sample.Heading"/
+  );
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Header": { "count": "lots" } }' } }),
+    /must be "one" or "many"/
+  );
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Item": { "shared": "size" } }' } }),
+    /shared for "Sample.Item" must be an array/
+  );
+});
+
+test('docs/_subcomponents.json shared lists are accepted and stay out of the schema', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: { 'pb_sample/docs/_subcomponents.json': '{ "Sample.Item": { "shared": ["size"] } }' },
+  });
+  assert.equal(schema.subcomponents['Sample.Item'].shared, undefined);
+});
+
+test('an exported subcomponent whose props type cannot be parsed fails', (t) => {
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/_item.tsx': 'const SampleItem = (props: Missing) => null\nexport default SampleItem\n' } }),
+    /Sample\.Item: can't parse props type `Missing`/
+  );
+  assert.throws(
+    () => subcomponentSchema(t, { files: { 'pb_sample/_item.tsx': 'const SampleItem = ({ a, b }) => null\nexport default SampleItem\n' } }),
+    /Sample\.Item: can't parse props/
+  );
+});
+
+test('subcomponents without props of their own are left out', (t) => {
+  const schema = subcomponentSchema(t, {
+    files: { 'pb_sample/_item.tsx': 'const SampleItem = () => null\nexport default SampleItem\n' },
+  });
+  assert.equal(schema.subcomponents['Sample.Item'], undefined);
+});

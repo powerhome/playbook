@@ -32,6 +32,17 @@ RSpec.describe PagesController, type: :controller do
       expect(assigns(:extra_users).total_entries).to eq(2000)
     end
 
+    it "does not echo unknown query params into prerendered pagination links" do
+      @request.env["PATH_INFO"] = "/kits/pagination/rails"
+      get :application, params: { name: "pagination", platform: "rails", page: 3, sort: "year_asc", junk: "x" * 1000 }, format: :json
+
+      json = JSON.parse(response.body)
+      html = json["examples"].first["rendered"]
+      expect(html).not_to include("junk")
+      expect(html).to include("page=4", "sort=year_asc")
+      expect(json["params"]["junk"]).to be_present
+    end
+
     it "returns guide content for getting started dependencies guide" do
       @request.env["PATH_INFO"] = "/guides/getting_started/dependencies"
       get :application, params: { page: "dependencies" }, format: :json
@@ -120,6 +131,24 @@ RSpec.describe PagesController, type: :controller do
         expect(json["playground_kits"]).to be_an(Array)
         expect(json["playground_kits"]).not_to be_empty
       end
+
+      it "serves the generated playground config without merging the overrides over it" do
+        @request.env["PATH_INFO"] = "/kits/card/react"
+        get :application, params: { name: "card", platform: "react" }, format: :json
+
+        groups = JSON.parse(response.body).dig("playground_config", "groups").map { |group| group["name"] }
+        expect(groups).to include("Card.Header props", "Card.Body props")
+      end
+    end
+  end
+
+  describe "#rewrite_prerendered_example_urls" do
+    it "strips .json from example links and keeps query strings and anchors" do
+      html = '<a href="/kits/x/rails.json?page=2">2</a><a href="/kits/filter/rails.json#filter_interactive">Clear</a>'
+
+      expect(controller.send(:rewrite_prerendered_example_urls, html)).to eq(
+        '<a href="/kits/x/rails?page=2">2</a><a href="/kits/filter/rails#filter_interactive">Clear</a>'
+      )
     end
   end
 end

@@ -23,5 +23,38 @@ RSpec.describe Playbook::PbSelectableCard::SelectableCard do
       expect(subject.new(dark: true).classname).to eq "pb_selectable_card_kit_enabled dark"
       expect(subject.new(disabled: true).classname).to eq "pb_selectable_card_kit_disabled"
     end
+
+    it "keeps dark directly after the state classes", :aggregate_failures do
+      expect(subject.new(dark: true, margin_bottom: "sm").classname).to eq "pb_selectable_card_kit_enabled dark mb_sm"
+      expect(subject.new(dark: true, error: true).classname).to eq "pb_selectable_card_kit_enabled error dark"
+      expect(subject.new(checked: true, variant: "display_input").classname).to eq "pb_selectable_card_kit_checked_enabled display_input"
+    end
+
+    it "applies global props other than padding to the wrapper", :aggregate_failures do
+      classname = subject.new(margin_bottom: "sm", padding: "lg", height: "xl").classname
+
+      expect(classname).to include "mb_sm"
+      expect(classname).to include "height_xl"
+      expect(classname).not_to include "p_lg"
+    end
+  end
+
+  describe "#label_class" do
+    it "keeps padding on the label only", :aggregate_failures do
+      label_class = subject.new(margin_top: "sm", padding: "lg").label_class
+
+      expect(label_class).to eq "p_lg"
+      expect(subject.new(padding: "lg", variant: "display_input").label_class).to eq "p_none"
+    end
+
+    it "also receives the cursor prop", :aggregate_failures do
+      expect(subject.new(cursor: "default").label_class).to eq "cursor_default"
+      expect(subject.new(cursor: "default").classname).to include "cursor_default"
+    end
+
+    it "applies borderRadius to the wrapper and the label", :aggregate_failures do
+      expect(subject.new(border_radius: "lg").classname.split.count("border_radius_lg")).to eq 1
+      expect(subject.new(border_radius: "lg").label_class).to eq "border_radius_lg"
+    end
   end
 end

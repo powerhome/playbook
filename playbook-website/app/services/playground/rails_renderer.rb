@@ -5,37 +5,65 @@ require "playbook/pagination_renderer"
 module Playground
   class RailsRenderer
     FLEX_ITEM_PROP_MAP = {
-      "flexItemFixedSize" => :fixed_size,
-      "flexItemGrow" => :grow,
-      "flexItemShrink" => :shrink,
-      "flexItemFlex" => :flex,
-      "flexItemOrder" => :order,
-      "flexItemAlignSelf" => :align_self,
-      "flexItemDisplayFlex" => :display_flex,
+      "FlexItem:fixedSize" => :fixed_size,
+      "FlexItem:grow" => :grow,
+      "FlexItem:shrink" => :shrink,
+      "FlexItem:flex" => :flex,
+      "FlexItem:order" => :order,
+      "FlexItem:alignSelf" => :align_self,
+      "FlexItem:displayFlex" => :display_flex,
     }.freeze
 
-    # The mobile pagination menu renders one link per page.
+    # Element ids safe to use in CSS selectors and HTML attributes unescaped.
+    PLAIN_ELEMENT_ID = /\A[A-Za-z][\w-]{0,99}\z/
+
+    # Date picker config keys a single preview needs. Left out on purpose:
+    # customQuickPickDates (labels are written as HTML), positionElement and the
+    # controls/sync ids (CSS selectors that can reach other elements on the page).
+    DATE_PICKER_CONFIG_KEYS = %w[
+      allowInput closeOnSelect defaultDate disableDate disableRange disableWeekdays
+      enableTime format hideIcon inline maxDate minDate mode pickerId plugins position
+      required requiredIndicator selectionType showTimezone staticPosition
+      thisRangesEndToday yearAscending yearRange
+    ].freeze
+    DEFAULT_YEAR_RANGE = [1900, 2100].freeze
+
+    # Keep in sync with ADVANCED_TABLE_ID in RailsCodeGenerator.ts.
+    ADVANCED_TABLE_ID = "advanced_table_playground"
+
+    # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
-      "progressStepItemStatus" => "status",
-      "progressStepItemIcon" => "icon",
-      "progressStepItemClassName" => "classname",
+      "ProgressStepItem:status" => "status",
+      "ProgressStepItem:icon" => "icon",
     }.freeze
 
-    def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil)
+    # Copy Button, Popover and Tooltip JS find their trigger by id. The preview owns
+    # these ids so a typed value cannot point the kit at other elements on the page.
+    # Keep in sync with RailsCodeGenerator.ts.
+    COPY_BUTTON_ID = "rails-playground-copy-button"
+    POPOVER_TRIGGER_ID = "rails-playground-popover-trigger"
+    POPOVER_TOOLTIP_ID = "rails-playground-popover"
+    TOOLTIP_TRIGGER_ID = "rails-playground-tooltip-trigger"
+    TOOLTIP_ID = "rails-playground-tooltip"
+
+    def initialize(view_context:, kit_name:, props: {}, global_props: {}, children: nil, structure_mode: nil, data_preset: nil)
       @view_context = view_context
       @kit_name = kit_name.to_s
       @props = normalize_hash(props)
       @global_props = normalize_hash(global_props)
       @children = children
       @structure_mode = structure_mode.to_s.presence
+      @data_preset = data_preset.to_s.presence
     end
 
     def render
-      validate_payload_limits!
-      validate_kit!
+      Playground::PreviewLimits.with_element_budget do
+        validate_payload_limits!
+        validate_kit!
 
-      { html: render_kit(build_merged_props), error: nil }
+        { html: render_kit(build_merged_props), error: nil }
+      end
     rescue Playground::PreviewLimits::LimitExceeded => e
       log_render_error(e)
       { html: nil, error: Playground::PreviewLimits::CLIENT_LIMIT_ERROR }
@@ -78,6 +106,11 @@ module Playground
       when "pagination" then render_pagination_preview(merged_props)
       when "empty_state" then render_centered_flex_preview(merged_props)
       when "progress_step" then render_progress_step_preview(merged_props)
+      when "date_picker" then render_date_picker_preview(merged_props)
+      when "advanced_table" then render_advanced_table_preview(merged_props)
+      when "copy_button" then render_copy_button_preview(merged_props)
+      when "popover" then render_popover_preview(merged_props)
+      when "tooltip" then render_tooltip_preview(merged_props)
       else render_pb_kit(@kit_name, merged_props, block_content(merged_props))
       end
     end
@@ -130,6 +163,101 @@ module Playground
         props[prop_name] = value if value.present?
       end
       Playground::PropFilter.filter_child_props(kit_name: "progress_step/progress_step_item", props: item_props)
+    end
+
+    # Rails Date Picker starts flatpickr from an inline script, which playground
+    # previews strip. Pass the kit's own config as JSON data instead (escaped by
+    # content_tag); LiveExampleRails hands it to window.datePickerHelper.
+    # The helper builds HTML and CSS selectors from picker_id, so only plain ids
+    # get a calendar; anything else renders the input alone.
+    def render_date_picker_preview(merged_props)
+      date_picker = Playbook::PbDatePicker::DatePicker.new(merged_props)
+      return render_pb_kit("date_picker", merged_props) unless date_picker.picker_id.to_s.match?(PLAIN_ELEMENT_ID)
+
+      config = JSON.parse(date_picker.date_picker_config).slice(*DATE_PICKER_CONFIG_KEYS)
+      config["yearRange"] = integer_year_range(config["yearRange"])
+      config["plugins"] = config["plugins"] == true
+
+      @view_context.content_tag(:div, render_pb_kit("date_picker", merged_props),
+                                data: { rails_playground_date_picker: config })
+    end
+
+    # The helper writes the year list as HTML, so it only ever gets two integers.
+    def integer_year_range(range)
+      years = Array(range).map { |year| Integer(year, exception: false) }
+      years.size == 2 && years.all? ? years : DEFAULT_YEAR_RANGE
+    end
+
+    # Rails Advanced Table rows come from the kit's playground data presets (the
+    # same rows as the docs @table_data variables), never from the request: the
+    # client sends only the preset key. Columns stay editable. custom_renderer is
+    # dropped (Rails calls it as a lambda), and style values end up in inline CSS.
+    def render_advanced_table_preview(merged_props)
+      data = advanced_table_data_preset
+      columns = advanced_table_columns(merged_props[:column_definitions])
+      columns = advanced_table_columns(filtered_column_definitions(data["columnDefinitions"])) if columns.blank?
+
+      render_pb_kit("advanced_table", merged_props.merge(
+                                        table_data: JSON.parse(Array(data["tableData"]).to_json, symbolize_names: true),
+                                        column_definitions: columns,
+                                        row_styling: Array(merged_props[:row_styling]).filter_map { |style| safe_style_hash(style) },
+                                        actions: advanced_table_actions(merged_props)
+                                      ))
+    end
+
+    # Example buttons for the action bar, which is empty without actions.
+    # Keep in sync with railsAdvancedTable.ts (hasAdvancedTableActions and the ERB).
+    def advanced_table_actions(merged_props)
+      return [] unless merged_props[:selectable_rows] && merged_props.fetch(:show_actions_bar, true)
+
+      [
+        { icon: "file-csv", id: "export-selected-rows-btn", aria: { label: "Export selected rows" } },
+        { icon: "trash-alt", id: "delete-selected-rows-btn", aria: { label: "Delete selected rows" } },
+      ].map { |props| render_pb_kit("circle_icon_button", props.merge(variant: "link")) }
+    end
+
+    def advanced_table_data_preset
+      config = load_json(::Playbook.kit_path(@kit_name, "docs", "_playground.json")) || {}
+      preset = config.dig("dataPresets", "presets", @data_preset) if @data_preset
+      preset = nil if preset.is_a?(Hash) && preset["platforms"].present? && !preset["platforms"].include?("rails")
+      preset.is_a?(Hash) ? preset : config.fetch("requiredProps", {})
+    end
+
+    def filtered_column_definitions(columns)
+      Playground::PropFilter.filter_kit_and_globals(kit_name: @kit_name, props: { "columnDefinitions" => columns })[:column_definitions]
+    end
+
+    # Keep in sync with railsAdvancedTable.ts, which cleans the copied ERB.
+    def advanced_table_columns(columns)
+      return [] unless columns.is_a?(Array)
+
+      columns.filter_map do |column|
+        next unless column.is_a?(Hash)
+
+        column = column.except(:custom_renderer)
+        column[:column_styling] = safe_style_hash(column[:column_styling]) if column.key?(:column_styling)
+        column[:columns] = advanced_table_columns(column[:columns]) if column.key?(:columns)
+        sort_menu = safe_sort_menu(column.delete(:sort_menu))
+        # The kit raises on an empty sort menu, so leave it out.
+        column[:sort_menu] = sort_menu if sort_menu.any?
+        column
+      end
+    end
+
+    # Sort links stay on the page: anything but an in-page anchor becomes "#".
+    def safe_sort_menu(items)
+      Array(items).filter_map do |item|
+        next unless item.is_a?(Hash)
+
+        link = item[:link].to_s
+        item.merge(link: link.match?(/\A#[\w-]*\z/) ? link : "#")
+      end
+    end
+
+    def safe_style_hash(style)
+      return {} unless style.is_a?(Hash)
+
+      style.reject { |_, value| value.is_a?(String) && !value.match?(Playground::PropFilter::SAFE_CSS_VALUE) }
     end
 
     def wrap_flex_doc_example(html)
@@ -217,6 +345,40 @@ module Playground
       props
     end
 
+    # Copy Button's tooltip finds the button by its id, so the preview always sets one.
+    # `from` needs a source element the preview does not render.
+    def render_copy_button_preview(merged_props)
+      safe_join([
+                  render_pb_kit("copy_button", merged_props.except(:from).merge(id: COPY_BUTTON_ID)),
+                  render_pb_kit("textarea", { margin_top: "xs", placeholder: "Paste the copied text here" }),
+                ])
+    end
+
+    def render_popover_preview(merged_props)
+      props = merged_props.merge(trigger_element_id: POPOVER_TRIGGER_ID, tooltip_id: POPOVER_TOOLTIP_ID)
+
+      render_pb_kit("flex", { justify: "center" }) do
+        safe_join([
+                    render_pb_kit("circle_icon_button", { icon: "info", variant: "secondary", id: POPOVER_TRIGGER_ID }),
+                    render_pb_kit("popover", props, block_content(props)),
+                  ])
+      end
+    end
+
+    def render_tooltip_preview(merged_props)
+      props = merged_props.except(:trigger_element_id)
+                          .merge(trigger_element_selector: "##{TOOLTIP_TRIGGER_ID}", tooltip_id: TOOLTIP_ID)
+
+      safe_join([
+                  render_pb_kit("button", { text: tooltip_trigger_text(props), variant: "secondary", id: TOOLTIP_TRIGGER_ID }),
+                  render_pb_kit("tooltip", props, block_content(props)),
+                ])
+    end
+
+    def tooltip_trigger_text(props)
+      props[:use_click_to_open] == true || props[:trigger_method].to_s == "click" ? "Click here" : "Hover here"
+    end
+
     def render_dialog_preview(merged_props)
       dialog_id = merged_props[:id] || "rails-playground-dialog"
       merged_props[:id] = dialog_id
@@ -295,6 +457,8 @@ module Playground
         merged[:id] ||= "rails-playground-dialog"
       when "dropdown"
         merged[:id] ||= "rails-playground-dropdown"
+      when "advanced_table"
+        merged[:id] ||= ADVANCED_TABLE_ID
       end
 
       merged

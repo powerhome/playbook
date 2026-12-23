@@ -1,7 +1,7 @@
 PATH
   remote: ../playbook
   specs:
-    playbook_ui (18.5.0)
+    playbook_ui (18.6.0)
       actionpack (>= 7.1.0)
       actionview (>= 7.1.0)
       activesupport (>= 7.1.0)
@@ -380,7 +380,7 @@ DEPENDENCIES
   will_paginate
 
 RUBY VERSION
-  ruby 3.4.10
+  ruby 3.4.13
 
 BUNDLED WITH
   4.0.22

@@ -58,6 +58,11 @@
         background: transparent;
       }
 
+      .pb_selectable_card_kit_enabled,
+      .pb_selectable_card_kit_checked_enabled {
+        margin-bottom: 0;
+      }
+
       .pb_selectable_card_kit_enabled > label,
       .pb_selectable_card_kit_checked_enabled > label {
         padding: 0;

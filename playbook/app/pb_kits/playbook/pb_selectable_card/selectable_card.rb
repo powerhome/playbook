@@ -3,6 +3,11 @@
 module Playbook
   module PbSelectableCard
     class SelectableCard < Playbook::KitBase
+      # Padding stays on the label so it remains inside the card border;
+      # every other global prop is applied to the parent wrapper.
+      PADDING_PROP_MAP = SPACING_PROP_MAP.select { |name, _| name.start_with?("padding") }.freeze
+      WRAPPER_SPACING_PROP_MAP = SPACING_PROP_MAP.except(*PADDING_PROP_MAP.keys).freeze
+
       prop :checked, type: Playbook::Props::Boolean,
                      default: false
       prop :disabled, type: Playbook::Props::Boolean,
@@ -23,16 +28,21 @@ module Playbook
       prop :variant, type: Playbook::Props::String,
                      default: "default"
 
+      # Consumer CSS matches on "pb_selectable_card_kit_checked_enabled dark" (prefix),
+      # so dark must follow the state classes and precede the utility classes.
       def classname
-        [
-          generate_classname_without_spacing("pb_selectable_card_kit", checked_class, enable_disabled_class) + display_input_class,
+        generate_classname(
+          ["pb_selectable_card_kit", checked_class, enable_disabled_class].compact.join("_"),
+          display_input_class,
           error_class,
           dark_props,
-        ].compact.join(" ")
+          separator: " ",
+          include_dark: false
+        )
       end
 
-      def spacing_classname
-        generate_classname
+      def spacing_props(prop_map = WRAPPER_SPACING_PROP_MAP)
+        super
       end
 
       def input_id_present
@@ -50,8 +60,13 @@ module Playbook
         multi ? "checkbox" : "radio"
       end
 
+      # The label is the clickable surface and sets its own cursor, so it needs the cursor prop too.
       def label_class
-        variant == "display_input" ? "p_none" : spacing_classname
+        [
+          variant == "display_input" ? "p_none" : spacing_props(PADDING_PROP_MAP),
+          cursor_props,
+          border_radius_props,
+        ].compact.join(" ")
       end
 
       def is_checked
@@ -81,7 +96,7 @@ module Playbook
       end
 
       def display_input_class
-        variant == "display_input" ? " display_input" : ""
+        "display_input" if variant == "display_input"
       end
     end
   end

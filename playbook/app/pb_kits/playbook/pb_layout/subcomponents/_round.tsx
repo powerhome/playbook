@@ -28,6 +28,13 @@ type LayoutRoundProps = {
   lastRoundWithSelf: number,
 } & GlobalProps
 
+type RoundChildProps = {
+  isOdd?: boolean,
+  lastRoundWithSelf?: number,
+  numberOfGames?: number,
+  numberOfRounds?: number,
+}
+
 export const Round = (props: LayoutRoundProps) => {
   const { children, className, numberOfRounds, lastRoundWithSelf } = props
   const dynamicInlineProps = globalInlineProps(props)
@@ -35,7 +42,7 @@ export const Round = (props: LayoutRoundProps) => {
 
   const childrenWithProps = Array.isArray(children)
   ? children.map((child, index) =>
-      React.isValidElement(child)
+      React.isValidElement<RoundChildProps>(child)
         ? React.cloneElement(child, {
             numberOfRounds,
             numberOfGames: numberOfChildren,
@@ -45,7 +52,7 @@ export const Round = (props: LayoutRoundProps) => {
           })
         : child
     )
-  : React.isValidElement(children)
+  : React.isValidElement<RoundChildProps>(children)
     ? React.cloneElement(children, {
         numberOfRounds,
         numberOfGames: numberOfChildren,

@@ -10,9 +10,7 @@ import getQuickPickOptions from '../../pb_dropdown/quickpick'
 import { uniqueId } from '../../utilities/object'
 import Title from '../../pb_title/_title'
 import selectionTypePlugins from '../../pb_date_picker/selection_type_plugins'
-import { getAllIcons } from '../../utilities/icons/allicons'
-
-const { angleLeft, angleRight } = getAllIcons()
+import { angleLeftString, angleRightString } from '../../utilities/icons/iconStrings'
 
 export type SelectInteractiveConfig = {
   type: 'select',
@@ -158,8 +156,8 @@ const InlineCalendar = ({
       plugins: selectionTypePlugins(config.selectionType),
       minDate: config.minDate,
       maxDate: config.maxDate,
-      nextArrow: `<div style="height: 14px;">${angleRight.string}</div>`,
-      prevArrow: `<div style="height: 14px;">${angleLeft.string}</div>`,
+      nextArrow: `<div style="height: 14px;">${angleRightString}</div>`,
+      prevArrow: `<div style="height: 14px;">${angleLeftString}</div>`,
       onChange: (_selectedDates, dateStr, instance) => {
         // Use the instance's mode: plugins can override the configured one (weekSelect forces single).
         const isSingle = instance.config.mode === 'single'

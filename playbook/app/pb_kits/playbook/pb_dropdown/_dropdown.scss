@@ -12,65 +12,47 @@
 @import "dropdown_mixin";
 
 @mixin dropdown-disabled-typography($color) {
-  .pb_body_kit,
-  .pb_body_kit_default,
-  .pb_body_kit_light,
-  .pb_body_kit_lighter,
-  .pb_body_kit_link,
-  .pb_body_kit_success,
-  .pb_body_kit_error,
-  .pb_body_kit_neutral,
-  .pb_body_kit_positive,
-  .pb_body_kit_negative,
-  .pb_caption_kit,
-  .pb_caption_kit_xs,
-  .pb_caption_kit_sm,
-  .pb_caption_kit_md,
-  .pb_caption_kit_base,
-  .pb_caption_kit_lg,
-  .pb_caption_kit_xl,
-  .pb_title_kit,
-  .pb_detail_kit,
-  .pb_detail_kit_color_light,
-  .pb_detail_kit_color_default,
-  .pb_detail_kit_color_lighter,
-  .pb_detail_kit_color_link,
-  .pb_detail_kit_color_error,
-  .pb_detail_kit_color_success,
-  .pb_link_kit,
-  .pb_link_kit_underline,
-  a {
-    color: $color !important;
-  }
-
+  // Explicit classes (no [class*=] substring matching), wrapped in one :is() so Sass
+  // writes the long parent selector once instead of once per class.
+  $selectors: (
+    ".pb_body_kit", ".pb_body_kit_default", ".pb_body_kit_light", ".pb_body_kit_lighter",
+    ".pb_body_kit_link", ".pb_body_kit_success", ".pb_body_kit_error", ".pb_body_kit_neutral",
+    ".pb_body_kit_positive", ".pb_body_kit_negative",
+    ".pb_caption_kit", ".pb_caption_kit_xs", ".pb_caption_kit_sm", ".pb_caption_kit_md",
+    ".pb_caption_kit_base", ".pb_caption_kit_lg", ".pb_caption_kit_xl",
+    ".pb_title_kit",
+    ".pb_detail_kit", ".pb_detail_kit_color_light", ".pb_detail_kit_color_default",
+    ".pb_detail_kit_color_lighter", ".pb_detail_kit_color_link", ".pb_detail_kit_color_error",
+    ".pb_detail_kit_color_success",
+    ".pb_link_kit", ".pb_link_kit_underline", "a"
+  );
 
   @each $caption-color, $caption-value in $pb_caption_colors {
-    .pb_caption_kit_xs_#{$caption-color},
-    .pb_caption_kit_sm_#{$caption-color},
-    .pb_caption_kit_md_#{$caption-color},
-    .pb_caption_kit_base_#{$caption-color},
-    .pb_caption_kit_lg_#{$caption-color},
-    .pb_caption_kit_xl_#{$caption-color} {
-      color: $color !important;
+    @each $size in (xs, sm, md, base, lg, xl) {
+      $selectors: append($selectors, ".pb_caption_kit_#{$size}_#{$caption-color}", comma);
     }
   }
-  
 
   @each $link-color, $link-value in $pb_link_colors {
-    .pb_link_kit_#{$link-color},
-    .pb_link_kit_#{$link-color}_underline,
-    .pb_link_kit_#{$link-color}_disabled,
-    .pb_link_kit_#{$link-color}_underline_disabled {
-      color: $color !important;
+    @each $suffix in ("", "_underline", "_disabled", "_underline_disabled") {
+      $selectors: append($selectors, ".pb_link_kit_#{$link-color}#{$suffix}", comma);
     }
+  }
+
+  :is(#{$selectors}) {
+    color: $color !important;
   }
 }
 
-.pb_dropdown_default,
-.pb_dropdown_subtle,
-.pb_dropdown_quickpick,
-.pb_dropdown_default_separators_hidden,
-.pb_dropdown_subtle_separators_hidden {
+// :is() keeps one selector instead of Sass multiplying every nested list by these five
+// (same specificity, since each argument is a single class).
+:is(
+  .pb_dropdown_default,
+  .pb_dropdown_subtle,
+  .pb_dropdown_quickpick,
+  .pb_dropdown_default_separators_hidden,
+  .pb_dropdown_subtle_separators_hidden
+) {
   label:not([class*="pb_radio_kit"]):not([class*="pb_checkbox_kit"]) {
     display: block !important;
   }
@@ -191,12 +173,14 @@
         max-height: 18em;
       }
 
-      .pb_dropdown_option,
-      .pb_dropdown_option_list,
-      .pb_dropdown_option_selected,
-      .pb_dropdown_option_focused,
-      .pb_dropdown_option_list_focused,
-      .pb_dropdown_option_selected_focused {
+      :is(
+        .pb_dropdown_option,
+        .pb_dropdown_option_list,
+        .pb_dropdown_option_selected,
+        .pb_dropdown_option_focused,
+        .pb_dropdown_option_list_focused,
+        .pb_dropdown_option_selected_focused
+      ) {
         padding-left: $space_sm;
         padding-right: $space_sm;
         padding-top: $space_xs;
@@ -476,12 +460,14 @@
         color: $white !important;
       }
 
-      .pb_dropdown_option,
-      .pb_dropdown_option_list,
-      .pb_dropdown_option_selected,
-      .pb_dropdown_option_focused,
-      .pb_dropdown_option_list_focused,
-      .pb_dropdown_option_selected_focused {
+      :is(
+        .pb_dropdown_option,
+        .pb_dropdown_option_list,
+        .pb_dropdown_option_selected,
+        .pb_dropdown_option_focused,
+        .pb_dropdown_option_list_focused,
+        .pb_dropdown_option_selected_focused
+      ) {
         &:hover {
           background-color: $hover_dark;
         }

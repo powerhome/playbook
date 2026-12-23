@@ -1,8 +1,6 @@
 @import "../tokens/colors";
 @import "../tokens/typography";
-@import "../pb_icon/icon";
-@import "../pb_body/body";
-@import "../pb_caption/caption";
+@import "../pb_caption/caption_mixin";
 
 .pb_time_kit,
 .pb_time_kit_left,

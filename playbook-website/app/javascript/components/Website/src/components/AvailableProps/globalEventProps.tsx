@@ -4,11 +4,13 @@ import globalEventPropsValues from './globalEventPropsValues'
 import { formatPropNameForPlatform } from '../../helpers/platform'
 
 type GlobalEventPropsType = {
+  // Shown when subcomponents opt in, since the kit itself may not accept these props.
+  acceptedBy?: string[],
   darkMode: boolean,
   platform?: string
 }
 
-const GlobalEventProps = ({ darkMode, platform = 'react' }: GlobalEventPropsType) => {
+const GlobalEventProps = ({ acceptedBy, darkMode, platform = 'react' }: GlobalEventPropsType) => {
   const platformProps = globalEventPropsValues.filter(
     (prop) => !prop.platforms || prop.platforms.includes(platform)
   )
@@ -18,6 +20,14 @@ const GlobalEventProps = ({ darkMode, platform = 'react' }: GlobalEventPropsType
         dark={darkMode}
         padding="none"
     >
+      {acceptedBy?.length > 0 && (
+        <Body
+            color="light"
+            dark={darkMode}
+            padding="sm"
+            text={`Accepted by ${acceptedBy.join(', ')}.`}
+        />
+      )}
       <Table
           container={false}
           dark={darkMode}

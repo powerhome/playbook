@@ -1,0 +1,423 @@
+@import "playbook-tokens/colors";
+@import "playbook-tokens/spacing";
+@import "playbook-tokens/screen_sizes";
+@import "playbook-tokens/typography";
+
+.wrapped-page {
+  color: $white;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+
+  &--light { color: $charcoal; }
+}
+
+.wrapped-theme {
+  &--royal { background: $royal; }
+  &--night { background: $bg_dark; }
+  &--red { background: $red; }
+  &--sun { background: $yellow; }
+  &--teal { background: $category_2; }
+}
+
+.wrapped-stage {
+  container-type: inline-size;
+  display: flex;
+  inset: 0;
+  overflow: hidden auto;
+  padding: 72px $space_md 88px;
+  position: absolute;
+}
+
+.wrapped-header {
+  inset: $space_sm $space_md auto;
+  position: absolute;
+}
+
+.wrapped-nav {
+  // Keeps the controls readable when tall slides scroll beneath them.
+  background: rgba($bg_dark, 0.85);
+  border-radius: 99px;
+  bottom: $space_sm;
+  padding: $space_xs $space_xs $space_xs $space_sm;
+  position: absolute;
+  right: $space_md;
+}
+
+.wrapped-progress {
+  flex: 1;
+
+  .pb_progress_pill_active { background: currentColor; }
+
+  .pb_progress_pill_inactive {
+    background: currentColor;
+    opacity: 0.3;
+  }
+}
+
+// The default blue buttons disappear against the slide colors.
+.wrapped-cta.pb_button_kit {
+  &,
+  &:hover {
+    background: $yellow;
+    color: $charcoal;
+  }
+}
+
+.wrapped-header,
+.wrapped-nav {
+  .pb_button_kit,
+  .pb_button_kit:hover {
+    background: $white;
+    color: $royal;
+  }
+}
+
+.wrapped-slide {
+  align-items: center;
+  display: grid;
+  gap: $space_lg;
+  grid-template-columns: minmax(0, 1fr);
+  // Auto margins center the slide but still let tall ones scroll from the top.
+  margin: auto;
+  max-width: 1160px;
+  width: 100%;
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.wrapped-full { grid-column: 1 / -1; }
+
+.wrapped-heading.pb_title_kit {
+  font-size: clamp(30px, 4.6cqw, 48px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.wrapped-text.pb_body_kit {
+  font-size: $font_large;
+  max-width: 52ch;
+}
+
+.wrapped-page--light .wrapped-text.pb_body_kit { color: $charcoal; }
+
+.wrapped-number {
+  font-size: clamp(56px, 11cqw, 128px);
+  font-weight: $bolder;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  margin-bottom: $space_sm;
+}
+
+.pb_card_kit .wrapped-number {
+  color: $charcoal;
+  margin-top: $space_sm;
+}
+
+.wrapped-bar + .wrapped-bar { margin-top: $space_sm; }
+
+.wrapped-reveal { min-height: 120px; }
+
+.wrapped-fan {
+  height: 340px;
+  position: relative;
+
+  .pb_card_kit {
+    aspect-ratio: 3 / 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-2deg);
+    width: min(44%, 210px);
+
+    &:nth-child(1) { transform: translate(-120%, -50%) rotate(-12deg); }
+    &:nth-child(2) { transform: translate(20%, -50%) rotate(12deg); }
+    &:nth-child(3) { background: $yellow; }
+  }
+}
+
+.wrapped-months {
+  display: grid;
+  gap: $space_xs;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @container (min-width: 760px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wrapped-bugs {
+  display: grid;
+  gap: $space_xs;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+
+  button {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .squashed {
+    opacity: 0.45;
+    transform: scale(1.15, 0.35);
+  }
+}
+
+.wrapped-deep-cut {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+
+  > * { zoom: 3; }
+}
+
+.wrapped-awards {
+  display: grid;
+  gap: $space_xs;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  margin-top: $space_md;
+}
+
+.wrapped-award {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  perspective: 900px;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 3px solid $white;
+    outline-offset: 2px;
+  }
+
+  // Both faces share one grid cell, so each card is as tall as its longer side.
+  .pb_card_kit {
+    backface-visibility: hidden;
+    grid-area: 1 / 1;
+  }
+}
+
+.wrapped-award-faces {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+
+  .wrapped-award--revealed & { transform: rotateY(180deg); }
+}
+
+.wrapped-award-front.pb_card_kit {
+  align-items: center;
+  background: $bg_dark;
+  border-color: $bg_dark;
+  color: $yellow;
+  display: flex;
+  flex-direction: column;
+  gap: $space_sm;
+  justify-content: center;
+  text-align: center;
+}
+
+.wrapped-award-title.pb_title_kit {
+  font-size: $font_large;
+  line-height: 1.15;
+}
+
+.wrapped-award-back.pb_card_kit { transform: rotateY(180deg); }
+
+.wrapped-award-name.pb_title_kit {
+  font-size: $font_large;
+  line-height: 1.05;
+}
+
+.wrapped-cast.pb_card_kit {
+  background: $yellow;
+  grid-column: 1 / -1;
+}
+
+.wrapped-recap {
+  display: grid;
+  gap: $space_sm;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wrapped-confetti {
+  display: none;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+
+  i {
+    height: 14px;
+    position: absolute;
+    top: -20px;
+    width: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  $bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  $glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  .wrapped-stage {
+    --enter-from: 90px;
+
+    animation: wrapped-wipe 0.75s $glide backwards;
+
+    &--back { --enter-from: -90px; }
+  }
+
+  .wrapped-story > * {
+    animation: wrapped-rise 0.6s $glide backwards;
+
+    @for $i from 1 through 5 {
+      &:nth-child(#{$i}) { animation-delay: #{0.1 + $i * 0.09}s; }
+    }
+  }
+
+  .wrapped-story > .wrapped-number { animation: wrapped-slam 0.6s 0.15s $bounce backwards; }
+
+  .wrapped-slide > .pb_card_kit { animation: wrapped-enter 0.7s 0.25s $bounce backwards; }
+
+  .wrapped-months,
+  .wrapped-awards {
+    > * {
+      animation: wrapped-pop 0.5s $bounce backwards;
+
+      @for $i from 1 through 17 {
+        &:nth-child(#{$i}) { animation-delay: #{0.3 + $i * 0.07}s; }
+      }
+    }
+  }
+
+  .wrapped-award {
+    transition: rotate 0.2s, scale 0.2s;
+
+    &:hover {
+      rotate: -2deg;
+      scale: 1.05;
+    }
+  }
+
+  .wrapped-award-faces { transition: transform 0.6s $bounce; }
+
+  .wrapped-bar {
+    .progress_simple_value {
+      animation: wrapped-grow 0.9s $glide backwards;
+      transform-origin: left;
+    }
+
+    @for $i from 1 through 7 {
+      &:nth-child(#{$i}) .progress_simple_value { animation-delay: #{0.4 + $i * 0.07}s; }
+    }
+  }
+
+  .wrapped-fan .pb_card_kit {
+    animation:
+      wrapped-deal 0.8s $bounce backwards,
+      wrapped-float 3s ease-in-out infinite alternate;
+
+    @for $i from 1 through 3 {
+      &:nth-child(#{$i}) { animation-delay: #{0.15 + $i * 0.15}s, #{1 + $i * 0.4}s; }
+    }
+  }
+
+  .wrapped-bugs {
+    button { animation: wrapped-crawl 0.9s var(--crawl-delay) ease-in-out infinite alternate; }
+
+    .squashed { animation: wrapped-splat 0.3s ease-out; }
+  }
+
+  .wrapped-slide > .wrapped-unroll { animation: wrapped-unroll 0.7s 0.35s $glide backwards; }
+
+  .wrapped-slide > .wrapped-spotlight {
+    animation:
+      wrapped-enter 0.7s 0.25s $bounce backwards,
+      wrapped-glow 1.6s 1s ease-in-out infinite alternate;
+  }
+
+  .wrapped-flexing {
+    animation: wrapped-flex 1.1s 0.4s ease-in-out infinite alternate;
+    transform-origin: left bottom;
+    width: fit-content;
+  }
+
+  .wrapped-confetti {
+    display: block;
+
+    i { animation: wrapped-fall var(--fall) var(--delay) linear both; }
+  }
+}
+
+@keyframes wrapped-wipe {
+  from { clip-path: circle(0 at var(--wipe-x) var(--wipe-y)); }
+  to { clip-path: circle(150% at var(--wipe-x) var(--wipe-y)); }
+}
+
+@keyframes wrapped-rise {
+  from { opacity: 0; translate: 0 36px; }
+}
+
+@keyframes wrapped-slam {
+  from { opacity: 0; scale: 2.2; }
+}
+
+@keyframes wrapped-enter {
+  from { opacity: 0; rotate: 3deg; translate: var(--enter-from) 0; }
+}
+
+@keyframes wrapped-pop {
+  from { opacity: 0; rotate: -10deg; scale: 0.5; }
+}
+
+@keyframes wrapped-grow {
+  from { transform: scaleX(0); }
+}
+
+@keyframes wrapped-deal {
+  from { rotate: 50deg; translate: 0 100vh; }
+}
+
+@keyframes wrapped-float {
+  to { translate: 0 -14px; }
+}
+
+@keyframes wrapped-crawl {
+  from { rotate: -14deg; translate: -2px 2px; }
+  to { rotate: 14deg; translate: 2px -2px; }
+}
+
+@keyframes wrapped-splat {
+  from { opacity: 1; scale: 1.7; }
+}
+
+@keyframes wrapped-unroll {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes wrapped-glow {
+  from { box-shadow: 0 0 20px rgba($yellow, 0.2); }
+  to { box-shadow: 0 0 90px rgba($yellow, 0.75); }
+}
+
+@keyframes wrapped-flex {
+  from { transform: scale(1); }
+  to { transform: scale(1.3, 0.85); }
+}
+
+@keyframes wrapped-fall {
+  from { opacity: 1; transform: translate(0, -5vh) rotate(0); }
+  80% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--drift), 105vh) rotate(720deg); }
+}

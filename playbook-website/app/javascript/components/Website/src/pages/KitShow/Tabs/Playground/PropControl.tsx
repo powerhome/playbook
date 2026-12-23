@@ -27,6 +27,7 @@ import {
   resolveSchemaType,
 } from "./utils";
 import { PropsPanelTextarea } from "./components/PropsPanelTextarea";
+import { emittedPropName } from "./subcomponentControls";
 
 export interface ExtendedPropControlProps extends PropControlProps {
   disabled?: boolean;
@@ -81,7 +82,8 @@ const mergeInfoText = (
   return merged || undefined;
 };
 
-const formatPropName = (name: string): string => name;
+// Subcomponent controls are keyed `Timeline.Item:iconColor`; the label is the real prop name.
+const formatPropName = (name: string): string => emittedPropName(name);
 
 const PropControlLabel: React.FC<{ name: string; required?: boolean }> = ({
   name,
@@ -499,7 +501,7 @@ const StringControl: React.FC<ExtendedPropControlProps> = ({
       label={<PropControlLabel name={name} />}
     >
       <TextInput
-        placeholder={`Enter ${name}...`}
+        placeholder={`Enter ${formatPropName(name)}...`}
         value={currentValue}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           onChange(name, { value: e.target.value, enabled: true });
@@ -529,7 +531,7 @@ const NumberControl: React.FC<ExtendedPropControlProps> = ({
     >
       <TextInput
         type="number"
-        placeholder={`Enter ${name}...`}
+        placeholder={`Enter ${formatPropName(name)}...`}
         value={String(currentValue)}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           const raw = e.target.value;
@@ -573,7 +575,7 @@ const FunctionControl: React.FC<ExtendedPropControlProps> = ({
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
             onChange(name, { value: e.target.value, enabled: true });
           }}
-          placeholder={`Enter ${name} function...`}
+          placeholder={`Enter ${formatPropName(name)} function...`}
           value={currentValue}
         />
       </PropControlRow>
@@ -642,7 +644,7 @@ const ReactNodeControl: React.FC<ExtendedPropControlProps> = ({
       label={<PropControlLabel name={name} />}
     >
       <TextInput
-        placeholder={`Enter content for ${name}...`}
+        placeholder={`Enter content for ${formatPropName(name)}...`}
         value={currentValue}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           onChange(name, { value: e.target.value, enabled: true });

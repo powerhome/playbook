@@ -1,7 +1,7 @@
 {
   "template": "<Table{{props}} />",
   "propTargets": {
-    "colSpan": "Table.Header.props"
+    "Table.Header:colSpan": "Table.Header.props"
   },
   "defaults": {
     "cardProps": {},
@@ -55,12 +55,6 @@
       ]
     },
     {
-      "name": "Subcomponent Props",
-      "props": [
-        "colSpan"
-      ]
-    },
-    {
       "name": "Filter Variant",
       "props": [
         "variant",
@@ -70,6 +64,12 @@
         "pagination",
         "cardProps",
         "titleProps"
+      ]
+    },
+    {
+      "name": "Table.Header props",
+      "props": [
+        "Table.Header:colSpan"
       ]
     }
   ],
@@ -238,7 +238,7 @@
     },
     "column_span": {
       "when": {
-        "colSpan": 2
+        "Table.Header:colSpan": 2
       },
       "message": "colSpan belongs to Table.Header and Table.Cell, so it is only applied in the \"Column Span\" structure, where it routes to the first header. Add colSpan to any Table.Cell in children to span body cells, and drop the cells it covers so the row keeps the same column count.",
       "type": "info"
@@ -260,7 +260,7 @@
         "template": "<Table{{props}}>\n  <Table.Head>\n    <Table.Row>\n      <Table.Header{{Table.Header.props}} text=\"Contact\" textAlign=\"center\" />\n      <Table.Header text=\"Status\" />\n    </Table.Row>\n  </Table.Head>\n  <Table.Body>\n{{children}}\n  </Table.Body>\n</Table>",
         "children": "    <Table.Row>\n      <Table.Cell text=\"Ada Lovelace\" />\n      <Table.Cell text=\"ada@example.com\" />\n      <Table.Cell text=\"Active\" />\n    </Table.Row>\n    <Table.Row>\n      <Table.Cell text=\"Grace Hopper\" />\n      <Table.Cell text=\"grace@example.com\" />\n      <Table.Cell text=\"Pending\" />\n    </Table.Row>",
         "props": {
-          "colSpan": 2
+          "Table.Header:colSpan": 2
         }
       }
     }
@@ -281,7 +281,8 @@
       "pagination",
       "cardProps",
       "titleProps",
-      "text"
+      "text",
+      "Table.Header:colSpan"
     ]
   },
   "customProps": {
@@ -297,10 +298,16 @@
       "platforms": [
         "react"
       ]
+    },
+    "Table.Header:colSpan": {
+      "type": "number",
+      "platforms": [
+        "react"
+      ]
     }
   },
   "propSyncOnEnable": {
-    "colSpan": {
+    "Table.Header:colSpan": {
       "structureMode": "column_span"
     }
   },

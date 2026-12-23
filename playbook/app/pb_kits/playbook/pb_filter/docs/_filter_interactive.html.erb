@@ -16,16 +16,22 @@
   raw_example = params[:example]
   example_params =
     if raw_example.respond_to?(:permit)
-      raw_example.permit(:territory, :status, :date_range, :start_date, :report_month)
+      raw_example.permit(:territory, :status, :date_range, :start_date, :end_date, :report_month)
     else
       raw_example || {}
     end
   current_territory = example_params[:territory].presence || "USA"
   current_status    = example_params[:status].presence || "open"
-  current_date_range = example_params[:date_range].presence || "quickpick-this-week"
-  current_start     = example_params[:start_date].presence || "05/01/2026"
+  # A blank submitted date_range means custom Start/End dates, so only default it on first load
+  current_date_range = example_params.key?(:date_range) ? example_params[:date_range].to_s : "quickpick-this-week"
   current_month     = example_params[:report_month].presence || "May 2026"
   status_default    = status_options.find { |o| o[:value] == current_status }
+  date_range_option = Playbook::PbDropdown::QuickpickHelper.get_quickpick_options
+                        .find { |o| o[:id] == current_date_range }
+  current_start     = example_params[:start_date].presence || date_range_option&.dig(:formatted_start_date)
+  current_end       = example_params[:end_date].presence || date_range_option&.dig(:formatted_end_date)
+  # A blank quickpick with Start/End dates is a custom range; with no dates it's empty
+  date_range_value  = current_date_range.presence || (current_start || current_end ? "Custom" : "")
 %>
 
 <%=
@@ -38,8 +44,9 @@
     filters: [
       { name: "Territory",  value: current_territory },
       { name: "Status",     value: current_status },
-      { name: "Date range", value: current_date_range },
+      { name: "Date range", value: date_range_value },
       { name: "Start date", value: current_start },
+      { name: "End date",   value: current_end },
       { name: "Report month", value: current_month },
     ],
     interactive_filters: [
@@ -48,35 +55,36 @@
         type: "select",
         options: territory_options,
         target_input: "filter-interactive-territory",
-        auto_submit: true,
       },
       {
         name: "Status",
         type: "dropdown",
         options: status_options,
         target_input: "filter-interactive-status",
-        auto_submit: true,
       },
       {
         name: "Date range",
         type: "dropdown",
         variant: "quickpick",
         target_input: "filter-interactive-date-range",
-        auto_submit: true,
       },
       {
         name: "Start date",
         type: "date-picker",
         target_input: "filter-interactive-start",
         format: "m/d/Y",
-        auto_submit: true,
+      },
+      {
+        name: "End date",
+        type: "date-picker",
+        target_input: "filter-interactive-end",
+        format: "m/d/Y",
       },
       {
         name: "Report month",
         type: "date-picker",
         selection_type: "month",
         target_input: "filter-interactive-report-month",
-        auto_submit: true,
       },
     ],
     sort_menu: [
@@ -87,16 +95,15 @@
   <%= pb_rails("form", props: { form_system_options: { scope: :example, method: :get } }) do |form| %>
     <%= pb_rails("select", props: {
       label: "Territory",
-      name: "territory",
-      options: territory_options.map { |o| { value: o[:value], text: o[:label] } },
-      value: current_territory,
+      name: "example[territory]",
+      options: territory_options.map { |o| { value: o[:value], text: o[:label], selected: o[:value] == current_territory } },
       input_options: { id: "filter-interactive-territory" }
     }) %>
 
     <%= pb_rails("dropdown", props: {
       id: "filter-interactive-status",
       label: "Status",
-      name: "status",
+      name: "example[status]",
       options: status_options,
       default_value: status_default,
       margin_bottom: "sm",
@@ -105,21 +112,34 @@
     <%= pb_rails("dropdown", props: {
       id: "filter-interactive-date-range",
       label: "Date range",
-      name: "date_range",
+      name: "example[date_range]",
       variant: "quickpick",
+      # Quickpick default_value matches an option label
+      default_value: date_range_option&.dig(:label),
+      controls_start_id: "filter-interactive-start",
+      controls_end_id: "filter-interactive-end",
       margin_bottom: "sm",
     }) %>
 
     <%= pb_rails("date_picker", props: {
       label: "Start date",
-      name: "start_date",
+      name: "example[start_date]",
       picker_id: "filter-interactive-start",
       default_date: current_start,
+      sync_start_with: "filter-interactive-date-range",
+    }) %>
+
+    <%= pb_rails("date_picker", props: {
+      label: "End date",
+      name: "example[end_date]",
+      picker_id: "filter-interactive-end",
+      default_date: current_end,
+      sync_end_with: "filter-interactive-date-range",
     }) %>
 
     <%= pb_rails("date_picker", props: {
       label: "Report month",
-      name: "report_month",
+      name: "example[report_month]",
       picker_id: "filter-interactive-report-month",
       default_date: current_month,
       selection_type: "month",
@@ -127,7 +147,8 @@
 
     <%= form.actions do |action| %>
       <%= action.submit props: { text: "Apply" } %>
-      <%= action.button props: { type: "reset", text: "Clear", variant: "secondary" } %>
+      <%# A native reset restores the submitted values, so link back to the defaults %>
+      <%= action.button props: { text: "Clear", variant: "secondary", link: "#{request.path}#filter_interactive" } %>
     <% end %>
   <% end %>
 <% end %>

@@ -4,6 +4,7 @@
     "modes": {
       "toast": {
         "label": "Toast",
+        "platforms": ["react"],
         "template": "<FixedConfirmationToast{{props}} />",
         "children": "",
         "props": {
@@ -12,6 +13,7 @@
       },
       "with_children": {
         "label": "Children",
+        "platforms": ["react"],
         "template": "<FixedConfirmationToast{{props}}>\n  {{children}}\n</FixedConfirmationToast>",
         "children": "<Title\n      dark\n      marginLeft=\"md\"\n      size={4}\n      text=\"Design & Handoff Process was moved to UX Designer Learning Track.\"\n  />\n  <Button\n      dark\n      onClick={() => alert(\"Undo clicked\")}\n      paddingRight=\"none\"\n      text=\"Undo\"\n      variant=\"link\"\n  />",
         "props": {
@@ -22,6 +24,7 @@
       },
       "positioned": {
         "label": "Positioned",
+        "platforms": ["react"],
         "template": "<FixedConfirmationToast\n    horizontal={horizontal}\n    onClose={() => setOpen(false)}\n    open={open}\n    text={`${vertical} ${horizontal}`}\n    vertical={vertical}{{props}}\n/>",
         "children": "",
         "props": {
@@ -34,6 +37,17 @@
           "vertical": null
         },
         "wrapper": "const FixedConfirmationToastPositionedExample = () => {\n  const [open, setOpen] = useState(true)\n  const [vertical, setVertical] = useState('top')\n  const [horizontal, setHorizontal] = useState('center')\n\n  return (\n    <>\n      <Button\n          marginRight=\"xs\"\n          onClick={() => {\n            setVertical('top')\n            setHorizontal('center')\n            setOpen(true)\n          }}\n          text=\"Top Center\"\n          variant=\"secondary\"\n      />\n      <Button\n          marginRight=\"xs\"\n          onClick={() => {\n            setVertical('top')\n            setHorizontal('right')\n            setOpen(true)\n          }}\n          text=\"Top Right\"\n          variant=\"secondary\"\n      />\n      <Button\n          onClick={() => {\n            setVertical('bottom')\n            setHorizontal('right')\n            setOpen(true)\n          }}\n          text=\"Bottom Right\"\n          variant=\"secondary\"\n      />\n      {{component}}\n    </>\n  )\n}\n\n<FixedConfirmationToastPositionedExample />"
+      },
+      "rails_toast": {
+        "label": "Toast",
+        "platforms": ["rails"],
+        "template": "<FixedConfirmationToast{{props}} />"
+      },
+      "rails_children": {
+        "label": "Children",
+        "platforms": ["rails"],
+        "template": "<FixedConfirmationToast{{props}}>\n  {{children}}\n</FixedConfirmationToast>",
+        "children": "<%= pb_rails(\"title\", props: { dark: true, margin_left: \"md\", size: 4, text: \"Design & Handoff Process was moved to UX Designer Learning Track.\" }) %>\n<%= pb_rails(\"button\", props: { dark: true, padding_right: \"none\", text: \"Undo\", variant: \"link\" }) %>"
       }
     }
   },
@@ -169,6 +183,97 @@
         "closeable": true,
         "status": "neutral"
       }
+    },
+    {
+      "name": "Error, closeable",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "closeable": true,
+        "status": "error",
+        "text": "Error Message"
+      }
+    },
+    {
+      "name": "Success message",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "status": "success",
+        "text": "Items Successfully Moved"
+      }
+    },
+    {
+      "name": "Neutral message",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "status": "neutral",
+        "text": "Scan to Assign Selected Items"
+      }
+    },
+    {
+      "name": "Top center",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "closeable": true,
+        "horizontal": "center",
+        "status": "neutral",
+        "text": "Top Center",
+        "vertical": "top"
+      }
+    },
+    {
+      "name": "Multi-line tip",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "closeable": true,
+        "multiLine": true,
+        "status": "tip",
+        "text": "Multi-line is used when the given text will not fit on one line. Resize the screen to see the toast wrap the text."
+      }
+    },
+    {
+      "name": "PDF icon",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "icon": "file-pdf",
+        "status": "neutral",
+        "text": "Saved as PDF"
+      }
+    },
+    {
+      "name": "Without icon",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "icon": "none",
+        "status": "success",
+        "text": "Items Successfully Moved"
+      }
+    },
+    {
+      "name": "Closes after 3 seconds",
+      "platforms": ["rails"],
+      "structureMode": "rails_toast",
+      "props": {
+        "autoClose": 3000,
+        "status": "tip",
+        "text": "I will disappear in 3 seconds."
+      }
+    },
+    {
+      "name": "Title and Undo button",
+      "platforms": ["rails"],
+      "structureMode": "rails_children",
+      "props": {
+        "paddingY": "none",
+        "status": "success"
+      },
+      "children": "<%= pb_rails(\"title\", props: { dark: true, margin_left: \"md\", size: 4, text: \"Design & Handoff Process was moved to UX Designer Learning Track.\" }) %>\n<%= pb_rails(\"button\", props: { dark: true, padding_right: \"none\", text: \"Undo\", variant: \"link\" }) %>"
     }
   ],
   "conditionals": {
@@ -182,6 +287,18 @@
     }
   },
   "hints": {
+    "rails_top_center": {
+      "presetName": "Top center",
+      "platforms": ["rails"],
+      "message": "Setting both vertical and horizontal fixes the toast to the window, so it shows at the top of the page. Click it to close it.",
+      "type": "info"
+    },
+    "rails_auto_close": {
+      "presetName": "Closes after 3 seconds",
+      "platforms": ["rails"],
+      "message": "auto_close removes the toast after the number of milliseconds given. Change a prop or reset to show it again.",
+      "type": "info"
+    },
     "success": {
       "presetName": "Success",
       "message": "Success is the default confirmation toast pattern for completed actions.",

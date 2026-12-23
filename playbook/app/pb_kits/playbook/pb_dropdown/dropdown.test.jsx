@@ -349,7 +349,7 @@ test('selected option on click', () => {
 
   const kit = screen.getByTestId(testId)
   const option = kit.querySelector('.pb_dropdown_option_list')
-  option.click()
+  fireEvent.click(option)
   expect(option).toHaveClass('pb_dropdown_option_selected')
 })
 
@@ -3101,7 +3101,7 @@ describe("enablePillReorder", () => {
     const kit = screen.getByTestId(testId)
     const pills = kit.querySelectorAll(".pb_form_pill_kit_icon.pb_form_pill_primary")
 
-    pills[1].focus()
+    act(() => pills[1].focus())
     fireEvent.keyDown(pills[1], { key: "ArrowLeft" })
 
     expect(handleChange).toHaveBeenCalled()

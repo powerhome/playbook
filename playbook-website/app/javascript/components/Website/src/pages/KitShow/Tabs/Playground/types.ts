@@ -108,10 +108,13 @@ export interface PlaygroundChildrenPropInjection {
 
 export interface PlaygroundChildrenConfig {
   editable: boolean;
+  /** Kit page tabs where children are editable (and sent) even when `editable` is false. */
+  editablePlatforms?: ("react" | "rails")[];
   default: string;
   marker?: string;
   hideWhenPropSet?: string[];
-  propInjection?: PlaygroundChildrenPropInjection;
+  /** One rule, or one per subcomponent when generated from `subcomponentProps`. */
+  propInjection?: PlaygroundChildrenPropInjection | PlaygroundChildrenPropInjection[];
 }
 
 export interface PropCondition {
@@ -125,6 +128,8 @@ export interface PropGroup {
   name: string;
   props: string[];
   collapsed?: boolean;
+  /** Short help under the group title (e.g. which per-item props stay in Children). */
+  note?: string;
 }
 
 export interface PlaygroundPreset {
@@ -178,6 +183,10 @@ export interface DataPreset {
   label: string;
   columnDefinitions: any[];
   tableData: any[];
+  /** Limit this data preset to these playground tabs. Omit to show it on every platform. */
+  platforms?: ("react" | "rails")[];
+  /** Rails tab only: the docs instance variable copied ERB passes as table_data. Defaults to `@table_data`. */
+  railsTableData?: string;
 }
 
 export interface DataPresetsConfig {
@@ -223,6 +232,8 @@ export interface PlaygroundConfig {
   hiddenProps?: string[];
   /** Like `hiddenProps`, but only on one playground tab (e.g. `{ "rails": ["onError"] }`). */
   hiddenPropsByPlatform?: Partial<Record<"react" | "rails", string[]>>;
+  /** Merged over `defaults` on one playground tab (e.g. a Rails array where React takes an object). */
+  defaultsByPlatform?: Partial<Record<"react" | "rails", Record<string, unknown>>>;
   /** Rails tab: show generated ERB in the default state instead of the first docs example's source. */
   generatedRailsDefault?: boolean;
   externalImports?: string[];

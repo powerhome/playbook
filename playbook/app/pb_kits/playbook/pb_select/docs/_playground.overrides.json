@@ -22,15 +22,34 @@
     "showArrow": false,
     "value": "us"
   },
-  "hiddenProps": ["inputOptions", "includeBlank"],
+  "hiddenProps": ["includeBlank"],
+  "hiddenPropsByPlatform": {
+    "react": ["id", "inputOptions"],
+    "rails": ["attributes", "onchange"]
+  },
+  "generatedRailsDefault": true,
+  "customProps": {
+    "id": { "type": "string", "platforms": ["rails"] }
+  },
+  "defaultsByPlatform": {
+    "rails": {
+      "id": "select-country",
+      "options": [
+        { "value": "us", "value_text": "United States", "selected": true },
+        { "value": "ca", "value_text": "Canada" },
+        { "value": "uk", "value_text": "United Kingdom" },
+        { "value": "au", "value_text": "Australia" }
+      ]
+    }
+  },
   "groups": [
     {
       "name": "Content",
-      "props": ["label", "name", "value", "options", "blankSelection"]
+      "props": ["id", "label", "name", "value", "options", "blankSelection", "inputOptions"]
     },
     {
       "name": "State",
-      "props": ["disabled", "error", "required", "requiredIndicator", "onChange"]
+      "props": ["disabled", "error", "required", "requiredIndicator", "validationMessage", "onChange"]
     },
     {
       "name": "Appearance",
@@ -40,6 +59,7 @@
   "presets": [
     {
       "name": "Default",
+      "platforms": ["react"],
       "props": {
         "label": "Country",
         "name": "country",
@@ -54,6 +74,7 @@
     },
     {
       "name": "With Error",
+      "platforms": ["react"],
       "props": {
         "label": "Department",
         "name": "department",
@@ -69,6 +90,7 @@
     },
     {
       "name": "Multiple",
+      "platforms": ["react"],
       "props": {
         "label": "Teams",
         "name": "teams",
@@ -83,6 +105,7 @@
     },
     {
       "name": "Inline Compact",
+      "platforms": ["react"],
       "props": {
         "label": "Priority",
         "name": "priority",
@@ -95,6 +118,101 @@
           { "value": "high", "text": "High" }
         ]
       }
+    },
+    {
+      "name": "Country select",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-country",
+        "label": "Country",
+        "name": "country",
+        "options": [
+          { "value": "us", "value_text": "United States", "selected": true },
+          { "value": "ca", "value_text": "Canada" },
+          { "value": "uk", "value_text": "United Kingdom" },
+          { "value": "au", "value_text": "Australia" }
+        ]
+      }
+    },
+    {
+      "name": "Error",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-department",
+        "label": "Department",
+        "name": "department",
+        "blankSelection": "Select a department",
+        "error": "Please choose a department.",
+        "options": [
+          { "value": "eng", "value_text": "Engineering" },
+          { "value": "design", "value_text": "Design" },
+          { "value": "sales", "value_text": "Sales" }
+        ]
+      }
+    },
+    {
+      "name": "Required",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-required",
+        "label": "Department",
+        "name": "department",
+        "blankSelection": "Select a department",
+        "required": true,
+        "requiredIndicator": true,
+        "options": [
+          { "value": "eng", "value_text": "Engineering" },
+          { "value": "design", "value_text": "Design" },
+          { "value": "sales", "value_text": "Sales" }
+        ]
+      }
+    },
+    {
+      "name": "Multiple selections",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-teams",
+        "label": "Teams",
+        "name": "teams",
+        "multiple": true,
+        "options": [
+          { "value": "eng", "value_text": "Engineering", "selected": true },
+          { "value": "design", "value_text": "Design", "selected": true },
+          { "value": "sales", "value_text": "Sales" }
+        ]
+      }
+    },
+    {
+      "name": "Disabled option",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-disabled-option",
+        "label": "Country",
+        "name": "country",
+        "options": [
+          { "value": "us", "value_text": "United States", "selected": true },
+          { "value": "ca", "value_text": "Canada", "disabled": true },
+          { "value": "uk", "value_text": "United Kingdom" },
+          { "value": "au", "value_text": "Australia" }
+        ]
+      }
+    },
+    {
+      "name": "Inline and compact",
+      "platforms": ["rails"],
+      "props": {
+        "id": "select-priority",
+        "label": "Priority",
+        "name": "priority",
+        "compact": true,
+        "inline": true,
+        "showArrow": true,
+        "options": [
+          { "value": "low", "value_text": "Low" },
+          { "value": "medium", "value_text": "Medium", "selected": true },
+          { "value": "high", "value_text": "High" }
+        ]
+      }
     }
   ],
   "conditionals": {
@@ -102,6 +220,7 @@
   },
   "hints": {
     "controlled_state": {
+      "platforms": ["react"],
       "message": "Select is controlled when value is set, so the snippet uses useState and onChange to keep the selection changeable.",
       "type": "info"
     },
@@ -123,6 +242,12 @@
     "inline_compact": {
       "presetName": "Inline Compact",
       "message": "Inline Compact combines inline and compact for dense form layouts.",
+      "type": "info"
+    },
+    "rails_options": {
+      "platforms": ["rails"],
+      "when": {},
+      "message": "On Rails, each option takes value, value_text, selected and disabled. Set selected: true to choose the starting option.",
       "type": "info"
     }
   }

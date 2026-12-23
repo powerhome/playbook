@@ -111,6 +111,9 @@
   "hints": {
     "controlled": {
       "when": {},
+      "platforms": [
+        "react"
+      ],
       "message": "The playground wraps Passphrase with local state so typing updates value through an inline onChange handler.",
       "type": "info"
     },

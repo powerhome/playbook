@@ -65,9 +65,9 @@ jobs:
                <(normalize < playbook/lib/playbook/version.rb) \
             || { echo "::error::version.rb has changes beyond its version strings"; exit 1; }
       - name: Ruby Setup
-        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
       - name: Set the previous version, pin the lockfiles, and generate the changelog
         env:
           BRANCH: ${{ needs.release-please.outputs.branch }}

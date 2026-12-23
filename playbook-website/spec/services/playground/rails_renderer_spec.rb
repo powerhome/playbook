@@ -32,7 +32,7 @@ RSpec.describe Playground::RailsRenderer do
     it "rejects kits outside the POC allowlist" do
       result = described_class.new(
         view_context: view_context,
-        kit_name: "advanced_table",
+        kit_name: "full_screen",
         props: {}
       ).render
 
@@ -99,6 +99,19 @@ RSpec.describe Playground::RailsRenderer do
         view_context: view_context,
         kit_name: "button",
         props: nested
+      ).render
+
+      expect(result[:html]).to be_nil
+      expect(result[:error]).to eq(Playground::PreviewLimits::CLIENT_LIMIT_ERROR)
+    end
+
+    it "rejects a filter preview whose array props exceed the element limit" do
+      oversized = Array.new(Playground::PreviewLimits::MAX_COLLECTION_ELEMENTS + 1) { |i| { "name" => "f#{i}", "value" => "v" } }
+
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "filter",
+        props: { "filters" => oversized, "sortMenu" => [{ "item" => "Name", "link" => "?q=name", "active" => true }] }
       ).render
 
       expect(result[:html]).to be_nil
@@ -245,7 +258,7 @@ RSpec.describe Playground::RailsRenderer do
       result = described_class.new(
         view_context: view_context,
         kit_name: "flex",
-        props: { "flexItemGrow" => true },
+        props: { "FlexItem:grow" => true },
         children: "{'<script>alert(1)</script>'}",
         structure_mode: "controlled_flex_item"
       ).render
@@ -253,6 +266,7 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to be_nil
       expect(result[:html]).not_to include("<script>")
       expect(result[:html]).to include("&lt;script&gt;")
+      expect(result[:html]).to include("pb_flex_item_kit_grow")
     end
 
     it "centers empty_state inside a flex wrapper like the Rails docs example" do
@@ -272,9 +286,8 @@ RSpec.describe Playground::RailsRenderer do
         kit_name: "progress_step",
         props: {
           "variant" => "tracker",
-          "progressStepItemStatus" => "active",
-          "progressStepItemIcon" => "exclamation-triangle",
-          "progressStepItemClassName" => "custom-step",
+          "ProgressStepItem:status" => "active",
+          "ProgressStepItem:icon" => "exclamation-triangle",
         },
         children: "Review",
         structure_mode: "progress_step_item_props"
@@ -282,7 +295,7 @@ RSpec.describe Playground::RailsRenderer do
 
       expect(result[:error]).to be_nil
       expect(result[:html]).to include("Review", "Approve", "Publish")
-      expect(result[:html]).to include('<li class="pb_progress_step_item_active custom-step">')
+      expect(result[:html]).to match(/\A<ul[^>]*>\s*<li class="pb_progress_step_item_active">/)
       expect(result[:html]).to include('<li class="pb_progress_step_item_active">', '<li class="pb_progress_step_item_inactive">')
     end
 
@@ -413,7 +426,7 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:html]).to match(%r{<li class="pagination-number active"><span>3</span>})
     end
 
-    it "clamps the page count so the mobile menu stays small" do
+    it "clamps the page count and keeps the mobile menu to the desktop pages" do
       result = described_class.new(
         view_context: view_context,
         kit_name: "pagination",
@@ -421,11 +434,138 @@ RSpec.describe Playground::RailsRenderer do
       ).render
 
       expect(result[:html]).to include("of #{described_class::MAX_PAGINATION_PAGES}")
-      expect(result[:html].scan("pagination-dropdown-option").size).to eq(described_class::MAX_PAGINATION_PAGES)
+      expect(result[:html].scan("pagination-dropdown-option").size).to eq(result[:html].scan("pagination-number").size)
     end
 
     it "cannot be nested as a child kit" do
       expect(Playground::RailsPlaygroundKits.allowed_child_kit?("pagination")).to be(false)
+    end
+  end
+
+  describe "advanced table" do
+    def render_advanced_table(props = {}, data_preset: "default")
+      described_class.new(
+        view_context: view_context,
+        kit_name: "advanced_table",
+        props: { "columnDefinitions" => column_definitions }.merge(props),
+        data_preset: data_preset
+      ).render
+    end
+
+    let(:config) { JSON.parse(Playbook.kit_path("advanced_table", "docs", "_playground.json").read) }
+    let(:column_definitions) { config.dig("dataPresets", "presets", "default", "columnDefinitions") }
+
+    it "renders the data preset rows from the server and ignores sent rows" do
+      result = render_advanced_table({ "tableData" => [{ "year" => "<b>sent</b>" }] })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("pb_advanced_table", "New Enrollments", "2021", %(id="#{described_class::ADVANCED_TABLE_ID}"))
+      expect(result[:html]).not_to include("sent")
+    end
+
+    it "renders nested rows through cellAccessors" do
+      result = render_advanced_table
+
+      expect(result[:html]).to include("Q1", "January")
+    end
+
+    it "renders an edited column label" do
+      columns = column_definitions.map { |column| column["accessor"] == "newEnrollments" ? column.merge("label" => "Enrolled") : column }
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:html]).to include("Enrolled")
+      expect(result[:html]).not_to include("New Enrollments")
+    end
+
+    it "uses the preset rows for other data presets and falls back for unknown keys" do
+      flat = render_advanced_table(data_preset: "flat_no_subrows")
+      unknown = render_advanced_table(data_preset: "../../secrets")
+
+      expect(flat[:error]).to be_nil
+      expect(flat[:html]).not_to include("Q1")
+      expect(unknown[:error]).to be_nil
+      expect(unknown[:html]).to include("Q1")
+    end
+
+    it "falls back to the preset columns when none are sent" do
+      result = render_advanced_table({ "columnDefinitions" => [] }, data_preset: "grouped_headers")
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("Enrollment Data", "New Enrollments")
+    end
+
+    it "drops custom renderers and style values that could break out of inline CSS" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge(
+        "customRenderer" => "system('id')",
+        "columnStyling" => { "cellBackgroundColor" => "red; position: fixed", "headerBackgroundColor" => "category_1" }
+      )
+      result = render_advanced_table({
+                                       "columnDefinitions" => columns,
+                                       "rowStyling" => [{ "rowId" => "1", "backgroundColor" => "blue; inset: 0" }],
+                                     })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).not_to include("position: fixed", "inset: 0")
+      expect(result[:html]).to include("New Enrollments")
+    end
+
+    it "keeps sort menu links on the page" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge("sort_menu" => [{ "item" => "New", "link" => "javascript:alert(1)", "active" => false, "direction" => "asc" }])
+      columns[2] = columns[2].merge("sort_menu" => [{ "item" => "Meetings", "link" => "#sorted", "active" => false, "direction" => "asc" }])
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).not_to include("javascript:")
+      expect(result[:html]).to include('href="#"', 'href="#sorted"')
+    end
+
+    it "adds example action buttons only while the action bar shows" do
+      buttons = %w[export-selected-rows-btn delete-selected-rows-btn]
+
+      selectable = render_advanced_table({ "selectableRows" => true }, data_preset: "with_ids")
+      expect(selectable[:html]).to include("row-selection-actions-card", *buttons)
+
+      hidden = render_advanced_table({ "selectableRows" => true, "showActionsBar" => false }, data_preset: "with_ids")
+      expect(hidden[:html]).not_to include("row-selection-actions-card")
+      expect(hidden[:html]).not_to include(buttons.first)
+
+      sent = render_advanced_table({ "selectableRows" => true, "actions" => ["sent action"] }, data_preset: "with_ids")
+      expect(sent[:html]).not_to include("sent action")
+    end
+
+    it "ignores an empty sort menu" do
+      columns = column_definitions.map(&:dup)
+      columns[1] = columns[1].merge("sort_menu" => [])
+      result = render_advanced_table({ "columnDefinitions" => columns })
+
+      expect(result[:error]).to be_nil
+      expect(result[:html]).to include("New Enrollments")
+    end
+
+    it "renders every Rails preset and Rails data preset" do
+      presets = config["presets"].select { |preset| preset["platforms"]&.include?("rails") }
+      expect(presets).not_to be_empty
+
+      presets.each do |preset|
+        # Like the client: the preset's data preset columns plus its props.
+        columns = config.dig("dataPresets", "presets", preset["dataPreset"], "columnDefinitions")
+        props = preset.fetch("props", {}).merge("columnDefinitions" => columns)
+        result = render_advanced_table(props, data_preset: preset["dataPreset"])
+        expect(result[:error]).to be_nil, "#{preset['name']}: #{result[:error]}"
+      end
+
+      config.dig("dataPresets", "presets").each do |key, data|
+        next if data["platforms"] && !data["platforms"].include?("rails")
+
+        result = render_advanced_table({ "columnDefinitions" => data["columnDefinitions"] }, data_preset: key)
+        expect(result[:error]).to be_nil, "#{key}: #{result[:error]}"
+      end
+    end
+
+    it "cannot be nested as a child kit" do
+      expect(Playground::RailsPlaygroundKits.allowed_child_kit?("advanced_table")).to be(false)
     end
   end
 
@@ -440,6 +580,125 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to be_nil
       expect(result[:html]).not_to include("background-image")
       expect(result[:html]).not_to include("position: fixed")
+    end
+  end
+
+  describe "date picker" do
+    def render_date_picker(props)
+      described_class.new(view_context: view_context, kit_name: "date_picker", props: props).render
+    end
+
+    it "passes the kit's flatpickr config as JSON data for the playground to start" do
+      result = render_date_picker("pickerId" => "playground-date-picker", "label" => "Event date", "selectionType" => "month")
+
+      expect(result[:error]).to be_nil
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      config = JSON.parse(wrapper["data-rails-playground-date-picker"])
+      expect(config).to include("pickerId" => "playground-date-picker", "selectionType" => "month")
+      expect(wrapper.at_css("input#playground-date-picker")).to be_present
+    end
+
+    it "keeps typed values inside the escaped data attribute" do
+      result = render_date_picker("pickerId" => "playground-date-picker", "placeholder" => %("><img src=x onerror=alert(1)>))
+
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      expect(wrapper.attributes.keys).to eq(["data-rails-playground-date-picker"])
+      expect(wrapper.css("img")).to be_empty
+    end
+
+    it "only passes config keys a single preview needs" do
+      result = render_date_picker(
+        "pickerId" => "playground-date-picker",
+        "selectionType" => "quickpick",
+        "customQuickPickDates" => { "dates" => [{ "label" => "<img src=x onerror=alert(1)>", "value" => 1, "timePeriod" => "days" }] },
+        "positionElement" => "body",
+        "controlsStartId" => "other-picker",
+        "syncEndWith" => "other-picker",
+        "yearRange" => ["<b>1900</b>", 2100]
+      )
+
+      wrapper = Nokogiri::HTML.fragment(result[:html]).at_css("[data-rails-playground-date-picker]")
+      config = JSON.parse(wrapper["data-rails-playground-date-picker"])
+      expect(config.keys).to all(be_in(described_class::DATE_PICKER_CONFIG_KEYS))
+      expect(config).not_to include("customQuickPickDates", "positionElement", "controlsStartId", "syncEndWith")
+      expect(config).to include("selectionType" => "quickpick", "yearRange" => [1900, 2100], "plugins" => false)
+    end
+
+    it "skips the flatpickr config when picker_id is not a plain id" do
+      result = render_date_picker("pickerId" => %(x"><img src=x onerror=alert(1)>), "label" => "Event date")
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-rails-playground-date-picker]")).to be_nil
+      expect(fragment.css("img")).to be_empty
+    end
+  end
+
+  describe "file upload" do
+    it "writes only allowed input_options onto the file input" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "file_upload",
+        props: { "inputOptions" => { "multiple" => true, "name" => "documents[]", "onfocus" => "alert(1)", "autofocus" => true } }
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input[type=file]")
+      expect(input["name"]).to eq("documents[]")
+      expect(input["multiple"]).to be_present
+      expect(input.attributes.keys).not_to include("onfocus", "autofocus")
+    end
+  end
+
+  describe "input_options on child kits" do
+    it "keeps allowed attributes from ERB children, which parse to symbol keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("text_input", props: { input_options: { name: "email", onfocus: "alert(1)" } }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      input = Nokogiri::HTML.fragment(result[:html]).at_css("input")
+      expect(input["name"]).to eq("email")
+      expect(input.attributes.keys).not_to include("onfocus")
+    end
+  end
+
+  describe "rich text editor" do
+    def render_rich_text_editor(props)
+      described_class.new(view_context: view_context, kit_name: "rich_text_editor", props: props).render
+    end
+
+    it "loads plain text values into the editor" do
+      result = render_rich_text_editor("label" => "Notes", "value" => "Tom & Jerry")
+
+      expect(result[:error]).to be_nil
+      editor = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-rte-tiptap]")
+      expect(editor["data-initial-html"]).to eq("<p>Tom & Jerry</p>")
+    end
+
+    it "leaves out values with markup" do
+      result = render_rich_text_editor("label" => "Notes", "value" => %(Hi <img src=x onerror=alert(1)>))
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(fragment.css("img")).to be_empty
+      expect(result[:html]).not_to include("onerror")
+    end
+
+    it "leaves out values with markup when the editor is a child kit" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "card",
+        children: '<%= pb_rails("rich_text_editor", props: { value: "<img src=x onerror=alert(1)>" }) %>'
+      ).render
+
+      expect(result[:error]).to be_nil
+      fragment = Nokogiri::HTML.fragment(result[:html])
+      expect(fragment.at_css("[data-pb-rte-tiptap]")["data-initial-html"]).to eq("<p></p>")
+      expect(result[:html]).not_to include("onerror")
     end
   end
 
@@ -466,6 +725,148 @@ RSpec.describe Playground::RailsRenderer do
     end
   end
 
+  describe "chart kits" do
+    it "renders a React mount point whose options keep Highcharts keys" do
+      result = described_class.new(
+        view_context: view_context,
+        kit_name: "pb_bar_graph",
+        props: {
+          "options" => {
+            "xAxis" => { "categories" => %w[Jan Feb] },
+            "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+            "tooltip" => { "useHTML" => true },
+          },
+        },
+        global_props: { "marginBottom" => "md" }
+      ).render
+
+      mount_point = Nokogiri::HTML.fragment(result[:html]).at_css("[data-pb-react-component='PbBarGraph']")
+      react_props = JSON.parse(mount_point["data-pb-react-props"])
+
+      expect(result[:error]).to be_nil
+      expect(react_props["options"]).to eq(
+        "xAxis" => { "categories" => %w[Jan Feb] },
+        "series" => [{ "name" => "Installation", "data" => [1475, 200] }],
+        "tooltip" => {}
+      )
+      expect(react_props["className"]).to include("mb_md")
+    end
+  end
+
+  describe "trigger ids" do
+    it "points Popover at its own trigger whatever ids are sent" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "popover",
+        props: { "position" => "top", "triggerElementId" => "main-nav", "tooltipId" => "other" },
+        children: "Popover content"
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-trigger-element-id="#{described_class::POPOVER_TRIGGER_ID}"))
+      expect(html).to include(%(data-pb-popover-tooltip-id="#{described_class::POPOVER_TOOLTIP_ID}"))
+      expect(html).not_to include("main-nav")
+    end
+
+    it "points Tooltip at its own trigger and labels it for the open method" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "tooltip",
+        props: { "triggerElementSelector" => "a", "triggerElementId" => "main-nav", "useClickToOpen" => true },
+        children: "Tooltip content"
+      ).render[:html]
+
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::TOOLTIP_TRIGGER_ID}"))
+      expect(html).to include(%(id="#{described_class::TOOLTIP_ID}"))
+      expect(html).to include("Click here")
+      expect(html).not_to include("main-nav")
+    end
+
+    it "gives Copy Button an id for its tooltip and leaves out from" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "copy_button",
+        props: { "value" => "Copied text", "from" => "secret" }
+      ).render[:html]
+
+      expect(html).to include(%(id="#{described_class::COPY_BUTTON_ID}"))
+      expect(html).to include(%(data-pb-tooltip-trigger-element-selector="##{described_class::COPY_BUTTON_ID}"))
+      expect(html).not_to include("data-from")
+    end
+  end
+
+  describe "form inputs" do
+    it "marks the selected and disabled Select options" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "select",
+        props: {
+          "id" => "select-country",
+          "label" => "Country",
+          "name" => "country",
+          "options" => [
+            { "value" => "us", "value_text" => "United States", "selected" => true },
+            { "value" => "ca", "value_text" => "Canada", "disabled" => true },
+          ],
+        }
+      ).render[:html]
+      select = Nokogiri::HTML.fragment(html).at_css("select#select-country[name=country]")
+
+      expect(select.at_css("option[selected]").text).to eq("United States")
+      expect(select.at_css("option[disabled]").text).to eq("Canada")
+    end
+
+    it "renders Selectable List items with their form attributes" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "selectable_list",
+        props: {
+          "variant" => "radio",
+          "items" => [
+            { "text" => "Small", "input_options" => { "name" => "size", "value" => "small", "onclick" => "alert(1)" } },
+            { "text" => "Large", "checked" => true, "input_options" => { "name" => "size", "value" => "large" } },
+          ],
+        }
+      ).render[:html]
+      inputs = Nokogiri::HTML.fragment(html).css("li input[type=radio][name=size]")
+
+      expect(inputs.map { |input| input["value"] }).to eq(%w[small large])
+      expect(inputs.map { |input| input.key?("checked") }).to eq([false, true])
+      expect(html).not_to include("onclick")
+    end
+
+    it "leaves inline handlers out of form kits nested in Form Group" do
+      html = described_class.new(
+        view_context: view_context,
+        kit_name: "form_group",
+        children: <<~ERB
+          <%= pb_rails("textarea", props: { name: "notes", onkeyup: "alert(1)" }) %>
+          <%= pb_rails("select", props: { name: "genre", onchange: "alert(1)", attributes: { onfocus: "alert(1)" }, options: [{ value: "Pop" }] }) %>
+        ERB
+      ).render[:html]
+
+      expect(html).to include(%(name="notes"), %(name="genre"), "Pop")
+      expect(html).not_to include("alert(1)")
+    end
+  end
+
+  describe "Draggable children" do
+    it "renders only known tag names" do
+      children = <<~ERB
+        <%= pb_rails("draggable/draggable_container", props: { tag: "ul" }) do %>
+          <%= pb_rails("draggable/draggable_item", props: { drag_id: "1", tag: "img src=x onerror=alert(1)" }) do %>
+            Item
+          <% end %>
+        <% end %>
+      ERB
+      html = described_class.new(view_context: view_context, kit_name: "draggable", children: children).render[:html]
+
+      expect(html).to include("<ul")
+      expect(html).not_to include("onerror")
+      expect(html).to include(%(id="item_1"))
+    end
+  end
+
   describe "Rails playground kits" do
     global_prop_names = JSON.parse(
       Playbook::Engine.root.join("app/pb_kits/playbook/utilities/global-props.schema.json").read
@@ -483,6 +884,13 @@ RSpec.describe Playground::RailsRenderer do
       timestamp weekday_stacked
       avatar contact home_address_street multiple_users multiple_users_stacked
       online_status person person_contact user user_badge
+      date_picker time_picker multi_level_select filter passphrase
+      circle_icon_button collapsible copy_button draggable fixed_confirmation_toast
+      message overlay popover tooltip
+      file_upload rich_text_editor
+      pb_bar_graph pb_circle_chart pb_gauge_chart pb_line_graph
+      form_group form_pill phone_number_input radio select selectable_card selectable_card_icon
+      selectable_icon selectable_list star_rating textarea toggle
     ].each do |kit|
       it "renders every Rails preset for #{kit}" do
         schema = JSON.parse(Playbook.kit_path(kit, "", "kit.schema.json").read)

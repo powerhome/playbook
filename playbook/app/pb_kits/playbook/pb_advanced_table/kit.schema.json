@@ -317,33 +317,69 @@
         "react"
       ],
       "default": false
-    },
-    "enableSorting": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ]
-    },
-    "sortIcon": {
-      "type": "string | string[]",
-      "platforms": [
-        "react"
-      ]
-    },
-    "collapsibleTrail": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ]
-    },
-    "subRowHeaders": {
-      "type": "array",
-      "platforms": [
-        "react"
-      ]
     }
   },
   "globalProps": true,
+  "subcomponents": {
+    "AdvancedTable.Header": {
+      "count": "one",
+      "props": {
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "enableSorting": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "sortIcon": {
+          "type": "string | string[]",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    },
+    "AdvancedTable.Body": {
+      "count": "one",
+      "props": {
+        "collapsibleTrail": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": true
+        },
+        "dark": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ],
+          "default": false
+        },
+        "subRowHeaders": {
+          "type": "array",
+          "platforms": [
+            "react"
+          ]
+        },
+        "isFetching": {
+          "type": "boolean",
+          "platforms": [
+            "react"
+          ]
+        }
+      },
+      "globalProps": true
+    }
+  },
   "usage": {
     "react": {
       "import": "import { AdvancedTable } from 'playbook-ui/advanced-table'",
