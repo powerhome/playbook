@@ -149,6 +149,17 @@ describe("dropdown", () => {
     expect(highlightedCode()).toBe("ae")
   })
 
+  test("starts a new name each time the list opens", () => {
+    const { button } = mount()
+
+    button.click()
+    press(button, "b")
+    press(button, "Escape")
+    button.click()
+    press(button, "r")
+    expect(document.querySelector(".iti__highlight").textContent).toMatch(/^R/)
+  })
+
   test("filters by name, initials, code and dial code when search is on", () => {
     jest.useFakeTimers()
     const { button } = mount({ countrySearch: true })

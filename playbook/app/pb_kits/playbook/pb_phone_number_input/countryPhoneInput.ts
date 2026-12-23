@@ -707,6 +707,7 @@ export class CountryPhoneInput {
 
     this.isOpen = false
     this.cancelSearch()
+    this.typeToFindQuery = ''
     this.dropdown.classList.add('iti__hide')
     this.countryButton.setAttribute('aria-expanded', 'false')
     this.countryButton.removeAttribute('aria-activedescendant')
