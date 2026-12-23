@@ -61,6 +61,8 @@ export const blockSubmitUntilUtilsLoad = (input: HTMLInputElement): (() => void)
   return () => form.removeEventListener('submit', handleSubmit, true)
 }
 
-// Resolves true once the utils are available, false if the download failed
-export const whenUtilsReady = (): Promise<boolean> =>
-  (phoneUtils.pending || Promise.resolve()).then(utilsLoaded)
+// Resolves true once the utils are available, false if the download failed. Retries an earlier failure.
+export const whenUtilsReady = (): Promise<boolean> => {
+  loadPhoneNumberUtils()
+  return (phoneUtils.pending || Promise.resolve()).then(utilsLoaded)
+}

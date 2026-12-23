@@ -576,6 +576,21 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
     })
 
     phoneInputRef.current = phoneInput
+
+    // The picker formats the value on its own: at first, and again once the utils load. Keep the
+    // state the same, or the next render would put the unformatted value back in the input.
+    const syncFormattedValue = () => {
+      const formattedValue = inputRef.current?.value
+      if (formattedValue) setInputValue(formattedValue)
+    }
+    syncFormattedValue()
+    if (value) initialValueRef.current = inputRef.current?.value
+    if (!utilsLoaded()) {
+      whenUtilsReady().then((ready) => {
+        if (ready && phoneInputRef.current === phoneInput) syncFormattedValue()
+      })
+    }
+
     const removeSubmitBlock = hiddenInputs && inputRef.current && !utilsLoaded()
       ? blockSubmitUntilUtilsLoad(inputRef.current)
       : undefined
@@ -592,7 +607,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
     if (inputRef.current) {
       listen("countrychange", (evt: Event) => {
-        const phoneNumberData = getCurrentSelectedData(phoneInput, (evt.target as HTMLInputElement).value)
+        const currentValue = (evt.target as HTMLInputElement).value
+        // Must come first: on React 17 each update here renders at once, and with the old value in
+        // state that would undo the digit that changed the country
+        setInputValue(currentValue)
+        const phoneNumberData = getCurrentSelectedData(phoneInput, currentValue)
         setSelectedData(phoneNumberData)
         onChange(phoneNumberData)
         validateErrors()
@@ -600,7 +619,8 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         if (showPlaceholderRef.current) {
           const syncPlaceholderState = () => {
             const el = inputRef.current
-            if (!el) return
+            // The picker may be gone by the next tick
+            if (!el || phoneInputRef.current !== phoneInput) return
 
             cachePlaceholderTemplate(el)
             if (hidePlaceholderIfFocusedAndEmpty(el)) return

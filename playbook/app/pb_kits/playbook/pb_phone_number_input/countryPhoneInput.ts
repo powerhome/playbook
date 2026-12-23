@@ -153,7 +153,7 @@ export class CountryPhoneInput {
   private isOpen = false
   private highlightedItem: HTMLElement | null = null
   private openingClick: Event | null = null
-  private searchTimer: ReturnType<typeof setTimeout>
+  private searchTimer: ReturnType<typeof setTimeout> | null = null
   private typeToFindTimer: ReturnType<typeof setTimeout>
   private typeToFindQuery = ''
 
@@ -687,7 +687,7 @@ export class CountryPhoneInput {
     if (!this.isOpen) return
 
     this.isOpen = false
-    clearTimeout(this.searchTimer)
+    this.cancelSearch()
     this.dropdown.classList.add('iti__hide')
     this.countryButton.setAttribute('aria-expanded', 'false')
     this.countryButton.removeAttribute('aria-activedescendant')
@@ -711,6 +711,8 @@ export class CountryPhoneInput {
     if (['ArrowUp', 'ArrowDown', 'Enter', 'Escape'].includes(key)) {
       event.preventDefault()
       event.stopPropagation()
+      // Use the latest search text, even if its results aren't listed yet
+      if (key !== 'Escape' && this.searchTimer) this.runSearch()
       if (key === 'Escape') this.closeDropdown()
       else if (key === 'Enter') this.chooseItem(this.highlightedItem)
       else this.moveHighlight(key === 'ArrowUp')
@@ -734,8 +736,18 @@ export class CountryPhoneInput {
   }
 
   private handleSearchInput = () => {
+    this.cancelSearch()
+    this.searchTimer = setTimeout(() => this.runSearch(), SEARCH_DELAY)
+  }
+
+  private cancelSearch() {
     clearTimeout(this.searchTimer)
-    this.searchTimer = setTimeout(() => this.filterCountries(this.searchInput.value.trim()), SEARCH_DELAY)
+    this.searchTimer = null
+  }
+
+  private runSearch() {
+    this.cancelSearch()
+    this.filterCountries(this.searchInput.value.trim())
   }
 
   private filterCountries(query: string) {

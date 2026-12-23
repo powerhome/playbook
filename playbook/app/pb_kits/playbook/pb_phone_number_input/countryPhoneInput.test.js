@@ -1,11 +1,11 @@
 import React from "react";
 
-import { fireEvent, render } from "../utilities/test-utils";
+import { act, fireEvent, render } from "../utilities/test-utils";
 
 import PhoneNumberInput from "./_phone_number_input";
 import createCountryPhoneInput from "./countryPhoneInput";
 import PbPhoneNumberInput from "./index";
-import { loadPhoneNumberUtils, whenUtilsReady } from "./phoneNumberUtils";
+import { loadPhoneNumberUtils, phoneUtils, whenUtilsReady } from "./phoneNumberUtils";
 
 beforeAll(async () => {
   loadPhoneNumberUtils()
@@ -169,6 +169,17 @@ describe("dropdown", () => {
     expect(searchFor("zzz")).toEqual([])
     expect(searchFor("")).toHaveLength(244)
     jest.useRealTimers()
+  })
+
+  test("Enter uses the latest search text before the results are listed", () => {
+    const { button, country } = mount({ countrySearch: true })
+    const search = document.querySelector(".iti__search-input")
+
+    button.click()
+    search.value = "france"
+    search.dispatchEvent(new Event("input", { bubbles: true }))
+    press(search, "Enter")
+    expect(country()).toBe("fr")
   })
 
   test("opens the country search when + is typed", () => {
@@ -344,4 +355,71 @@ describe("strict mode paste in the kits", () => {
     expect(JSON.parse(input.dataset.phoneNumber).number).toBe("555-555-5555")
     kit.disconnect()
   })
+})
+
+describe("React state", () => {
+  const renderKit = (props) => {
+    const { container } = render(
+      <PhoneNumberInput
+          id="state"
+          initialCountry="us"
+          {...props}
+      />
+    )
+    return container.querySelector("input[type=tel]")
+  }
+
+  test.each([
+    ["+442079460018", "20 7946 0018"],
+    ["5555555555", "555-555-5555"],
+  ])("keeps the formatted value of %s when the kit renders again", (value, formatted) => {
+    const input = renderKit({ value })
+    expect(input.value).toBe(formatted)
+
+    fireEvent.click(document.querySelector(".iti__selected-country"))
+    expect(input.value).toBe(formatted)
+    fireEvent.blur(input)
+    expect(input.value).toBe(formatted)
+  })
+
+  test("keeps the value formatted after the utils load", async () => {
+    const utils = phoneUtils.current
+    phoneUtils.current = null
+    phoneUtils.load = () => Promise.resolve(utils)
+    const input = renderKit({ value: "+442079460018" })
+    expect(input.value).toBe("2079460018")
+
+    await act(async () => { await whenUtilsReady() })
+    fireEvent.click(document.querySelector(".iti__selected-country"))
+    expect(input.value).toBe("20 7946 0018")
+  })
+
+  // Dispatched outside act, as in a browser, so React 17 renders on every state update
+  test.each([
+    [false, "204555"],
+    [true, "204-555"],
+  ])("keeps every digit when the country changes (formatAsYouType: %s)", (formatAsYouType, expected) => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined)
+    const onChange = jest.fn()
+    const input = renderKit({ formatAsYouType, onChange })
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set
+
+    Array.from("204555").forEach((digit) => {
+      setValue.call(input, input.value + digit)
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, data: digit, inputType: "insertText" }))
+    })
+    expect(input.value).toBe(expected)
+    expect(onChange.mock.lastCall[0]).toMatchObject({ iso2: "ca", number: "204555" })
+    console.error.mockRestore()
+  })
+})
+
+test("a failed utils download is retried by the next check", async () => {
+  const utils = phoneUtils.current
+  phoneUtils.current = null
+  phoneUtils.load = jest.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(utils)
+
+  expect(await whenUtilsReady()).toBe(false)
+  expect(await whenUtilsReady()).toBe(true)
+  expect(phoneUtils.load).toHaveBeenCalledTimes(2)
 })
