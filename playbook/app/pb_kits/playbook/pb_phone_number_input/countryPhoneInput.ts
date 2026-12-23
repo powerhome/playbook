@@ -127,6 +127,7 @@ export class CountryPhoneInput {
 
   private selectedCountry: SelectedCountry = {}
   private lastCountry = ''
+  private examplePlaceholder = ''
   private maxCoreNumberLength: number | null = null
   // The user typed or pasted their own formatting, so leave it alone
   private keepsUserFormatting = false
@@ -197,6 +198,10 @@ export class CountryPhoneInput {
     this.input.removeEventListener('input', this.handleInput)
     this.input.removeEventListener('keydown', this.handleInputKeydown)
     this.input.style[this.paddingSide] = this.originalPadding
+    // Otherwise the next picker on this input would take our example for the app's own placeholder
+    if (this.examplePlaceholder && this.input.getAttribute('placeholder') === this.examplePlaceholder) {
+      this.input.removeAttribute('placeholder')
+    }
     this.wrapper.replaceWith(this.input)
   }
 
@@ -497,7 +502,8 @@ export class CountryPhoneInput {
 
     const { iso2 } = this.selectedCountry
     const example = iso2 ? phoneUtils.current.getExampleNumber(iso2, 'INTERNATIONAL') : ''
-    this.input.setAttribute('placeholder', this.withoutDialCode(example))
+    this.examplePlaceholder = this.withoutDialCode(example)
+    this.input.setAttribute('placeholder', this.examplePlaceholder)
   }
 
   private updateMaxLength() {
@@ -539,10 +545,14 @@ export class CountryPhoneInput {
       return
     }
 
+    const isPaste = inputType === 'insertFromPaste'
+    // Keep pasted punctuation, so a valid number stays as it was pasted
+    if (isPaste && strictMode) this.replaceValue(this.input.value.replace(/[^()+\-. \d]/g, '').trim())
     if (this.updateCountryFromNumber(this.input.value)) this.dispatch('countrychange')
+    if (isPaste && strictMode) this.replaceValue(this.capLength(this.input.value))
 
     const hasTypedFormatting = Boolean(data && /[^+0-9]/.test(data))
-    const hasPasted = inputType === 'insertFromPaste' && Boolean(this.input.value)
+    const hasPasted = isPaste && Boolean(this.input.value)
     if (hasTypedFormatting || (hasPasted && !strictMode)) {
       this.keepsUserFormatting = true
     } else if (!/[^+0-9]/.test(this.input.value)) {
@@ -550,6 +560,20 @@ export class CountryPhoneInput {
     }
 
     if (formatAsYouType && !this.keepsUserFormatting) this.formatTypedNumber(inputType === 'deleteContentForward')
+  }
+
+  // Uses the browser's own setter: React ignores the input event when the value was set through
+  // the setter it adds to the input, and the Rails kit takes that for the app setting the value
+  private replaceValue(value: string) {
+    // Setting the value moves the cursor, so only do it when something changed
+    if (value === this.input.value) return
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(this.input, value)
+  }
+
+  private capLength(value: string) {
+    let result = value
+    while (this.isTooLong(result)) result = result.slice(0, -1).trim()
+    return result
   }
 
   private formatTypedNumber(isDeletingForward: boolean) {
@@ -584,16 +608,21 @@ export class CountryPhoneInput {
     if (this.options.strictMode && (!/[0-9]/.test(key) || this.wouldExceedMaxLength(key))) event.preventDefault()
   }
 
-  private wouldExceedMaxLength(key: string) {
+  private isTooLong(value: string) {
     if (!phoneUtils.current || !this.maxCoreNumberLength) return false
+    const coreNumber = phoneUtils.current.getCoreNumber(this.getFullNumber(value), this.selectedCountry.iso2)
+    return coreNumber.length > this.maxCoreNumberLength
+  }
 
+  private wouldExceedMaxLength(key: string) {
     const { selectionEnd, selectionStart, value } = this.input
-    const { iso2 } = this.selectedCountry
-    const number = this.getFullNumber(value.slice(0, selectionStart) + key + value.slice(selectionEnd))
-    if (phoneUtils.current.getCoreNumber(number, iso2).length <= this.maxCoreNumberLength) return false
+    const newValue = value.slice(0, selectionStart) + key + value.slice(selectionEnd)
+    if (!this.isTooLong(newValue)) return false
+    if (!value.startsWith('+')) return true
 
     // Allow the key when it changes the country of a number that starts with "+"
-    return !value.startsWith('+') || this.findCountryForNumber(number) === iso2
+    const newCountry = this.findCountryForNumber(this.getFullNumber(newValue))
+    return newCountry === null || newCountry === this.selectedCountry.iso2
   }
 
   private handleSubmit = () => {
@@ -643,6 +672,10 @@ export class CountryPhoneInput {
       if (firstItem) this.highlight(firstItem)
       this.countryList.scrollTop = 0
       this.searchInput.focus()
+    } else {
+      const item = this.listItems.get(this.selectedCountry.iso2) || this.countryList.firstElementChild as HTMLElement
+      this.highlight(item)
+      if (item) this.scrollToItem(item)
     }
 
     document.addEventListener('keydown', this.handleOpenKeydown)

@@ -1,4 +1,10 @@
+import React from "react";
+
+import { fireEvent, render } from "../utilities/test-utils";
+
+import PhoneNumberInput from "./_phone_number_input";
 import createCountryPhoneInput from "./countryPhoneInput";
+import PbPhoneNumberInput from "./index";
 import { loadPhoneNumberUtils, whenUtilsReady } from "./phoneNumberUtils";
 
 beforeAll(async () => {
@@ -34,6 +40,11 @@ const type = (input, text) => {
     input.setSelectionRange(cursor + 1, cursor + 1)
     input.dispatchEvent(new InputEvent("input", { bubbles: true, data: char, inputType: "insertText" }))
   })
+}
+
+const paste = (input, text) => {
+  input.value = text
+  input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }))
 }
 
 const listedCodes = () =>
@@ -105,7 +116,8 @@ describe("dropdown", () => {
   test("moves with the arrow keys, wraps around and selects with Enter", () => {
     const { button, country } = mount({ onlyCountries: ["br", "fr", "us"] })
 
-    press(button, "ArrowDown")
+    press(button, "Enter")
+    expect(highlightedCode()).toBe("us")
     press(button, "ArrowDown")
     expect(highlightedCode()).toBe("br")
     press(button, "ArrowUp")
@@ -115,6 +127,18 @@ describe("dropdown", () => {
 
     press(button, "Enter")
     expect(country()).toBe("fr")
+  })
+
+  test("starts on the selected country each time it opens", () => {
+    const { button, country } = mount({ initialCountry: "br" })
+
+    press(button, "Enter")
+    expect(button.getAttribute("aria-activedescendant")).toMatch(/item-br$/)
+    press(button, "ArrowDown")
+    press(button, "Escape")
+    press(button, "Enter")
+    press(button, "Enter")
+    expect(country()).toBe("br")
   })
 
   test("finds a country by typing its name", () => {
@@ -222,6 +246,35 @@ describe("number and country", () => {
     expect(input.value).toBe("5555555555")
   })
 
+  test.each([
+    ["555-555-5555", "555-555-5555", "us"],
+    ["call 555-555-5555 ext", "555-555-5555", "us"],
+    ["555-555-5555 x12345", "555-555-5555", "us"],
+    ["+44 20 7946 0018", "+44 20 7946 0018", "gb"],
+    ["call me", "", "us"],
+  ])("strict mode cleans up pasted %s", (pasted, value, iso2) => {
+    const { country, input } = mount({ strictMode: true })
+
+    paste(input, pasted)
+    expect(input.value).toBe(value)
+    expect(country()).toBe(iso2)
+  })
+
+  test("leaves pasted text alone without strict mode", () => {
+    const { input } = mount()
+
+    paste(input, "call me")
+    expect(input.value).toBe("call me")
+  })
+
+  test("strict mode limits toll-free numbers that start with +", () => {
+    const { input } = mount({ strictMode: true })
+
+    paste(input, "+18005551234")
+    type(input, "9")
+    expect(input.value).toBe("+18005551234")
+  })
+
   test("fills the hidden inputs on submit", () => {
     const { form } = mount({ hiddenInputNames: { country: "country", phone: "full" } }, "(555) 555-5555")
 
@@ -237,5 +290,58 @@ describe("number and country", () => {
     expect(input.parentElement).toBe(form)
     expect(input.style.paddingLeft).toBe("")
     expect(document.querySelector(".iti")).toBeNull()
+  })
+
+  test("destroy removes the example number but keeps the app's placeholder", () => {
+    const { input, phoneInput } = mount({ showPlaceholder: true })
+    expect(input.placeholder).toBe("201-555-0123")
+
+    phoneInput.destroy()
+    expect(input.hasAttribute("placeholder")).toBe(false)
+
+    const remounted = createCountryPhoneInput(input, { initialCountry: "us", showPlaceholder: true })
+    remounted.setNumber("+44")
+    expect(input.placeholder).toBe("7400 123456")
+
+    input.placeholder = "Mobile"
+    remounted.destroy()
+    expect(input.placeholder).toBe("Mobile")
+  })
+})
+
+describe("strict mode paste in the kits", () => {
+  const pasteEvent = { inputType: "insertFromPaste", target: { value: "call 555-555-5555 ext" } }
+
+  test.each([false, true])("React reports the cleaned number (formatAsYouType: %s)", (formatAsYouType) => {
+    const onChange = jest.fn()
+    const { container } = render(
+      <PhoneNumberInput
+          formatAsYouType={formatAsYouType}
+          id="paste"
+          initialCountry="us"
+          onChange={onChange}
+          strictMode
+      />
+    )
+    const input = container.querySelector("input[type=tel]")
+
+    fireEvent.input(input, pasteEvent)
+    expect(input.value).toBe("555-555-5555")
+    expect(onChange.mock.lastCall[0].number).toBe(formatAsYouType ? "5555555555" : "555-555-5555")
+  })
+
+  test("Rails keeps the cleaned number", () => {
+    document.body.innerHTML = `
+      <div data-pb-phone-number-input data-pb-phone-number-input-config='{"initialCountry":"us","strictMode":true}'>
+        <div class="pb_text_input_kit"><div data-pb-validation-container="true"><input type="tel"></div></div>
+      </div>`
+    const kit = new PbPhoneNumberInput(document.querySelector("[data-pb-phone-number-input]"))
+    kit.connect()
+    const input = document.querySelector("input[type=tel]")
+
+    fireEvent.input(input, pasteEvent)
+    expect(input.value).toBe("555-555-5555")
+    expect(JSON.parse(input.dataset.phoneNumber).number).toBe("555-555-5555")
+    kit.disconnect()
   })
 })
