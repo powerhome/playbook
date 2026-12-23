@@ -1,3 +1,52 @@
+# Awesome Release Title Here!
+
+##### December 23, 2026
+
+![release_image](https://github.com/user-attachments/assets/087ec461-804b-4670-9bd3-c266389328db)
+
+Your feature description goes here.
+
+[18.7.0](https://github.com/powerhome/playbook/tree/18.7.0) full list of changes:
+
+**Enhancement:**
+
+- Kits: **Import Only Mixins and Tokens Across Kits** [\#7136](https://github.com/powerhome/playbook/pull/7136) ([nidaqg](https://github.com/nidaqg))
+- Ai Metadata: **Add Subcomponent Props to Kit Schemas and Props Tab** [\#7128](https://github.com/powerhome/playbook/pull/7128) ([kangaree](https://github.com/kangaree))
+- Section Separator,overlay,timeline: **Reduce Compiled Css** [\#7120](https://github.com/powerhome/playbook/pull/7120) ([nidaqg](https://github.com/nidaqg))
+- Phone Number Input: **Lazy-load Intl-tel-input Utils** [\#7099](https://github.com/powerhome/playbook/pull/7099) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Table, Dropdown, Currency: **Collapse Multiplied Selectors** [\#7093](https://github.com/powerhome/playbook/pull/7093) ([nidaqg](https://github.com/nidaqg))
+- React: **Mount Rails Kits With Createroot on React 18, Keep React 17 Support** [\#7082](https://github.com/powerhome/playbook/pull/7082) ([nidaqg](https://github.com/nidaqg))
+
+**Bug Fixes:**
+
+- Filter: **Rails Interactive Applied Filters Default to Auto_submit: True** [\#7135](https://github.com/powerhome/playbook/pull/7135) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Background: **Validate Inline Css Values In Rails Background** [\#7127](https://github.com/powerhome/playbook/pull/7127) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Website: **Encode Route Params In Docs Loader Fetch Urls** [\#7110](https://github.com/powerhome/playbook/pull/7110) ([nidaqg](https://github.com/nidaqg))
+- Title Count: **Format Large Counts In Linear Time** [\#7102](https://github.com/powerhome/playbook/pull/7102) ([nidaqg](https://github.com/nidaqg))
+- Filter,dropdown,date Picker: **Sync Quickpick, Date Pickers and Interactive Applied Filters** [\#7098](https://github.com/powerhome/playbook/pull/7098) ([kangaree](https://github.com/kangaree))
+- Rich Text Editor: **Validate Class and Link Target Values In Content Sanitizer** [\#7092](https://github.com/powerhome/playbook/pull/7092) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Playground: **Generate Subcomponent Prop Controls from Kit Metadata** [\#7151](https://github.com/powerhome/playbook/pull/7151) ([kangaree](https://github.com/kangaree))
+- Changelog for Rc 18.7.0-rc.2 [\#7145](https://github.com/powerhome/playbook/pull/7145) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Website: **2026 Is a Wrap** [\#7142](https://github.com/powerhome/playbook/pull/7142) ([nidaqg](https://github.com/nidaqg))
+- Playground: **Playbook Website: Add a Rails Playground for Advanced Table** [\#7137](https://github.com/powerhome/playbook/pull/7137) ([nickamantia](https://github.com/nickamantia))
+- Changelog for Rc 18.7.0-rc.1 [\#7134](https://github.com/powerhome/playbook/pull/7134) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Playground: **Add Rails Playground for 12 Form Input Kits** [\#7121](https://github.com/powerhome/playbook/pull/7121) ([kangaree](https://github.com/kangaree))
+- Website: **Remove Legacy Building Blocks and Beta Redirect** [\#7119](https://github.com/powerhome/playbook/pull/7119) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Changelog for Rc 18.7.0-rc.0 [\#7113](https://github.com/powerhome/playbook/pull/7113) ([github-actions[bot]](https://github.com/github-actions[bot]))
+- Add Happy Holidays Page [\#7109](https://github.com/powerhome/playbook/pull/7109) ([kangaree](https://github.com/kangaree))
+
+**Dependencies:**
+
+- Upgrade Ruby from 3.4.10 to 3.4.13 [\#7141](https://github.com/powerhome/playbook/pull/7141) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Rich Text Editor: **Upgrade @tiptap/* to 3.35.2** [\#7112](https://github.com/powerhome/playbook/pull/7112) ([nidaqg](https://github.com/nidaqg))
+- Release: **Version Bump 18.6.0** [\#7032](https://github.com/powerhome/playbook/pull/7032) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/v18.7.0-rc.2...18.7.0)
+
+
 # 🌟 A Dependency Glow-Up
 
 ##### December 15, 2026
