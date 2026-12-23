@@ -54,6 +54,36 @@ RSpec.describe "MCP tools" do
     expect(response.content.first[:text]).to match(/Failed to render layout/)
   end
 
+  context "when chart clicks are turned off (PLAYBOOK_MCP_UI_ACTION_TYPES=none)" do
+    before do
+      allow(Rails.application.config.playbook_mcp).to receive(:ui_action_types).and_return("none")
+      allow(Rails.application.config.playbook_mcp).to receive(:asset_base_url).and_return("")
+      allow(PlaybookMcp::ChartPeers).to receive(:available?).and_return(true)
+    end
+
+    it "still renders charts that ask for a click, without the click" do
+      options = { series: [{ data: [1, 2] }] }
+      action = { type: "prompt", prompt: "Drill into {{category}}" }
+      chart = PlaybookMcp::Tools::RenderChart.call(**deliver(type: "bar", options: options, uiAction: action), server_context: nil)
+      layout = PlaybookMcp::Tools::RenderLayout.call(
+        **deliver(items: [{ kit: "pb_bar_graph", props: { options: options }, uiAction: action }]),
+        server_context: nil
+      )
+      [chart, layout].each do |response|
+        expect(response.error?).to be(false)
+        html = response.content.find { |c| c[:type] == "resource" }.dig(:resource, :text)
+        expect(html).to include(%(data-pb-mcp-ui-action="{&quot;type&quot;:&quot;none&quot;}"))
+        expect(html).not_to include("Drill into")
+      end
+    end
+
+    it "tells the model that clicks are off" do
+      text = PlaybookMcp::Server.build.instructions
+      expect(text).to include("Chart point clicks are turned off on this server")
+      expect(text).not_to include("toolName")
+    end
+  end
+
   it "tells the caller when an icon was replaced" do
     skip "icon_path not configured" unless PlaybookMcp::IconCatalog.available?
     response = PlaybookMcp::Tools::RenderKit.call(

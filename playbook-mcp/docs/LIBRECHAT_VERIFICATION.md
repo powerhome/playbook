@@ -39,9 +39,11 @@ Local helper: `bundle exec ruby bin/smoke` asserts hydration hooks; LibreChat co
 
 ## UI Actions (chart point clicks)
 
+**Off in deployments** (`PLAYBOOK_MCP_UI_ACTION_TYPES=none`) because LibreChat does not ask the user before acting on a click. Expect clicking a chart to do nothing. The rest of this section applies only where clicks are enabled; see "Embedding requirement" in `SECURITY.md`.
+
 LibreChat handles **intent**, **tool**, and **prompt** action types (converted to chat messages / tool calls via `handleUIAction`); other types are ignored.
 
-- Chart kits stamp `data-pb-mcp-ui-action` and the chart IIFE posts `window.parent.postMessage({ type, payload }, "*")` on Highcharts point click.
+- Chart kits stamp `data-pb-mcp-ui-action` and the chart IIFE posts `window.parent.postMessage({ type, payload }, origin)` to each `PLAYBOOK_MCP_PARENT_ORIGINS` entry on Highcharts point click.
 - Default action is a **prompt** (`Show details for {{category}}, series {{series}}, value {{value}}`). Override with tool-arg `uiAction`; `{ "type": "none" }` disables.
 - Table filter/collapse remains **pure in-iframe JS** (no UI Actions).
 - Shared / search transcripts are read-only — UI Actions will not run there.

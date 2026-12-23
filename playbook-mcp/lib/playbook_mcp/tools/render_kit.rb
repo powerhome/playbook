@@ -8,7 +8,7 @@ module PlaybookMcp
   module Tools
     class RenderKit < MCP::Tool
       tool_name "render_kit"
-      description "Render a Playbook kit server-side and return an MCP-UI ui:// HTML resource for inline iframe display. Chart kits accept uiAction for point-click follow-ups in LibreChat."
+      description "Render a Playbook kit server-side and return an MCP-UI ui:// HTML resource for inline iframe display. Chart kits accept uiAction for point-click follow-ups when this server allows them."
       input_schema(
         properties: {
           kit: {

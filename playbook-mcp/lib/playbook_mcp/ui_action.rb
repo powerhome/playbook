@@ -19,6 +19,9 @@ module PlaybookMcp
 
     def resolve(raw)
       return nil if disabled?(raw)
+      # Clicks off for the whole server: render the chart without one, not an error.
+      return nil if HostPolicy.ui_action_types.empty?
+
       if raw.nil? || blank?(raw)
         return HostPolicy.ui_action_types.include?("prompt") ? DEFAULT.dup : nil
       end

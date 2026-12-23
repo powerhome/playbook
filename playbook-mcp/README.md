@@ -29,7 +29,7 @@ HTML `children` are only accepted for composition kits (`table`, `card`, …) an
 
 Chart kits in `render_layout` hydrate via the same Highcharts mount as `render_chart` (`playbook-charts.js` once per document). Pass Highcharts config under `props.options` with real Highcharts keys (`series`, `xAxis`, `yAxis`) — do not snake_case keys inside `options`.
 
-Chart **point clicks** post MCP-UI actions to the host (LibreChat handles `prompt`, `tool`, and `intent`). Pass `uiAction` as a **sibling of `props`** (not Highcharts `events`):
+Chart **point clicks** post MCP-UI actions to the host when the deployment allows them (`prompt`, `tool`, `intent`). **Deployments have clicks turned off**, because LibreChat acts on a click without asking the user; see "Embedding requirement" in `SECURITY.md`. Pass `uiAction` as a **sibling of `props`** (not Highcharts `events`):
 
 ```json
 {
@@ -39,7 +39,7 @@ Chart **point clicks** post MCP-UI actions to the host (LibreChat handles `promp
 }
 ```
 
-Omit `uiAction` for a default prompt. `{ "type": "none" }` disables clicks. `PLAYBOOK_MCP_UI_ACTION_TYPES` limits the allowed types (deployments: `prompt` only, since LibreChat submits clicks without asking the user). Templates: `{{category}}` `{{series}}` `{{value}}` `{{name}}` `{{x}}` `{{y}}`. Highcharts event functions are stripped.
+Omit `uiAction` for a default prompt. `{ "type": "none" }` disables clicks. `PLAYBOOK_MCP_UI_ACTION_TYPES` limits the allowed types; with `none`, charts render without clicks and any `uiAction` is ignored. Templates: `{{category}}` `{{series}}` `{{value}}` `{{name}}` `{{x}}` `{{y}}`. Highcharts event functions are stripped.
 
 ## Local setup
 
@@ -82,7 +82,7 @@ See [docs/LIBRECHAT_VERIFICATION.md](docs/LIBRECHAT_VERIFICATION.md) and [docs/S
 
 **Phase 0 gate:** Button styles **and** table JS (or chart) working inside the real LibreChat sandboxed iframe — not only ActionView HTML in isolation.
 
-Chart point clicks emit MCP-UI `prompt` / `tool` / `intent` actions (declarative `uiAction`; default is a prompt). Shared transcripts are read-only — clicks will not run there.
+Chart point clicks emit MCP-UI `prompt` / `tool` / `intent` actions (declarative `uiAction`; default is a prompt) where clicks are allowed; deployments turn them off. Shared transcripts are read-only — clicks will not run there.
 
 ## Review / PR environment URL
 
@@ -121,7 +121,7 @@ There is no in-app IP allowlist: the Ingress keeps every environment VPN-only, a
 | `PLAYBOOK_MCP_MAX_LAYOUT_ITEMS` | `50` | Max kits in one `render_layout` call |
 | `PLAYBOOK_MCP_ASSET_BASE_URL` | relative `/assets` | Absolute origin for iframe assets + `/ui/:id` external_url |
 | `PLAYBOOK_MCP_PARENT_ORIGINS` | unset (any parent; **required in production**) | Comma-separated host origins allowed to frame renders and receive their `postMessage`s (e.g. `https://powerhome.ai`) |
-| `PLAYBOOK_MCP_UI_ACTION_TYPES` | `prompt,tool,intent` | Chart click types allowed; `none` turns clicks off. Deployments set `prompt` |
+| `PLAYBOOK_MCP_UI_ACTION_TYPES` | `prompt,tool,intent` | Chart click types allowed; `none` turns clicks off. Deployments set `none` |
 | `PLAYBOOK_MCP_RESOURCE_TYPE` | `external_url` | Default MCP-UI resource type (`external_url` or `raw_html`); calls may override with `resourceType` |
 | `PLAYBOOK_MCP_RENDER_TTL_SECONDS` | `900` | Ephemeral `/ui/:id` HTML lifetime |
 | `PLAYBOOK_MCP_RENDER_MAX_ENTRIES` | `256` | Max in-memory rendered documents |

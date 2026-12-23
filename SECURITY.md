@@ -33,14 +33,25 @@ It is important to regularly update and upgrade the design system to ensure that
 - HTML `children` allowed only for composition kits (`table`, `card`, etc.) and sanitized with a SafeList (no scripts / event handlers / `id`).
 - Links (`<a>` / `<area>`, including SVG `xlink:href`) in a rendered document keep their text but lose `href` (and `target` / `rel` / `ping` / `download`); documents are parsed as HTML5, as a browser would, so attribute tricks cannot hide an `href`, and the CSP sets `form-action 'none'`. (A new tab is no option: hosts sandbox the iframe without `allow-popups`.) Chart options lose `href` / `url` keys and `<a>` tags, and the chart bundle limits Highcharts to in-page `#` references, so nothing navigates the render iframe to another page.
 - Chart `options` are scrubbed of Highcharts HTML/JS sinks (`useHTML`, `*formatter`, `events`, etc.) and prototype-polluting keys, and chart kits always render in strict mode (`sanitize_options: true`, an allowlist of presentation and data keys).
-- Chart click follow-ups are **declarative** `uiAction` templates posted via `postMessage`; the server's resolved action is the only one a chart mount carries, and user-supplied Highcharts event functions are not accepted. `PLAYBOOK_MCP_UI_ACTION_TYPES` sets which types are allowed, and deployments allow `prompt` only.
-  - LibreChat submits a click to the model as a user message without asking the user. A `tool` action may only name this server's own tools (`render_kit`, `render_layout`, `render_chart`, `get_kit_schema`), but that only limits what the chart asks for: the model may then call any tool it has. That is why `tool` and `intent` are off until the host confirms clicks with the user.
+- Chart click follow-ups are **declarative** `uiAction` templates posted via `postMessage`; the server's resolved action is the only one a chart mount carries, and user-supplied Highcharts event functions are not accepted. `PLAYBOOK_MCP_UI_ACTION_TYPES` sets which types are allowed. Deployments set `none`: clicks are off (see "Embedding requirement" below). When `tool` is allowed, it may only name this server's own tools (`render_kit`, `render_layout`, `render_chart`, `get_kit_schema`).
 - Iframe scripts `postMessage` only to the host origins in `PLAYBOOK_MCP_PARENT_ORIGINS` (stamped on each document), and `/ui/:id` sends `frame-ancestors` with the same list. Production refuses to boot without it; unset means any parent, for local hosts only.
 - Generated MCP-UI documents set a Content-Security-Policy; chart peers are self-hosted under `/assets/vendor` (run `bin/vendor_chart_peers`), not third-party CDNs at runtime.
 - Static assets are path-allowlisted under gem `dist/` / `fonts/` + vendored chart peers, with permissive CORS (`Access-Control-Allow-Origin: *`) so opaque-origin sandboxed iframes can load web fonts.
 - Per-consumer shared secrets: every `/mcp` request must send a configured key in `X-Playbook-Mcp-Key` (compared in constant time). Each consumer has its own key, so one can be rotated or revoked without breaking the others.
 - Transport is streamable-http only (deprecated standalone SSE is not used).
 - Every `/mcp` request writes one structured log line (`mcp_call`, or `mcp_unauthorized` for 401s): consumer, JSON-RPC method, tool name, HTTP status and duration. Arguments and key values are never logged.
+
+### Embedding requirement: confirm before acting on a click
+
+This applies to **any host that embeds a render**. A host may have click actions enabled only if it asks the user before it submits a prompt or runs a tool that came from an iframe. A host that does not ask gets renders with clicks turned off (`PLAYBOOK_MCP_UI_ACTION_TYPES=none`). Charts still render without clicks.
+
+Chart data flows into the click's prompt text, so a host that submits it without asking gives untrusted data a path to the model (indirect prompt injection), and the model may then call any tool it has. Only the host can close this: the server's tool allowlist limits what a chart asks for, not what the model does next.
+
+| Host | Asks the user first? | Clicks |
+|------|----------------------|--------|
+| LibreChat | No (confirmed by NIP, December 2026) | Off |
+
+The setting covers a whole deployment, not one consumer, so clicks stay off while any host using that deployment does not ask. Once every one does (for example LibreChat with a confirmation step or its "MCP Apps" mode, or the Nitro host proposed in powerhome/nexus#1333), clicks can be turned on without another SWORD review: change the setting and update this table.
 
 ### Data that passes through
 

@@ -63,11 +63,11 @@ RSpec.describe PlaybookMcp::UiAction do
       end
     end
 
-    it "gives charts no default action when clicks are off" do
+    it "ignores every action when clicks are off, so the chart still renders" do
       allow(Rails.application.config.playbook_mcp).to receive(:ui_action_types).and_return("none")
-      expect(described_class.resolve(nil)).to be_nil
-      expect { described_class.resolve("type" => "prompt", "prompt" => "x") }
-        .to raise_error(PlaybookMcp::ValidationError, /turned off/)
+      [nil, { "type" => "prompt", "prompt" => "x" }, { "type" => "tool", "toolName" => "render_kit" }].each do |raw|
+        expect(described_class.resolve(raw)).to be_nil
+      end
     end
 
     it "rejects unknown types" do

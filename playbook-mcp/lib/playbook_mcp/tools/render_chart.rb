@@ -19,7 +19,7 @@ module PlaybookMcp
       }.freeze
 
       tool_name "render_chart"
-      description "Render an interactive Playbook chart kit (Highcharts mount) as an MCP-UI HTML resource. Point clicks post MCP-UI prompt/tool/intent actions to LibreChat."
+      description "Render an interactive Playbook chart kit (Highcharts mount) as an MCP-UI HTML resource. Point clicks can post MCP-UI actions to the host when this server allows them."
       input_schema(
         properties: {
           type: {
@@ -40,7 +40,7 @@ module PlaybookMcp
           },
           uiAction: {
             type: "object",
-            description: "Declarative click action posted to the host. Types: prompt, tool, intent, none. Templates: {{category}} {{series}} {{value}} {{name}} {{x}} {{y}}. Omit for a default prompt; { type: none } to disable. Do not pass Highcharts event functions.",
+            description: "Declarative click action posted to the host; ignored when this server has clicks turned off. Types: prompt, tool, intent, none. Templates: {{category}} {{series}} {{value}} {{name}} {{x}} {{y}}. Omit for a default prompt; { type: none } to disable. Do not pass Highcharts event functions.",
           },
           resourceType: PlaybookMcp::UiResource::RESOURCE_TYPE_SCHEMA,
         },

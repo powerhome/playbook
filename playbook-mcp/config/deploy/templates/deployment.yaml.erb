@@ -59,10 +59,10 @@ spec:
               value: "<%= asset_base %>"
             - name: PLAYBOOK_MCP_PARENT_ORIGINS
               value: "<%= parent_origins %>"
-            # Hosts submit clicks without asking the user, and a tool action
-            # lets the model call any tool it has. Only prompts until hosts confirm.
+            # Off until every host using this server asks the user before acting on
+            # a click (LibreChat does not). See "Embedding requirement" in SECURITY.md.
             - name: PLAYBOOK_MCP_UI_ACTION_TYPES
-              value: "prompt"
+              value: "none"
             - name: PLAYBOOK_MCP_RATE_LIMIT_MAX
               value: "60"
             - name: PLAYBOOK_MCP_RATE_LIMIT_WINDOW

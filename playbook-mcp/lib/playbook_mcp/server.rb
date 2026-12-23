@@ -6,6 +6,23 @@ module PlaybookMcp
   module Server
   module_function
 
+    # The model only hears about uiAction when this server allows clicks.
+    def chart_click_instructions
+      types = HostPolicy.ui_action_types
+      return "Chart point clicks are turned off on this server: omit uiAction, and do not tell users to click a chart." if types.empty?
+
+      <<~TEXT.squish
+        Chart point clicks post MCP-UI actions to the host.
+        Allowed click types on this server: #{(types + ['none']).join(', ')}.
+        A tool action may only name this server's render_kit, render_layout, render_chart or get_kit_schema.
+        Pass uiAction as a sibling of props — not inside Highcharts options, and never as JS:
+        { type: "prompt", prompt: "Show details for {{category}}" } (default if omitted),
+        { type: "tool", toolName: "render_kit", params: { kit: "card" } },
+        { type: "intent", intent: "inspect-point" }, or { type: "none" } to disable.
+        Templates: {{category}} {{series}} {{value}} {{name}} {{x}} {{y}}.
+      TEXT
+    end
+
     def build
       # Do not stash a shared Renderer here — ActionView view_context is not
       # thread-safe, and Puma runs multiple threads (RAILS_MAX_THREADS).
@@ -32,15 +49,8 @@ module PlaybookMcp
           For charts (pb_bar_graph, pb_line_graph, pb_gauge_chart, pb_circle_chart),
           pass the Highcharts config verbatim under props.options — real Highcharts keys
           (series, xAxis, yAxis, title, subtitle); do NOT snake_case the keys inside options.
-          Chart point clicks post MCP-UI actions to the host.
-          Allowed click types on this server: #{(PlaybookMcp::HostPolicy.ui_action_types + ['none']).join(', ')}.
-          A tool action may only name this server's render_kit, render_layout, render_chart or get_kit_schema.
+          #{chart_click_instructions}
           If the host renders nothing for an external_url resource, pass resourceType: "raw_html".
-          Pass uiAction as a sibling of props — not inside Highcharts options, and never as JS:
-          { type: "prompt", prompt: "Show details for {{category}}" } (default if omitted),
-          { type: "tool", toolName: "render_kit", params: { kit: "card" } },
-          { type: "intent", intent: "inspect-point" }, or { type: "none" } to disable.
-          Templates: {{category}} {{series}} {{value}} {{name}} {{x}} {{y}}.
         INSTRUCTIONS
         tools: [
           PlaybookMcp::Tools::ListKits,
