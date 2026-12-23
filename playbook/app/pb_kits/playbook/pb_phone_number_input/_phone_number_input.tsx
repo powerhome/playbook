@@ -124,6 +124,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   const [formSubmitted, setFormSubmitted] = useState(false)
   const [hasStartedValidating, setHasStartedValidating] = useState(false)
   const [utilsPending, setUtilsPending] = useState(false)
+  const [countryChangeCount, setCountryChangeCount] = useState(0)
   
   // Keep refs in sync with state for use in event listeners
   useEffect(() => {
@@ -359,6 +360,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
   }
 
   validateErrorsRef.current = validateErrors
+
+  // Validate after the render, so the check sees the value and country from the change
+  useEffect(() => {
+    if (countryChangeCount > 0) validateErrors()
+  }, [countryChangeCount])
 
   // Add listener for form validation to track when validation should be shown
   useEffect(() => {
@@ -608,10 +614,11 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
         // Must come first: on React 17 each update here renders at once, and with the old value in
         // state that would undo the digit that changed the country
         setInputValue(currentValue)
-        const phoneNumberData = getCurrentSelectedData(phoneInput, currentValue)
+        const number = formatAsYouType ? unformatNumber(currentValue) : currentValue
+        const phoneNumberData = getCurrentSelectedData(phoneInput, number)
         setSelectedData(phoneNumberData)
         onChange(phoneNumberData)
-        validateErrors()
+        setCountryChangeCount((count) => count + 1)
 
         if (showPlaceholderRef.current) {
           const syncPlaceholderState = () => {

@@ -541,7 +541,7 @@ export class CountryPhoneInput {
     if (/Android/i.test(navigator.userAgent) && data === '+' && allowDropdown && countrySearch) {
       const cursor = this.input.selectionStart || 0
       const { value } = this.input
-      this.input.value = value.substring(0, cursor - 1) + value.substring(cursor)
+      this.replaceValue(value.substring(0, cursor - 1) + value.substring(cursor))
       this.openDropdownWithPlus()
       return
     }
@@ -552,7 +552,7 @@ export class CountryPhoneInput {
     if (this.updateCountryFromNumber(this.input.value)) this.dispatch('countrychange')
     if (isPaste && strictMode) this.replaceValue(this.capLength(this.input.value))
 
-    const hasTypedFormatting = Boolean(data && /[^+0-9]/.test(data))
+    const hasTypedFormatting = !isPaste && Boolean(data && /[^+0-9]/.test(data))
     const hasPasted = isPaste && Boolean(this.input.value)
     if (hasTypedFormatting || (hasPasted && !strictMode)) {
       this.keepsUserFormatting = true
@@ -735,6 +735,8 @@ export class CountryPhoneInput {
       else this.moveHighlight(key === 'ArrowUp')
     } else if (!this.options.countrySearch && TYPE_TO_FIND_KEY.test(key)) {
       event.stopPropagation()
+      // A space would press the button and close the list
+      if (key === ' ' && event.target === this.countryButton) event.preventDefault()
       this.typeToFind(key)
     }
   }

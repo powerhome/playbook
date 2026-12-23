@@ -153,6 +153,16 @@ describe("dropdown", () => {
     expect(highlightedCode()).toBe("ae")
   })
 
+  test("a space in a typed name doesn't press the country button", () => {
+    const { button } = mount()
+
+    button.click()
+    Array.from("united").forEach((key) => press(button, key))
+    expect(press(button, " ").defaultPrevented).toBe(true)
+    press(button, "k")
+    expect(highlightedCode()).toBe("gb")
+  })
+
   test("starts a new name each time the list opens", () => {
     const { button } = mount()
 
@@ -359,6 +369,17 @@ describe("number and country", () => {
     expect(country()).toBe(iso2)
   })
 
+  // Firefox and Safari put the pasted text in the event's data
+  test("strict mode keeps formatting as you type after a paste", () => {
+    const { input } = mount({ formatAsYouType: true, strictMode: true })
+
+    setNativeValue(input, "(555) 555")
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "(555) 555", inputType: "insertFromPaste" }))
+    expect(input.value).toBe("555-555")
+    type(input, "5555")
+    expect(input.value).toBe("555-555-5555")
+  })
+
   test("leaves pasted text alone without strict mode", () => {
     const { input } = mount()
 
@@ -475,6 +496,22 @@ test("Rails doesn't take formatting while typing for the app setting the value",
   kit.disconnect()
 })
 
+test("Rails doesn't take removing an Android + for the app setting the value", () => {
+  const userAgent = jest.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Android 14")
+  const { input, kit } = mountRailsKit({ countrySearch: true })
+  const setNumber = jest.spyOn(kit.phoneInput, "setNumber")
+  Object.defineProperty(kit, "skipProgrammaticSync", { get: () => false, set: () => {} })
+
+  setNativeValue(input, "555+")
+  input.setSelectionRange(4, 4)
+  input.dispatchEvent(new InputEvent("input", { bubbles: true, data: "+", inputType: "insertText" }))
+  expect(input.value).toBe("555")
+  expect(document.querySelector(".iti__search-input").value).toBe("+")
+  expect(setNumber).not.toHaveBeenCalled()
+  kit.disconnect()
+  userAgent.mockRestore()
+})
+
 test.each([
   [{ excludeCountries: ["us", "br"] }, "af"],
   [{ excludeCountries: ["AF", "br"] }, "ax"],
@@ -532,6 +569,33 @@ describe("React state", () => {
     expect(input.value).toBe(formatted)
     fireEvent.blur(input)
     expect(input.value).toBe(formatted)
+  })
+
+  const chooseCountry = (iso2) => {
+    fireEvent.click(document.querySelector(".iti__selected-country"))
+    fireEvent.click(document.querySelector(`[data-country-code='${iso2}']`))
+  }
+
+  test("checks the current value when the country changes", () => {
+    const input = renderKit({ required: true })
+    const error = () => document.querySelector(".pb_body_kit_negative")?.textContent
+
+    fireEvent.input(input, { target: { value: "20794600" } })
+    fireEvent.blur(input)
+    expect(error()).toBe("Invalid United States phone number (too short)")
+
+    chooseCountry("gb")
+    expect(error()).toBe("Invalid United Kingdom phone number (missing area code)")
+    chooseCountry("dk")
+    expect(error()).toBeUndefined()
+  })
+
+  test("reports only digits with formatAsYouType when the country changes", () => {
+    const onChange = jest.fn()
+    renderKit({ formatAsYouType: true, onChange, value: "5555555555" })
+
+    chooseCountry("ca")
+    expect(onChange.mock.lastCall[0]).toMatchObject({ iso2: "ca", number: "5555555555" })
   })
 
   test("keeps the value formatted after the utils load", async () => {
