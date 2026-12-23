@@ -476,6 +476,9 @@ export const generateFromTemplate = ({
     ...requiredPropVariableNames,
     ...statefulPropVariableNames,
   ]);
+  const activeInjections = propInjectionList(childrenConfig?.propInjection)
+    .filter((injection) => injectionRunsInMode(injection, structureMode));
+  const injectedTargets = new Set(activeInjections.map((injection) => injection.propTarget));
   
   Object.entries(propValues).forEach(([name, propValue]) => {
     if (!propValue.enabled) return;
@@ -484,8 +487,9 @@ export const generateFromTemplate = ({
     // Otherwise they should be emitted as ordinary JSX props in the copyable snippet.
     if (templateVariableNames.has(name)) return;
     
-    // Skip only when value matches the kit runtime default used by generated code.
-    if (shouldSkipEmitWhenMatchesCodegenDefault(
+    // Skip only when value matches the kit runtime default used by generated code. Injected values
+    // are always emitted, since they replace a child's own attribute (a default can undo `dotted`).
+    if (!injectedTargets.has(propTargets[name]) && shouldSkipEmitWhenMatchesCodegenDefault(
       propDefinitions,
       codegenDefaultProps,
       name,
@@ -533,15 +537,13 @@ export const generateFromTemplate = ({
       // Handle children marker - hide if a hideWhenPropSet prop is enabled
       let childrenValue = shouldHideChildren ? "" : (children ?? childrenConfig?.default ?? "");
       if (!shouldHideChildren) {
-        propInjectionList(childrenConfig?.propInjection)
-          .filter((injection) => injectionRunsInMode(injection, structureMode))
-          .forEach((injection) => {
-            childrenValue = injectPropsIntoComponentTags(
-              childrenValue,
-              injection.component,
-              (propsByTarget[injection.propTarget] || []).join(" ")
-            );
-          });
+        activeInjections.forEach((injection) => {
+          childrenValue = injectPropsIntoComponentTags(
+            childrenValue,
+            injection.component,
+            (propsByTarget[injection.propTarget] || []).join(" ")
+          );
+        });
       }
 
       // Indent every non-blank child line to match the placeholder, not just the first
