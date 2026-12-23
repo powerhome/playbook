@@ -14,13 +14,13 @@ import {
   childrenToBlockLines,
   extractJsxText,
   formatBodyProps,
-  formatFlexItemPropsFromPanel,
   looksLikeJsxChildren,
   looksLikeRailsChildren,
   parseJsxBodyChildren,
   rubyString,
   wrapFlexOutput,
 } from "./jsxChildrenToRails";
+import { isSubcomponentControl } from "./subcomponentControls";
 
 function formatRailsPropName(name: string): string {
   return name
@@ -340,23 +340,6 @@ function buildPbRailsBlock(
   return [opener, ...childLines, `<% end %>`].join("\n");
 }
 
-const PROGRESS_STEP_ITEM_PANEL_PROPS: Record<string, string> = {
-  progressStepItemStatus: "status",
-  progressStepItemIcon: "icon",
-  progressStepItemClassName: "classname",
-};
-
-function formatProgressStepItemPropsFromPanel(
-  propValues: Record<string, PropValue>
-): string[] {
-  return Object.entries(PROGRESS_STEP_ITEM_PANEL_PROPS).flatMap(([panelName, railsName]) => {
-    const propValue = propValues[panelName];
-    return propValue?.enabled && propValue.value
-      ? [`    ${railsName}: ${rubyString(String(propValue.value))}`]
-      : [];
-  });
-}
-
 interface GenerateRailsCodeOptions {
   kitName: string;
   propValues: Record<string, PropValue>;
@@ -378,7 +361,8 @@ export const formatRailsPropEntries = (
   const entries: string[] = [];
 
   Object.entries(propValues).forEach(([name, propValue]) => {
-    if (!propValue.enabled) return;
+    // Subcomponent controls (`FlexItem:grow`) never go on the kit itself; see formatSubcomponentRailsProps.
+    if (!propValue.enabled || isSubcomponentControl(name)) return;
 
     const definition = propDefinitions[name] || {
       type: "any",
@@ -403,6 +387,24 @@ export const formatRailsPropEntries = (
   });
 
   return entries;
+};
+
+/** Props block lines for one subcomponent's Rails controls (`FlexItem:grow` => `grow: true`). */
+const formatSubcomponentRailsProps = (
+  propValues: Record<string, PropValue>,
+  propDefinitions: Record<string, PropDefinition>,
+  subcomponent: string
+): string[] => {
+  const prefix = `${subcomponent}:`;
+  const values: Record<string, PropValue> = {};
+  const definitions: Record<string, PropDefinition> = {};
+  Object.entries(propValues).forEach(([key, value]) => {
+    if (!key.startsWith(prefix) || !propDefinitions[key]?.platforms?.includes("rails")) return;
+    const name = key.slice(prefix.length);
+    values[name] = value;
+    definitions[name] = propDefinitions[key];
+  });
+  return formatRailsPropEntries(values, definitions).map((entry) => `    ${entry}`);
 };
 
 // Keep in sync with MAX_PAGINATION_PAGES / bounded_integer in rails_renderer.rb.
@@ -575,16 +577,9 @@ export const generateRailsCode = ({
     return headerProps;
   };
 
-  const flexPropsWithoutFlexItem = () =>
-    enabledProps.filter(
-      (line) =>
-        !line.includes("flex_item_") &&
-        !line.includes("flexItem")
-    );
-
   if (kitName === "flex" && structureMode === "controlled_flex_item") {
-    const flexPropsBlock = buildPropsBlock(flexPropsWithoutFlexItem());
-    const flexItemPropsBlock = buildPropsBlock(formatFlexItemPropsFromPanel(propValues));
+    const flexPropsBlock = buildPropsBlock(enabledProps);
+    const flexItemPropsBlock = buildPropsBlock(formatSubcomponentRailsProps(propValues, propDefinitions, "FlexItem"));
     const innerLines = childrenToBlockLines(children?.trim() || "1", "    ");
 
     const firstFlexItemLines = flexItemPropsBlock
@@ -610,11 +605,9 @@ export const generateRailsCode = ({
   }
 
   if (kitName === "progress_step" && structureMode === "progress_step_item_props") {
-    const progressStepPropsBlock = buildPropsBlock(
-      enabledProps.filter((line) => !line.includes("progress_step_item_"))
-    );
+    const progressStepPropsBlock = buildPropsBlock(enabledProps);
     const itemKit = "progress_step/progress_step_item";
-    const firstItemPropsBlock = buildPropsBlock(formatProgressStepItemPropsFromPanel(propValues));
+    const firstItemPropsBlock = buildPropsBlock(formatSubcomponentRailsProps(propValues, propDefinitions, "ProgressStepItem"));
     const firstItemOpener = firstItemPropsBlock
       ? `  <%= pb_rails("${itemKit}", ${firstItemPropsBlock}) do %>`
       : `  <%= pb_rails("${itemKit}") do %>`;
@@ -774,9 +767,7 @@ export const generateRailsCode = ({
 
   if (hasPlainChildren) {
     const childLines = childrenToBlockLines(children!.trim(), "  ");
-    const blockProps =
-      kitName === "flex" ? flexPropsWithoutFlexItem() : enabledProps;
-    const blockPropsBlock = buildPropsBlock(blockProps);
+    const blockPropsBlock = buildPropsBlock(enabledProps);
 
     return wrapFlexOutput(
       kitName,

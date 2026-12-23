@@ -1,16 +1,18 @@
 {
   "template": "<ProgressStep{{props}}>\n  {{children}}\n</ProgressStep>",
   "propTargets": {
-    "progressStepItemStatus": "ProgressStepItem.props",
-    "progressStepItemIcon": "ProgressStepItem.props",
-    "progressStepItemClassName": "ProgressStepItem.props"
+    "ProgressStepItem:status": "ProgressStepItem.props",
+    "ProgressStepItem:icon": "ProgressStepItem.props",
+    "ProgressStepItem:onClick": "ProgressStepItem.props"
   },
   "defaults": {
     "orientation": "horizontal",
     "icon": false,
     "showIcon": false,
     "variant": "default",
-    "color": "primary"
+    "color": "primary",
+    "ProgressStepItem:status": "inactive",
+    "ProgressStepItem:icon": "check"
   },
   "groups": [
     {
@@ -29,11 +31,11 @@
       ]
     },
     {
-      "name": "ProgressStepItem Props",
+      "name": "ProgressStepItem props",
       "props": [
-        "progressStepItemStatus",
-        "progressStepItemIcon",
-        "progressStepItemClassName"
+        "ProgressStepItem:status",
+        "ProgressStepItem:icon",
+        "ProgressStepItem:onClick"
       ]
     }
   ],
@@ -106,8 +108,8 @@
       "structureMode": "progress_step_item_props",
       "props": {
         "icon": true,
-        "progressStepItemIcon": "exclamation-triangle",
-        "progressStepItemStatus": "active",
+        "ProgressStepItem:icon": "exclamation-triangle",
+        "ProgressStepItem:status": "active",
         "variant": "tracker"
       },
       "children": "Review"
@@ -117,7 +119,7 @@
       "structureMode": "progress_step_item_props",
       "props": {
         "icon": true,
-        "progressStepItemStatus": "active",
+        "ProgressStepItem:status": "active",
         "variant": "tracker"
       },
       "children": "Current step"
@@ -170,7 +172,7 @@
         "children": "Review",
         "props": {
           "icon": true,
-          "progressStepItemStatus": "active",
+          "ProgressStepItem:status": "active",
           "variant": "tracker"
         }
       }
@@ -180,8 +182,23 @@
     "editable": true,
     "default": "<ProgressStepItem status=\"complete\">Step 1</ProgressStepItem>\n<ProgressStepItem status=\"active\">Step 2</ProgressStepItem>\n<ProgressStepItem status=\"inactive\">Step 3</ProgressStepItem>"
   },
+  "hiddenProps": [
+    "showIcon"
+  ],
+  "generatedRailsDefault": true,
+  "propSyncOnEnable": {
+    "ProgressStepItem:status": {
+      "structureMode": "progress_step_item_props"
+    },
+    "ProgressStepItem:icon": {
+      "structureMode": "progress_step_item_props"
+    },
+    "ProgressStepItem:onClick": {
+      "structureMode": "progress_step_item_props"
+    }
+  },
   "customProps": {
-    "progressStepItemStatus": {
+    "ProgressStepItem:status": {
       "type": "enum",
       "platforms": [
         "react",
@@ -193,9 +210,9 @@
         "inactive",
         "hidden"
       ],
-      "default": "complete"
+      "default": "inactive"
     },
-    "progressStepItemIcon": {
+    "ProgressStepItem:icon": {
       "type": "string",
       "platforms": [
         "react",
@@ -203,32 +220,18 @@
       ],
       "default": "check"
     },
-    "progressStepItemClassName": {
-      "type": "string",
+    "ProgressStepItem:onClick": {
+      "type": "function",
       "platforms": [
-        "react",
-        "rails"
-      ]
+        "react"
+      ],
+      "description": "Mouse click handler attached to the kit root element. React only; not available on Rails kits.",
+      "example": "onClick={() => console.log(\"clicked\")}"
     }
   },
-  "propAliases": {
-    "progressStepItemStatus": "status",
-    "progressStepItemIcon": "icon",
-    "progressStepItemClassName": "className"
-  },
-  "hiddenProps": [
-    "showIcon"
-  ],
-  "generatedRailsDefault": true,
-  "propSyncOnEnable": {
-    "progressStepItemStatus": {
-      "structureMode": "progress_step_item_props"
-    },
-    "progressStepItemIcon": {
-      "structureMode": "progress_step_item_props"
-    },
-    "progressStepItemClassName": {
-      "structureMode": "progress_step_item_props"
-    }
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "ProgressStepItem:onClick"
+    ]
   }
 }

@@ -4,6 +4,7 @@ import {
   PlaygroundConfig,
   PropDefinition,
 } from "./types";
+import { emittedPropName } from "./subcomponentControls";
 
 type SchemaPlatform = "react" | "rails";
 
@@ -272,7 +273,7 @@ export const getPropSyncContextHint = (
     parts.push(`structure “${label}”`);
   }
   if (parts.length === 0) return null;
-  return `To use ${propName}, enable: ${parts.join(" · ")}`;
+  return `To use ${emittedPropName(propName)}, enable: ${parts.join(" · ")}`;
 };
 
 export type PropDisabledState = Record<
@@ -329,10 +330,10 @@ export function buildPropDisabledState({
 
       if (condition.requires) {
         if (typeof condition.requires === "string") {
-          reason = `Requires "${condition.requires}" to be set`;
+          reason = `Requires "${emittedPropName(condition.requires)}" to be set`;
         } else if (typeof condition.requires === "object") {
           const conditions = Object.entries(condition.requires)
-            .map(([key, value]) => `${key}="${value}"`)
+            .map(([key, value]) => `${emittedPropName(key)}="${value}"`)
             .join(" and ");
           reason = `Requires ${conditions}`;
         }

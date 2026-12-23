@@ -206,6 +206,15 @@
     ]
   },
   "customProps": {
+    "size": {
+      "type": "enum",
+      "platforms": [
+        "react"
+      ],
+      "values": [
+        "large"
+      ]
+    },
     "ListItem:tabIndex": {
       "type": "number",
       "platforms": [
@@ -219,15 +228,6 @@
       ],
       "description": "Mouse click handler attached to the kit root element. React only; not available on Rails kits.",
       "example": "onClick={() => console.log(\"clicked\")}"
-    },
-    "size": {
-      "type": "enum",
-      "platforms": [
-        "react"
-      ],
-      "values": [
-        "large"
-      ]
     }
   },
   "propSyncOnEnable": {

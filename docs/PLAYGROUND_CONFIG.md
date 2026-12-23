@@ -498,26 +498,29 @@ Subcomponent props documented in the kit schema's `subcomponents` (see [AI metad
 | `include` | Optional. Which props become controls. Own props, plus global props or `onClick` when the subcomponent accepts them. |
 | `structureModes` | Optional, `propInjection` only. The structure modes the injection runs in. |
 | `note` | Optional. Replaces the generated note under the control group, or `false` to drop it. |
+| `rails` | Optional. Props whose controls also show on the Rails tab. Only for kits whose Rails playground renders that subcomponent (Flex's `flex/flex_item`, Progress Step's `progress_step/progress_step_item`). |
 
-The generator types each control from the schema (values, defaults), groups them as "Card.Header props", and hides them on the Rails tab, because subcomponent props are React-only. The key is the subcomponent and prop name, `Card.Header:headerColor`, so it never clashes with a parent prop; generated code and labels use the real name, `headerColor`. Use that key in presets, structure mode `props`, `defaults`, `conditionals` and `hints`:
+The generator types each control from the schema (values, defaults), groups them as "Card.Header props", and hides them on the Rails tab unless they are listed in `rails`. The key is the subcomponent and prop name, `Card.Header:headerColor`, so it never clashes with a parent prop; generated code and labels use the real name, `headerColor`. Use that key in presets, structure mode `props`, `defaults`, `conditionals` and `hints`:
 
 ```json
 { "name": "Item Props", "structureMode": "standard", "props": { "Timeline.Item:iconColor": "royal" } }
 ```
 
-How many controls a subcomponent gets depends on its `count` in the schema:
+Which props can be controls depends on the target:
 
-- **One** (`Card.Header`): every own prop is a control unless `include` narrows it.
-- **Many** (`Timeline.Item`, `ListItem`): only props listed as `shared` in the kit's `docs/_subcomponents.json` can be controls, because one value is applied to every item. Per-item props (`active`, `status`, `dragId`, …) stay in the children JSX, and the control group gets a note pointing there.
+- **A marker** (`Card.Header`, or Table's single `<Table.Header{{Table.Header.props}}>`) sits on one tag, so every own prop is a control unless `include` narrows it.
+- **`propInjection` into a repeating subcomponent** (`count: "many"`, such as `Timeline.Item` or `ListItem`): only props listed as `shared` in the kit's `docs/_subcomponents.json` can be controls, because one value is applied to every item. Per-item props (`active`, `status`, `dragId`, …) stay in the children JSX, and the control group gets a note pointing there.
 
 ```json
 // docs/_subcomponents.json
 { "Timeline.Item": { "shared": ["iconColor", "lineStyle", "showCurrentYear", "onClick"] } }
 ```
 
-When the current structure mode has no target for a subcomponent (no marker in its template, or a `propInjection` that doesn't run in it), its controls are hidden. Function props such as `onClick` use the handler presets.
+When the current structure mode has no target for a subcomponent (no marker in its template, or a `propInjection` that doesn't run in it), its controls are hidden, unless `propSyncOnEnable` switches to a structure mode that has one. Function props such as `onClick` use the handler presets.
 
-Unknown subcomponents, props or keys, a missing marker, and a non-shared prop on a repeating subcomponent fail generation.
+To adjust one generated control, add only the fields to change under its key in `customProps`, such as a `description`; the rest still comes from the schema.
+
+Unknown subcomponents, props or keys, a missing marker, a non-shared prop injected into a repeating subcomponent, and a `rails` prop that isn't a control fail generation.
 
 ### Props that are not in the schema
 

@@ -87,4 +87,11 @@ test('a subcomponent control shows only where the active mode has a target for i
   assert.equal(check('Timeline.Item:iconColor', '<Timeline{{props}}>{{children}}</Timeline>', 'other'), false)
   assert.equal(check('Timeline.Item:iconColor', '<Timeline{{props}} />', 'standard'), false)
   assert.equal(check('padding', '<Card{{props}} />'), true)
+
+  const propSyncOnEnable = { 'Card.Header:headerColor': { structureMode: 'header_body' } }
+  assert.equal(
+    isSubcomponentControlAvailable('Card.Header:headerColor', { template: '<Card{{props}} />', propTargets, propSyncOnEnable }),
+    true,
+    'turning it on switches to a mode that has the target'
+  )
 })

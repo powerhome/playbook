@@ -94,7 +94,10 @@
     }
   },
   "editableFunctionProps": ["loadOptions", "renderOption", "onInputChange", "onSelect"],
-  "propTargets": { "searchbar": "Container.props", "options": "Options.data" },
+  "propTargets": { "options": "Options.data" },
+  "subcomponentProps": {
+    "Dropdown.Container": { "target": "Container.props", "include": ["searchbar"] }
+  },
   "customProps": {
   "loadOptions": {
     "type": "function",
@@ -103,12 +106,7 @@
     ],
     "description": "Promise or callback loader. Receives the search term; return options with id, label, and value plus any custom data."
   },
-  "searchbar": {
-    "type": "boolean",
-    "default": false,
-    "platforms": [
-      "react"
-    ],
+  "Dropdown.Container:searchbar": {
     "description": "Show a search input inside Dropdown.Container. Turn autocomplete off to try this mode."
   },
     "options": {
@@ -173,7 +171,7 @@
         "onInputChange",
         "renderOption",
         "value",
-        "searchbar"
+        "Dropdown.Container:searchbar"
       ]
     },
     {
@@ -386,7 +384,7 @@
     "defaultOptions": { "requires": "async" },
     "cacheOptions": { "requires": "async" },
     "loading": { "requires": "async" },
-    "searchbar": { "structureMode": "async" },
+    "Dropdown.Container:searchbar": { "structureMode": "async" },
     "requiredIndicator": { "requires": "label" },
     "formPillProps": { "requires": "multiSelect" },
     "enablePillReorder": { "requires": "multiSelect" },

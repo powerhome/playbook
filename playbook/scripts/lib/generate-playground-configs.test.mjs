@@ -81,6 +81,25 @@ test('many subcomponent: only shared props become controls, injected into every 
   assert.equal(result.groups[0].note, 'Set active on each Sample.Item in Children.');
 });
 
+test('many subcomponent behind a marker: any prop can be a control, with no per-item note', () => {
+  const result = config(
+    { 'Sample.Item': { target: 'Sample.Item.props', include: ['active'] } },
+    { template: '<Sample{{props}}>\n  <Sample.Item{{Sample.Item.props}} />\n</Sample>' },
+  );
+  applySubcomponentProps(result, SCHEMA, ITEM_SHARED, GLOBALS);
+  assert.deepEqual(Object.keys(result.customProps), ['Sample.Item:active']);
+  assert.equal(result.children.propInjection, undefined);
+  assert.deepEqual(result.groups, [{ name: 'Sample.Item props', props: ['Sample.Item:active'] }]);
+});
+
+test('props listed in rails stay on the Rails tab', () => {
+  const result = config({ 'Sample.Header': { target: 'Sample.Header.props', rails: ['tone'] } });
+  applySubcomponentProps(result, SCHEMA, {}, GLOBALS);
+  assert.deepEqual(result.customProps['Sample.Header:tone'].platforms, ['react', 'rails']);
+  assert.deepEqual(result.customProps['Sample.Header:sticky'].platforms, ['react']);
+  assert.deepEqual(result.hiddenPropsByPlatform.rails, ['Sample.Header:sticky']);
+});
+
 test('note replaces or drops the per-item note', () => {
   const replaced = config({ 'Sample.Item': { target: 'propInjection', note: 'Edit each item in Children.' } });
   applySubcomponentProps(replaced, SCHEMA, ITEM_SHARED, GLOBALS);
@@ -105,16 +124,18 @@ test('an alias works as the subcomponent name and the injected tag', () => {
   assert.equal(result.children.propInjection[0].component, 'SampleItem');
 });
 
-test('authored customProps and groups win over generated ones', () => {
+test('authored customProps fields and groups win over generated ones', () => {
   const result = config(
     { 'Sample.Header': { target: 'Sample.Header.props' } },
     {
-      customProps: { 'Sample.Header:tone': { type: 'enum', platforms: ['react'], values: ['dark'] } },
+      customProps: { 'Sample.Header:tone': { values: ['dark'], description: 'Tone.' } },
       groups: [{ name: 'Header', props: ['Sample.Header:tone'] }],
     },
   );
   applySubcomponentProps(result, SCHEMA, {}, GLOBALS);
-  assert.deepEqual(result.customProps['Sample.Header:tone'].values, ['dark']);
+  assert.deepEqual(result.customProps['Sample.Header:tone'], {
+    type: 'enum', platforms: ['react'], values: ['dark'], default: 'light', description: 'Tone.',
+  });
   assert.deepEqual(result.groups.map((group) => group.name), ['Header']);
 });
 
@@ -129,6 +150,7 @@ test('mistakes fail with the subcomponent name', () => {
   fails({ 'Sample.Header': { target: 'Sample.Header.props', include: ['nope'] } }, /"Sample.Header" has no prop "nope"/);
   fails({ 'Sample.Header': { target: 'Sample.Header.props', include: ['onClick'] } }, /has no prop "onClick"/);
   fails({ 'Sample.Item': { target: 'propInjection', include: ['active'] } }, /"active" must be listed as shared/, ITEM_SHARED);
+  fails({ 'Sample.Header': { target: 'Sample.Header.props', include: ['tone'], rails: ['sticky'] } }, /"sticky" in rails, but it is not one of its controls/);
   fails({ 'Sample.Item': { target: 'propInjection' } }, /no prop "colour" to share/, { 'Sample.Item': { shared: ['colour'] } });
 });
 

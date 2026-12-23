@@ -1,4 +1,4 @@
-import type { PlaygroundChildrenPropInjection } from "./types";
+import type { PlaygroundChildrenPropInjection, PropSyncOnEnable } from "./types";
 
 /**
  * Subcomponent controls generated from kit metadata are keyed `Sub:prop`
@@ -125,7 +125,8 @@ export const injectPropsIntoComponentTags = (
 /**
  * A subcomponent control only shows when the active structure mode has somewhere to put it: its
  * marker in the template, or a propInjection that runs in this mode into `{{children}}`. Otherwise
- * it is hidden instead of being emitted on the parent. Other controls are always available.
+ * it is hidden instead of being emitted on the parent, unless turning it on switches to a structure
+ * mode (`propSyncOnEnable`). Other controls are always available.
  */
 export const isSubcomponentControlAvailable = (
   name: string,
@@ -134,14 +135,16 @@ export const isSubcomponentControlAvailable = (
     propTargets,
     propInjection,
     structureMode,
+    propSyncOnEnable,
   }: {
     template: string | undefined;
     propTargets: Record<string, string>;
     propInjection?: PlaygroundChildrenPropInjection | PlaygroundChildrenPropInjection[];
     structureMode?: string | null;
+    propSyncOnEnable?: PropSyncOnEnable;
   }
 ): boolean => {
-  if (!isSubcomponentControl(name)) return true;
+  if (!isSubcomponentControl(name) || propSyncOnEnable?.[name]?.structureMode) return true;
   const target = propTargets[name];
   if (!target || !template) return false;
   if (template.includes(`{{${target}}}`)) return true;

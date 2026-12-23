@@ -633,6 +633,7 @@ export const usePlaygroundState = ({
           propTargets: activePropTargets,
           propInjection: playgroundConfig?.children?.propInjection,
           structureMode: activeStructureMode,
+          propSyncOnEnable: playgroundConfig?.propSyncOnEnable,
         })
       )
     );
@@ -641,7 +642,7 @@ export const usePlaygroundState = ({
       return [{ name: "", props: Object.entries(available) }];
     }
     return groupPropDefinitions(available, groups);
-  }, [playgroundProps, playgroundConfig?.groups, playgroundConfig?.children?.propInjection, activeTemplate, activePropTargets, activeStructureMode]);
+  }, [playgroundProps, playgroundConfig?.groups, playgroundConfig?.children?.propInjection, playgroundConfig?.propSyncOnEnable, activeTemplate, activePropTargets, activeStructureMode]);
 
   const activePropAliases = useMemo(() => {
     const base = playgroundConfig?.propAliases ?? {};

@@ -14,7 +14,7 @@
         "children": "Review",
         "props": {
           "icon": true,
-          "progressStepItemStatus": "active",
+          "ProgressStepItem:status": "active",
           "variant": "tracker"
         }
       }
@@ -30,44 +30,16 @@
     "orientation": "horizontal",
     "variant": "default"
   },
-  "customProps": {
-    "progressStepItemStatus": {
-      "type": "enum",
-      "platforms": ["react", "rails"],
-      "values": ["complete", "active", "inactive", "hidden"],
-      "default": "complete"
-    },
-    "progressStepItemIcon": {
-      "type": "string",
-      "platforms": ["react", "rails"],
-      "default": "check"
-    },
-    "progressStepItemClassName": {
-      "type": "string",
-      "platforms": ["react", "rails"]
+  "subcomponentProps": {
+    "ProgressStepItem": {
+      "target": "ProgressStepItem.props",
+      "include": ["status", "icon", "onClick"],
+      "rails": ["status", "icon"]
     }
-  },
-  "propTargets": {
-    "progressStepItemStatus": "ProgressStepItem.props",
-    "progressStepItemIcon": "ProgressStepItem.props",
-    "progressStepItemClassName": "ProgressStepItem.props"
-  },
-  "propAliases": {
-    "progressStepItemStatus": "status",
-    "progressStepItemIcon": "icon",
-    "progressStepItemClassName": "className"
   },
   "groups": [
     { "name": "Layout", "props": ["orientation"] },
-    { "name": "Appearance", "props": ["variant", "color", "icon", "dark"] },
-    {
-      "name": "ProgressStepItem Props",
-      "props": [
-        "progressStepItemStatus",
-        "progressStepItemIcon",
-        "progressStepItemClassName"
-      ]
-    }
+    { "name": "Appearance", "props": ["variant", "color", "icon", "dark"] }
   ],
   "hiddenProps": ["showIcon"],
   "generatedRailsDefault": true,
@@ -136,8 +108,8 @@
       "structureMode": "progress_step_item_props",
       "props": {
         "icon": true,
-        "progressStepItemIcon": "exclamation-triangle",
-        "progressStepItemStatus": "active",
+        "ProgressStepItem:icon": "exclamation-triangle",
+        "ProgressStepItem:status": "active",
         "variant": "tracker"
       },
       "children": "Review"
@@ -147,7 +119,7 @@
       "structureMode": "progress_step_item_props",
       "props": {
         "icon": true,
-        "progressStepItemStatus": "active",
+        "ProgressStepItem:status": "active",
         "variant": "tracker"
       },
       "children": "Current step"
@@ -161,13 +133,13 @@
     }
   },
   "propSyncOnEnable": {
-    "progressStepItemStatus": {
+    "ProgressStepItem:status": {
       "structureMode": "progress_step_item_props"
     },
-    "progressStepItemIcon": {
+    "ProgressStepItem:icon": {
       "structureMode": "progress_step_item_props"
     },
-    "progressStepItemClassName": {
+    "ProgressStepItem:onClick": {
       "structureMode": "progress_step_item_props"
     }
   },

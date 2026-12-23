@@ -97,7 +97,8 @@ Presets should show real usage, not every prop combo.
 - Wrappers must define every variable the template references and include `{{component}}`.
 - Do not fake props in `kit.schema.json` for playground-only controls — use `customProps`.
 - Generated subcomponent controls are keyed `Sub:prop` (`Card.Header:headerColor`). Use that key in presets, mode `props`, `defaults`, `conditionals` and hints; code uses the real name.
-- A repeating subcomponent (`count: "many"`) only gets controls for `shared` props. Per-item props (`active`, `status`, `dragId`) stay in children.
+- Injected into a repeating subcomponent (`count: "many"`), only `shared` props get controls. Per-item props (`active`, `status`, `dragId`) stay in children. A marker on one tag can use any prop.
+- Subcomponent controls are React-only unless listed in `rails` (only where the Rails playground renders that subcomponent).
 
 ## Checklist
 

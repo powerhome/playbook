@@ -361,33 +361,3 @@ export function looksLikeJsxChildren(children?: string | null): boolean {
 export function translateJsxChildrenToRails(children: string, indent = "  "): string[] {
   return parseSegments(children).flatMap((segment) => renderSegmentLines(segment, indent));
 }
-
-export function formatFlexItemPropsFromPanel(
-  propValues: Record<string, { enabled?: boolean; value?: unknown }>
-): string[] {
-  const mapping: Record<string, string> = {
-    flexItemFixedSize: "fixed_size",
-    flexItemGrow: "grow",
-    flexItemShrink: "shrink",
-    flexItemFlex: "flex",
-    flexItemOrder: "order",
-    flexItemAlignSelf: "align_self",
-    flexItemDisplayFlex: "display_flex",
-  };
-
-  const lines: string[] = [];
-  Object.entries(mapping).forEach(([panelName, railsName]) => {
-    const prop = propValues[panelName];
-    if (!prop?.enabled || prop.value === undefined || prop.value === "") return;
-
-    if (typeof prop.value === "boolean") {
-      lines.push(`    ${railsName}: ${prop.value}`);
-    } else if (typeof prop.value === "number") {
-      lines.push(`    ${railsName}: ${prop.value}`);
-    } else {
-      lines.push(`    ${railsName}: ${rubyString(String(prop.value))}`);
-    }
-  });
-
-  return lines;
-}

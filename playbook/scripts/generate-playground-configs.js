@@ -193,7 +193,7 @@ function addSubcomponentTargetProps(config, schema) {
 // ============================================================================
 
 const UTILITIES_DIR = path.join(KITS_DIR, 'utilities');
-const SUBCOMPONENT_PROPS_KEYS = new Set(['target', 'include', 'structureModes', 'note']);
+const SUBCOMPONENT_PROPS_KEYS = new Set(['target', 'include', 'structureModes', 'note', 'rails']);
 const PROP_INJECTION_TARGET = 'propInjection';
 
 function readJson(file) {
@@ -246,10 +246,13 @@ function templatesOf(config) {
  *   }
  *
  * `target` is a template marker (`<Card.Header{{Card.Header.props}}>`) or `propInjection` (merged
- * into every matching tag in children). `include` limits which props become controls. A subcomponent
- * that repeats (`count: "many"`) only gets controls for props listed as `shared` in
- * docs/_subcomponents.json, because one value is applied to every item; per-item props stay in
- * children, and the control group gets a note naming them (`note` replaces it, `false` drops it).
+ * into every matching tag in children). `include` limits which props become controls. Injected into a
+ * subcomponent that repeats (`count: "many"`), only props listed as `shared` in
+ * docs/_subcomponents.json get controls, because one value is applied to every item; per-item props
+ * stay in children, and the control group gets a note naming them (`note` replaces it, `false` drops
+ * it). A marker sits on one tag, so any prop can be a control there. Controls are React-only
+ * (hidden on the Rails tab) unless listed in `rails`, for the few kits whose Rails playground
+ * renders that subcomponent's props.
  * Controls are keyed `Sub:prop` so they never clash with the parent kit's props.
  */
 function applySubcomponentProps(config, schema, subcomponentOverrides = {}, globals = loadGlobalSchemas()) {
@@ -261,7 +264,7 @@ function applySubcomponentProps(config, schema, subcomponentOverrides = {}, glob
   const authoredGroupProps = new Set((config.groups || []).flatMap((group) => group.props));
   const injections = [].concat(config.children?.propInjection || []);
   const customProps = {};
-  const keys = [];
+  const reactOnlyKeys = [];
 
   for (const [name, spec] of entries) {
     const sub = findSubcomponent(schema, name);
@@ -275,16 +278,20 @@ function applySubcomponentProps(config, schema, subcomponentOverrides = {}, glob
     const badShared = shared.find((prop) => !definitions[prop]);
     if (badShared) throw new Error(`_subcomponents.json: "${name}" has no prop "${badShared}" to share`);
 
-    const many = sub.count === 'many';
-    const include = spec.include || (many ? shared : Object.keys(sub.props));
+    const injected = spec.target === PROP_INJECTION_TARGET;
+    const sharedOnly = injected && sub.count === 'many';
+    const include = spec.include || (sharedOnly ? shared : Object.keys(sub.props));
     for (const prop of include) {
       if (!definitions[prop]) throw new Error(`subcomponentProps: "${name}" has no prop "${prop}"`);
-      if (many && !shared.includes(prop)) {
-        throw new Error(`subcomponentProps: "${name}" repeats, so "${prop}" must be listed as shared in docs/_subcomponents.json`);
+      if (sharedOnly && !shared.includes(prop)) {
+        throw new Error(`subcomponentProps: "${name}" repeats, so "${prop}" must be listed as shared in docs/_subcomponents.json to be injected`);
       }
     }
 
-    const injected = spec.target === PROP_INJECTION_TARGET;
+    const rails = spec.rails || [];
+    const notIncluded = rails.find((prop) => !include.includes(prop));
+    if (notIncluded) throw new Error(`subcomponentProps: "${name}" lists "${notIncluded}" in rails, but it is not one of its controls`);
+
     const marker = injected ? `${name}.props` : spec.target.replace(/^\{\{|\}\}$/g, '');
     if (injected) {
       if (!templates.some((template) => template.includes('{{children}}'))) {
@@ -300,28 +307,31 @@ function applySubcomponentProps(config, schema, subcomponentOverrides = {}, glob
     const subKeys = include.map((prop) => subcomponentControlKey(name, prop));
     include.forEach((prop, index) => {
       const key = subKeys[index];
-      customProps[key] = { ...definitions[prop], platforms: ['react'] };
+      customProps[key] = { ...definitions[prop], platforms: rails.includes(prop) ? ['react', 'rails'] : ['react'] };
       config.propTargets = { ...config.propTargets, [key]: marker };
       if (definitions[prop].default !== undefined && config.defaults?.[key] === undefined) {
         config.defaults = { ...config.defaults, [key]: definitions[prop].default };
       }
     });
-    keys.push(...subKeys);
+    reactOnlyKeys.push(...subKeys.filter((key, index) => !rails.includes(include[index])));
 
     if (subKeys.length && !subKeys.some((key) => authoredGroupProps.has(key))) {
-      const perItem = many ? Object.keys(sub.props).filter((prop) => !include.includes(prop)) : [];
+      const perItem = sharedOnly ? Object.keys(sub.props).filter((prop) => !include.includes(prop)) : [];
       const note = spec.note ?? (perItem.length ? `Set ${perItem.join(', ')} on each ${name} in Children.` : false);
       config.groups = [...(config.groups || []), { name: `${name} props`, props: subKeys, ...(note && { note }) }];
     }
   }
 
-  // Authored customProps win, so a kit can still adjust one control.
-  config.customProps = { ...customProps, ...config.customProps };
+  // Authored customProps fields win, so a kit can adjust one control (a description, a value list).
+  for (const [key, authored] of Object.entries(config.customProps || {})) {
+    if (customProps[key]) customProps[key] = { ...customProps[key], ...authored };
+  }
+  config.customProps = { ...config.customProps, ...customProps };
   if (injections.length) config.children = { ...config.children, propInjection: injections };
   const hiddenOnRails = config.hiddenPropsByPlatform?.rails || [];
   config.hiddenPropsByPlatform = {
     ...config.hiddenPropsByPlatform,
-    rails: [...hiddenOnRails, ...keys.filter((key) => !hiddenOnRails.includes(key))],
+    rails: [...hiddenOnRails, ...reactOnlyKeys.filter((key) => !hiddenOnRails.includes(key))],
   };
 }
 

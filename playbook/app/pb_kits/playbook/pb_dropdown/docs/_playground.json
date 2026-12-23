@@ -1,8 +1,8 @@
 {
   "template": "<Dropdown{{props}} />",
   "propTargets": {
-    "searchbar": "Container.props",
-    "options": "Options.data"
+    "options": "Options.data",
+    "Dropdown.Container:searchbar": "Container.props"
   },
   "defaults": {
     "allowOptionCreation": false,
@@ -96,7 +96,8 @@
         "id": "ph"
       }
     ],
-    "placeholder": "Select a country"
+    "placeholder": "Select a country",
+    "Dropdown.Container:searchbar": false
   },
   "groups": [
     {
@@ -110,7 +111,7 @@
         "onInputChange",
         "renderOption",
         "value",
-        "searchbar"
+        "Dropdown.Container:searchbar"
       ]
     },
     {
@@ -357,7 +358,7 @@
     "loading": {
       "requires": "async"
     },
-    "searchbar": {
+    "Dropdown.Container:searchbar": {
       "structureMode": "async"
     },
     "requiredIndicator": {
@@ -569,12 +570,12 @@
       ],
       "description": "Promise or callback loader. Receives the search term; return options with id, label, and value plus any custom data."
     },
-    "searchbar": {
+    "Dropdown.Container:searchbar": {
       "type": "boolean",
-      "default": false,
       "platforms": [
         "react"
       ],
+      "default": false,
       "description": "Show a search input inside Dropdown.Container. Turn autocomplete off to try this mode."
     },
     "options": {
@@ -650,6 +651,11 @@
         "value": "philippines",
         "id": "ph"
       }
+    ]
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "Dropdown.Container:searchbar"
     ]
   }
 }

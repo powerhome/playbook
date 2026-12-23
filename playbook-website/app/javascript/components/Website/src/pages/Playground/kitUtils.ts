@@ -125,6 +125,7 @@ export const getGroupedEditableProps = (kit?: PlaygroundKit, structureMode?: str
     propTargets: { ...kit?.playground_config?.propTargets, ...mode?.propTargets },
     propInjection: kit?.playground_config?.children?.propInjection,
     structureMode,
+    propSyncOnEnable: kit?.playground_config?.propSyncOnEnable,
   };
   const editableProps = getEditableProps(kit).filter(([name]) =>
     isSubcomponentControlAvailable(name, availability)
