@@ -1,4 +1,4 @@
-# syntax = docker/dockerfile:1.8.1
+# syntax = docker/dockerfile:1.8.1@sha256:e87caa74dcb7d46cd820352bfea12591f3dba3ddc4285e19c7dcd13359f7cefd
 FROM --platform=linux/amd64 ruby:3.4.13-bookworm@sha256:5512629fe8166be5d6eef76af77e9cf64b035e8c2e0fd19b37364ce55c78738a AS base
 
 ENV TZ=America/New_York
