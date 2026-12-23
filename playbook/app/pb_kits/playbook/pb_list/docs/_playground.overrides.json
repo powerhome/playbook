@@ -10,7 +10,7 @@
       "draggable": {
         "label": "Draggable List",
         "platforms": ["react"],
-        "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}\n>\n  <List{{props}}>\n    {items.map(({ id, text }) => (\n      <ListItem\n          dragId={id}\n          key={id}\n      >\n        {text}\n      </ListItem>\n    ))}\n  </List>\n</DraggableProvider>",
+        "template": "<DraggableProvider\n    initialItems={initialItems}\n    onReorder={setItems}\n>\n  <List{{props}}>\n    {items.map(({ id, text }) => (\n      <ListItem{{ListItem.props}} dragId={id} key={id}>\n        {text}\n      </ListItem>\n    ))}\n  </List>\n</DraggableProvider>",
         "children": "",
         "props": {
           "enableDrag": true
@@ -18,6 +18,9 @@
         "wrapper": "const initialItems = [\n  { id: 'list-item-1', text: 'Confirm scope' },\n  { id: 'list-item-2', text: 'Design states' },\n  { id: 'list-item-3', text: 'Ship playground' },\n]\n\nconst ListPlaygroundExample = () => {\n  const [items, setItems] = useState(initialItems)\n\n  return {{component}}\n}\n\n<ListPlaygroundExample />"
       }
     }
+  },
+  "subcomponentProps": {
+    "ListItem": { "target": "propInjection", "structureModes": ["default"], "note": false }
   },
   "children": {
     "editable": true,

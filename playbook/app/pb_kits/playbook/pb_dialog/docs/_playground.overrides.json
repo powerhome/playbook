@@ -18,7 +18,7 @@
       },
       "subcomponents": {
         "label": "Compound Components",
-        "template": "<Dialog opened={dialogOpen} onClose={closeDialog}{{props}}>\n  <Dialog.Header>Header Title inside Dialog.Header</Dialog.Header>\n  <Dialog.Body>{{children}}</Dialog.Body>\n  <Dialog.Footer>\n    <Button onClick={closeDialog}>Okay</Button>\n    <Button onClick={closeDialog} variant=\"link\">Cancel Button</Button>\n  </Dialog.Footer>\n</Dialog>",
+        "template": "<Dialog opened={dialogOpen} onClose={closeDialog}{{props}}>\n  <Dialog.Header{{Dialog.Header.props}}>Header Title inside Dialog.Header</Dialog.Header>\n  <Dialog.Body{{Dialog.Body.props}}>{{children}}</Dialog.Body>\n  <Dialog.Footer{{Dialog.Footer.props}}>\n    <Button onClick={closeDialog}>Okay</Button>\n    <Button onClick={closeDialog} variant=\"link\">Cancel Button</Button>\n  </Dialog.Footer>\n</Dialog>",
         "children": "Hello Body Text, Nice to meet ya.",
         "imports": ["Button"],
         "wrapper": "const DialogPlaygroundExample = () => {\n  const [dialogOpen, setDialogOpen] = useState(false)\n  const openDialog = () => setDialogOpen(true)\n  const closeDialog = () => setDialogOpen(false)\n\n  return (\n    <>\n      <Button marginBottom=\"sm\" onClick={openDialog}>\n        Open Dialog\n      </Button>\n      {{component}}\n    </>\n  )\n}\n\n<DialogPlaygroundExample />"
@@ -27,6 +27,11 @@
   },
   "children": {
     "default": "Custom dialog content goes here when you are not using the title and text props."
+  },
+  "subcomponentProps": {
+    "Dialog.Header": { "target": "Dialog.Header.props", "include": ["closeable", "separator", "spacing", "padding"] },
+    "Dialog.Body": { "target": "Dialog.Body.props" },
+    "Dialog.Footer": { "target": "Dialog.Footer.props", "include": ["separator", "spacing", "padding"] }
   },
   "hiddenProps": [
     "trigger",

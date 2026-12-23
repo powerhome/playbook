@@ -131,6 +131,14 @@ RSpec.describe PagesController, type: :controller do
         expect(json["playground_kits"]).to be_an(Array)
         expect(json["playground_kits"]).not_to be_empty
       end
+
+      it "serves the generated playground config without merging the overrides over it" do
+        @request.env["PATH_INFO"] = "/kits/card/react"
+        get :application, params: { name: "card", platform: "react" }, format: :json
+
+        groups = JSON.parse(response.body).dig("playground_config", "groups").map { |group| group["name"] }
+        expect(groups).to include("Card.Header props", "Card.Body props")
+      end
     end
   end
 

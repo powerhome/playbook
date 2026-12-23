@@ -1,13 +1,13 @@
 {
   "template": "<Flex{{props}}>{{children}}</Flex>",
   "propTargets": {
-    "flexItemFixedSize": "FlexItem.props",
-    "flexItemGrow": "FlexItem.props",
-    "flexItemShrink": "FlexItem.props",
-    "flexItemFlex": "FlexItem.props",
-    "flexItemOrder": "FlexItem.props",
-    "flexItemAlignSelf": "FlexItem.props",
-    "flexItemDisplayFlex": "FlexItem.props"
+    "FlexItem:fixedSize": "FlexItem.props",
+    "FlexItem:grow": "FlexItem.props",
+    "FlexItem:shrink": "FlexItem.props",
+    "FlexItem:flex": "FlexItem.props",
+    "FlexItem:order": "FlexItem.props",
+    "FlexItem:alignSelf": "FlexItem.props",
+    "FlexItem:displayFlex": "FlexItem.props"
   },
   "defaults": {
     "horizontal": "left",
@@ -22,7 +22,9 @@
     "rowGap": "none",
     "columnGap": "none",
     "wrap": false,
-    "alignSelf": "none"
+    "alignSelf": "none",
+    "FlexItem:flex": "none",
+    "FlexItem:order": "none"
   },
   "children": {
     "editable": true,
@@ -63,15 +65,15 @@
       ]
     },
     {
-      "name": "FlexItem Props",
+      "name": "FlexItem props",
       "props": [
-        "flexItemFixedSize",
-        "flexItemGrow",
-        "flexItemShrink",
-        "flexItemFlex",
-        "flexItemOrder",
-        "flexItemAlignSelf",
-        "flexItemDisplayFlex"
+        "FlexItem:fixedSize",
+        "FlexItem:grow",
+        "FlexItem:shrink",
+        "FlexItem:flex",
+        "FlexItem:order",
+        "FlexItem:alignSelf",
+        "FlexItem:displayFlex"
       ]
     }
   ],
@@ -159,7 +161,7 @@
       "name": "FlexItem Grow",
       "structureMode": "controlled_flex_item",
       "props": {
-        "flexItemGrow": true,
+        "FlexItem:grow": true,
         "gap": "xs"
       },
       "children": "{'I grow'}"
@@ -168,7 +170,7 @@
       "name": "FlexItem Fixed Size",
       "structureMode": "controlled_flex_item",
       "props": {
-        "flexItemFixedSize": "240px",
+        "FlexItem:fixedSize": "240px",
         "gap": "xs"
       },
       "children": "{'240px'}"
@@ -177,7 +179,7 @@
       "name": "FlexItem Order",
       "structureMode": "controlled_flex_item",
       "props": {
-        "flexItemOrder": "4",
+        "FlexItem:order": 4,
         "gap": "xs"
       },
       "children": "{'1'}"
@@ -186,7 +188,7 @@
       "name": "FlexItem Align Self",
       "structureMode": "controlled_flex_item",
       "props": {
-        "flexItemAlignSelf": "center",
+        "FlexItem:alignSelf": "center",
         "gap": "xs",
         "vertical": "stretch"
       },
@@ -196,7 +198,7 @@
       "name": "Display FlexItem",
       "structureMode": "controlled_flex_item",
       "props": {
-        "flexItemDisplayFlex": true,
+        "FlexItem:displayFlex": true,
         "gap": "xs"
       },
       "children": "<FlexItem>\n  {'We'}\n</FlexItem>\n<FlexItem>\n  {'Are'}\n</FlexItem>\n<FlexItem>\n  {'Being'}\n</FlexItem>\n<FlexItem>\n  {'Flexed'}\n</FlexItem>"
@@ -291,59 +293,89 @@
       }
     }
   },
+  "propSyncOnEnable": {
+    "FlexItem:fixedSize": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:grow": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:shrink": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:flex": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:order": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:alignSelf": {
+      "structureMode": "controlled_flex_item"
+    },
+    "FlexItem:displayFlex": {
+      "structureMode": "controlled_flex_item"
+    }
+  },
   "customProps": {
-    "flexItemFixedSize": {
+    "FlexItem:fixedSize": {
       "type": "string",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
-    "flexItemGrow": {
+    "FlexItem:grow": {
       "type": "boolean",
       "platforms": [
-        "react"
-      ],
-      "default": false
-    },
-    "flexItemShrink": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": false
-    },
-    "flexItemFlex": {
-      "type": "number",
-      "platforms": [
-        "react"
+        "react",
+        "rails"
       ]
     },
-    "flexItemOrder": {
+    "FlexItem:shrink": {
+      "type": "boolean",
+      "platforms": [
+        "react",
+        "rails"
+      ]
+    },
+    "FlexItem:flex": {
+      "type": "string | number",
+      "platforms": [
+        "react",
+        "rails"
+      ],
+      "default": "none"
+    },
+    "FlexItem:order": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
         "first",
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11",
-        "12"
-      ]
+        "none"
+      ],
+      "default": "none"
     },
-    "flexItemAlignSelf": {
+    "FlexItem:alignSelf": {
       "type": "enum",
       "platforms": [
-        "react"
+        "react",
+        "rails"
       ],
       "values": [
         "start",
@@ -352,44 +384,15 @@
         "stretch"
       ]
     },
-    "flexItemDisplayFlex": {
+    "FlexItem:displayFlex": {
       "type": "boolean",
       "platforms": [
-        "react"
-      ],
-      "default": false
+        "react",
+        "rails"
+      ]
     }
   },
-  "propAliases": {
-    "flexItemFixedSize": "fixedSize",
-    "flexItemGrow": "grow",
-    "flexItemShrink": "shrink",
-    "flexItemFlex": "flex",
-    "flexItemOrder": "order",
-    "flexItemAlignSelf": "alignSelf",
-    "flexItemDisplayFlex": "displayFlex"
-  },
-  "propSyncOnEnable": {
-    "flexItemFixedSize": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemGrow": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemShrink": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemFlex": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemOrder": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemAlignSelf": {
-      "structureMode": "controlled_flex_item"
-    },
-    "flexItemDisplayFlex": {
-      "structureMode": "controlled_flex_item"
-    }
+  "hiddenPropsByPlatform": {
+    "rails": []
   }
 }

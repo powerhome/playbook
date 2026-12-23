@@ -91,6 +91,14 @@ export const PropGroupList: React.FC<PropGroupListProps> = ({
               </Collapsible.Main>
               <Collapsible.Content padding="none">
                 <Flex flexDirection="column">
+                  {group.note && (
+                    <Caption
+                        color="light"
+                        marginBottom="xs"
+                        size="xs"
+                        text={group.note}
+                    />
+                  )}
                   <PropGroupItems
                     {...shared}
                     props={group.props}

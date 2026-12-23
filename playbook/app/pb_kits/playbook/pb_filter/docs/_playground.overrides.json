@@ -37,7 +37,7 @@
       "sidebar": {
         "label": "Sidebar",
         "platforms": ["react"],
-        "template": "<Filter\n    isCollapsed={isCollapsed}\n    onCollapse={toggleCollapse}{{props}}\n>\n  <Filter.Section headerText=\"Full Name\">\n    <TextInput placeholder=\"Enter name\" />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Territory\"\n  >\n    <Select\n        blankSelection=\"Select One...\"\n        name=\"location\"\n        options={[\n          { value: 'USA' },\n          { value: 'Canada' },\n          { value: 'Brazil' },\n          { value: 'Philippines' },\n        ]}\n    />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Products\"\n  >\n    <Checkbox text=\"Doors\" marginBottom=\"sm\" />\n    <Checkbox text=\"Windows\" marginBottom=\"sm\" />\n    <Checkbox text=\"Siding\" />\n  </Filter.Section>\n</Filter>",
+        "template": "<Filter\n    isCollapsed={isCollapsed}\n    onCollapse={toggleCollapse}{{props}}\n>\n  <Filter.Section{{Filter.Section.props}} headerText=\"Full Name\">\n    <TextInput placeholder=\"Enter name\" />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Territory\"\n  >\n    <Select\n        blankSelection=\"Select One...\"\n        name=\"location\"\n        options={[\n          { value: 'USA' },\n          { value: 'Canada' },\n          { value: 'Brazil' },\n          { value: 'Philippines' },\n        ]}\n    />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Products\"\n  >\n    <Checkbox text=\"Doors\" marginBottom=\"sm\" />\n    <Checkbox text=\"Windows\" marginBottom=\"sm\" />\n    <Checkbox text=\"Siding\" />\n  </Filter.Section>\n</Filter>",
         "children": "",
         "imports": ["useCollapsible"],
         "props": {
@@ -85,6 +85,13 @@
         "dir": "desc"
       }
     ]
+  },
+  "subcomponentProps": {
+    "Filter.Section": {
+      "target": "Filter.Section.props",
+      "include": ["collapsible", "collapsed"],
+      "note": "Applies to the Full Name section."
+    }
   },
   "groups": [
     {
@@ -352,6 +359,9 @@
     }
   ],
   "conditionals": {
+    "Filter.Section:collapsed": {
+      "requires": { "Filter.Section:collapsible": true }
+    },
     "isCollapsed": {
       "structureMode": "sidebar"
     },

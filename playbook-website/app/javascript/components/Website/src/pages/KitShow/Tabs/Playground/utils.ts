@@ -4,6 +4,7 @@ import {
   PlaygroundConfig,
   PropDefinition,
 } from "./types";
+import { emittedPropName } from "./subcomponentControls";
 
 type SchemaPlatform = "react" | "rails";
 
@@ -115,12 +116,13 @@ export function getPlaygroundPropExampleValue(
 export type ResolvedPropGroup = {
   name: string;
   props: Array<[string, PropDefinition]>;
+  note?: string;
 };
 
 /** Group prop definitions by named sections; unassigned props land in `otherGroupName`. */
 export function groupPropDefinitions(
   propDefinitions: Record<string, PropDefinition>,
-  groups: Array<{ name: string; props: string[] }>,
+  groups: Array<{ name: string; props: string[]; note?: string }>,
   otherGroupName = "Other",
 ): ResolvedPropGroup[] {
   const result: ResolvedPropGroup[] = [];
@@ -135,7 +137,7 @@ export function groupPropDefinitions(
       }
     });
     if (groupProps.length > 0) {
-      result.push({ name: group.name, props: groupProps });
+      result.push({ name: group.name, props: groupProps, ...(group.note && { note: group.note }) });
     }
   });
 
@@ -271,7 +273,7 @@ export const getPropSyncContextHint = (
     parts.push(`structure “${label}”`);
   }
   if (parts.length === 0) return null;
-  return `To use ${propName}, enable: ${parts.join(" · ")}`;
+  return `To use ${emittedPropName(propName)}, enable: ${parts.join(" · ")}`;
 };
 
 export type PropDisabledState = Record<
@@ -328,10 +330,10 @@ export function buildPropDisabledState({
 
       if (condition.requires) {
         if (typeof condition.requires === "string") {
-          reason = `Requires "${condition.requires}" to be set`;
+          reason = `Requires "${emittedPropName(condition.requires)}" to be set`;
         } else if (typeof condition.requires === "object") {
           const conditions = Object.entries(condition.requires)
-            .map(([key, value]) => `${key}="${value}"`)
+            .map(([key, value]) => `${emittedPropName(key)}="${value}"`)
             .join(" and ");
           reason = `Requires ${conditions}`;
         }

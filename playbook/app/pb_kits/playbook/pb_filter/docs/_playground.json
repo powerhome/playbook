@@ -1,6 +1,9 @@
 {
   "template": "<Filter{{props}} />",
-  "propTargets": {},
+  "propTargets": {
+    "Filter.Section:collapsible": "Filter.Section.props",
+    "Filter.Section:collapsed": "Filter.Section.props"
+  },
   "defaults": {
     "background": true,
     "minWidth": "360px",
@@ -26,7 +29,9 @@
         "name": "popularity",
         "dir": "desc"
       }
-    ]
+    ],
+    "Filter.Section:collapsible": false,
+    "Filter.Section:collapsed": true
   },
   "groups": [
     {
@@ -67,6 +72,14 @@
     {
       "name": "Sidebar",
       "props": []
+    },
+    {
+      "name": "Filter.Section props",
+      "props": [
+        "Filter.Section:collapsible",
+        "Filter.Section:collapsed"
+      ],
+      "note": "Applies to the Full Name section."
     }
   ],
   "presets": [
@@ -370,6 +383,11 @@
     }
   ],
   "conditionals": {
+    "Filter.Section:collapsed": {
+      "requires": {
+        "Filter.Section:collapsible": true
+      }
+    },
     "isCollapsed": {
       "structureMode": "sidebar"
     },
@@ -503,7 +521,7 @@
         "platforms": [
           "react"
         ],
-        "template": "<Filter\n    isCollapsed={isCollapsed}\n    onCollapse={toggleCollapse}{{props}}\n>\n  <Filter.Section headerText=\"Full Name\">\n    <TextInput placeholder=\"Enter name\" />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Territory\"\n  >\n    <Select\n        blankSelection=\"Select One...\"\n        name=\"location\"\n        options={[\n          { value: 'USA' },\n          { value: 'Canada' },\n          { value: 'Brazil' },\n          { value: 'Philippines' },\n        ]}\n    />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Products\"\n  >\n    <Checkbox text=\"Doors\" marginBottom=\"sm\" />\n    <Checkbox text=\"Windows\" marginBottom=\"sm\" />\n    <Checkbox text=\"Siding\" />\n  </Filter.Section>\n</Filter>",
+        "template": "<Filter\n    isCollapsed={isCollapsed}\n    onCollapse={toggleCollapse}{{props}}\n>\n  <Filter.Section{{Filter.Section.props}} headerText=\"Full Name\">\n    <TextInput placeholder=\"Enter name\" />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Territory\"\n  >\n    <Select\n        blankSelection=\"Select One...\"\n        name=\"location\"\n        options={[\n          { value: 'USA' },\n          { value: 'Canada' },\n          { value: 'Brazil' },\n          { value: 'Philippines' },\n        ]}\n    />\n  </Filter.Section>\n  <SectionSeparator />\n  <Filter.Section\n      collapsed={isCollapsed}\n      collapsible\n      headerText=\"Products\"\n  >\n    <Checkbox text=\"Doors\" marginBottom=\"sm\" />\n    <Checkbox text=\"Windows\" marginBottom=\"sm\" />\n    <Checkbox text=\"Siding\" />\n  </Filter.Section>\n</Filter>",
         "children": "",
         "imports": [
           "useCollapsible"
@@ -544,5 +562,27 @@
     "sortOptions",
     "sortValue",
     "onSortChange"
-  ]
+  ],
+  "customProps": {
+    "Filter.Section:collapsible": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": false
+    },
+    "Filter.Section:collapsed": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "Filter.Section:collapsible",
+      "Filter.Section:collapsed"
+    ]
+  }
 }

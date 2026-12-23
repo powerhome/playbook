@@ -10,13 +10,13 @@
       "subcomponents": {
         "label": "With Subcomponents",
         "platforms": ["react"],
-        "template": "<Collapsible{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
+        "template": "<Collapsible{{props}}>\n  <Collapsible.Main{{Collapsible.Main.props}}>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Expandable content goes here."
       },
       "with_hook": {
         "label": "With useCollapsible Hook",
         "platforms": ["react"],
-        "template": "<Collapsible collapsed={collapsed}{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
+        "template": "<Collapsible collapsed={collapsed}{{props}}>\n  <Collapsible.Main{{Collapsible.Main.props}}>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Content controlled by the useCollapsible hook.",
         "imports": ["useCollapsible"],
         "wrapper": "const CollapsibleExample = () => {\n  const [collapsed, toggle] = useCollapsible(true)\n\n  return (\n    <>\n      <Button onClick={toggle} marginBottom=\"sm\">\n        {collapsed ? 'Expand' : 'Collapse'}\n      </Button>\n      {{component}}\n    </>\n  )\n}\n\n<CollapsibleExample />"
@@ -28,6 +28,9 @@
         "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  Expandable content goes here. This section is hidden when collapsed.\n<% end %>"
       }
     }
+  },
+  "subcomponentProps": {
+    "Collapsible.Main": { "target": "Collapsible.Main.props", "include": ["padding", "cursor"] }
   },
   "groups": [
     {

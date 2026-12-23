@@ -5,13 +5,13 @@ require "playbook/pagination_renderer"
 module Playground
   class RailsRenderer
     FLEX_ITEM_PROP_MAP = {
-      "flexItemFixedSize" => :fixed_size,
-      "flexItemGrow" => :grow,
-      "flexItemShrink" => :shrink,
-      "flexItemFlex" => :flex,
-      "flexItemOrder" => :order,
-      "flexItemAlignSelf" => :align_self,
-      "flexItemDisplayFlex" => :display_flex,
+      "FlexItem:fixedSize" => :fixed_size,
+      "FlexItem:grow" => :grow,
+      "FlexItem:shrink" => :shrink,
+      "FlexItem:flex" => :flex,
+      "FlexItem:order" => :order,
+      "FlexItem:alignSelf" => :align_self,
+      "FlexItem:displayFlex" => :display_flex,
     }.freeze
 
     # Element ids safe to use in CSS selectors and HTML attributes unescaped.
@@ -34,9 +34,8 @@ module Playground
     # Bounds the page count a pagination preview can request.
     MAX_PAGINATION_PAGES = 200
     PROGRESS_STEP_ITEM_PROP_MAP = {
-      "progressStepItemStatus" => "status",
-      "progressStepItemIcon" => "icon",
-      "progressStepItemClassName" => "classname",
+      "ProgressStepItem:status" => "status",
+      "ProgressStepItem:icon" => "icon",
     }.freeze
 
     # Copy Button, Popover and Tooltip JS find their trigger by id. The preview owns

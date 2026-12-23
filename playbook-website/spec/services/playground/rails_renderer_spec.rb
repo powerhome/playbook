@@ -258,7 +258,7 @@ RSpec.describe Playground::RailsRenderer do
       result = described_class.new(
         view_context: view_context,
         kit_name: "flex",
-        props: { "flexItemGrow" => true },
+        props: { "FlexItem:grow" => true },
         children: "{'<script>alert(1)</script>'}",
         structure_mode: "controlled_flex_item"
       ).render
@@ -266,6 +266,7 @@ RSpec.describe Playground::RailsRenderer do
       expect(result[:error]).to be_nil
       expect(result[:html]).not_to include("<script>")
       expect(result[:html]).to include("&lt;script&gt;")
+      expect(result[:html]).to include("pb_flex_item_kit_grow")
     end
 
     it "centers empty_state inside a flex wrapper like the Rails docs example" do
@@ -285,9 +286,8 @@ RSpec.describe Playground::RailsRenderer do
         kit_name: "progress_step",
         props: {
           "variant" => "tracker",
-          "progressStepItemStatus" => "active",
-          "progressStepItemIcon" => "exclamation-triangle",
-          "progressStepItemClassName" => "custom-step",
+          "ProgressStepItem:status" => "active",
+          "ProgressStepItem:icon" => "exclamation-triangle",
         },
         children: "Review",
         structure_mode: "progress_step_item_props"
@@ -295,7 +295,7 @@ RSpec.describe Playground::RailsRenderer do
 
       expect(result[:error]).to be_nil
       expect(result[:html]).to include("Review", "Approve", "Publish")
-      expect(result[:html]).to include('<li class="pb_progress_step_item_active custom-step">')
+      expect(result[:html]).to match(/\A<ul[^>]*>\s*<li class="pb_progress_step_item_active">/)
       expect(result[:html]).to include('<li class="pb_progress_step_item_active">', '<li class="pb_progress_step_item_inactive">')
     end
 

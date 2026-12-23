@@ -1,19 +1,23 @@
 {
   "template": "<SelectableList{{props}} />",
   "propTargets": {
-    "selectableListItemLabel": "SelectableList.Item.props",
-    "selectableListItemText": "SelectableList.Item.props",
-    "selectableListItemName": "SelectableList.Item.props",
-    "selectableListItemValue": "SelectableList.Item.props",
-    "selectableListItemChecked": "SelectableList.Item.props",
-    "selectableListItemDefaultChecked": "SelectableList.Item.props",
-    "selectableListItemDragId": "SelectableList.Item.props",
-    "selectableListItemDragHandle": "SelectableList.Item.props",
-    "selectableListItemClassName": "SelectableList.Item.props"
+    "SelectableList.Item:label": "SelectableList.Item.props",
+    "SelectableList.Item:text": "SelectableList.Item.props",
+    "SelectableList.Item:name": "SelectableList.Item.props",
+    "SelectableList.Item:value": "SelectableList.Item.props",
+    "SelectableList.Item:checked": "SelectableList.Item.props",
+    "SelectableList.Item:defaultChecked": "SelectableList.Item.props",
+    "SelectableList.Item:dragId": "SelectableList.Item.props",
+    "SelectableList.Item:dragHandle": "SelectableList.Item.props"
   },
   "defaults": {
     "enableDrag": false,
-    "variant": "checkbox"
+    "variant": "checkbox",
+    "SelectableList.Item:text": "",
+    "SelectableList.Item:name": "",
+    "SelectableList.Item:value": "",
+    "SelectableList.Item:checked": false,
+    "SelectableList.Item:dragHandle": true
   },
   "groups": [
     {
@@ -24,17 +28,16 @@
       ]
     },
     {
-      "name": "SelectableList.Item Props",
+      "name": "SelectableList.Item props",
       "props": [
-        "selectableListItemLabel",
-        "selectableListItemText",
-        "selectableListItemName",
-        "selectableListItemValue",
-        "selectableListItemChecked",
-        "selectableListItemDefaultChecked",
-        "selectableListItemDragId",
-        "selectableListItemDragHandle",
-        "selectableListItemClassName"
+        "SelectableList.Item:label",
+        "SelectableList.Item:text",
+        "SelectableList.Item:name",
+        "SelectableList.Item:value",
+        "SelectableList.Item:checked",
+        "SelectableList.Item:defaultChecked",
+        "SelectableList.Item:dragId",
+        "SelectableList.Item:dragHandle"
       ]
     }
   ],
@@ -70,10 +73,10 @@
       ],
       "structureMode": "selectable_list_item_props",
       "props": {
-        "selectableListItemChecked": true,
-        "selectableListItemLabel": "Mild",
-        "selectableListItemName": "spice",
-        "selectableListItemValue": "mild",
+        "SelectableList.Item:checked": true,
+        "SelectableList.Item:label": "Mild",
+        "SelectableList.Item:name": "spice",
+        "SelectableList.Item:value": "mild",
         "variant": "checkbox"
       }
     },
@@ -191,9 +194,9 @@
         "template": "<SelectableList{{props}}>\n  <SelectableList.Item{{SelectableList.Item.props}} />\n  {{children}}\n</SelectableList>",
         "children": "<SelectableList.Item label=\"Medium\" name=\"spice\" value=\"medium\" />\n<SelectableList.Item label=\"Hot\" name=\"spice\" value=\"hot\" />",
         "props": {
-          "selectableListItemLabel": "Mild",
-          "selectableListItemName": "spice",
-          "selectableListItemValue": "mild"
+          "SelectableList.Item:label": "Mild",
+          "SelectableList.Item:name": "spice",
+          "SelectableList.Item:value": "mild"
         }
       },
       "rails_items": {
@@ -209,76 +212,6 @@
   "children": {
     "editable": true,
     "default": "<SelectableList.Item label=\"Mild\" name=\"spice\" value=\"mild\" />\n<SelectableList.Item checked label=\"Medium\" name=\"spice\" value=\"medium\" />\n<SelectableList.Item label=\"Hot\" name=\"spice\" value=\"hot\" />"
-  },
-  "customProps": {
-    "selectableListItemLabel": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "selectableListItemText": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "selectableListItemName": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "selectableListItemValue": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "selectableListItemChecked": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": false
-    },
-    "selectableListItemDefaultChecked": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": false
-    },
-    "selectableListItemDragId": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    },
-    "selectableListItemDragHandle": {
-      "type": "boolean",
-      "platforms": [
-        "react"
-      ],
-      "default": true
-    },
-    "selectableListItemClassName": {
-      "type": "string",
-      "platforms": [
-        "react"
-      ]
-    }
-  },
-  "propAliases": {
-    "selectableListItemLabel": "label",
-    "selectableListItemText": "text",
-    "selectableListItemName": "name",
-    "selectableListItemValue": "value",
-    "selectableListItemChecked": "checked",
-    "selectableListItemDefaultChecked": "defaultChecked",
-    "selectableListItemDragId": "dragId",
-    "selectableListItemDragHandle": "dragHandle",
-    "selectableListItemClassName": "className"
   },
   "generatedRailsDefault": true,
   "defaultsByPlatform": {
@@ -312,47 +245,98 @@
   "hiddenPropsByPlatform": {
     "rails": [
       "text",
-      "selectableListItemLabel",
-      "selectableListItemText",
-      "selectableListItemName",
-      "selectableListItemValue",
-      "selectableListItemChecked",
-      "selectableListItemDefaultChecked",
-      "selectableListItemDragId",
-      "selectableListItemDragHandle",
-      "selectableListItemClassName"
+      "SelectableList.Item:label",
+      "SelectableList.Item:text",
+      "SelectableList.Item:name",
+      "SelectableList.Item:value",
+      "SelectableList.Item:checked",
+      "SelectableList.Item:defaultChecked",
+      "SelectableList.Item:dragId",
+      "SelectableList.Item:dragHandle"
     ]
   },
   "hiddenProps": [
     "enableDrag"
   ],
   "propSyncOnEnable": {
-    "selectableListItemLabel": {
+    "SelectableList.Item:label": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemText": {
+    "SelectableList.Item:text": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemName": {
+    "SelectableList.Item:name": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemValue": {
+    "SelectableList.Item:value": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemChecked": {
+    "SelectableList.Item:checked": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemDefaultChecked": {
+    "SelectableList.Item:defaultChecked": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemDragId": {
+    "SelectableList.Item:dragId": {
       "structureMode": "selectable_list_item_props"
     },
-    "selectableListItemDragHandle": {
+    "SelectableList.Item:dragHandle": {
       "structureMode": "selectable_list_item_props"
+    }
+  },
+  "customProps": {
+    "SelectableList.Item:label": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
     },
-    "selectableListItemClassName": {
-      "structureMode": "selectable_list_item_props"
+    "SelectableList.Item:text": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ],
+      "default": ""
+    },
+    "SelectableList.Item:name": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ],
+      "default": ""
+    },
+    "SelectableList.Item:value": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ],
+      "default": ""
+    },
+    "SelectableList.Item:checked": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": false
+    },
+    "SelectableList.Item:defaultChecked": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ]
+    },
+    "SelectableList.Item:dragId": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ]
+    },
+    "SelectableList.Item:dragHandle": {
+      "type": "boolean",
+      "platforms": [
+        "react"
+      ],
+      "default": true
     }
   }
 }

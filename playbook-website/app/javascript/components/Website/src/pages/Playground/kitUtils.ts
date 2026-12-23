@@ -7,6 +7,7 @@ import {
 } from "../KitShow/Tabs/Playground/utils";
 import { linkFormat } from "../../../../../utilities/website_sidebar_helper";
 import type { BuilderInstance, PlaygroundKit, PropDefinition } from "./types";
+import { isSubcomponentControlAvailable } from "../KitShow/Tabs/Playground/subcomponentControls";
 
 export const EXCLUDED_PROPS = new Set([
   "aria",
@@ -113,11 +114,25 @@ const getEditableProps = (kit?: PlaygroundKit) => {
     });
 };
 
-export const getGroupedEditableProps = (kit?: PlaygroundKit) => {
-  const editableProps = getEditableProps(kit);
+export const getStructureModeConfig = (kit?: PlaygroundKit, structureMode?: string | null) =>
+  structureMode ? kit?.playground_config?.structureModes?.modes?.[structureMode] : null;
+
+/** Editable props in their groups. Subcomponent controls with nowhere to go in `structureMode` are left out. */
+export const getGroupedEditableProps = (kit?: PlaygroundKit, structureMode?: string | null) => {
+  const mode = getStructureModeConfig(kit, structureMode);
+  const availability = {
+    template: mode?.template ?? kit?.playground_config?.template,
+    propTargets: { ...kit?.playground_config?.propTargets, ...mode?.propTargets },
+    propInjection: kit?.playground_config?.children?.propInjection,
+    structureMode,
+    propSyncOnEnable: kit?.playground_config?.propSyncOnEnable,
+  };
+  const editableProps = getEditableProps(kit).filter(([name]) =>
+    isSubcomponentControlAvailable(name, availability)
+  );
   const propsByName = new Map(editableProps);
   const assigned = new Set<string>();
-  const groups: Array<{ name: string; props: Array<[string, PropDefinition]> }> = [];
+  const groups: Array<{ name: string; props: Array<[string, PropDefinition]>; note?: string }> = [];
 
   kit?.playground_config?.groups?.forEach((group) => {
     const groupProps = group.props
@@ -130,7 +145,7 @@ export const getGroupedEditableProps = (kit?: PlaygroundKit) => {
       .filter(Boolean) as Array<[string, PropDefinition]>;
 
     if (groupProps.length > 0) {
-      groups.push({ name: group.name, props: groupProps });
+      groups.push({ name: group.name, props: groupProps, ...(group.note && { note: group.note }) });
     }
   });
 
@@ -175,9 +190,6 @@ const getInitialStructureMode = (kit: PlaygroundKit) => {
   const preset = getFirstPreset(kit);
   return preset?.structureMode ?? getDefaultStructureMode(kit);
 };
-
-export const getStructureModeConfig = (kit?: PlaygroundKit, structureMode?: string | null) =>
-  structureMode ? kit?.playground_config?.structureModes?.modes?.[structureMode] : null;
 
 export const getDataPresetProps = (kit?: PlaygroundKit, dataPresetKey?: string | null) => {
   const preset = dataPresetKey

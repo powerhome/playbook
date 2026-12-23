@@ -7,11 +7,7 @@
     "modes": {
       "implicit": {
         "label": "Default",
-        "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}\n{{props}}\n/>",
-        "propTargets": {
-          "collapsibleTrail": "props",
-          "subRowHeaders": "props"
-        }
+        "template": "<AdvancedTable\n  columnDefinitions={columnDefinitions}\n  tableData={tableData}\n{{props}}\n/>"
       },
       "explicit": {
         "label": "Subcomponent Structure",
@@ -20,11 +16,9 @@
       }
     }
   },
-  "propTargets": {
-    "enableSorting": "AdvancedTable.Header.props",
-    "sortIcon": "AdvancedTable.Header.props",
-    "collapsibleTrail": "AdvancedTable.Body.props",
-    "subRowHeaders": "AdvancedTable.Body.props"
+  "subcomponentProps": {
+    "AdvancedTable.Header": { "target": "AdvancedTable.Header.props", "include": ["enableSorting", "sortIcon"] },
+    "AdvancedTable.Body": { "target": "AdvancedTable.Body.props", "include": ["collapsibleTrail", "subRowHeaders"] }
   },
   "dataPresets": {
     "presets": {
@@ -139,10 +133,10 @@
     "inlineRowLoading": { "dataPreset": "inline_loading" },
     "selectableRows": { "dataPreset": "with_ids" },
     "onRowSelectionChange": { "dataPreset": "with_ids" },
-    "enableSorting": { "structureMode": "explicit" },
-    "sortIcon": { "structureMode": "explicit" },
-    "collapsibleTrail": { "structureMode": "explicit" },
-    "subRowHeaders": { "structureMode": "explicit" },
+    "AdvancedTable.Header:enableSorting": { "structureMode": "explicit" },
+    "AdvancedTable.Header:sortIcon": { "structureMode": "explicit" },
+    "AdvancedTable.Body:collapsibleTrail": { "structureMode": "explicit" },
+    "AdvancedTable.Body:subRowHeaders": { "structureMode": "explicit" },
     "columnVisibilityControl": { "dataPreset": "with_ids_standard" },
     "rowStyling": { "dataPreset": "with_ids" }
   },
@@ -151,7 +145,7 @@
     "default": ""
   },
   "defaults": {
-    "collapsibleTrail": true,
+    "AdvancedTable.Body:collapsibleTrail": true,
     "columnVisibilityControl": {
       "default": true
     },
@@ -182,12 +176,12 @@
     {
       "name": "Sorting",
       "props": [
-        "enableSorting",
+        "AdvancedTable.Header:enableSorting",
         "enableSortingRemoval",
         "sortParentOnly",
         "customSort",
         "onCustomSortClick",
-        "sortIcon"
+        "AdvancedTable.Header:sortIcon"
       ]
     },
     {
@@ -244,7 +238,7 @@
     },
     {
       "name": "AdvancedTable.Body",
-      "props": ["collapsibleTrail", "subRowHeaders"]
+      "props": ["AdvancedTable.Body:collapsibleTrail", "AdvancedTable.Body:subRowHeaders"]
     }
   ],
   "presets": [
@@ -258,7 +252,7 @@
       "platforms": ["react"],
       "dataPreset": "default",
       "props": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     {
@@ -279,7 +273,7 @@
       "structureMode": "explicit",
       "dataPreset": "default",
       "props": {
-        "subRowHeaders": ["Quarter", "Month", "Day"]
+        "AdvancedTable.Body:subRowHeaders": ["Quarter", "Month", "Day"]
       }
     },
     {
@@ -304,7 +298,7 @@
       "structureMode": "explicit",
       "dataPreset": "column_sort",
       "props": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     {
@@ -348,19 +342,19 @@
         "showActionsBar": true
       }
     },
-    "enableSorting": {
+    "AdvancedTable.Header:enableSorting": {
       "structureMode": "explicit"
     },
-    "sortIcon": {
+    "AdvancedTable.Header:sortIcon": {
       "structureMode": "explicit",
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
-    "collapsibleTrail": {
+    "AdvancedTable.Body:collapsibleTrail": {
       "structureMode": "explicit"
     },
-    "subRowHeaders": {
+    "AdvancedTable.Body:subRowHeaders": {
       "structureMode": "explicit"
     },
     "onExpandByDepthClick": {
@@ -373,22 +367,22 @@
     },
     "enableSortingRemoval": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "sortControl": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "customSort": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     },
     "sortParentOnly": {
       "requires": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       }
     }
   },
@@ -414,7 +408,7 @@
     },
     "header_sorting_info": {
       "when": {
-        "enableSorting": true
+        "AdvancedTable.Header:enableSorting": true
       },
       "message": "Header sorting UI is only applied in \"Subcomponent Structure\" mode (explicit Header and Body). For sorting by column, pass columnDefinitions with enableSort: true to the columnDefinitions array. Click 'sorting by column' to see an example.",
       "type": "info"

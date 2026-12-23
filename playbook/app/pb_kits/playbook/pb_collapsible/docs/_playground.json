@@ -1,8 +1,12 @@
 {
   "template": "<Collapsible{{props}}>{{children}}</Collapsible>",
-  "propTargets": {},
+  "propTargets": {
+    "Collapsible.Main:padding": "Collapsible.Main.props",
+    "Collapsible.Main:cursor": "Collapsible.Main.props"
+  },
   "defaults": {
-    "tag": "div"
+    "tag": "div",
+    "Collapsible.Main:cursor": "pointer"
   },
   "children": {
     "editable": true,
@@ -34,6 +38,13 @@
       "name": "State",
       "props": [
         "collapsed"
+      ]
+    },
+    {
+      "name": "Collapsible.Main props",
+      "props": [
+        "Collapsible.Main:padding",
+        "Collapsible.Main:cursor"
       ]
     }
   ],
@@ -134,7 +145,7 @@
         "platforms": [
           "react"
         ],
-        "template": "<Collapsible{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
+        "template": "<Collapsible{{props}}>\n  <Collapsible.Main{{Collapsible.Main.props}}>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Expandable content goes here."
       },
       "with_hook": {
@@ -142,7 +153,7 @@
         "platforms": [
           "react"
         ],
-        "template": "<Collapsible collapsed={collapsed}{{props}}>\n  <Collapsible.Main>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
+        "template": "<Collapsible collapsed={collapsed}{{props}}>\n  <Collapsible.Main{{Collapsible.Main.props}}>\n    Main Section\n  </Collapsible.Main>\n  <Collapsible.Content>\n    {{children}}\n  </Collapsible.Content>\n</Collapsible>",
         "children": "Content controlled by the useCollapsible hook.",
         "imports": [
           "useCollapsible"
@@ -158,5 +169,42 @@
         "children": "<%= pb_rails(\"collapsible/collapsible_main\", props: { padding: \"md\" }) do %>\n  <%= pb_rails(\"body\", props: { text: \"Main Section\" }) %>\n<% end %>\n<%= pb_rails(\"collapsible/collapsible_content\", props: { padding: \"md\" }) do %>\n  Expandable content goes here. This section is hidden when collapsed.\n<% end %>"
       }
     }
+  },
+  "customProps": {
+    "Collapsible.Main:padding": {
+      "type": "enum | responsive",
+      "platforms": [
+        "react"
+      ],
+      "values": [
+        "none",
+        "xxs",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "xxl",
+        "auto",
+        "initial",
+        "inherit"
+      ],
+      "responsive": true,
+      "description": "Padding on all sides.",
+      "example": "padding=\"none\" or padding={{ default: \"none\", md: \"xxs\" }}"
+    },
+    "Collapsible.Main:cursor": {
+      "type": "string",
+      "platforms": [
+        "react"
+      ],
+      "default": "pointer"
+    }
+  },
+  "hiddenPropsByPlatform": {
+    "rails": [
+      "Collapsible.Main:padding",
+      "Collapsible.Main:cursor"
+    ]
   }
 }
