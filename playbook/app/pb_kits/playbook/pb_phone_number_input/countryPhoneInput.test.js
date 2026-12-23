@@ -302,6 +302,16 @@ describe("number and country", () => {
     expect(input.value).toBe("800-555-1234")
   })
 
+  test.each(["20 7946 0018", "20 7946 0099", ""])("keeps %j when created again on a saved number", (value) => {
+    const { input, phoneInput } = mount({}, "+442079460018")
+    phoneInput.destroy()
+    input.value = value
+
+    const recreated = createCountryPhoneInput(input, { initialCountry: "us" })
+    expect(input.value).toBe(value)
+    expect(recreated.getSelectedCountryData().iso2).toBe("gb")
+  })
+
   test("switches between countries that share a dial code by area code", () => {
     const { country, input } = mount()
 

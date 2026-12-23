@@ -371,6 +371,7 @@ export class CountryPhoneInput {
     const initialCountry = this.findCountry(initialIso2.toLowerCase())
     const attribute = this.input.getAttribute('value') || ''
     const { value } = this.input
+    // The dial code is taken out of the input, so when created again only the attribute still has it
     const number = attribute.startsWith('+') && !value.startsWith('+') ? attribute : value
     // A toll-free +1 number fits any +1 country, so keep the initial country if it is one
     const fitsInitialCountry = isRegionless(number) && initialCountry?.dialCode === '1'
@@ -378,7 +379,7 @@ export class CountryPhoneInput {
     if (this.findDialCode(number) && !fitsInitialCountry) this.updateCountryFromNumber(number)
     else this.selectCountry(initialCountry?.iso2 || '')
 
-    if (number) this.writeNumber(number)
+    if (value) this.writeNumber(value)
   }
 
   private addListeners() {

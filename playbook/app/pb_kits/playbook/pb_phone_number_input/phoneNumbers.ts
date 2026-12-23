@@ -536,7 +536,7 @@ class AsYouTypeFormatter {
     for (const [pattern, format, , rule] of this.candidates) {
       if (this.currentPattern === pattern) return false
 
-      const longestMatch = LONGEST_NUMBER.match(toPattern(pattern))[0]
+      const longestMatch = LONGEST_NUMBER.match(toPattern(pattern))?.[0] || ''
       this.template = longestMatch.length < this.national.length
         ? ''
         : longestMatch.replace(toPattern(pattern), format).replace(/9/g, DIGIT_PLACEHOLDER)
