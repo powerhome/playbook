@@ -272,6 +272,15 @@ describe("number and country", () => {
     expect(country()).toBe("ca")
   })
 
+  test.each(["+1209", "+1 (209", "+1 (209) 5"])("leaves Canada once %s has a US area code", (number) => {
+    const { country, phoneInput } = mount({ initialCountry: "ca" })
+
+    phoneInput.setNumber("+1 (20")
+    expect(country()).toBe("ca")
+    phoneInput.setNumber(number)
+    expect(country()).toBe("us")
+  })
+
   test("shows a globe for an unknown dial code", () => {
     const { country, phoneInput } = mount()
 

@@ -448,9 +448,10 @@ export class CountryPhoneInput {
       return (!number || number === '+') && !selectedIso2 ? this.lastCountry : null
     }
 
-    const matches = this.countriesByCode[digitsOf(code)]
+    const codeDigits = digitsOf(code)
+    const matches = this.countriesByCode[codeDigits]
     // Don't switch while the number could still belong to the selected country
-    const mayStillMatch = selectedIso2 && matches.includes(selectedIso2) && digits.length <= code.length - 1
+    const mayStillMatch = selectedIso2 && matches.includes(selectedIso2) && digits.length <= codeDigits.length
     if (mayStillMatch || (selectedDialCode === '1' && isRegionless(digits))) return null
     return matches.find(Boolean) ?? null
   }
