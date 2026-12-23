@@ -93,7 +93,6 @@ These kits use dependencies that ship with Playbook; no additional installation 
 | [Filter](/kits/filter/react) | [react-popper](https://www.npmjs.com/package/react-popper) |
 | [LightBox](/kits/lightbox/react) | [react-zoom-pan-pinch](https://www.npmjs.com/package/react-zoom-pan-pinch) |
 | [Passphrase](/kits/passphrase/react) | [react-popper](https://www.npmjs.com/package/react-popper) |
-| [Phone Number Input](/kits/phone_number_input/react) | [intl-tel-input](https://www.npmjs.com/package/intl-tel-input) |
 | [Popover](/kits/popover/react) | [react-popper](https://www.npmjs.com/package/react-popper) |
 | [Tooltip](/kits/tooltip/react) | [@floating-ui/react](https://www.npmjs.com/package/@floating-ui/react) |
 | [Typeahead](/kits/typeahead/react) | [react-select](https://www.npmjs.com/package/react-select) |

@@ -1,28 +1,19 @@
-import intlTelInput from 'intl-tel-input'
-
 import PbEnhancedElement from '../pb_enhanced_element'
+import { getFallbackCountry } from './countries'
+import createCountryPhoneInput, { CountryPhoneInput } from './countryPhoneInput'
 import {
   blockSubmitUntilUtilsLoad,
-  guardStrictModeUntilUtilsLoad,
-  ignoreUtilsLoadFailure,
   loadPhoneNumberUtils,
-  loadUtilsModule,
   UTILS_PENDING_MESSAGE,
   utilsLoaded,
   whenUtilsReady,
 } from './phoneNumberUtils'
+import { invalidNumberMessage, ValidationResult } from './validationResult'
 
 const PHONE_NUMBER_INPUT_SELECTOR = '[data-pb-phone-number-input]'
 const TEXT_INPUT_KIT_SELECTOR = '.pb_text_input_kit'
 const MESSAGE_CONTAINER_SELECTOR = '[data-pb-validation-container="true"]'
 const ERROR_MESSAGE_SELECTOR = '.pb_body_kit_negative'
-
-enum ValidationError {
-  TooShort = 2,
-  TooLong = 3,
-  MissingAreaCode = 4,
-  SomethingWentWrong = -99
-}
 
 type PhoneNumberInputConfig = {
   countrySearch?: boolean,
@@ -42,32 +33,6 @@ type PhoneNumberInputConfig = {
   validationMessage?: string,
 }
 
-type IntlTelInputInstance = {
-  destroy?: () => void,
-  getSelectedCountryData: () => { dialCode?: string, iso2?: string, name?: string },
-  getValidationError: () => number,
-  handleUtils?: () => void,
-  isValidNumber: () => boolean,
-  promise?: Promise<unknown>,
-  setNumber?: (number: string) => void,
-}
-
-const formatToGlobalCountryName = (countryName: string) => {
-  return countryName.split("(")[0].trim()
-}
-
-const formatAllCountries = () => {
-  const countryData = intlTelInput.getCountryData?.()
-  if (!countryData) return
-
-  for (let i = 0; i < countryData.length; i++) {
-    const country = countryData[i]
-    country.name = formatToGlobalCountryName(country.name)
-  }
-}
-
-formatAllCountries()
-
 const containOnlyNumbers = (value: string) => {
   return /^[()+\-. \d]*$/.test(value)
 }
@@ -83,7 +48,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
   private input: HTMLInputElement | null = null
   private textInputKit: HTMLElement | null = null
-  private iti: IntlTelInputInstance | null = null
+  private phoneInput: CountryPhoneInput | null = null
   private config: PhoneNumberInputConfig = {}
   private error = ""
   private hasBlurred = false
@@ -97,13 +62,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   private serverErrorValue = ""
   // Id of the one validation waiting for the utils; bump it to cancel that validation
   private pendingCheck = 0
-  private removeStrictModeGuard: (() => void) | null = null
   private removeSubmitBlock: (() => void) | null = null
   private handleInvalidBound = (event: Event) => this.handleInvalid(event)
 
   connect(): void {
-    formatAllCountries()
-
     this.input = this.element.querySelector('input[type="tel"], input.text_input')
     this.textInputKit = this.element.querySelector(TEXT_INPUT_KIT_SELECTOR)
     this.config = this.parseConfig()
@@ -115,7 +77,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     this.serverError = this.error
     this.serverErrorValue = this.inputValue()
 
-    this.initIntlTelInput()
+    this.initPhoneInput()
     this.watchProgrammaticValueChanges()
     this.bindEvents()
     this.updatePhoneNumberData()
@@ -137,12 +99,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     }
 
     document.removeEventListener("invalid", this.handleInvalidBound, true)
-    this.removeStrictModeGuard?.()
-    this.removeStrictModeGuard = null
     this.removeSubmitBlock?.()
     this.removeSubmitBlock = null
-    this.iti?.destroy?.()
-    this.iti = null
+    this.phoneInput?.destroy()
+    this.phoneInput = null
     this.valuePatched = false
   }
 
@@ -162,51 +122,32 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private get fallbackCountry() {
-    const preferredCountries = this.config.preferredCountries || []
-    const onlyCountries = this.config.onlyCountries || []
-    const excludeCountries = this.config.excludeCountries || []
-
-    if (preferredCountries.length > 0) return preferredCountries[0]
-    if (onlyCountries.length > 0) return [...onlyCountries].sort()[0]
-    if (excludeCountries.length > 0) return [...excludeCountries].sort()[0]
-    return "af"
+    const { excludeCountries = [], onlyCountries = [], preferredCountries = [] } = this.config
+    return getFallbackCountry(preferredCountries, onlyCountries, excludeCountries)
   }
 
-  private initIntlTelInput() {
+  private initPhoneInput() {
     const name = this.config.name || this.input.name || ""
-    const preferredCountries = this.config.preferredCountries || []
-    const onlyCountries = this.config.onlyCountries || []
-    const excludeCountries = this.config.excludeCountries || []
-
-    if (this.config.strictMode) {
-      this.removeStrictModeGuard = guardStrictModeUntilUtilsLoad(this.input, {
-        plusOpensCountrySearch: !!this.config.countrySearch && !this.config.disabled,
-      })
-    }
     loadPhoneNumberUtils()
 
-    this.iti = intlTelInput(this.input, {
-      separateDialCode: true,
-      countryOrder: preferredCountries,
+    this.phoneInput = createCountryPhoneInput(this.input, {
       allowDropdown: !this.config.disabled,
-      autoPlaceholder: this.config.showPlaceholder ? "polite" : "off",
-      initialCountry: this.config.initialCountry || this.fallbackCountry,
-      onlyCountries,
-      excludeCountries,
+      countryOrder: this.config.preferredCountries || [],
       countrySearch: !!this.config.countrySearch,
-      fixDropdownWidth: false,
+      excludeCountries: this.config.excludeCountries || [],
       formatAsYouType: !!this.config.formatAsYouType,
-      strictMode: !!this.config.strictMode,
-      hiddenInput: this.config.hiddenInputs ? () => ({
-        phone: `${name}_full`,
+      hiddenInputNames: this.config.hiddenInputs ? {
         country: `${name}_country_code`,
-      }) : null,
-      loadUtilsOnInit: loadUtilsModule,
+        phone: `${name}_full`,
+      } : null,
+      initialCountry: this.config.initialCountry || this.fallbackCountry,
+      onlyCountries: this.config.onlyCountries || [],
+      showPlaceholder: !!this.config.showPlaceholder,
+      strictMode: !!this.config.strictMode,
     })
 
-    ignoreUtilsLoadFailure(this.iti)
     if (!utilsLoaded()) {
-      this.syncWhenUtilsLoad(this.iti)
+      this.syncWhenUtilsLoad(this.phoneInput)
       if (this.config.hiddenInputs) {
         this.removeSubmitBlock?.()
         this.removeSubmitBlock = blockSubmitUntilUtilsLoad(this.input)
@@ -214,20 +155,19 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     }
   }
 
-  // When the utils arrive, intl-tel-input reformats the current value. That write is
+  // When the utils arrive, the phone input reformats the current value. That write is
   // not a programmatic change from the app, so keep it from clearing validation state.
-  private syncWhenUtilsLoad(iti: IntlTelInputInstance) {
-    const handleUtils = iti.handleUtils?.bind(iti)
-    if (!handleUtils) return
+  private syncWhenUtilsLoad(phoneInput: CountryPhoneInput) {
+    const handleUtils = phoneInput.handleUtils.bind(phoneInput)
 
-    iti.handleUtils = () => {
+    phoneInput.handleUtils = () => {
       this.applyingValue = true
       try {
         handleUtils()
       } finally {
         this.applyingValue = false
       }
-      if (this.iti === iti) this.updatePhoneNumberData()
+      if (this.phoneInput === phoneInput) this.updatePhoneNumberData()
     }
   }
 
@@ -281,20 +221,20 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     if (!this.inputValue().trim()) {
       this.skipProgrammaticSync = false
-      this.applyItiNumber("")
+      this.applyPhoneNumber("")
       this.clearClientValidation()
       return
     }
 
-    this.applyItiNumber(this.inputValue())
+    this.applyPhoneNumber(this.inputValue())
     this.updatePhoneNumberData()
     this.clearClientValidation()
   }
 
-  private applyItiNumber(value: string) {
+  private applyPhoneNumber(value: string) {
     this.applyingValue = true
     try {
-      this.iti?.setNumber?.(value)
+      this.phoneInput?.setNumber(value)
     } finally {
       this.applyingValue = false
     }
@@ -313,8 +253,10 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
     if (!this.config.showPlaceholder) return
 
+    const { phoneInput } = this
     const syncPlaceholderState = () => {
-      if (!this.input) return
+      // The picker may be gone by the next tick
+      if (!this.input || this.phoneInput !== phoneInput) return
       this.cachePlaceholderTemplate(this.input)
       if (this.hidePlaceholderIfFocusedAndEmpty(this.input)) return
       this.restorePlaceholderIfEmpty(this.input)
@@ -369,9 +311,9 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private updatePhoneNumberData() {
-    if (!this.iti || !this.input) return
+    if (!this.phoneInput || !this.input) return
 
-    const selected = { ...this.iti.getSelectedCountryData(), number: this.input.value }
+    const selected = { ...this.phoneInput.getSelectedCountryData(), number: this.input.value }
     if (this.config.formatAsYouType) {
       selected.number = unformatNumber(selected.number)
     }
@@ -395,7 +337,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     }
 
     if (!afterWait && !this.hasBlurred && !this.formSubmitted) return
-    if (!this.iti) return
+    if (!this.phoneInput) return
 
     if (!utilsLoaded()) {
       this.validateWithoutUtils(utilsFailed)
@@ -424,13 +366,13 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
     }
 
     // Block native form submission until the utils-based checks run
-    const iti = this.iti
+    const phoneInput = this.phoneInput
     const check = ++this.pendingCheck
     this.input.setCustomValidity(this.error || UTILS_PENDING_MESSAGE)
 
-    whenUtilsReady(iti).then((ready) => {
+    whenUtilsReady().then((ready) => {
       // Skip if replaced by a later validation, cancelled by a programmatic value change, or disconnected
-      if (this.pendingCheck !== check || this.iti !== iti) return
+      if (this.pendingCheck !== check || this.phoneInput !== phoneInput) return
       this.updateValidationState(this.error.length > 0)
       // Re-run every check against the latest value
       this.validateErrors(!ready, true)
@@ -457,7 +399,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private validateTooLongNumber() {
-    if (this.iti.getValidationError() === ValidationError.TooLong) {
+    if (this.phoneInput.getValidationError() === ValidationResult.TooLong) {
       return this.showFormattedError("too long")
     }
     return false
@@ -469,7 +411,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
       return false
     }
 
-    if (this.iti.getValidationError() === ValidationError.TooShort) {
+    if (this.phoneInput.getValidationError() === ValidationResult.TooShort) {
       return this.showFormattedError("too short")
     }
 
@@ -482,7 +424,7 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
 
   private validateUnhandledError() {
     if (!this.config.required) return false
-    if (this.iti.getValidationError() !== ValidationError.SomethingWentWrong) return false
+    if (this.phoneInput.getValidationError() !== ValidationResult.NotANumber) return false
 
     if (this.inputValue().length === 1) {
       return this.showFormattedError("too short")
@@ -495,14 +437,14 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private validateMissingAreaCode() {
-    if (this.iti.getValidationError() === ValidationError.MissingAreaCode) {
+    if (this.phoneInput.getValidationError() === ValidationResult.PossibleLocalOnly) {
       return this.showFormattedError("missing area code")
     }
     return false
   }
 
   private validateRepeatCountryCode() {
-    const countryDialCode = this.iti.getSelectedCountryData().dialCode
+    const countryDialCode = this.phoneInput.getSelectedCountryData().dialCode
     if (unformatNumber(this.inputValue()).startsWith(countryDialCode)) {
       return this.showFormattedError("repeat country code")
     }
@@ -510,9 +452,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private showFormattedError(reason = "") {
-    const countryName = this.iti.getSelectedCountryData().name
-    const reasonText = reason.length > 0 ? ` (${reason})` : ""
-    this.setError(`Invalid ${countryName} phone number${reasonText}`)
+    const countryName = this.phoneInput.getSelectedCountryData().name
+    this.setError(invalidNumberMessage(countryName, reason))
     return true
   }
 
