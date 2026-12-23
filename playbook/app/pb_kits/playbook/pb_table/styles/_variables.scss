@@ -20,6 +20,10 @@ $cell-pad-list: (
   table-lg: $cell-pad-lg
 );
 
+//--------- STICKY COLUMNS ---------//
+
+$sticky-left-shadow: 4px 0 10px rgba(60, 106, 172, 0.16);
+
 //--------- CONTENT ---------//
 
 $default-header-size: $font-smaller;
