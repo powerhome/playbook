@@ -32,11 +32,15 @@ const press = (element, key) => {
   return event
 }
 
+// A key press doesn't go through the setters React and the Rails kit add to the input
+const setNativeValue = (input, value) =>
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value)
+
 const type = (input, text) => {
   Array.from(text).forEach((char) => {
     if (press(input, char).defaultPrevented) return
     const cursor = input.selectionStart
-    input.value = input.value.slice(0, cursor) + char + input.value.slice(input.selectionEnd)
+    setNativeValue(input, input.value.slice(0, cursor) + char + input.value.slice(input.selectionEnd))
     input.setSelectionRange(cursor + 1, cursor + 1)
     input.dispatchEvent(new InputEvent("input", { bubbles: true, data: char, inputType: "insertText" }))
   })
@@ -276,6 +280,18 @@ describe("number and country", () => {
     expect(input.value).toBe(displayed)
   })
 
+  test.each([
+    [{ initialCountry: "fi" }, "us"],
+    [{ initialCountry: "ca" }, "ca"],
+    [{ initialCountry: "gb", onlyCountries: ["ca", "gb"] }, "ca"],
+    [{ initialCountry: "" }, "us"],
+  ])("keeps every digit of a saved toll-free number with %j", (options, iso2) => {
+    const { country, input } = mount(options, "+18005551234")
+
+    expect(country()).toBe(iso2)
+    expect(input.value).toBe("800-555-1234")
+  })
+
   test("switches between countries that share a dial code by area code", () => {
     const { country, input } = mount()
 
@@ -447,6 +463,38 @@ test.each([
   kit.disconnect()
 })
 
+test("Rails doesn't take formatting while typing for the app setting the value", () => {
+  const { input, kit } = mountRailsKit({ formatAsYouType: true })
+  const setNumber = jest.spyOn(kit.phoneInput, "setNumber")
+  // Browsers run microtasks between listeners, which resets this flag before the picker formats
+  Object.defineProperty(kit, "skipProgrammaticSync", { get: () => false, set: () => {} })
+
+  type(input, "5555555")
+  expect(input.value).toBe("555-555-5")
+  expect(setNumber).not.toHaveBeenCalled()
+  kit.disconnect()
+})
+
+test.each([
+  [{ excludeCountries: ["us", "br"] }, "af"],
+  [{ excludeCountries: ["AF", "br"] }, "ax"],
+  [{ onlyCountries: ["us", "br"] }, "br"],
+  [{ preferredCountries: ["us", "br"] }, "us"],
+])("both kits start on a listed country with %j", (props, iso2) => {
+  const { kit } = mountRailsKit({ initialCountry: "", ...props })
+  expect(kit.phoneInput.getSelectedCountryData().iso2).toBe(iso2)
+  kit.disconnect()
+
+  document.body.innerHTML = ""
+  render(
+    <PhoneNumberInput
+        id="fallback"
+        {...props}
+    />
+  )
+  expect(document.querySelector(".iti__flag").classList.contains(`iti__${iso2}`)).toBe(true)
+})
+
 test("Rails doesn't bring back the example number after the kit disconnects", () => {
   jest.useFakeTimers()
   const { input, kit } = mountRailsKit({ showPlaceholder: true })
@@ -506,10 +554,9 @@ describe("React state", () => {
     jest.spyOn(console, "error").mockImplementation(() => undefined)
     const onChange = jest.fn()
     const input = renderKit({ formatAsYouType, onChange })
-    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set
 
     Array.from("204555").forEach((digit) => {
-      setValue.call(input, input.value + digit)
+      setNativeValue(input, input.value + digit)
       input.dispatchEvent(new InputEvent("input", { bubbles: true, data: digit, inputType: "insertText" }))
     })
     expect(input.value).toBe(expected)

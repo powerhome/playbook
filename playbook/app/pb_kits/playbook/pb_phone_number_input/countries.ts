@@ -264,3 +264,12 @@ export const COUNTRIES: Country[] = COUNTRY_ROWS.map(([iso2, dialCode, name, pri
   name,
   priority,
 }))
+
+// The country to start on when the app doesn't set one, so the input always has a dial code
+export const getFallbackCountry = (preferred: string[], only: string[], excluded: string[]): string => {
+  if (preferred.length > 0) return preferred[0]
+  if (only.length > 0) return [...only].sort()[0]
+
+  const excludedCodes = excluded.map((code) => code.toLowerCase())
+  return COUNTRIES.find(({ iso2 }) => !excludedCodes.includes(iso2))?.iso2 || ''
+}

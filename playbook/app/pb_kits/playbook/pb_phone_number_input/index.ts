@@ -1,4 +1,5 @@
 import PbEnhancedElement from '../pb_enhanced_element'
+import { getFallbackCountry } from './countries'
 import createCountryPhoneInput, { CountryPhoneInput } from './countryPhoneInput'
 import {
   blockSubmitUntilUtilsLoad,
@@ -121,14 +122,8 @@ export default class PbPhoneNumberInput extends PbEnhancedElement {
   }
 
   private get fallbackCountry() {
-    const preferredCountries = this.config.preferredCountries || []
-    const onlyCountries = this.config.onlyCountries || []
-    const excludeCountries = this.config.excludeCountries || []
-
-    if (preferredCountries.length > 0) return preferredCountries[0]
-    if (onlyCountries.length > 0) return [...onlyCountries].sort()[0]
-    if (excludeCountries.length > 0) return [...excludeCountries].sort()[0]
-    return "af"
+    const { excludeCountries = [], onlyCountries = [], preferredCountries = [] } = this.config
+    return getFallbackCountry(preferredCountries, onlyCountries, excludeCountries)
   }
 
   private initPhoneInput() {

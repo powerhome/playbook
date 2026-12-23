@@ -7,6 +7,7 @@ import { globalProps } from '../utilities/globalProps'
 import TextInput from '../pb_text_input/_text_input'
 import { Callback } from '../types'
 import { isEmpty } from '../utilities/object'
+import { getFallbackCountry } from './countries'
 import createCountryPhoneInput, { CountryPhoneInput } from './countryPhoneInput'
 import {
   blockSubmitUntilUtilsLoad,
@@ -550,11 +551,7 @@ const PhoneNumberInput = (props: PhoneNumberInputProps, ref?: React.Ref<unknown>
 
   // If an initial country is not specified, the "globe" icon will show
   // Always set a country
-  const fallbackCountry =
-    preferredCountries.length > 0 ? preferredCountries[0] :
-      onlyCountries.length > 0 ? onlyCountries.sort()[0] :
-      excludeCountries.length > 0 ? excludeCountries.sort()[0] :
-        "af";
+  const fallbackCountry = getFallbackCountry(preferredCountries, onlyCountries, excludeCountries)
 
   useEffect(() => {
     loadPhoneNumberUtils()

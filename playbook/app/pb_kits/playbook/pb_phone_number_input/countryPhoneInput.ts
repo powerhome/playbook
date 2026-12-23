@@ -367,19 +367,16 @@ export class CountryPhoneInput {
 
   private setInitialCountryAndNumber() {
     const { onlyCountries } = this.options
-    const initialCountry = (onlyCountries.length === 1 ? onlyCountries[0] : this.options.initialCountry).toLowerCase()
+    const initialIso2 = onlyCountries.length === 1 ? onlyCountries[0] : this.options.initialCountry
+    const initialCountry = this.findCountry(initialIso2.toLowerCase())
     const attribute = this.input.getAttribute('value') || ''
     const { value } = this.input
     const number = attribute.startsWith('+') && !value.startsWith('+') ? attribute : value
-    const hasDialCode = Boolean(this.findDialCode(number))
+    // A toll-free +1 number fits any +1 country, so keep the initial country if it is one
+    const fitsInitialCountry = isRegionless(number) && initialCountry?.dialCode === '1'
 
-    if (hasDialCode && !isRegionless(number)) {
-      this.updateCountryFromNumber(number)
-    } else if (this.findCountry(initialCountry)) {
-      this.selectCountry(initialCountry)
-    } else {
-      this.selectCountry(hasDialCode ? 'us' : '')
-    }
+    if (this.findDialCode(number) && !fitsInitialCountry) this.updateCountryFromNumber(number)
+    else this.selectCountry(initialCountry?.iso2 || '')
 
     if (number) this.writeNumber(number)
   }
@@ -588,7 +585,7 @@ export class CountryPhoneInput {
     const digitsBefore = value.substring(0, cursor).replace(/[^+0-9]/g, '').length
     const formatted = this.formatAsTyped(value)
 
-    this.input.value = formatted
+    this.replaceValue(formatted)
     const newCursor = cursorAfterFormatting(formatted, digitsBefore, cursor, isDeletingForward)
     this.input.setSelectionRange(newCursor, newCursor)
   }
