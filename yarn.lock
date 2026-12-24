@@ -3878,12 +3878,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tiptap/extension-highlight@npm:3.35.2":
-  version: 3.35.2
-  resolution: "@tiptap/extension-highlight@npm:3.35.2"
+"@tiptap/extension-highlight@npm:3.35.3":
+  version: 3.35.3
+  resolution: "@tiptap/extension-highlight@npm:3.35.3"
   peerDependencies:
-    "@tiptap/core": 3.35.2
-  checksum: 10c0/605df24af2f24259a408aed81f84c4247a2328d2f98e797ba16e1c146a6fd3490603bff17ea548eedc0c49631d5003252b10182b7c16d769c45ca8d893883355
+    "@tiptap/core": 3.35.3
+  checksum: 10c0/9b2739c0eb8c336a24930cbebb3b8b0a577d2527e3ee2543025c5d5f62b9b30cdb692f5f869922de991ce8ee56a9f08e340068c737ed4662eacb56a145ad6512
   languageName: node
   linkType: hard
 
@@ -10609,7 +10609,7 @@ __metadata:
     "@testing-library/react": "npm:14.3.1"
     "@tiptap/core": "npm:3.35.2"
     "@tiptap/extension-document": "npm:3.35.2"
-    "@tiptap/extension-highlight": "npm:3.35.2"
+    "@tiptap/extension-highlight": "npm:3.35.3"
     "@tiptap/extension-horizontal-rule": "npm:3.35.2"
     "@tiptap/extension-link": "npm:3.35.2"
     "@tiptap/extension-paragraph": "npm:3.35.2"
