@@ -12,6 +12,7 @@ examples:
   - pb_circle_chart_inner_sizes: Inner Circle Size Options
   - pb_circle_chart_custom_tooltip: Tooltip Customization
   - pb_circle_chart_centered_data: Centered Data
+  - pb_circle_chart_thousands_separator: Thousands Separator
 
   
   react:
@@ -27,5 +28,6 @@ examples:
   - pb_circle_chart_inner_sizes: Inner Circle Size Options
   - pb_circle_chart_custom_tooltip: Tooltip Customization
   - pb_circle_chart_centered_data: Centered Data
+  - pb_circle_chart_thousands_separator: Thousands Separator
   
   

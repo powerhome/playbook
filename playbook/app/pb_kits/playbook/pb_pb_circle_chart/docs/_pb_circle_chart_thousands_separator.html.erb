@@ -1,0 +1,21 @@
+<% data = [
+  { name: 'Facebook', y: 24980 },
+  { name: 'YouTube', y: 20000 },
+  { name: 'WhatsApp', y: 12500 },
+  { name: 'Instagram', y: 9750 },
+  { name: 'Tik Tok', y: 8000 },
+] %>
+
+<% chart_options = {
+  plotOptions: {
+    pie: {
+      dataLabels: {
+        enabled: true,
+        format: '{point.name}: {point.y:,.0f}',
+      },
+    },
+  },
+  series: [{ data: data }],
+} %>
+
+<%= pb_rails("pb_circle_chart", props: { options: chart_options }) %>

@@ -10,3 +10,4 @@ export { default as PbCircleChartWithTitle } from './_pb_circle_chart_with_title
 export { default as PbCircleChartInnerSizes } from './_pb_circle_chart_inner_sizes.jsx'
 export { default as PbCircleChartCustomTooltip } from './_pb_circle_chart_custom_tooltip.jsx'
 export { default as PbCircleChartCenteredData } from './_pb_circle_chart_centered_data.jsx'
+export { default as PbCircleChartThousandsSeparator } from './_pb_circle_chart_thousands_separator.jsx'

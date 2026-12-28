@@ -11,6 +11,7 @@ examples:
   - pb_gauge_chart_height: Height
   - pb_gauge_chart_color: Custom Color
   - pb_gauge_chart_complex: Complex Example
+  - pb_gauge_chart_thousands_separator: Thousands Separator
   
   
   react:
@@ -25,5 +26,6 @@ examples:
   - pb_gauge_chart_live_data: Live Data
   - pb_gauge_chart_color: Custom Color
   - pb_gauge_chart_complex: Complex Example
+  - pb_gauge_chart_thousands_separator: Thousands Separator
   
   
