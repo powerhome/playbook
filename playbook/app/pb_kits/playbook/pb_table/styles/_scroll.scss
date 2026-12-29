@@ -42,5 +42,10 @@
         &[class^=pb_table]:is(.table-sm, .table-md, .table-lg):not(.no-hover).table-card tbody tr td:last-child {
             border-right-width: 0px;
         }
+
+        // No side border to cover here, so keep the hover line inside the cell
+        &[class^=pb_table]:is(.table-sm, .table-md, .table-lg):not(.no-hover).table-card tbody tr td:last-child:after {
+            right: 0;
+        }
     }
 }

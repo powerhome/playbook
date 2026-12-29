@@ -26,6 +26,13 @@
     td:last-child {
     border-right-width: 0px;
   }
+  // No side border to cover here, so keep the Table hover line inside the cell
+  [class^="pb_table"].table-sm:not(.no-hover).table-card
+    tbody
+    tr
+    td:last-child:after {
+    right: 0;
+  }
   [class^="pb_table"].table-sm.table-card tbody tr:last-child td:first-child,
   [class^="pb_table"].table-sm.table-card tbody tr:last-child td:last-child {
     border-radius: 0 0 0 0;
