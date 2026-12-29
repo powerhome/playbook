@@ -102,6 +102,7 @@ const DropdownPill = ({
 };
 
 type DraggablePillListProps = {
+  className?: string;
   dark?: boolean;
   formPillProps?: GenericObject;
   getItemId: (item: GenericObject) => string;
@@ -114,6 +115,7 @@ type DraggablePillListProps = {
 };
 
 const DraggablePillList = ({
+  className,
   dark,
   formPillProps,
   getItemId,
@@ -149,6 +151,7 @@ const DraggablePillList = ({
 
   return (
     <div
+        className={className}
         onClick={(event) => event.stopPropagation()}
         onMouseDown={(event) => {
           if ((event.target as HTMLElement | null)?.closest(".pb_form_pill_close")) return
@@ -189,6 +192,7 @@ const DraggablePillList = ({
 };
 
 type DraggablePillsStripProps = {
+  className?: string;
   dark?: boolean;
   formPillProps?: GenericObject;
   getItemId: (item: GenericObject) => string;
@@ -208,6 +212,7 @@ const formPillPropsKey = (formPillProps?: GenericObject): string => (
 );
 
 const DraggablePillsStrip = React.memo(function DraggablePillsStrip({
+  className,
   dark,
   formPillProps,
   getItemId,
@@ -253,6 +258,7 @@ const DraggablePillsStrip = React.memo(function DraggablePillsStrip({
         onReorder={noop}
     >
       <DraggablePillList
+          className={className}
           dark={dark}
           externalDragHandle={externalDragHandle}
           formPillProps={formPillProps}
@@ -266,7 +272,8 @@ const DraggablePillsStrip = React.memo(function DraggablePillsStrip({
     </DraggableProvider>
   );
 }, (prevProps, nextProps) => (
-  prevProps.dark === nextProps.dark
+  prevProps.className === nextProps.className
+  && prevProps.dark === nextProps.dark
   && prevProps.externalDragHandle === nextProps.externalDragHandle
   && prevProps.showPillIndex === nextProps.showPillIndex
   && formPillPropsKey(prevProps.formPillProps) === formPillPropsKey(nextProps.formPillProps)
@@ -333,9 +340,12 @@ const MultiSelectTriggerDisplay = ({
     applySelection(next);
   };
 
+  const pillsClassName = autocomplete ? "pb_dropdown_autocomplete_pills" : undefined;
+
   if (enablePillReorder && !disabled) {
     return (
       <DraggablePillsStrip
+          className={pillsClassName}
           dark={dark}
           externalDragHandle={Boolean(externalDragHandle)}
           formPillProps={formPillProps}
@@ -349,7 +359,10 @@ const MultiSelectTriggerDisplay = ({
   }
 
   return (
-    <Flex wrap>
+    <Flex
+        className={pillsClassName}
+        wrap
+    >
       {selected.map((option, i) => (
         <FormPill
             dark={dark}

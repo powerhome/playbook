@@ -557,6 +557,23 @@ describe("multiSelect autocomplete placeholder", () => {
     fireEvent.change(getInput(), { target: { value: "Can" } })
     expect(getInput()).toHaveValue("Can")
   })
+
+  test.each([false, true])("places the input right after the selected pills (enablePillReorder: %s)", (enablePillReorder) => {
+    renderMultiAutocomplete({ defaultValue: [options[0], options[1]], enablePillReorder })
+    const pills = getInput().previousElementSibling
+    expect(pills).toHaveClass("pb_dropdown_autocomplete_pills")
+    expect(pills.querySelectorAll(".pb_form_pill_close")).toHaveLength(2)
+
+    fireEvent.click(pills.querySelector(".pb_form_pill_close"))
+    expect(getInput().previousElementSibling).toHaveClass("pb_dropdown_autocomplete_pills")
+  })
+
+  test("leaves the pill layout alone without autocomplete", () => {
+    renderMultiAutocomplete({ autocomplete: false, defaultValue: [options[0]] })
+    const kit = screen.getByTestId(testId)
+    expect(kit.querySelector(".pb_form_pill_close")).toBeInTheDocument()
+    expect(kit.querySelector(".pb_dropdown_autocomplete_pills")).not.toBeInTheDocument()
+  })
 })
 
 test("renders form pills with size and color", () => {

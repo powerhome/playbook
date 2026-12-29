@@ -113,6 +113,25 @@
         [data-dropdown-pills-wrapper] + [data-dropdown-autocomplete] {
           width: auto;
         }
+
+        // Lay pills out in the same wrapping row as the input, so it follows the last pill on any line.
+        .pb_dropdown_autocomplete_pills,
+        .pb_dropdown_autocomplete_pills .pb_dropdown_draggable_pills {
+          display: contents;
+        }
+
+        // Take only the room the typed text needs, so an empty input never wraps onto its own line.
+        // Its 2px caret space is pulled into the last pill's margin.
+        .pb_dropdown_autocomplete_pills:not(:empty) + .dropdown_input {
+          flex-basis: $space_xl;
+          margin-left: -2px;
+          min-width: 2px;
+
+          @supports (field-sizing: content) {
+            field-sizing: content;
+            flex-basis: auto;
+          }
+        }
       }
 
       .dropdown_input:disabled {
@@ -532,6 +551,16 @@
   margin: 0;
   padding: 0;
   pointer-events: auto;
+}
+
+// Cap long pills at the row width (less their xs margin) so the autocomplete input still fits beside them.
+// :where() keeps max width global props passed through form pill props in charge.
+:where(.pb_dropdown_autocomplete_pills > *) {
+  max-width: calc(100% - #{$space_xs});
+}
+
+:where(.pb_dropdown_autocomplete_pills .pb_draggable_item) {
+  max-width: 100%;
 }
 
 .pb_dropdown_draggable_pills {

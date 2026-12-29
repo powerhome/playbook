@@ -31,7 +31,7 @@
                 <% else %>
                     <% if object.multi_select %>
                         <%= pb_rails("flex", props: { align: "center", wrap: true }) do %>
-                            <%= pb_rails("flex", props: { data: { 'dropdown-pills-wrapper': true }, wrap: true }) do %>
+                            <%= pb_rails("flex", props: { classname: object.autocomplete ? "pb_dropdown_autocomplete_pills" : "", data: { 'dropdown-pills-wrapper': true }, wrap: true }) do %>
                             <% end %>   
                         <% if object.autocomplete %>
                                 <input
