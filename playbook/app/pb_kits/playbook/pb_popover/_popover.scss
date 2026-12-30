@@ -49,6 +49,11 @@
   top: 0;
   left: 0;
   margin: 0;
+
+  // Never opened, so there is nothing to fade out. Otherwise Button text, which is always visible, flashes on page load.
+  &.hide:not([data-popper-placement]) {
+    animation: none;
+  }
 }
 
 .pb_popover_body {
