@@ -1,5 +1,12 @@
 import PbFilter from "./index";
 import datePickerHelper from "../pb_date_picker/date_picker_helper";
+import { autoPositionFixed } from "../utilities/autoPositionFixed";
+
+const mockStopPositioning = jest.fn();
+
+jest.mock("../utilities/autoPositionFixed", () => ({
+  autoPositionFixed: jest.fn(() => mockStopPositioning),
+}));
 
 const CHIP_ID = "pb-interactive-filter-test-week";
 const POPOVER_ID = `${CHIP_ID}-popover`;
@@ -419,5 +426,47 @@ describe("PbFilter date-picker chips auto-submit once the selection is done (Rai
     expect(autoEditorOpen()).toBe(false);
     expect(requestSubmit).not.toHaveBeenCalled();
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("PbFilter chip positioning (Rails)", () => {
+  let container;
+
+  beforeAll(() => PbFilter.start());
+  afterAll(() => PbFilter.stop());
+
+  beforeEach(async () => {
+    container = renderDateChip({ mode: "single" });
+    await flush();
+    autoPositionFixed.mockClear();
+    mockStopPositioning.mockClear();
+  });
+
+  afterEach(async () => {
+    container.remove();
+    editor()?.remove();
+    await flush();
+  });
+
+  test("starts when the chip opens, 8px below it", () => {
+    chip().click();
+
+    expect(autoPositionFixed).toHaveBeenCalledTimes(1);
+    expect(autoPositionFixed).toHaveBeenCalledWith(chip(), editor(), { placement: "bottom-start", distance: 8 });
+  });
+
+  test("stops when the chip closes", () => {
+    chip().click();
+    chip().click();
+
+    expect(mockStopPositioning).toHaveBeenCalledTimes(1);
+  });
+
+  test("stops when an open chip is removed", async () => {
+    chip().click();
+    container.remove();
+    await flush();
+
+    expect(mockStopPositioning).toHaveBeenCalledTimes(1);
   });
 });
