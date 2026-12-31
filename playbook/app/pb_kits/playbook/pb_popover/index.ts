@@ -1,18 +1,15 @@
 import PbEnhancedElement from '../pb_enhanced_element'
-import { createPopper, Instance, Placement } from '@popperjs/core'
-import {
-  isPortaledFloatingKitInteraction,
-  subscribeFloatingKitReposition,
-} from '../utilities/floatingPortalHosts'
+import type { Placement } from '@floating-ui/dom'
+import { autoPositionFixed } from '../utilities/autoPositionFixed'
+import { isPortaledFloatingKitInteraction } from '../utilities/floatingPortalHosts'
 
-const POPOVER_OFFSET_Y = [0, 20]
+const POPOVER_OFFSET = 20
 
 export default class PbPopover extends PbEnhancedElement {
-  popper: Instance
   _triggerElement: HTMLElement
   _tooltip: HTMLElement
   element: HTMLElement
-  _unsubscribeFloatingReposition: (() => void) | null = null
+  _stopPositioning: (() => void) | null = null
   _closeOnClickHandler: ((event: MouseEvent) => void) | null = null
   _closeOnClickTarget: HTMLElement | null = null
   _triggerClickHandler: ((event: Event) => void) | null = null
@@ -40,27 +37,6 @@ export default class PbPopover extends PbEnhancedElement {
     }
     this.moveTooltip()
 
-    this.popper = createPopper (this.triggerElement, this.tooltip, {
-      placement: this.position as Placement,
-      strategy: 'fixed',
-      modifiers: [
-        {
-          name: 'offset',
-          options: {
-            offset: this.offset,
-          },
-        },
-      ],
-    })
-
-    this._unsubscribeFloatingReposition = subscribeFloatingKitReposition(
-      () => {
-        if (this.tooltip?.classList.contains('show')) {
-          void this.popper?.update()
-        }
-      },
-    )
-
     this._triggerClickHandler = (event: Event) => {
       event.preventDefault()
       event.stopPropagation()
@@ -69,29 +45,42 @@ export default class PbPopover extends PbEnhancedElement {
         if (!this._connected) return
 
         this.toggleTooltip()
-        this.popper.update()
       }, 0)
     }
     this.triggerElement.addEventListener('click', this._triggerClickHandler)
-    if (this.tooltip.classList.contains('show')) this.checkCloseTooltip()
+    if (this.tooltip.classList.contains('show')) {
+      this.startPositioning()
+      this.checkCloseTooltip()
+    }
     this._connected = true
   }
 
   disconnect(): void {
     this._connected = false
-    this._unsubscribeFloatingReposition?.()
-    this._unsubscribeFloatingReposition = null
+    this.stopPositioning()
     this.stopCloseTooltipCheck()
     if (this._triggerClickHandler) {
       this.triggerElement.removeEventListener('click', this._triggerClickHandler)
       this._triggerClickHandler = null
     }
-    this.popper?.destroy()
     if (this.tooltip) {
       const replacement = this.element.querySelector(`#${this.tooltipId}`)
       if (replacement && replacement !== this.tooltip) this.tooltip.remove()
       else this.element.appendChild(this.tooltip)
     }
+  }
+
+  startPositioning() {
+    this.stopPositioning()
+    this._stopPositioning = autoPositionFixed(this.triggerElement, this.tooltip, {
+      placement: this.position as Placement,
+      distance: this.offset,
+    })
+  }
+
+  stopPositioning() {
+    this._stopPositioning?.()
+    this._stopPositioning = null
   }
 
   checkCloseTooltip() {
@@ -142,6 +131,7 @@ export default class PbPopover extends PbEnhancedElement {
   }
 
   hideTooltip() {
+    this.stopPositioning()
     this.stopCloseTooltipCheck()
     if (!this.tooltip.classList.contains('show')) return
 
@@ -155,8 +145,13 @@ export default class PbPopover extends PbEnhancedElement {
     this.tooltip.classList.toggle('hide')
 
     const open = this.tooltip.classList.contains('show')
-    if (open) this.checkCloseTooltip()
-    else this.stopCloseTooltipCheck()
+    if (open) {
+      this.startPositioning()
+      this.checkCloseTooltip()
+    } else {
+      this.stopPositioning()
+      this.stopCloseTooltipCheck()
+    }
     this.dispatchToggle(open)
   }
 
@@ -185,7 +180,7 @@ export default class PbPopover extends PbEnhancedElement {
   }
 
   get offset() {
-    return this.element.dataset.pbPopoverOffset === 'true' ? POPOVER_OFFSET_Y : [0, 0]
+    return this.element.dataset.pbPopoverOffset === 'true' ? POPOVER_OFFSET : 0
   }
 
   get closeOnClick() {

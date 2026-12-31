@@ -42,6 +42,20 @@
     z-index: $z_9;
   }
 }
+
+// Rails only (React sets this attribute on the body): keeps a closed panel out of the page's layout.
+.pb_popover_tooltip[data-pb-floating-owner] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+
+  // Never opened, so there is nothing to fade out. Otherwise Button text, which is always visible, flashes on page load.
+  &.hide:not([data-popper-placement]) {
+    animation: none;
+  }
+}
+
 .pb_popover_body {
   @include pb_card;
   background-color: $white;

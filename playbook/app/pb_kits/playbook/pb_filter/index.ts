@@ -1,8 +1,8 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import PbEnhancedElement from "../pb_enhanced_element";
-import { createPopper, Instance as PopperInstance } from "@popperjs/core";
 import flatpickr from "flatpickr";
+import { autoPositionFixed } from "../utilities/autoPositionFixed";
 import { angleLeftString, angleRightString } from "../utilities/icons/iconStrings";
 import selectionTypePlugins from "../pb_date_picker/selection_type_plugins";
 import { formatDatesFor, parseDatesFor } from "../pb_date_picker/date_picker_format";
@@ -13,7 +13,7 @@ const INTERACTIVE_FILTER_SELECTOR = "[data-pb-interactive-filter]";
  * Rails-side enhanced behavior for interactive applied-filter chips.
  *
  * The chip <button> is the trigger; this class owns:
- *   - click → popover open/close + popper positioning
+ *   - click → popover open/close + positioning
  *   - option-click handling (select/dropdown editors)
  *   - flatpickr initialization (date-picker editor)
  *   - syncing the chosen value back to a target form input
@@ -23,7 +23,7 @@ const INTERACTIVE_FILTER_SELECTOR = "[data-pb-interactive-filter]";
  * row's overflow clipping (see _filter.scss for position:fixed).
  */
 export default class PbFilter extends PbEnhancedElement {
-  _popper: PopperInstance | null = null;
+  _stopPositioning: (() => void) | null = null;
   _picker: any = null;
   _tooltip: HTMLElement | null = null;
   _bodyClickHandler: ((e: MouseEvent) => void) | null = null;
@@ -73,8 +73,7 @@ export default class PbFilter extends PbEnhancedElement {
   }
 
   disconnect() {
-    this._popper?.destroy();
-    this._popper = null;
+    this.stopPositioning();
 
     this._picker?.destroy();
     this._picker = null;
@@ -134,15 +133,11 @@ export default class PbFilter extends PbEnhancedElement {
     tooltip.classList.add("show");
     this._isOpen = true;
 
-    if (!this._popper) {
-      this._popper = createPopper(this.element, tooltip, {
-        placement: "bottom-start",
-        strategy: "fixed",
-        modifiers: [{ name: "offset", options: { offset: [0, 8] } }],
-      });
-    } else {
-      this._popper.update();
-    }
+    this.stopPositioning();
+    this._stopPositioning = autoPositionFixed(this.element, tooltip, {
+      placement: "bottom-start",
+      distance: 8,
+    });
 
     if (this._type === "date-picker" && !this._picker) {
       this.initFlatpickr();
@@ -151,7 +146,14 @@ export default class PbFilter extends PbEnhancedElement {
     this.bindBodyClickToClose();
   }
 
+  stopPositioning() {
+    this._stopPositioning?.();
+    this._stopPositioning = null;
+  }
+
   hide() {
+    this.stopPositioning();
+
     const tooltip = this.tooltip;
     if (!tooltip) return;
     tooltip.classList.remove("show");

@@ -1,4 +1,11 @@
 import PbPopover from "./index";
+import { autoPositionFixed } from "../utilities/autoPositionFixed";
+
+const mockStopPositioning = jest.fn();
+
+jest.mock("../utilities/autoPositionFixed", () => ({
+  autoPositionFixed: jest.fn(() => mockStopPositioning),
+}));
 
 jest.useFakeTimers();
 
@@ -103,6 +110,8 @@ describe("PbPopover (Rails)", () => {
   beforeEach(async () => {
     document.body.innerHTML = "";
     await flush();
+    autoPositionFixed.mockClear();
+    mockStopPositioning.mockClear();
   });
 
   afterEach(() => {
@@ -415,6 +424,59 @@ describe("PbPopover (Rails)", () => {
       await clickInside();
 
       expect(isOpen()).toBe(false);
+    });
+  });
+
+  describe("positioning", () => {
+    let container;
+
+    beforeEach(async () => {
+      container = renderPopover();
+      await flush();
+    });
+
+    test("waits until the popover opens", async () => {
+      expect(autoPositionFixed).not.toHaveBeenCalled();
+
+      await clickTrigger();
+
+      expect(autoPositionFixed).toHaveBeenCalledTimes(1);
+      expect(autoPositionFixed).toHaveBeenCalledWith(trigger(), tooltip(), { placement: "bottom", distance: 0 });
+    });
+
+    test("keeps a 20px gap with offset", async () => {
+      kitIn(container).dataset.pbPopoverOffset = "true";
+      await clickTrigger();
+
+      expect(autoPositionFixed.mock.calls[0][2].distance).toBe(20);
+    });
+
+    test.each([
+      ["the trigger", clickTrigger],
+      ["an outside click", clickOutside],
+    ])("stops after closing from %s", async (_name, close) => {
+      await clickTrigger();
+      expect(mockStopPositioning).not.toHaveBeenCalled();
+
+      await close();
+
+      expect(mockStopPositioning).toHaveBeenCalledTimes(1);
+    });
+
+    test("stops on disconnect while open", async () => {
+      await clickTrigger();
+      container.remove();
+      await flush();
+
+      expect(mockStopPositioning).toHaveBeenCalledTimes(1);
+    });
+
+    test("restarts when reconnected while open", async () => {
+      await clickTrigger();
+      await reconnect(container);
+
+      expect(autoPositionFixed).toHaveBeenCalledTimes(2);
+      expect(mockStopPositioning).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -69,7 +69,6 @@
   "homepage": "https://github.com/powerhome/playbook#readme",
   "dependencies": {
     "@floating-ui/dom": "^1.6.13",
-    "@popperjs/core": "^2.11.8",
     "classnames": "2.5.1",
     "flatpickr": "^4.6.13",
     "intl-tel-input": "^24.7.0"
@@ -79,6 +78,7 @@
     "@babel/preset-react": "^7.12.5",
     "@babel/preset-typescript": "^7.15.0",
     "@floating-ui/react": "^0.26.23",
+    "@popperjs/core": "^2.11.8",
     "@powerhome/playbook-icons-react": "2.12.0",
     "@tanstack/react-table": "8.20.5",
     "@tanstack/react-virtual": "^3.12.0",
