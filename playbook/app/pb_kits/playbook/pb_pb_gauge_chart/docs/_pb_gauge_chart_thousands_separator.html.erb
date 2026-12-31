@@ -1,0 +1,12 @@
+<% data = [{ name: 'Sales to Date', y: 12500 }] %>
+
+<% chart_options = {
+  title: { text: 'Sales Goal' },
+  yAxis: {
+    min: 0,
+    max: 20000,
+  },
+  series: [{ data: data }],
+} %>
+
+<%= pb_rails("pb_gauge_chart", props: { options: chart_options }) %>

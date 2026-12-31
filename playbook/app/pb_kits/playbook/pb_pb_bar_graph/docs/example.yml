@@ -11,6 +11,7 @@ examples:
   - pb_bar_graph_negative_numbers: Negative Numbers
   - pb_bar_graph_secondary_y_axis: Secondary Y-Axis
   - pb_bar_graph_horizontal: Horizontal Bar Graph
+  - pb_bar_graph_thousands_separator: Thousands Separator
 
 
   react:
@@ -25,3 +26,4 @@ examples:
   - pb_bar_graph_negative_numbers: Negative Numbers
   - pb_bar_graph_secondary_y_axis: Secondary Y-Axis
   - pb_bar_graph_horizontal: Horizontal Bar Graph
+  - pb_bar_graph_thousands_separator: Thousands Separator
