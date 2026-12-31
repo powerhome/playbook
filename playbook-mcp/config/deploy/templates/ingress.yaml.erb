@@ -1,0 +1,56 @@
+<%
+  urls = ingress["hosts"].map { |host| URI.parse(host) }
+  # PR stacks (issueCert: false) share the pre-issued wildcard secret used by the website.
+  # Staging/production issue a dedicated cert into playbook-mcp-tls.
+  tls_secret = ingress["issueCert"] ? "playbook-mcp-tls" : "playbook-tls"
+  routers = [
+    # Only this one asks cert-manager for the cert; the /ui router reuses the secret.
+    { name: "playbook-mcp-traefik", path: "/", cert: ingress["issueCert"] },
+    # /ui/:id is a bearer link (see SECURITY.md), so its router writes no access
+    # log line. Traefik matches the longer /ui prefix before /.
+    { name: "playbook-mcp-traefik-ui", path: "/ui/", access_logs: false },
+  ]
+%>
+# VPN-only in every environment. Traefik only, matching the website after the
+# nginx Ingress was removed (WTWR-2282). Never add Traefik `https-public`:
+# the website uses that to opt production into the public internet, and this
+# service stays on the cluster's default VPN scope, separate from the website.
+<% routers.each do |router| %>
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: <%= router[:name] %>
+  labels:
+    app: playbook-mcp
+  <% if router[:cert] || router[:access_logs] == false %>
+  annotations:
+    <% if router[:cert] %>
+    cert-manager.io/cluster-issuer: production-certs
+    <% end %>
+    <% if router[:access_logs] == false %>
+    traefik.ingress.kubernetes.io/router.observability.accesslogs: "false"
+    <% end %>
+  <% end %>
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+      <% urls.each do |url| %>
+      - <%= url.host %>
+      <% end %>
+    secretName: <%= tls_secret %>
+  rules:
+    <% urls.each do |url| %>
+    - host: <%= url.host %>
+      http:
+        paths:
+          - path: <%= router[:path] %>
+            pathType: Prefix
+            backend:
+              service:
+                name: playbook-mcp
+                port:
+                  number: 80
+    <% end %>
+<% end %>
