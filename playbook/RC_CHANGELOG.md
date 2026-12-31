@@ -1,3 +1,29 @@
+# ✨ 18.7.0.pre.rc.3
+
+##### December 31, 2026
+
+![rc_release_image](https://github.com/user-attachments/assets/ade81649-efae-41e2-ae9b-dce70d0df51e)
+
+[18.7.0-rc.3](https://github.com/powerhome/playbook/tree/18.7.0-rc.3) full list of changes:
+
+**Enhancement:**
+
+- Progress Pills: **Add Color Prop** [\#7153](https://github.com/powerhome/playbook/pull/7153) ([ElisaShapiro](https://github.com/ElisaShapiro))
+
+**Bug Fixes:**
+
+- Filter: **Show and Sync Expand All/collapse All In Sidebar Variant** [\#7144](https://github.com/powerhome/playbook/pull/7144) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Table: **Show Side Highlight With Sticky Left Columns** [\#7138](https://github.com/powerhome/playbook/pull/7138) ([kangaree](https://github.com/kangaree))
+
+**Documentation:**
+
+- Table: **All With Filter Doc Examples Have Unique Ids** [\#7161](https://github.com/powerhome/playbook/pull/7161) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Charts: **Add Thousands Separator Examples to Chart Kits** [\#7160](https://github.com/powerhome/playbook/pull/7160) ([ElisaShapiro](https://github.com/ElisaShapiro))
+- Playground: **Generate Subcomponent Prop Controls from Kit Metadata** [\#7151](https://github.com/powerhome/playbook/pull/7151) ([kangaree](https://github.com/kangaree))
+- Changelog for Rc 18.7.0-rc.2 [\#7145](https://github.com/powerhome/playbook/pull/7145) ([github-actions[bot]](https://github.com/github-actions[bot]))
+
+[Full Changelog](https://github.com/powerhome/playbook/compare/18.7.0-rc.2...18.7.0-rc.3)
+
 # ✨ 18.7.0.pre.rc.2
 
 ##### December 22, 2026
