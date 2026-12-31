@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import Collapsible from '../../pb_collapsible/_collapsible'
 import Caption from '../../pb_caption/_caption'
 import Body from '../../pb_body/_body'
+import FilterSidebarContext from './FilterSidebarContext'
 
 type FilterSectionProps = {
   children?: React.ReactChild[] | React.ReactChild,
@@ -11,10 +12,35 @@ type FilterSectionProps = {
   headerText?: string,
 }
 const FilterSection = ({ children, collapsible = false, collapsed = true, headerText, }: FilterSectionProps): React.ReactElement => {
+  const sidebar = useContext(FilterSidebarContext)
+  const registerCollapsibleSection = sidebar?.registerCollapsibleSection
+  const [isCollapsed, setIsCollapsed] = useState(collapsed)
+  const collapsedRef = useRef(isCollapsed)
+  collapsedRef.current = isCollapsed
+
+  useEffect(() => {
+    setIsCollapsed(collapsed)
+  }, [collapsed])
+
+  // Layout effect so the sidebar's Expand All/Collapse All button is there on first paint
+  useLayoutEffect(() => {
+    if (collapsible) return registerCollapsibleSection?.(collapsedRef)
+  }, [collapsible, registerCollapsibleSection])
+
+  const handleToggle = () => {
+    const nextCollapsed = !isCollapsed
+    collapsedRef.current = nextCollapsed
+    setIsCollapsed(nextCollapsed)
+    sidebar?.onSectionToggle(nextCollapsed)
+    // Stops Collapsible toggling itself, since it follows the collapsed prop here
+    return true
+  }
+
   if (collapsible) {
     return (
       <Collapsible
-          collapsed={collapsed}
+          collapsed={isCollapsed}
+          onClick={handleToggle}
           padding="none"
       >
         <Collapsible.Main
