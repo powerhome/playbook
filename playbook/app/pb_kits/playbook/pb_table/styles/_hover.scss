@@ -31,12 +31,6 @@ $border_hover_color_dark: lighten($border_dark, 5%);
                   height: 0;
                   background-color: transparent;
                 }
-                &:first-child:after {
-                  left: -1px;
-                }
-                &:last-child:after {
-                  right: -1px;
-                }
               }
               &:hover {
                 box-shadow: 0 2px 10px 0 rgba($slate, $opacity-6);
@@ -61,11 +55,19 @@ $border_hover_color_dark: lighten($border_dark, 5%);
           #{$tbody} {
             #{$tr} {
               #{$td} {
+                // Extend the hover line over the card's side borders. Without those
+                // borders it would stick out and make a scrolling parent overflow by 1px.
                 &:first-child {
                   border-left-width: 1px;
+                  &:after {
+                    left: -1px;
+                  }
                 }
                 &:last-child {
                   border-right-width: 1px;
+                  &:after {
+                    right: -1px;
+                  }
                 }
               }
             }
