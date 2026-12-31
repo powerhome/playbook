@@ -1,157 +1,34 @@
-<%# PLAY-3542 sandbox with Temporary doc examples for development + testing.%>
-<%
-  rows = [
-    { id: "1", supplier: "North East Building Products", segment: "SRV.TYPE", active: "Yes" },
-    { id: "2", supplier: "North East Building Products", segment: "SRV.BILL", active: "Yes" },
-    { id: "3", supplier: "Pella Inc.", segment: "SRV.REASON", active: "No" },
-    { id: "4", supplier: "Pella Inc.", segment: "Service Order Type", active: "Yes" },
-  ]
-
-  column_definitions = [
-    { accessor: "supplier", label: "Supplier" },
-    { accessor: "segment", label: "Segment" },
-    { accessor: "active", label: "Active?" },
-  ]
-
-  columns = column_definitions.map { |column| column[:accessor].to_sym }
-
-  table_head = pb_rails("table/table_head") do
-    pb_rails("table/table_row") do
-      safe_join(column_definitions.map { |column| pb_rails("table/table_header", props: { text: column[:label] }) })
-    end
-  end
-
-  table_cells = lambda do |row|
-    safe_join(columns.map { |column| pb_rails("table/table_cell", props: { text: row[column] }) })
-  end
-
-  table_body = pb_rails("table/table_body") do
-    safe_join(rows.map { |row| pb_rails("table/table_row") { table_cells.call(row) } })
-  end
-
-  plain_table_content = capture do
-%>
-    <thead>
-      <tr>
-        <th>Supplier</th>
-        <th>Segment</th>
-        <th>Active?</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% rows.each do |row| %>
-        <tr>
-          <td><%= row[:supplier] %></td>
-          <td><%= row[:segment] %></td>
-          <td><%= row[:active] %></td>
-        </tr>
-      <% end %>
-    </tbody>
-<%
-  end
-
-  draggable_body = pb_rails("table/table_body", props: { draggable_container: true }) do
-    safe_join(rows.map do |row|
-      pb_rails("table/table_row", props: { drag_id: row[:id], draggable_item: true }) { table_cells.call(row) }
-    end)
-  end
-
-  examples = [
-    {
-      title: "Table, no card",
-      in_card: true,
-      kit: pb_rails("table", props: { size: "sm", container: false }) { table_head + table_body },
-    },
-    {
-      title: "Table, responsive scroll with plain <td> cells (1600px and below)",
-      kit: pb_rails("table", props: { size: "sm", responsive: "scroll" }) { plain_table_content },
-    },
-    {
-      title: "Table, filter variant in a scrolling card",
-      kit: pb_rails("table", props: { size: "sm", variant: "with_filter", card_props: { overflow_x: "scroll" } }) { table_head + table_body },
-    },
-    {
-      title: "Advanced Table, no card",
-      in_card: true,
-      kit: pb_rails("advanced_table", props: { id: "table-sm-advanced-no-card", column_definitions: column_definitions, enable_toggle_expansion: "none", table_data: rows, table_props: { container: false } }),
-    },
-    {
-      title: "Advanced Table, default (below 1200px)",
-      kit: pb_rails("advanced_table", props: { id: "table-sm-advanced-default", column_definitions: column_definitions, enable_toggle_expansion: "none", table_data: rows }),
-    },
-    {
-      title: "Draggable with Table",
-      in_card: true,
-      kit: pb_rails("draggable", props: { initial_items: rows }) do
-        pb_rails("table", props: { size: "sm", container: false, responsive: "none" }) { table_head + draggable_body }
-      end,
-    },
-    {
-      title: "Overlay with Table",
-      in_card: true,
-      kit: pb_rails("overlay") do
-        pb_rails("table", props: { size: "sm", container: false }) { table_head + table_body }
-      end,
-    },
-  ]
-%>
-
-<style>
-  /* The offsets every table had before the fix */
-  @media (hover: hover) {
-    #table-sm-sandbox.old-behavior .pb_table tbody tr td:first-child::after { left: -1px !important; }
-    #table-sm-sandbox.old-behavior .pb_table tbody tr td:last-child::after { right: -1px !important; }
-  }
-</style>
-
-<div id="table-sm-sandbox">
-  <%= pb_rails("body", props: {
-    margin_bottom: "sm",
-    text: "Hover a row, then scroll sideways over the table (trackpad or shift+wheel). It should not move."
-  }) %>
-  <%= pb_rails("checkbox", props: {
-    id: "table-sm-old-behavior",
-    name: "table-sm-old-behavior",
-    text: "Bring back the old behavior for first example only (Table no card) (left: -1px / right: -1px on the edge cells' ::after)",
-    value: "old-behavior"
-  }) %>
-
-  <% examples.each do |example| %>
-    <% scroller = pb_rails("container", props: { overflow_x: "scroll", width: "100%" }) { example[:kit] } %>
-    <%= tag.div(data: { example: example[:title] }) do %>
-      <%= pb_rails("title", props: { margin_top: "lg", size: 4, text: example[:title] }) %>
-      <%= pb_rails("body", props: { data: { size: true }, margin_bottom: "sm", text: "Hover a row" }) %>
-      <% if example[:in_card] %>
-        <%= pb_rails("card", props: { padding: "none" }) { scroller } %>
-      <% else %>
-        <%= scroller %>
-      <% end %>
+<%= pb_rails("table", props: { size: "sm" }) do %>
+    <%= pb_rails("table/table_head") do %>
+        <%= pb_rails("table/table_row") do %>
+            <%= pb_rails("table/table_header", props: { text: "Column 1"}) %>
+            <%= pb_rails("table/table_header", props: { text: "Column 2"}) %>
+            <%= pb_rails("table/table_header", props: { text: "Column 3"}) %>
+            <%= pb_rails("table/table_header", props: { text: "Column 4"}) %>
+            <%= pb_rails("table/table_header", props: { text: "Column 5"}) %>       
+         <% end %>
     <% end %>
-  <% end %>
-</div>
-
-<script>
-  (() => {
-    const sandbox = document.getElementById("table-sm-sandbox")
-
-    // The kit may bring its own scroller, so report the one that overflows the most
-    const measureOverflow = (example) => {
-      const [widest] = [...example.querySelectorAll("*")]
-        .filter((element) => ["auto", "scroll"].includes(getComputedStyle(element).overflowX))
-        .sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
-      const { clientWidth, scrollWidth } = widest
-      const result = scrollWidth > clientWidth ? "❌ scrollable sideways" : "✅ fits"
-      return `content ${scrollWidth}px / visible ${clientWidth}px ${result}`
-    }
-
-    sandbox.querySelectorAll("[data-example]").forEach((example) => {
-      example.addEventListener("transitionend", () => {
-        example.querySelector("[data-size]").textContent = measureOverflow(example)
-      })
-    })
-
-    sandbox.querySelector("input[type='checkbox']").addEventListener("change", (event) => {
-      sandbox.classList.toggle("old-behavior", event.target.checked)
-    })
-  })()
-</script>
+    <%= pb_rails("table/table_body") do %>
+        <%= pb_rails("table/table_row") do %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 1"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 2"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 3"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 4"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 5"}) %>
+        <% end %>
+        <%= pb_rails("table/table_row") do %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 1"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 2"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 3"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 4"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 5"}) %>
+        <% end %>
+        <%= pb_rails("table/table_row") do %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 1"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 2"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 3"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 4"}) %>
+            <%= pb_rails("table/table_cell", props: { text: "Value 5"}) %>
+        <% end %>
+    <% end %>
+<% end %>
