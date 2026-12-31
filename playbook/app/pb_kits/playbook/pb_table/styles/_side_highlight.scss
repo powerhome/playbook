@@ -1,4 +1,5 @@
 @import "../../tokens/colors";
+@import "variables";
 
 $pb_table_row_kit_side_highlight_colors: map-merge(map-merge($status_colors, $product_colors), $category_colors);
 
@@ -16,6 +17,11 @@ $pb_table_row_kit_side_highlight_classes: ();
           &:first-child {
             box-shadow: inset 4px 0 0 0 var(--pb-table-side-highlight-color);
             border-top: 0px;
+
+            // Sticky shadow is !important, so layer both shadows here.
+            &.sticky-left-shadow {
+              box-shadow: inset 4px 0 0 0 var(--pb-table-side-highlight-color), $sticky-left-shadow !important;
+            }
           }
         }
       }
