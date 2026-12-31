@@ -110,7 +110,7 @@ export const FORM_METHODS = [
   }),
   ...['phone_number_field', 'intl_telephone'].map((name) => directMethod(name, {
     binding: { ...directBinding, modelValue: true, name: 'The name argument is converted to a string and assigned directly. id defaults to object_name_attribute, which does not imply a model-scoped name.', value: 'Unless props.value is set, the builder stringifies the model attribute when present.' },
-    submission: { submits: true, value: 'The named phone text input.', additionalFields: 'With hidden_inputs: true, intl-tel-input is configured with literal names `${name}_full` and `${name}_country_code`. These suffixes are appended to the entire name string.' },
+    submission: { submits: true, value: 'The named phone text input.', additionalFields: 'With hidden_inputs: true, the kit adds hidden inputs with literal names `${name}_full` and `${name}_country_code`. These suffixes are appended to the entire name string.' },
     validation: { required: 'props.required is forwarded to the nested text_input.', indicator: 'props.required_indicator is visual only.', error: messageError, client: 'props.validation_message replaces the kit-owned required empty-field copy (default "Missing phone number"). Format errors remain kit-owned. PbFormValidation skips phone fields.' },
     example: formExample(`f.${name} :phone, props: { label: "Phone", required: true, validation_message: "Phone number is required" }`),
   })),

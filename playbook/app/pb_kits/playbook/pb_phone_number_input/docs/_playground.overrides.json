@@ -169,7 +169,7 @@
     },
     "formatted": {
       "presetName": "Formatted",
-      "message": "formatAsYouType formats the visible value as the user types; showPlaceholder asks intl-tel-input to provide an example number.",
+      "message": "formatAsYouType formats the visible value as the user types; showPlaceholder shows an example number for the selected country.",
       "type": "info"
     },
     "country_search": {
