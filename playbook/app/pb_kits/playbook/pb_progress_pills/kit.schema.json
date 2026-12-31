@@ -15,6 +15,20 @@
       ],
       "default": 0
     },
+    "color": {
+      "type": "enum",
+      "platforms": [
+        "react",
+        "rails"
+      ],
+      "values": [
+        "primary",
+        "success",
+        "warning",
+        "error"
+      ],
+      "default": "primary"
+    },
     "dark": {
       "type": "boolean",
       "platforms": [
@@ -57,11 +71,11 @@
   "usage": {
     "react": {
       "import": "import { ProgressPills } from 'playbook-ui'",
-      "example": "<ProgressPills></ProgressPills>"
+      "example": "<ProgressPills color=\"primary\"></ProgressPills>"
     },
     "rails": {
       "import": null,
-      "example": "<%= pb_rails(\"progress_pills\", props: { text: \"Example\" }) %>"
+      "example": "<%= pb_rails(\"progress_pills\", props: { color: \"primary\" }) %>"
     }
   }
 }

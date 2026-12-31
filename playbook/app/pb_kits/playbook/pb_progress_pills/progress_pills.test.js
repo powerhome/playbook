@@ -77,3 +77,44 @@ test('should apply fullWidthPill styling when fullWidthPill prop is true', () =>
         expect(pill).toHaveClass('full_width_pill')
     })
 })
+
+test('should not add a color class to pills by default', () => {
+    render(<ProgressPillsDefault />)
+    const pills = screen.getByTestId(testId).querySelectorAll('.progress_pills > div')
+
+    expect(pills).toHaveLength(3)
+    pills.forEach((pill) => expect(pill.className).not.toContain('color_'))
+})
+
+test('should not add a color class when color is primary', () => {
+    render(
+        <ProgressPills
+            active={2}
+            color="primary"
+            data={{ testid: testId }}
+        />
+    )
+
+    expect(screen.getByTestId(testId).querySelectorAll('[class*="color_"]')).toHaveLength(0)
+})
+
+test.each(['success', 'warning', 'error'])('should apply the %s color to active pills only', (color) => {
+    render(
+        <ProgressPills
+            active={2}
+            color={color}
+            dark
+            data={{ testid: testId }}
+            fullWidthPill
+            steps={3}
+        />
+    )
+    const kit = screen.getByTestId(testId)
+    const activePills = kit.querySelectorAll('.pb_progress_pill_active')
+
+    expect(activePills).toHaveLength(2)
+    activePills.forEach((pill) => {
+        expect(pill).toHaveClass(`color_${color}`, 'dark', 'full_width_pill')
+    })
+    expect(kit.querySelector('.pb_progress_pill_inactive')).not.toHaveClass(`color_${color}`)
+})

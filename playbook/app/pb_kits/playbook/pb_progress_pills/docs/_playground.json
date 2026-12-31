@@ -3,6 +3,7 @@
   "propTargets": {},
   "defaults": {
     "active": 2,
+    "color": "primary",
     "dark": false,
     "fullWidthPill": false,
     "steps": 4,
@@ -27,6 +28,7 @@
     {
       "name": "Appearance",
       "props": [
+        "color",
         "fullWidthPill",
         "dark"
       ]
@@ -58,6 +60,16 @@
         "active": 4,
         "title": "Checkout",
         "value": "Review"
+      }
+    },
+    {
+      "name": "Success",
+      "props": {
+        "steps": 4,
+        "active": 4,
+        "color": "success",
+        "title": "Checkout",
+        "value": "Complete"
       }
     },
     {
@@ -94,6 +106,13 @@
         "fullWidthPill": true
       },
       "message": "Full-width pills stretch each segment across the available row.",
+      "type": "info"
+    },
+    "color": {
+      "when": {
+        "color": "success"
+      },
+      "message": "Color applies to every active pill; inactive pills keep their default styling.",
       "type": "info"
     },
     "active_range": {

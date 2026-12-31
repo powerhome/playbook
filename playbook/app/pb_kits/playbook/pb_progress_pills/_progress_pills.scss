@@ -2,6 +2,12 @@
 @import "../tokens/colors";
 @import "../tokens/border_radius";
 
+$pb_progress_pill_colors: (
+  "success": $success,
+  "warning": $warning,
+  "error":   $error,
+);
+
 @mixin pb_progress_pill {
   width: 100%;
   max-width: 45px;
@@ -44,5 +50,11 @@
 
   .pb_progress_pill_active {
     background-color: $primary_action;
+
+    @each $color_name, $color_value in $pb_progress_pill_colors {
+      &.color_#{$color_name} {
+        background-color: $color_value;
+      }
+    }
   }
 }
