@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { searchItems } from '../app/javascript/components/Website/src/utils/searchItems.ts'
 
@@ -16,6 +17,18 @@ test('icon search excludes acronym and fuzzy results', () => {
   const items = ['arrow-left', 'arrow-location', 'alert'].map(name => ({ name }))
   assert.deepEqual(searchItems(items, 'al', ['name'], true).map(item => item.name), ['alert'])
   assert.equal(searchItems(items, 'al', ['name']).length, 3)
+})
+
+test('every icon alias finds its icon in the catalog', () => {
+  const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  const { aliases } = readJson('../../node_modules/@powerhome/playbook-icons/aliases.json')
+  const icons = readJson('../app/assets/icons.json')
+  const getAliases = icon => Object.keys(aliases).filter(alias => aliases[alias] === icon.name)
+
+  Object.entries(aliases).forEach(([alias, iconName]) => {
+    const names = searchItems(icons, alias, ['name', getAliases], true).map(icon => icon.name)
+    assert.ok(names.includes(iconName), `${alias} should find ${iconName}`)
+  })
 })
 
 test('normalizes accents and searches array fields without changing the input', () => {
